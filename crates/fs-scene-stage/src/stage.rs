@@ -3,7 +3,7 @@
 use fs_interfaces::module::Refusal;
 use fs_interfaces::object::Node;
 
-use crate::Signal;
+use crate::{Anchor, Signal};
 
 /// One change of the scene after it was shown.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -39,4 +39,8 @@ pub trait Stage {
 
     /// What happened since the last call, oldest first. The caller asks once per picture.
     fn signals(&mut self) -> Vec<Signal>;
+
+    /// Where the labelled nodes (`scene.label`) sit on the picture drawn last; nodes outside the picture are left out. The caller
+    /// asks once per picture and draws the labels itself.
+    fn anchors(&mut self) -> Vec<Anchor>;
 }
