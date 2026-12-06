@@ -22,7 +22,7 @@ pub mod kind {
     /// A thing the engine builds itself from a small recipe (fields [`super::field::GENERATOR`], [`super::field::RECIPE`]): a
     /// generated figure, plant ... The generators are objects in a registry of the engine adapter, one per key.
     pub const GENERATED: &str = "scene.generated";
-    /// A plain body without a model: a ground, a board, a wall, a ball (fields [`super::field::SHAPE`], [`super::field::SIZE`],
+    /// A plain body without a model: a ground, a board, a wall, a ball (fields [`super::field::FORM`], [`super::field::SIZE`],
     /// [`super::field::COLOUR`]). The forms are objects in a registry of the engine adapter.
     pub const SHAPE: &str = "scene.shape";
     /// A camera (glTF `camera`).
@@ -47,7 +47,7 @@ pub mod field {
     /// For [`super::kind::GENERATED`]: the recipe as the text the generator reads. Small (kilobytes); the mesh never travels.
     pub const RECIPE: &str = "scene.recipe";
     /// For [`super::kind::SHAPE`]: `plane`, `box`, `sphere` or `cylinder` (a plugin adds more).
-    pub const SHAPE: &str = "scene.shape.form";
+    pub const FORM: &str = "scene.shape.form";
     /// For [`super::kind::SHAPE`]: its extent in metres, `x y z` (a plane ignores `y`).
     pub const SIZE: &str = "scene.shape.size";
     /// A plain colour, linear RGB `r g b` in 0..1 (shapes and markers).

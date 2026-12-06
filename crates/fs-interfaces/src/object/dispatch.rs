@@ -65,11 +65,11 @@ impl Router {
     pub fn add(&mut self, link: Box<dyn Link>) -> Result<&mut Self, Refusal> {
         let (key, kinds) = (link.key().to_owned(), link.kinds());
         if let Some(taken) = kinds.iter().find(|k| self.by_kind.contains_key(*k)) {
-            return Err(Refusal::of("ambiguous-kind", 409, taken));
+            return Err(Refusal::new("ambiguous-kind", 409, taken));
         }
         self.links
             .register(link)
-            .map_err(|no| Refusal::of("link-refused", 409, no.code()))?;
+            .map_err(|no| Refusal::new("link-refused", 409, no.code()))?;
         self.by_kind
             .extend(kinds.into_iter().map(|kind| (kind, key.clone())));
         Ok(self)
@@ -80,7 +80,7 @@ impl Router {
         self.by_kind
             .get(kind)
             .and_then(|key| self.links.get(key))
-            .ok_or_else(|| Refusal::of("unknown-kind", 404, kind))
+            .ok_or_else(|| Refusal::new("unknown-kind", 404, kind))
     }
 
     /// The answer of the link of `kind` to `ask`, or the refusal as an answer.
