@@ -19,6 +19,9 @@ pub mod kind {
     /// The stand-in for an object that gives no model: a neutral marker with its label. The engine lays markers without a place
     /// out by itself. This is what makes every object drawable from the first day.
     pub const MARKER: &str = "scene.marker";
+    /// A thing the engine builds itself from a small recipe (fields [`super::field::GENERATOR`], [`super::field::RECIPE`]): a
+    /// generated figure, plant ... The generators are objects in a registry of the engine adapter, one per key.
+    pub const GENERATED: &str = "scene.generated";
     /// A camera (glTF `camera`).
     pub const CAMERA: &str = "scene.camera";
     /// A light (`KHR_lights_punctual`).
@@ -36,6 +39,10 @@ pub mod field {
     pub const OF: &str = "scene.of";
     /// The identity of the `model` object to show.
     pub const MODEL: &str = "scene.model";
+    /// For [`super::kind::GENERATED`]: the key of the generator (`symbios` ...).
+    pub const GENERATOR: &str = "scene.generator";
+    /// For [`super::kind::GENERATED`]: the recipe as the text the generator reads. Small (kilobytes); the mesh never travels.
+    pub const RECIPE: &str = "scene.recipe";
     /// Where, relative to the parent: `tx ty tz  qx qy qz qw  sx sy sz` (ten numbers). Absent = the parent's place.
     pub const PLACE: &str = "scene.place";
     /// A short text shown at the node (a name over a figure). For an ordinary object (one that does not say `scene.kind`) the
