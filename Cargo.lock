@@ -533,6 +533,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-catalogs"
+version = "0.5.2"
+dependencies = [
+ "fs-signing",
+]
+
+[[package]]
 name = "fs-events"
 version = "0.5.4"
 dependencies = [
@@ -640,6 +647,10 @@ dependencies = [
  "rustix 1.1.6",
  "windows-sys 0.59.0",
 ]
+
+[[package]]
+name = "fs-signing"
+version = "0.5.2"
 
 [[package]]
 name = "fs-storage"

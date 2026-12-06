@@ -1,0 +1,14 @@
+//! Pattern: Strategy – one signer object per signature kind behind [`Signer`]; the caller says "sign this artifact" and never sees a key.
+//!
+//! The contract `signing`. Who uses it: the build workflow (fs-release) for artifacts, the software catalog for the
+//! catalog file. Who implements it: today an object over the CI secrets, later fs-vault, and any community with its
+//! own key store. A target or a catalog names a signature KIND and a key REFERENCE; the key itself lives behind the
+//! signer object and is never part of a type, a plan or a file of ours.
+
+mod digest;
+mod key;
+mod signer;
+
+pub use digest::{Digest, DigestError};
+pub use key::{KeyRef, SignatureKind};
+pub use signer::{PublicKey, SignError, SignRequest, Signature, Signer};
