@@ -38,7 +38,8 @@ pub mod field {
     pub const MODEL: &str = "scene.model";
     /// Where, relative to the parent: `tx ty tz  qx qy qz qw  sx sy sz` (ten numbers). Absent = the parent's place.
     pub const PLACE: &str = "scene.place";
-    /// A short text shown at the node (a name over a figure). Set by the renderer from `name` if the module gives none.
+    /// A short text shown at the node (a name over a figure). Set by the renderer from `name` if the module gives none. Drawn by
+    /// the HOST at the node's anchor, never by the engine.
     pub const LABEL: &str = "scene.label";
     /// Its part in the simulation: `fixed` (others collide with it), `moving` (the engine moves it), `sensor` (reports contact,
     /// blocks nothing). Absent = no part.
