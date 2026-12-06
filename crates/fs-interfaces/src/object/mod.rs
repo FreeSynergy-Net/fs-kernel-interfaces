@@ -1,0 +1,33 @@
+//! The object model base contract (draft): the small parent of all objects, commands, the link, conditions and the tree.
+//!
+//! Pattern: Command + Proxy + Registry - an object is addressed, never called: a function is a [`Command`] (an AS2 activity in the
+//! envelope), sent through ONE [`Dispatch`] that is the same whether the module is linked into the process or runs behind a socket
+//! (link mode). Variants (commands, conditions, renderers, links, OS backends) are objects in a [`Registry`], never arms of a `match`.
+//! Deviation: nothing here replaces `FormSource`/[`ModuleCore`](crate::module::ModuleCore)/`fs_rpc::Guarded`; this is their
+//! caller-side face and their object-shaped inside. The order check -> change -> record -> report stays ONCE in `Guarded`, in both
+//! link modes.
+//!
+//! What is deliberately NOT here: the kind descriptions (`fs_types::TypeRegistry`, name -> fields and commands), the store
+//! (`fs-objects`), the runtime (`fs-rpc`), drawing (components). This crate stays free of tokio and fs-rpc: futures are boxed and local.
+
+mod command;
+mod condition;
+mod disclosure;
+mod dispatch;
+mod handler;
+mod os;
+mod parent;
+mod registry;
+mod trail;
+mod tree;
+
+pub use self::command::{Command, Stamped};
+pub use self::condition::{All, Answer, Any, Condition, ConditionMaker, ConditionSpec, Not, One};
+pub use self::disclosure::Disclosure;
+pub use self::dispatch::{Dispatch, Link, Reply, Router};
+pub use self::handler::{Handler, Handlers};
+pub use self::os::{Host, OsBackend};
+pub use self::parent::{Object, ObjectRef};
+pub use self::registry::{Keyed, Registry, Taken};
+pub use self::trail::{Frame, Trail};
+pub use self::tree::{Node, Renderer, TreeAsk};

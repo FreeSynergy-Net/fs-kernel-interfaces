@@ -116,6 +116,7 @@ pub mod render_capnp;
 pub mod capabilities;
 pub mod forms;
 pub mod module;
+pub mod object;
 pub mod owner;
 pub mod provider;
 
