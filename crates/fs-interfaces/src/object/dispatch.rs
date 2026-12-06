@@ -64,40 +64,34 @@ impl Router {
         let mut serving = self.links.iter().filter(|l| l.serves(kind));
         match (serving.next(), serving.next()) {
             (Some(link), None) => Ok(link),
-            (None, _) => Err(refusal("unknown-kind", 404, kind)),
-            (Some(_), Some(_)) => Err(refusal("ambiguous-kind", 409, kind)),
+            (None, _) => Err(Refusal::of("unknown-kind", 404, kind)),
+            (Some(_), Some(_)) => Err(Refusal::of("ambiguous-kind", 409, kind)),
         }
     }
-}
 
-fn refusal(kind: &str, status: u16, detail: &str) -> Refusal {
-    Refusal {
-        kind: kind.into(),
-        status,
-        detail: detail.into(),
-        conflict: None,
+    /// The answer of the link of `kind` to `ask`, or the refusal as an answer.
+    fn via<'a, T: 'a>(
+        &'a self,
+        kind: &str,
+        ask: impl FnOnce(&'a dyn Link) -> Reply<'a, T>,
+    ) -> Reply<'a, T> {
+        match self.link(kind) {
+            Ok(link) => ask(link),
+            Err(no) => Box::pin(async move { Err(no) }),
+        }
     }
 }
 
 impl Dispatch for Router {
     fn send(&self, command: Command) -> Reply<'_, Applied> {
-        match self.link(&command.kind) {
-            Ok(link) => link.send(command),
-            Err(no) => Box::pin(async move { Err(no) }),
-        }
+        self.via(&command.kind.clone(), |link| link.send(command))
     }
 
     fn page<'a>(&'a self, kind: &'a str, query: PageQuery) -> Reply<'a, Page> {
-        match self.link(kind) {
-            Ok(link) => link.page(kind, query),
-            Err(no) => Box::pin(async move { Err(no) }),
-        }
+        self.via(kind, |link| link.page(kind, query))
     }
 
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node> {
-        match self.link(&ask.kind) {
-            Ok(link) => link.tree(ask),
-            Err(no) => Box::pin(async move { Err(no) }),
-        }
+        self.via(&ask.kind.clone(), |link| link.tree(ask))
     }
 }

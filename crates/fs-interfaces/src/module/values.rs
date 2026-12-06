@@ -228,14 +228,22 @@ pub struct Refusal {
 }
 
 impl Refusal {
+    /// `form-source-<kind>` with a status and a code or short text; no conflict.
+    pub(crate) fn of(kind: &str, status: u16, detail: &str) -> Self {
+        Self {
+            kind: kind.into(),
+            status,
+            detail: detail.into(),
+            conflict: None,
+        }
+    }
+
     /// `form-source-conflict` 409 with the typed conflict.
     #[must_use]
     pub fn conflict(detail: &str, conflict: Conflict) -> Self {
         Self {
-            kind: "conflict".into(),
-            status: 409,
-            detail: detail.into(),
             conflict: Some(conflict),
+            ..Self::of("conflict", 409, detail)
         }
     }
 
@@ -243,34 +251,19 @@ impl Refusal {
     /// [`ModuleCore::resolve_scope`](super::ModuleCore::resolve_scope)).
     #[must_use]
     pub fn unknown_scope(detail: &str) -> Self {
-        Self {
-            kind: "unknown-scope".into(),
-            status: 404,
-            detail: detail.into(),
-            conflict: None,
-        }
+        Self::of("unknown-scope", 404, detail)
     }
 
     /// `form-source-step-reused` 422: the `step` key was already used for another request (or by another sender); nothing was
     /// written. Pattern: Idempotent Receiver with request fingerprint; 422 because the payload differs (409 is for "still running").
     #[must_use]
     pub fn step_reused(detail: &str) -> Self {
-        Self {
-            kind: "step-reused".into(),
-            status: 422,
-            detail: detail.into(),
-            conflict: None,
-        }
+        Self::of("step-reused", 422, detail)
     }
 
     /// `form-source-forbidden` 403 for a rules `Deny`.
     #[must_use]
     pub fn forbidden(reason: &str) -> Self {
-        Self {
-            kind: "forbidden".into(),
-            status: 403,
-            detail: reason.into(),
-            conflict: None,
-        }
+        Self::of("forbidden", 403, reason)
     }
 }

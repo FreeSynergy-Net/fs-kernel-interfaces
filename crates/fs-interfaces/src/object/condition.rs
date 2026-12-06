@@ -54,14 +54,13 @@ impl Answer {
     }
 }
 
+/// The answer of a condition: a boxed local future, like [`Reply`](super::Reply) but never an error.
+pub type Verdict<'a> = Pin<Box<dyn Future<Output = Answer> + 'a>>;
+
 /// Pattern: Specification - is this fulfilled at `at`? A leaf reads what it needs through `bus` (the same in both link modes).
 pub trait Condition {
     /// The answer. Never an error: what cannot be known is [`Answer::Open`].
-    fn fulfilled<'a>(
-        &'a self,
-        bus: &'a dyn Dispatch,
-        at: Utc,
-    ) -> Pin<Box<dyn Future<Output = Answer> + 'a>>;
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a>;
 }
 
 /// AND: every part. With no part it is `Yes` (as in logic); a maker therefore REFUSES a description without parts, so an empty
@@ -77,79 +76,60 @@ pub struct One(pub Vec<Box<dyn Condition>>);
 /// NOT.
 pub struct Not(pub Box<dyn Condition>);
 
+/// Join the answers of `parts` with `join`, starting at `start`; stop asking once the answer is `settled` (it cannot change any more).
+async fn fold(
+    parts: &[Box<dyn Condition>],
+    bus: &dyn Dispatch,
+    at: Utc,
+    start: Answer,
+    settled: Answer,
+    join: fn(Answer, Answer) -> Answer,
+) -> Answer {
+    let mut so_far = start;
+    for part in parts {
+        if so_far == settled {
+            break;
+        }
+        so_far = join(so_far, part.fulfilled(bus, at).await);
+    }
+    so_far
+}
+
 impl Condition for All {
-    fn fulfilled<'a>(
-        &'a self,
-        bus: &'a dyn Dispatch,
-        at: Utc,
-    ) -> Pin<Box<dyn Future<Output = Answer> + 'a>> {
-        Box::pin(async move {
-            let mut all = Answer::Yes;
-            for part in &self.0 {
-                all = all.and(part.fulfilled(bus, at).await);
-                if all == Answer::No {
-                    break;
-                }
-            }
-            all
-        })
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a> {
+        Box::pin(fold(&self.0, bus, at, Answer::Yes, Answer::No, Answer::and))
     }
 }
 
 impl Condition for Any {
-    fn fulfilled<'a>(
-        &'a self,
-        bus: &'a dyn Dispatch,
-        at: Utc,
-    ) -> Pin<Box<dyn Future<Output = Answer> + 'a>> {
-        Box::pin(async move {
-            let mut any = Answer::No;
-            for part in &self.0 {
-                any = any.or(part.fulfilled(bus, at).await);
-                if any == Answer::Yes {
-                    break;
-                }
-            }
-            any
-        })
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a> {
+        Box::pin(fold(&self.0, bus, at, Answer::No, Answer::Yes, Answer::or))
     }
 }
 
 impl Condition for One {
-    fn fulfilled<'a>(
-        &'a self,
-        bus: &'a dyn Dispatch,
-        at: Utc,
-    ) -> Pin<Box<dyn Future<Output = Answer> + 'a>> {
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a> {
         Box::pin(async move {
-            let (mut yes, mut open) = (0_usize, 0_usize);
+            let (mut yes, mut open) = (0_usize, false);
             for part in &self.0 {
                 match part.fulfilled(bus, at).await {
-                    Answer::Yes => yes += 1,
-                    Answer::Open => open += 1,
+                    Answer::Yes if yes == 1 => return Answer::No,
+                    Answer::Yes => yes = 1,
+                    Answer::Open => open = true,
                     Answer::No => {}
                 }
-                if yes > 1 {
-                    return Answer::No;
-                }
             }
-            if open > 0 {
-                Answer::Open
-            } else if yes == 1 {
-                Answer::Yes
-            } else {
-                Answer::No
+            match (open, yes) {
+                (true, _) => Answer::Open,
+                (false, 1) => Answer::Yes,
+                (false, _) => Answer::No,
             }
         })
     }
 }
 
 impl Condition for Not {
-    fn fulfilled<'a>(
-        &'a self,
-        bus: &'a dyn Dispatch,
-        at: Utc,
-    ) -> Pin<Box<dyn Future<Output = Answer> + 'a>> {
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a> {
         Box::pin(async move { self.0.fulfilled(bus, at).await.not() })
     }
 }

@@ -22,7 +22,9 @@ mod trail;
 mod tree;
 
 pub use self::command::{Command, Stamped};
-pub use self::condition::{All, Answer, Any, Condition, ConditionMaker, ConditionSpec, Not, One};
+pub use self::condition::{
+    All, Answer, Any, Condition, ConditionMaker, ConditionSpec, Not, One, Verdict,
+};
 pub use self::disclosure::Disclosure;
 pub use self::dispatch::{Dispatch, Link, Reply, Router};
 pub use self::handler::{Handler, Handlers};
