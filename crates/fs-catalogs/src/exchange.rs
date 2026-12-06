@@ -1,11 +1,11 @@
 //! Pattern: Adapter – one object per file format of a kind (software: `AppStream` collection XML).
 
-use crate::registry::Named;
+use crate::registry::Keyed;
 use crate::{CatalogError, Entry};
 
 /// Reads and writes ONE file format of ONE kind of catalog. Rule of the house: read everything, write only open
 /// formats; a format we only read says so in [`Exchange::writes`]. A new format is a new object in the kind's list.
-pub trait Exchange: Named + Send + Sync {
+pub trait Exchange: Keyed + Send + Sync {
     /// The catalog kind this format belongs to (`software`).
     fn kind(&self) -> &str;
 
