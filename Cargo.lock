@@ -635,6 +635,13 @@ name = "fs-scene-frame"
 version = "0.5.2"
 
 [[package]]
+name = "fs-scene-stage"
+version = "0.5.2"
+dependencies = [
+ "fs-interfaces",
+]
+
+[[package]]
 name = "fs-set-times"
 version = "0.20.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

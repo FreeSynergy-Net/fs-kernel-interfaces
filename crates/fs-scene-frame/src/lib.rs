@@ -14,7 +14,9 @@
 //!
 //! Not in here: the scene itself (what is drawn comes from the tree contract of the object model), game rules, menus (the host's GUI).
 
+pub mod conformance;
 mod error;
+pub mod fake;
 mod input;
 mod negotiate;
 mod ready;
@@ -31,5 +33,5 @@ pub use ready::{BufferIndex, FrameReady, FrameSeq};
 pub use sink::FrameSink;
 pub use source::FrameSource;
 pub use spec::{FrameSize, FrameSpec, PixelFormat};
-pub use ticket::{BufferTicket, RawOsHandle, SwapSet};
-pub use transport::{FrameTransport, Reach, TransportId};
+pub use ticket::{BufferTicket, RawOsHandle, SwapSet, TicketField};
+pub use transport::{DeviceKey, FrameTransport, Reach, TransportId, TransportOffer};
