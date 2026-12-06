@@ -38,16 +38,22 @@ pub mod field {
     pub const MODEL: &str = "scene.model";
     /// Where, relative to the parent: `tx ty tz  qx qy qz qw  sx sy sz` (ten numbers). Absent = the parent's place.
     pub const PLACE: &str = "scene.place";
-    /// A short text shown at the node (a name over a figure). Set by the renderer from `name` if the module gives none. Drawn by
+    /// A short text shown at the node (a name over a figure). For an ordinary object (one that does not say `scene.kind`) the
+    /// renderer sets it from `name` if the module gives none; cameras, lights and groups get a label only if the module gives one. Drawn by
     /// the HOST at the node's anchor, never by the engine.
     pub const LABEL: &str = "scene.label";
     /// Its part in the simulation: `fixed` (others collide with it), `moving` (the engine moves it), `sensor` (reports contact,
     /// blocks nothing). Absent = no part.
     pub const BODY: &str = "scene.body";
-    /// `true`: a pointer press on it is reported as [`super::signal::PICKED`].
-    pub const PICK: &str = "scene.pick";
     /// The name of the animation clip of the model to play; a finished clip is reported.
     pub const CLIP: &str = "scene.clip";
+    /// On the root: the colour behind everything, linear RGB `r g b` in 0..1. Absent = the engine's neutral dark default.
+    pub const BACKGROUND: &str = "scene.background";
+    /// On the root: brightness of the light from everywhere, in lux. Absent = a default that makes unlit scenes readable.
+    pub const AMBIENT: &str = "scene.ambient";
+    /// Camera: who moves it from raw input - `none` (only the module places it) or `orbit` (drag turns around the parent, wheel
+    /// zooms). One object per value in the engine adapter; a plugin adds more (`first-person` ...). Absent = `none`.
+    pub const CAMERA_CONTROL: &str = "scene.camera.control";
     /// Camera: vertical field of view in radians (glTF `yfov`).
     pub const CAMERA_YFOV: &str = "scene.camera.yfov";
     /// Light: `directional`, `point` or `spot`.
@@ -71,7 +77,8 @@ pub mod body {
 
 /// Keys of signals the engine reports.
 pub mod signal {
-    /// A node with [`super::field::PICK`] was pressed (value [`super::field::POINT`]).
+    /// A node that stands for an object (it has an identity) was pressed (value [`super::field::POINT`]). Every such node can be
+    /// picked; whether a pick means anything is decided by the form's `OnSignal` lines, not by a field.
     pub const PICKED: &str = "scene.picked";
     /// Two bodies began to touch (`other` is set).
     pub const CONTACT_BEGAN: &str = "scene.contact.began";
