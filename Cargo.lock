@@ -633,6 +633,9 @@ dependencies = [
 [[package]]
 name = "fs-scene-frame"
 version = "0.5.2"
+dependencies = [
+ "fs-interfaces",
+]
 
 [[package]]
 name = "fs-scene-stage"
