@@ -20,7 +20,9 @@ pub struct TicketField {
 ///
 /// Size and pixel format are NOT repeated here: they stand once in [`SwapSet::spec`]. Named numbers instead of packed bytes, so
 /// the two halves (two repositories) need no shared code and a ticket crosses a socket unchanged.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+///
+/// Not `Clone` on purpose: a ticket owns its handles, and a handle that was imported once belongs to the graphics driver.
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct BufferTicket {
     pub fields: Vec<TicketField>,
     /// Operating system handles that belong to the buffer; may be empty.
@@ -46,7 +48,8 @@ impl BufferTicket {
 ///
 /// Who may touch a buffer: the engine, until it names the buffer in a [`crate::FrameReady`]; from then the host, until the host
 /// gives it back ([`crate::FrameSink::show`] returns it, the caller passes it to [`crate::FrameSource::release`]). Never both.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Not `Clone`: it is handed over once, from the source to the sink.
+#[derive(Debug, PartialEq, Eq)]
 pub struct SwapSet {
     /// The transport both sides agreed on.
     pub transport: TransportId,
