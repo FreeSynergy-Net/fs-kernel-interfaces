@@ -1,0 +1,13 @@
+[package]
+name = "fs-scene-frame"
+description = "The contract `scene-frame` of FreeSynergy: how the picture of a 3D engine reaches the host that owns the window (frame source, frame sink, transports as objects), without any toolkit or GPU type"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+# No dependency on purpose: neither wgpu nor Bevy nor Blinc may appear in this contract (ADR draft "scene frame").
+[dependencies]
