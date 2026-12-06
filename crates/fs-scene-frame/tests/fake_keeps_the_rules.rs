@@ -7,7 +7,7 @@ use fs_scene_frame::FrameSink;
 #[test]
 fn fake_source_keeps_every_rule() {
     let accepted = FakeSink::default().imports();
-    for rule in source_rules() {
+    for rule in source_rules().iter() {
         let mut source = FakeSource::new(FakeMemory::default());
         assert_eq!(rule.check(&mut source, &accepted), Ok(()), "rule {}", rule.key());
     }

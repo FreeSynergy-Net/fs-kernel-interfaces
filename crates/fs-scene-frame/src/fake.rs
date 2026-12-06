@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use crate::{
-    BufferIndex, BufferTicket, FrameError, FrameReady, FrameSeq, FrameSink, FrameSource, FrameSpec, SwapSet, Tick, TransportId,
+    BufferIndex, BufferTicket, FrameError, FrameReady, FrameSeq, FrameSink, FrameSource, FrameSpec, Reach, SwapSet, Tick, TransportId,
     TransportOffer, pick_transport,
 };
 
@@ -45,7 +45,7 @@ impl FakeSource {
 
 impl FrameSource for FakeSource {
     fn exports(&self) -> Vec<TransportOffer> {
-        vec![TransportOffer::anywhere(NAME)]
+        vec![TransportOffer::new(NAME, Reach::SameProcess)]
     }
 
     fn open(&mut self, spec: &FrameSpec, accepted: &[TransportOffer]) -> Result<SwapSet, FrameError> {
@@ -108,7 +108,7 @@ impl FakeSink {
 
 impl FrameSink for FakeSink {
     fn imports(&self) -> Vec<TransportOffer> {
-        vec![TransportOffer::anywhere(NAME)]
+        vec![TransportOffer::new(NAME, Reach::SameProcess)]
     }
 
     fn attach(&mut self, set: SwapSet) -> Result<(), FrameError> {
