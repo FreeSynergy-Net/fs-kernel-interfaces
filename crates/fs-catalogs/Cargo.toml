@@ -1,0 +1,14 @@
+[package]
+name = "fs-catalogs"
+description = "The contract `catalogs` of FreeSynergy: one trait `Catalog` (list, search, compare, import, export, add source) for every kind of catalog, kinds and exchange formats in registries, and the model of the first kind, the software catalog (declared targets, cells, artifacts, mirrors)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+# The contract holds descriptions only: no XML reader, no network, no database. Those come with the kind's implementation.
+[dependencies]
+fs-signing = { path = "../fs-signing" }

@@ -1,0 +1,23 @@
+//! Pattern: Repository (typed view) – the software catalog, the first kind of [`Catalog`](crate::Catalog).
+//! Standard: `AppStream` collection metadata; what the standard lacks (signature address, pending state, declared
+//! targets) stays in `fs:` custom values and `fs-` attributes, as `AppStream` allows.
+//!
+//! The model in one sentence: a [`Declaration`] says which targets a package WANTS, a [`Cell`] is one wanted
+//! (package × version × target), an [`Artifact`] is one cell that EXISTS (hash, signature, mirrors).
+//! The build workflow builds the cells that have no artifact and nothing else.
+
+mod artifact;
+mod catalog;
+mod cell;
+mod declaration;
+mod ids;
+mod offer;
+mod target;
+
+pub use artifact::{Artifact, DestinationId, Mirror, MirrorState, SignatureRef};
+pub use catalog::{Published, SoftwareCatalog};
+pub use cell::Cell;
+pub use declaration::{Declaration, WorkId};
+pub use ids::{PackageName, Pre, Stage, Version};
+pub use offer::Offer;
+pub use target::{Arch, PackagerId, TargetId, ToolchainId};

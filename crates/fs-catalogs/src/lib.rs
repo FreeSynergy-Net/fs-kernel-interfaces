@@ -1,0 +1,28 @@
+//! Pattern: Repository + Registry – a catalog is a collection of descriptions behind ONE trait; each kind of catalog
+//! (software first; movies, medicine, resources later) is one object in a registry.
+//!
+//! The contract `catalogs`. A catalog holds DESCRIPTIONS; the things themselves live in their module. The six verbs
+//! of [`Catalog`] are the same for every kind. A kind adds its own typed view on top (for software:
+//! [`software::SoftwareCatalog`]) and names the standard it follows (software: `AppStream` collection metadata).
+//!
+//! Deliberately NOT here: reading or writing a file format (an [`Exchange`] object of the kind does that), building or
+//! publishing packages (fs-release), installing them (the store). Later kinds are not built here; the door is the
+//! registry of [`CatalogKind`].
+
+mod catalog;
+mod delta;
+mod entry;
+mod exchange;
+mod kind;
+mod query;
+pub mod registry;
+pub mod software;
+mod source;
+
+pub use catalog::{Catalog, CatalogError};
+pub use delta::Delta;
+pub use entry::{Entry, EntryId};
+pub use exchange::Exchange;
+pub use kind::CatalogKind;
+pub use query::{Listing, Page, Query};
+pub use source::{Source, SourceId};
