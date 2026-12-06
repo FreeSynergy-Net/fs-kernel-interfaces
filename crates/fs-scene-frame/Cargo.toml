@@ -9,5 +9,6 @@ authors.workspace = true
 repository.workspace = true
 publish = ["freesynergy"]
 
-# No dependency on purpose: neither wgpu nor Bevy nor Blinc may appear in this contract (ADR draft "scene frame").
+# Only the object model (`Keyed`, `Registry`: the ONE registry type). Neither wgpu nor Bevy nor Blinc may appear in this contract.
 [dependencies]
+fs-interfaces = { path = "../fs-interfaces", version = "0.5.2", registry = "freesynergy" }
