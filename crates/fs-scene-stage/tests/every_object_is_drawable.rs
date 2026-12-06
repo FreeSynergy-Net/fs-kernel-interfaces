@@ -46,3 +46,13 @@ fn a_signal_becomes_the_command_of_the_form_line() {
     let other = Signal { of: "Person".into(), ..picked };
     assert!(line.command_for(&other).is_none());
 }
+
+#[test]
+fn a_camera_gets_no_label_unless_the_module_gives_one() {
+    let mut camera = Node::new("Camera", "cam");
+    camera.values.push(Value::new(field::KIND, kind::CAMERA));
+    camera.values.push(Value::new("name", "Main"));
+    let scene = Scene3d.render(&camera).expect("renders");
+    assert_eq!(scene.kind, kind::CAMERA);
+    assert_eq!(value(&scene, field::LABEL), None);
+}
