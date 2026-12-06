@@ -64,13 +64,14 @@ pub trait Condition {
     ) -> Pin<Box<dyn Future<Output = Answer> + 'a>>;
 }
 
-/// AND: every part.
+/// AND: every part. With no part it is `Yes` (as in logic); a maker therefore REFUSES a description without parts, so an empty
+/// list can never open a gate by accident.
 pub struct All(pub Vec<Box<dyn Condition>>);
 
-/// OR: at least one part.
+/// OR: at least one part. With no part it is `No`.
 pub struct Any(pub Vec<Box<dyn Condition>>);
 
-/// XOR: exactly one part.
+/// XOR: exactly one part. Two `Yes` are `No` even while other parts are still open. With no part it is `No`.
 pub struct One(pub Vec<Box<dyn Condition>>);
 
 /// NOT.

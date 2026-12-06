@@ -30,12 +30,18 @@ pub trait Dispatch {
 
 /// Pattern: Proxy (one registered link) - a [`Dispatch`] that says which kinds it serves. Its key is the provider (`AppStream` id).
 /// Implementations live in `fs-rpc`: one that calls `Guarded<M>` directly (linked) and one that speaks `FormSource` (socket).
+///
+/// Security rule for the linked one: it is given its context by the composition root, ONCE, and that context is the proven owner of
+/// the process. Whatever fronts an AI or another unproven sender (MCP, an import, a bot seat) never shares that link: it gets a link
+/// of its own whose context is `Actor::Bot`. "Same process" is never a proof of "same person".
 pub trait Link: Dispatch + Keyed {
     /// Whether this link serves objects of `kind`.
     fn serves(&self, kind: &str) -> bool;
 }
 
-/// Pattern: Front Controller - the one [`Dispatch`] a program holds; it finds the link of the kind. Exactly one link per kind.
+/// Pattern: Front Controller - the one [`Dispatch`] a program holds; it finds the link of the kind. Exactly one link per kind:
+/// if two links say they serve a kind, the router refuses the kind (`ambiguous-kind` 409) instead of picking one, so a link that
+/// was loaded later can never take over a kind silently.
 #[derive(Debug, Default)]
 pub struct Router {
     links: Registry<dyn Link>,
@@ -55,11 +61,21 @@ impl Router {
 
     #[allow(clippy::result_large_err)]
     fn link(&self, kind: &str) -> Result<&dyn Link, Refusal> {
-        self.links.iter().find(|l| l.serves(kind)).ok_or_else(|| {
-            let mut no = Refusal::unknown_scope(kind);
-            no.kind = "unknown-kind".into();
-            no
-        })
+        let mut serving = self.links.iter().filter(|l| l.serves(kind));
+        match (serving.next(), serving.next()) {
+            (Some(link), None) => Ok(link),
+            (None, _) => Err(refusal("unknown-kind", 404, kind)),
+            (Some(_), Some(_)) => Err(refusal("ambiguous-kind", 409, kind)),
+        }
+    }
+}
+
+fn refusal(kind: &str, status: u16, detail: &str) -> Refusal {
+    Refusal {
+        kind: kind.into(),
+        status,
+        detail: detail.into(),
+        conflict: None,
     }
 }
 

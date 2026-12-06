@@ -14,17 +14,37 @@ pub trait Keyed {
     fn key(&self) -> &str;
 }
 
-/// The key is taken: a second variant under the same key is refused, never replaced silently.
+/// Why a variant was not registered. Nothing changed in the registry.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Taken(pub String);
+#[non_exhaustive]
+pub enum Refused {
+    /// The key is taken: a second variant under the same key is refused, never replaced silently (no shadowing).
+    Taken(String),
+    /// The variant has an empty key.
+    EmptyKey,
+}
 
-impl fmt::Display for Taken {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "registry-key-taken: {}", self.0)
+impl Refused {
+    /// The code for stderr and messages.
+    #[must_use]
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::Taken(_) => "registry-key-taken",
+            Self::EmptyKey => "registry-key-empty",
+        }
     }
 }
 
-impl std::error::Error for Taken {}
+impl fmt::Display for Refused {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Taken(key) => write!(f, "{}: {key}", self.code()),
+            Self::EmptyKey => f.write_str(self.code()),
+        }
+    }
+}
+
+impl std::error::Error for Refused {}
 
 /// Pattern: Registry - key -> variant object, in key order. `T` is the trait of the category (`dyn Handler<S>`, `dyn Renderer` ...).
 pub struct Registry<T: ?Sized> {
@@ -43,11 +63,14 @@ impl<T: ?Sized + Keyed> Registry<T> {
     /// Add a variant under its own key.
     ///
     /// # Errors
-    /// [`Taken`]: the key is in use; nothing changed.
-    pub fn register(&mut self, entry: Box<T>) -> Result<&mut Self, Taken> {
+    /// [`Refused`]: the key is empty or in use; nothing changed.
+    pub fn register(&mut self, entry: Box<T>) -> Result<&mut Self, Refused> {
         let key = entry.key().to_owned();
+        if key.is_empty() {
+            return Err(Refused::EmptyKey);
+        }
         if self.entries.contains_key(&key) {
-            return Err(Taken(key));
+            return Err(Refused::Taken(key));
         }
         self.entries.insert(key, entry);
         Ok(self)

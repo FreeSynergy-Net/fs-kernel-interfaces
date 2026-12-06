@@ -28,6 +28,9 @@ impl Frame {
 }
 
 /// Pattern: Call Stack as a value - the workflows above a command, outermost first. Empty = sent by a person or program directly.
+///
+/// Honest limit: this is a guard against MISTAKES, not against an attacker. A caller that wants to loop can send an empty trail;
+/// what stops that is the budget of the run (steps and time, a setting of the runner), never this type.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Trail {
     frames: Vec<Frame>,

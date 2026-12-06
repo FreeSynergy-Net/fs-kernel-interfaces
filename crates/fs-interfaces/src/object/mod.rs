@@ -28,6 +28,6 @@ pub use self::dispatch::{Dispatch, Link, Reply, Router};
 pub use self::handler::{Handler, Handlers};
 pub use self::os::{Host, OsBackend};
 pub use self::parent::{Object, ObjectRef};
-pub use self::registry::{Keyed, Registry, Taken};
+pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};
