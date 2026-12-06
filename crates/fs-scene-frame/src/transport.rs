@@ -12,8 +12,9 @@ impl TransportId {
     }
 }
 
-/// Which GPU a side works on, as bytes both halves of ONE transport compute the same way (Vulkan: the 16 bytes of `deviceUUID`;
-/// DX12: the adapter LUID; Metal: the registry id). Only compared for equality, never read.
+/// Which GPU AND driver a side works on, as bytes both halves of ONE transport compute the same way (Vulkan: `deviceUUID` followed
+/// by `driverUUID`, 32 bytes - the Vulkan rule for sharing opaque memory needs both equal; DX12: the adapter LUID; Metal: the
+/// registry id). Only compared for equality, never read.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct DeviceKey(pub Vec<u8>);
 
