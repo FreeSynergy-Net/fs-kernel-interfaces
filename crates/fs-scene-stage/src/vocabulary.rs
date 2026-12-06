@@ -22,6 +22,9 @@ pub mod kind {
     /// A thing the engine builds itself from a small recipe (fields [`super::field::GENERATOR`], [`super::field::RECIPE`]): a
     /// generated figure, plant ... The generators are objects in a registry of the engine adapter, one per key.
     pub const GENERATED: &str = "scene.generated";
+    /// A plain body without a model: a ground, a board, a wall, a ball (fields [`super::field::SHAPE`], [`super::field::SIZE`],
+    /// [`super::field::COLOUR`]). The forms are objects in a registry of the engine adapter.
+    pub const SHAPE: &str = "scene.shape";
     /// A camera (glTF `camera`).
     pub const CAMERA: &str = "scene.camera";
     /// A light (`KHR_lights_punctual`).
@@ -43,6 +46,12 @@ pub mod field {
     pub const GENERATOR: &str = "scene.generator";
     /// For [`super::kind::GENERATED`]: the recipe as the text the generator reads. Small (kilobytes); the mesh never travels.
     pub const RECIPE: &str = "scene.recipe";
+    /// For [`super::kind::SHAPE`]: `plane`, `box`, `sphere` or `cylinder` (a plugin adds more).
+    pub const SHAPE: &str = "scene.shape.form";
+    /// For [`super::kind::SHAPE`]: its extent in metres, `x y z` (a plane ignores `y`).
+    pub const SIZE: &str = "scene.shape.size";
+    /// A plain colour, linear RGB `r g b` in 0..1 (shapes and markers).
+    pub const COLOUR: &str = "scene.colour";
     /// Where, relative to the parent: `tx ty tz  qx qy qz qw  sx sy sz` (ten numbers). Absent = the parent's place.
     pub const PLACE: &str = "scene.place";
     /// A short text shown at the node (a name over a figure). For an ordinary object (one that does not say `scene.kind`) the
@@ -56,7 +65,8 @@ pub mod field {
     pub const CLIP: &str = "scene.clip";
     /// On the root: the colour behind everything, linear RGB `r g b` in 0..1. Absent = the engine's neutral dark default.
     pub const BACKGROUND: &str = "scene.background";
-    /// On the root: brightness of the light from everywhere, in lux. Absent = a default that makes unlit scenes readable.
+    /// On the root: light from everywhere, as illuminance in lux (like a directional light). The engine adapter converts to its own
+    /// unit and says how. Absent = a default that makes unlit scenes readable.
     pub const AMBIENT: &str = "scene.ambient";
     /// Camera: who moves it from raw input - `none` (only the module places it) or `orbit` (drag turns around the parent, wheel
     /// zooms). One object per value in the engine adapter; a plugin adds more (`first-person` ...). Absent = `none`.
