@@ -40,7 +40,7 @@ fn scene_node(object: &Node, seen: &mut BTreeSet<String>) -> Option<Node> {
     node.more.clone_from(&object.more);
     node.values = object.values.iter().filter(|v| v.path.starts_with(field::PREFIX) && v.path != field::OF).cloned().collect();
     node.values.push(Value::new(field::OF, &object.kind));
-    if given(field::LABEL).is_none() {
+    if given(field::KIND).is_none() && given(field::LABEL).is_none() {
         node.values.push(Value::new(field::LABEL, given("name").unwrap_or(&object.kind)));
     }
     node.children = object.children.iter().filter_map(|child| scene_node(child, seen)).collect();
