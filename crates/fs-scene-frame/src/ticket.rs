@@ -9,17 +9,43 @@ use crate::{FrameSpec, TransportId};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct RawOsHandle(pub i64);
 
+/// One named number of a ticket (e.g. `stride`, `size`, `memory-type`, `modifier`). The names belong to the transport.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct TicketField {
+    pub name: String,
+    pub value: u64,
+}
+
 /// One buffer of the swap set, described so that the importing half of the transport can open it.
-#[derive(Clone, Debug, PartialEq, Eq)]
+///
+/// Size and pixel format are NOT repeated here: they stand once in [`SwapSet::spec`]. Named numbers instead of packed bytes, so
+/// the two halves (two repositories) need no shared code and a ticket crosses a socket unchanged.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct BufferTicket {
-    /// Meaning fixed by the transport (e.g. memory size and type index, stride, modifier, name of a shared memory block).
-    /// Plain bytes so the ticket can cross a socket unchanged.
-    pub payload: Vec<u8>,
+    pub fields: Vec<TicketField>,
     /// Operating system handles that belong to the buffer; may be empty.
     pub handles: Vec<RawOsHandle>,
 }
 
+impl BufferTicket {
+    /// Add a named number.
+    #[must_use]
+    pub fn with(mut self, name: &str, value: u64) -> Self {
+        self.fields.push(TicketField { name: name.to_owned(), value });
+        self
+    }
+
+    /// The number called `name`, if the ticket has it.
+    #[must_use]
+    pub fn field(&self, name: &str) -> Option<u64> {
+        self.fields.iter().find(|f| f.name == name).map(|f| f.value)
+    }
+}
+
 /// The buffers of one opened picture stream: the engine draws into them in turn, the host reads the one that is ready.
+///
+/// Who may touch a buffer: the engine, until it names the buffer in a [`crate::FrameReady`]; from then the host, until the host
+/// gives it back ([`crate::FrameSink::show`] returns it, the caller passes it to [`crate::FrameSource::release`]). Never both.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SwapSet {
     /// The transport both sides agreed on.
