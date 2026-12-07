@@ -22,6 +22,10 @@ pub struct Published {
 /// and what exists, and records what it built. Signing the catalog file is part of this kind (`AppStream` has no
 /// signature of its own), not of a target.
 pub trait SoftwareCatalog: Catalog {
+    /// The key of the [`VersionOrder`](super::VersionOrder) this catalog follows (`appstream`). Whoever asks "which
+    /// release is newer" takes the object under this key; a catalog never leaves the order to its reader.
+    fn version_order(&self) -> &str;
+
     /// What every package wants.
     fn declarations(&self) -> Vec<Declaration>;
 

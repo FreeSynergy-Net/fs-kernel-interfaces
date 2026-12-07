@@ -20,7 +20,7 @@ pub mod software;
 mod source;
 mod trust;
 
-pub use catalog::{Catalog, CatalogError};
+pub use catalog::{Catalog, CatalogError, Imported};
 pub use delta::Delta;
 pub use entry::{Entry, EntryId};
 pub use exchange::{Exchange, Reading, Skipped};
