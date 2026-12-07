@@ -98,7 +98,7 @@ fn installed_opens_and_says_when_it_runs_unsealed() {
         ..PLAIN
     };
     let asked = Asked::new(found(MD, Evidence::Content), Want::Read);
-    let Answer::Opens { with } = answer(&asked, &installed, none(), &here) else {
+    let Answer::Opens { with, .. } = answer(&asked, &installed, none(), &here) else {
         panic!("installed must open");
     };
     let got: Vec<(&str, bool)> = with
@@ -114,7 +114,7 @@ fn installed_opens_and_says_when_it_runs_unsealed() {
     );
     // only the one that writes is an opener for writing
     let asked = Asked::new(found(MD, Evidence::Content), Want::Write);
-    let Answer::Opens { with } = answer(&asked, &installed, none(), &here) else {
+    let Answer::Opens { with, .. } = answer(&asked, &installed, none(), &here) else {
         panic!("one writes");
     };
     assert_eq!(with.len(), 1);

@@ -13,7 +13,8 @@ pub const RAW_MARK: &str = "open.raw.not-understood";
 
 /// The fact key of [`Entry::holds`](crate::Entry::holds): the offer reads this media type.
 pub const FACT_READS: &str = "format.reads";
-/// The fact key of [`Entry::holds`](crate::Entry::holds): the offer writes this media type.
+/// The fact key of [`Entry::holds`](crate::Entry::holds): the offer DECLARES that it writes this media type. A
+/// declaration, not the answer: whether this installation writes it (a closed format) is decided by [`answer`](super::answer).
 pub const FACT_WRITES: &str = "format.writes";
 
 /// What is wanted of the thing. Closed: the two directions a format declares, read in ONE place (`resolve.rs`).

@@ -88,6 +88,10 @@ pub enum Answer {
     Opens {
         /// The installed ways.
         with: Vec<Opener>,
+        /// What we found out. It is said HERE too: when a name or a claim disagrees with the bytes and a package for
+        /// what the bytes are is installed, the thing opens - as something else than its name says - and the person
+        /// is told before it does.
+        known: Known,
     },
     /// ONE step away: after loading one of these packages it opens. Never empty; nothing is installed by asking.
     Loadable {

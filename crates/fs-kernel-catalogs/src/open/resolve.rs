@@ -74,7 +74,8 @@ fn matching(offer: &Offer, asked: &Asked, here: &dyn Here) -> Option<Match> {
 }
 
 /// The answer. Order of the rules, each stated once:
-/// 1. an installed offer handles it → [`Answer::Opens`] (one opener per package and kind);
+/// 1. an installed offer handles it → [`Answer::Opens`] (one opener per package and kind), with what was found out -
+///    a name the bytes contradict is told also when something opens;
 /// 2. else an offer of a source handles it and fits this machine → [`Answer::Loadable`] with exactly those packages;
 /// 3. else [`Answer::Nobody`], with the FIRST reason that holds: nothing says what it is → `unknown-type`; a source
 ///    could not be asked → `could-not-ask` (before every "nobody has it"); a package exists but for another machine →
@@ -105,7 +106,7 @@ pub fn answer(asked: &Asked, installed: &[Offer], sources: Sources<'_>, here: &d
         }));
     }
     if !with.is_empty() {
-        return Answer::Opens { with };
+        return Answer::Opens { with, known };
     }
 
     let mut packages = Vec::new();
@@ -117,11 +118,17 @@ pub fn answer(asked: &Asked, installed: &[Offer], sources: Sources<'_>, here: &d
         if found.closed_only {
             closed = true;
         } else if here.fits(offer) {
-            if !packages.iter().any(|l: &Load| l.package == offer.name) {
-                packages.push(Load {
+            // the same package in two sources is named once; the WORSE word about sealing wins, whatever the order
+            let unsealed = !here.sealed(offer);
+            match packages
+                .iter_mut()
+                .find(|l: &&mut Load| l.package == offer.name)
+            {
+                Some(load) => load.runs_unsealed |= unsealed,
+                None => packages.push(Load {
                     package: offer.name.clone(),
-                    runs_unsealed: !here.sealed(offer),
-                });
+                    runs_unsealed: unsealed,
+                }),
             }
         } else {
             elsewhere = true;
