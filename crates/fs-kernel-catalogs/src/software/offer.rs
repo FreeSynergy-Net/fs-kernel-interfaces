@@ -3,7 +3,7 @@
 use std::any::Any;
 use std::collections::BTreeMap;
 
-use super::{Artifact, PackageName, Version};
+use super::{Artifact, PackageName, Release};
 use crate::{Entry, EntryId};
 
 /// One package as the software catalog offers it. Replaces the per-format fields of today's reader (`rpms`, `debs`,
@@ -17,7 +17,7 @@ pub struct Offer {
     /// One line.
     pub summary: String,
     /// Newest release that has an artifact.
-    pub version: Version,
+    pub version: Release,
     /// The artifacts of that release, all targets.
     pub artifacts: Vec<Artifact>,
     /// Everything else the standard carries (`homepage`, `fs:kind`, `fs:facets` ...), by its key.

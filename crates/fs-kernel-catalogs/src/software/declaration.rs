@@ -1,6 +1,6 @@
 //! Pattern: Value object – what a package wants built. Data in the catalog, never logic in the workflow.
 
-use super::{PackageName, TargetId, Version};
+use super::{PackageName, Release, TargetId};
 
 /// The kind of work a package needs, by name: `compile` (modules, libs, tools) or `package-only` (programs, which are
 /// descriptions without code). Equals the id of a work object in fs-release; a third kind is a new object there.
@@ -17,7 +17,7 @@ pub struct Declaration {
     pub repo: String,
     /// The released version that is wanted (the tag without `v`). Only a new version here makes new cells; a change of
     /// texts, icons or mirrors does not, so a catalog DATA update never triggers a build.
-    pub version: Version,
+    pub version: Release,
     /// The kind of work.
     pub work: WorkId,
     /// The wanted targets.
