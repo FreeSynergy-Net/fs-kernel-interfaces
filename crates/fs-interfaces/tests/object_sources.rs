@@ -167,7 +167,7 @@ fn the_argument_names_of_the_package_commands_are_fixed() {
 }
 
 #[test]
-fn the_commit_of_a_transaction_is_a_command_key_of_its_own() {
+fn the_commit_and_the_running_question_are_command_keys_of_their_own() {
     let list = include_str!("../data/capabilities.txt");
     let keys: Vec<&str> = list
         .lines()
@@ -181,7 +181,8 @@ fn the_commit_of_a_transaction_is_a_command_key_of_its_own() {
             "package.update",
             "package.uninstall",
             "package.restore",
-            "package.commit"
+            "package.commit",
+            "package.running"
         ]
     );
 }

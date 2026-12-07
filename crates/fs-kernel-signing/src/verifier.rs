@@ -18,6 +18,10 @@ pub struct VerifyRequest<'a> {
     pub digest: &'a Digest,
     /// The detached signature as fetched; `None` when none was delivered or the kind embeds its signature.
     pub signature: Option<&'a [u8]>,
+    /// The time the check counts for, in Unix seconds: the clock of whoever asks, the same one the catalog was judged
+    /// at. A verifier whose proof depends on time (expiry, "signed in the future") judges at THIS time. `None`: the
+    /// caller has none, and the verifier uses the system clock.
+    pub now: Option<u64>,
 }
 
 impl<'a> VerifyRequest<'a> {
@@ -28,7 +32,15 @@ impl<'a> VerifyRequest<'a> {
             artifact,
             digest,
             signature: None,
+            now: None,
         }
+    }
+
+    /// Judged at `now` (Unix seconds), the caller's clock.
+    #[must_use]
+    pub fn at(mut self, now: u64) -> Self {
+        self.now = Some(now);
+        self
     }
 
     /// With the detached signature as fetched.

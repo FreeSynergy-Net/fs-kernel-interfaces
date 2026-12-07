@@ -37,7 +37,9 @@
 //!   note is no clearance for good: at the commit every item is checked AGAIN as a single command would be at that
 //!   moment (still staged and not withdrawn, the proof, the bytes, the file is the named package and version, the
 //!   system state it starts from), and after the run every package must be at its version. A withdrawn file is the
-//!   cancel of the whole transaction. A commit uses the name up, whatever its answer;
+//!   cancel of the whole transaction. A commit uses the name up, whatever its answer - from the moment its connection
+//!   takes the noted items. A command that does not pass the door (an unknown or doubled argument, a bad name) is no
+//!   commit and changes nothing;
 //! - all or nothing, honestly: not every system has a real transaction. A backend that had to switch one by one puts
 //!   back what it switched. If it cannot, the answer is `failed` and names for every package where it stands - never
 //!   `installed` - and the way-back fact of each package says the truth;
@@ -48,6 +50,21 @@
 //!
 //! The transaction name is made by the sender: 1 to 64 of `a-z 0-9 -`, never part of a path.
 //!
+//! "Is it running?" is ONE question to the backend that has the package: `package.running` (record = the package name,
+//! no argument). The backend knows which files are the package's and asks the process list of its platform; it answers
+//! `yes`, `no` or `unknown` in the text of the reply, and `unknown` counts as `yes`. A module sends it before an update
+//! or a removal, under the lock of the package; it never asks a package manager or a process list itself, and no list
+//! of files crosses the door for this. The command changes nothing. The answer is true only for its moment: a backend
+//! whose platform cannot replace the files of a running program still refuses at the switch, the question does not
+//! replace that.
+//!
+//! The version in a command ([`ARG_VERSION`]) is the text of `software::Release` of the contract `catalogs`: the
+//! version as its publisher wrote it (`1.4.2`, `26.11_6`). A backend only COMPARES it, exactly - with what the file
+//! says about itself and with its way-back fact. It never orders two versions, never reads meaning into the text and
+//! never writes it into a command line; a backend that keeps files under the version refuses a text that is not one
+//! safe part of a path. Which version is newer, and that an installed one is never lowered, is the sending module's
+//! question (`VersionOrder`); two versions it cannot order are refused there.
+//!
 //! Name and version in a command are the ones of the vouched description that named this hash; the module that sends
 //! the command takes all three from the same description (the proof binds the bytes, not the name).
 
@@ -55,8 +72,9 @@ use crate::module::{Applied, Value};
 
 use super::{Keyed, Reply, Stamped};
 
-/// Argument of `package.install`, `package.update` and `package.restore`: the version, as `software::Version` writes it.
-/// In `package.restore` it is the version that was active before; absent = there was none.
+/// Argument of `package.install`, `package.update` and `package.restore`: the version, the text of `software::Release`
+/// (as its publisher wrote it; compared exactly, never ordered by a backend). In `package.restore` it is the version
+/// that was active before; absent = there was none.
 pub const ARG_VERSION: &str = "version";
 /// Argument of `package.install` and `package.update`: the SHA-256 of the checked file, the name it waits under in the stage.
 pub const ARG_DIGEST: &str = "digest";

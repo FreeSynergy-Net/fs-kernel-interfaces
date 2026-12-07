@@ -70,6 +70,7 @@ package.update | Update a package | planned | Updating a package, or all when no
 package.uninstall | Uninstall a package | planned | Uninstalling a package. Only a person may do this
 package.restore | Put a package back | planned | Putting back the version that was active before a failed install or update (none: taking the half-installed one away). Only a person may do this
 package.commit | Apply the collected packages | planned | Applying everything that was collected under one transaction name (the record) in ONE run of the system: all of it or nothing, one confirmation. Only a person may do this
+package.running | Is a program of the package running | planned | Asking the backend that has the package whether one of its programs runs right now (yes, no or unknown; unknown counts as yes). Asked before an update or a removal
 source.add | Add a source | planned | Adding a catalog source by its address (https, ssh or file). Only a person may do this
 source.enable | Enable a source | planned | Switching a catalog source on or off. Only a person may do this
 source.remove | Remove a source | planned | Removing a catalog source; the built-in reference source stays. Only a person may do this
