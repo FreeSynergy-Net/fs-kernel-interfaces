@@ -25,7 +25,7 @@ pub mod kind {
     /// generated figure, plant ... The generators are objects in a registry of the engine adapter, one per key.
     pub const GENERATED: &str = "scene.generated";
     /// A plain body without a model: a ground, a board, a wall, a ball (fields [`super::field::FORM`], [`super::field::SIZE`],
-    /// [`super::field::COLOUR`]). The forms are objects in a registry of the engine adapter.
+    /// [`super::field::COLOR`]). The forms are objects in a registry of the engine adapter.
     pub const SHAPE: &str = "scene.shape";
     /// A camera (glTF `camera`).
     pub const CAMERA: &str = "scene.camera";
@@ -34,6 +34,8 @@ pub mod kind {
 }
 
 /// Fields of a node. A module gives them through the channels of [`FORM`]; the renderer passes them on unchanged.
+/// Channel and field follow one rule: field = [`field::PREFIX`] + channel with every `-` read as `.` (`camera-yfov` =
+/// `scene.camera.yfov`); so a field segment never contains `-`. The one exception is the channel `name`, the plain field `name`.
 pub mod field {
     /// Prefix of every scene field; the renderer keeps exactly the values that start with it.
     pub const PREFIX: &str = "scene.";
@@ -52,8 +54,8 @@ pub mod field {
     pub const FORM: &str = "scene.shape.form";
     /// For [`super::kind::SHAPE`]: its extent in metres, `x y z` (a plane ignores `y`).
     pub const SIZE: &str = "scene.shape.size";
-    /// A plain colour, linear RGB `r g b` in 0..1 (shapes and markers).
-    pub const COLOUR: &str = "scene.colour";
+    /// A plain color, linear RGB `r g b` in 0..1 (shapes and markers).
+    pub const COLOR: &str = "scene.color";
     /// Where, relative to the parent: `tx ty tz  qx qy qz qw  sx sy sz` (ten numbers). Absent = the parent's place.
     pub const PLACE: &str = "scene.place";
     /// A short text shown at the node (a name over a figure). For an ordinary object (one that does not say `scene.kind`) the
@@ -65,7 +67,7 @@ pub mod field {
     pub const BODY: &str = "scene.body";
     /// The name of the animation clip of the model to play; a finished clip is reported.
     pub const CLIP: &str = "scene.clip";
-    /// On the root: the colour behind everything, linear RGB `r g b` in 0..1. Absent = the engine's neutral dark default.
+    /// On the root: the color behind everything, linear RGB `r g b` in 0..1. Absent = the engine's neutral dark default.
     pub const BACKGROUND: &str = "scene.background";
     /// On the root: light from everywhere, as illuminance in lux (like a directional light). The engine adapter converts to its own
     /// unit and says how. Absent = a default that makes unlit scenes readable.
