@@ -90,15 +90,22 @@ pub trait FormSourceFixture {
         Vec::new()
     }
 
-    /// The part "filter" (`where` on `page`, level 3): see [`FilterCase`]. `None` = rows W1-W8 and W10 are reported as skipped
-    /// ("not declared"), never as passed. A module that says level 3 AND has a filterable form must bring it.
+    /// The part "filter" (`where` on `page`, level 3): see [`FilterCase`]. `None` = rows W1-W10 are reported as skipped
+    /// ("not declared"), never as passed; row W0 runs always. A module that says level 3 AND declares `filters` for a form must
+    /// bring it.
     fn filter(&self) -> Option<FilterCase> {
+        None
+    }
+
+    /// The part "tree cursor" (`TreeAsk.after`, level 3): see [`TreeCase`]. `None` = rows TC1-TC6 are reported as skipped.
+    fn tree(&self) -> Option<crate::TreeCase> {
         None
     }
 }
 
-/// What the rows W1-W8 and W10 need: two records; the second asker is not given one field of one of them. The leaves are the
-/// fixture's own filter leaves.
+/// What the rows W1-W10 need: more records than the service examines per call (set that maximum small for the test), the second
+/// asker not given one field of one record and not allowed to see another record at all. The leaves are the fixture's own filter
+/// leaves.
 ///
 /// Pattern: Parameter Object - the data of one filter setup. Build it with [`FilterCase::new`]; the other fields are set by name.
 #[derive(Clone)]
@@ -118,8 +125,12 @@ pub struct FilterCase {
     pub secret_not: ConditionSpec,
     /// A leaf on a field `asker` is given that answers `Yes` for `record`; it has at least one argument.
     pub visible_is: ConditionSpec,
-    /// A condition that answers `Yes` for every record of the form.
+    /// A condition that answers `Yes` for every record of the form, for the owner and for `asker`.
     pub always: ConditionSpec,
+    /// A condition the owner's FIRST records do not match: its matches lie behind the maximum of examined records (W9).
+    pub far: ConditionSpec,
+    /// All records the owner gets with `far` (W9); at least one.
+    pub far_records: Vec<String>,
     /// Conditions deeper or larger than the service allows (W8); at least one.
     pub beyond: Vec<ConditionSpec>,
     /// A rights or membership leaf the service has registered elsewhere, well formed (W10).
@@ -141,6 +152,8 @@ impl FilterCase {
             secret_not: ConditionSpec::default(),
             visible_is: ConditionSpec::default(),
             always: ConditionSpec::default(),
+            far: ConditionSpec::default(),
+            far_records: Vec::new(),
             beyond: Vec::new(),
             borrowed: ConditionSpec::default(),
             unfilterable: None,

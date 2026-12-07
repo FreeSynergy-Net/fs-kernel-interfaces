@@ -17,6 +17,7 @@
 mod change;
 mod context;
 mod core;
+mod filter;
 mod follow;
 mod provider_kind;
 mod rules;
