@@ -1,11 +1,10 @@
-//! S4-B1: `ChangesQuery.scope`/`form` and `ModuleCore::follows` (appended; the default keeps the old behaviour). Needs feature `fake`.
+//! S4-B1: `ChangesQuery.scope`/`form` and `ModuleRead::follows` (appended; the default keeps the old behaviour). Needs feature `fake`.
 #![cfg(feature = "fake")]
 
 use fs_interfaces::module::fake::OwnerOnlyModule;
 use fs_interfaces::module::{
-    Actor, Applied, Blob, Caller, ChangeFeed, ChangeKind, ChangePage, ChangeRef, ChangesQuery,
-    Context, Follow, Invocation, ModuleCore, Origin, Page, PageQuery, Refusal, RightsRules,
-    StepRef,
+    Actor, Blob, Caller, ChangeFeed, ChangeKind, ChangePage, ChangeRef, ChangesQuery, Context,
+    Declaration, Follow, ModuleRead, Origin, Page, PageQuery, Refusal, RightsRules,
 };
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
@@ -37,7 +36,7 @@ fn change(object: &str) -> ChangeRef {
 /// A module with scopes: delegates everything to the fake, overrides only `follows` (scope `b1` = objects `b1/...`).
 struct Scoped(OwnerOnlyModule);
 
-impl ModuleCore for Scoped {
+impl ModuleRead for Scoped {
     fn level(&self) -> u32 {
         self.0.level()
     }
@@ -47,17 +46,14 @@ impl ModuleCore for Scoped {
     fn rules(&self) -> &dyn RightsRules {
         self.0.rules()
     }
+    fn declared(&self) -> &Declaration {
+        self.0.declared()
+    }
     async fn page(&self, cx: &Context, query: PageQuery) -> Result<Page, Refusal> {
         self.0.page(cx, query).await
     }
     async fn blob(&self, cx: &Context, record: &str, field: &str) -> Result<Blob, Refusal> {
         self.0.blob(cx, record, field).await
-    }
-    async fn apply(&self, cx: &Context, command: Invocation) -> Result<Applied, Refusal> {
-        self.0.apply(cx, command).await
-    }
-    async fn revert(&self, cx: &Context, change: &str, step: StepRef) -> Result<Applied, Refusal> {
-        self.0.revert(cx, change, step).await
     }
     async fn changes(&self, cx: &Context, query: ChangesQuery) -> Result<ChangePage, Refusal> {
         self.0.changes(cx, query).await

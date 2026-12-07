@@ -1,66 +1,60 @@
-//! `FakeCore`: the fake as a `ModuleCore` (no capnp), and `FakeRules`, its rights. The effect lives in the module, the right in the rules.
+//! `FakeCore`: the fake as a module (`ModuleRead` + `ModuleCore`, no capnp). The effect lives in the module, the right in `FakeRules`.
 //!
-//! Pattern: Fake Object (Test Double) as `ModuleCore`; deviation: it checks no rights, they are in `FakeRules` (a wrapper asks them). It uses the same facts as `FakeSource` (`Shared`, `effect`, `rows`), so there is ONE body of the fake.
+//! Pattern: Fake Object (Test Double) as `ModuleCore`; deviation: it checks no rights, they are in `FakeRules` (a wrapper asks them), and it
+//! keeps the last stamp it was handed, so a wrapper test can show WHAT the wrapper stamped (`last_sent`). It uses the same facts as `FakeSource` (`Shared`, `effect`, `rows`), so there is ONE body of the fake.
 
 #![allow(clippy::unused_async_trait_impl, clippy::unnecessary_literal_bound)] // the fake has nothing to await; the trait is async
 #![allow(clippy::result_large_err)] // `module::Refusal` is the error type of the contract `ModuleCore`
 
+use std::sync::Mutex;
+
 use fs_interfaces::module::{
-    Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, Conflict, Context, FieldClash,
-    Follow, HiddenReason, Invocation, ModuleCore, Page, PageQuery, RecordView, RightsRules,
-    StepRef, Value, Verdict,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, Follow, ModuleCore,
+    ModuleRead, Page, PageQuery, RecordView, RightsRules, StepRef, Value,
 };
+use fs_interfaces::object::Stamped;
+use fs_types::Utc;
 
-use crate::fake::{FakeSource, Mode, Refusal};
+use crate::fake::{FakeSource, Mode};
 use crate::fake_core_ids::{change_ref, uuid_number};
-use crate::fake_l2::{Entry, Outcome, Who};
+use crate::fake_core_out::{outcome, refusal};
+use crate::fake_l2::{Outcome, Who};
 use crate::fake_rows::window;
+use crate::fake_rules::{FakeRules, offered};
 use crate::fixture::CommandKind;
-
-/// The commands the module OFFERS of one kind (declared, in order): the module lists them in `may`; it checks no rights, the wrapper strikes
-/// what the rules deny (see `FakeRules`). Pattern: Fake Object (the same declaration `FakeSource::commands` gives the suite).
-fn offered(kind: CommandKind) -> Vec<String> {
-    FakeSource::commands()
-        .into_iter()
-        .filter(|c| c.kind == kind)
-        .map(|c| c.key)
-        .collect()
-}
-
-/// Pattern: Strategy (test variant of `RightsRules`) - the rights of the fake: the locked card `c3` and the set command `card.clear` are
-/// denied (`locked`), everything else is allowed, nothing is hidden. The rule itself is `FakeSource::locked`, the same the level 1 server asks.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct FakeRules;
-
-impl RightsRules for FakeRules {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
-        match ask.command {
-            "change.revert" | "change.watch" => Verdict::Allow,
-            c if FakeSource::locked(c, ask.record.unwrap_or_default()) => Verdict::deny("locked"),
-            _ => Verdict::Allow,
-        }
-    }
-
-    fn hidden(&self, _who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
-        None
-    }
-}
 
 /// Pattern: Fake Object (Test Double) as `ModuleCore`; deviation: it prüft keine Rechte (they are in [`FakeRules`]), it only acts.
 /// The same small board as [`FakeSource`] (same state, same modes), level 2, provider `fake`, without capnp.
 pub struct FakeCore {
     src: FakeSource,
     rules: FakeRules,
+    declared: Declaration,
+    sent: Mutex<Option<Stamped>>,
 }
 
 impl FakeCore {
     /// The fake with three cards, `mode` as at [`FakeSource::new`] (a mode breaks one rule on purpose, `IgnoreStep` the step rule).
+    /// It declares [`FakeSource::commands`].
+    ///
+    /// # Panics
+    /// Never: the commands of the fake are a complete declaration.
     #[must_use]
     pub fn new(mode: Mode) -> Self {
         Self {
             src: FakeSource::new(mode),
             rules: FakeRules,
+            declared: crate::declaration(&FakeSource::commands()).expect("the fake declares"),
+            sent: Mutex::new(None),
         }
+    }
+
+    /// The stamp of the last `apply`: who, when, kind, activity and trail as the wrapper made them. `None` = nothing came.
+    #[must_use]
+    pub fn last_sent(&self) -> Option<Stamped> {
+        self.sent
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
     }
 
     /// The same, with an image field (`image` of card `c1`).
@@ -78,18 +72,6 @@ impl FakeCore {
     }
 }
 
-/// The refusal of the fake as the value of the module contract (`form-source-` is the problem type, the module says the bare kind).
-fn refusal(why: &Refusal) -> fs_interfaces::module::Refusal {
-    let mut r = fs_interfaces::module::Refusal::default();
-    why.kind
-        .strip_prefix("form-source-")
-        .unwrap_or(&why.kind)
-        .clone_into(&mut r.kind);
-    r.status = why.status;
-    r.detail.clone_from(&why.detail);
-    r
-}
-
 fn who_of(cx: &Context) -> Who {
     Who {
         program: cx.claimed.program.clone(),
@@ -98,39 +80,7 @@ fn who_of(cx: &Context) -> Who {
     }
 }
 
-fn applied(e: &Entry) -> Applied {
-    let mut a = Applied::default();
-    if e.after.is_some() {
-        a.record.clone_from(&e.object);
-    }
-    e.text.clone_into(&mut a.text);
-    a.change = Some(change_ref(e));
-    a
-}
-
-fn outcome(out: Outcome) -> Result<Applied, fs_interfaces::module::Refusal> {
-    match out {
-        Outcome::Done(e) => Ok(applied(&e)),
-        Outcome::Refused(why) => Err(refusal(&why)),
-        Outcome::Clash { by, fields } => {
-            let mut r = refusal(&crate::fake::refuse("conflict", 409, "changed since"));
-            r.kind = "conflict".into();
-            if let Some(by) = by {
-                let fields = fields
-                    .iter()
-                    .map(|(p, c, m)| FieldClash::new(p, c, m).on(&by.object))
-                    .collect();
-                r = fs_interfaces::module::Refusal::conflict(
-                    &r.detail,
-                    Conflict::new(change_ref(&by), fields),
-                );
-            }
-            Err(r)
-        }
-    }
-}
-
-impl ModuleCore for FakeCore {
+impl ModuleRead for FakeCore {
     fn level(&self) -> u32 {
         crate::fake_l2::OWN_LEVEL
     }
@@ -141,6 +91,10 @@ impl ModuleCore for FakeCore {
 
     fn rules(&self) -> &dyn RightsRules {
         &self.rules
+    }
+
+    fn declared(&self) -> &Declaration {
+        &self.declared
     }
 
     async fn page(
@@ -190,60 +144,6 @@ impl ModuleCore for FakeCore {
         b.media_type = "image/png".into();
         b.bytes = crate::fake::IMAGE.to_vec();
         Ok(b)
-    }
-
-    async fn apply(
-        &self,
-        cx: &Context,
-        c: Invocation,
-    ) -> Result<Applied, fs_interfaces::module::Refusal> {
-        let record = c.record.unwrap_or_default();
-        let args: Vec<(String, String)> = c
-            .args
-            .iter()
-            .map(|v| (v.path.clone(), v.text.clone()))
-            .collect();
-        let step = c.step.unwrap_or_default();
-        let who = who_of(cx);
-        let mode = self.src.mode;
-        let out = if let Some(done) = self.src.sh.replay(mode, false, &step.run, &step.step) {
-            Outcome::Done(done)
-        } else {
-            self.src.sh.write_if(
-                || self.src.effect(&c.command, &record, &args),
-                &record,
-                &args,
-                c.expect.as_deref().unwrap_or_default(),
-                &who,
-                (&step.run, &step.step),
-            )
-        };
-        outcome(out)
-    }
-
-    async fn revert(
-        &self,
-        cx: &Context,
-        change: &str,
-        step: StepRef,
-    ) -> Result<Applied, fs_interfaces::module::Refusal> {
-        let Some(id) = uuid_number(change) else {
-            return Err(refusal(&crate::fake::refuse(
-                "unknown-change",
-                404,
-                "no such change",
-            )));
-        };
-        let out = if let Some(done) = self
-            .src
-            .sh
-            .replay(self.src.mode, true, &step.run, &step.step)
-        {
-            Outcome::Done(done)
-        } else {
-            self.src.sh.revert(id, &who_of(cx), (&step.run, &step.step))
-        };
-        outcome(out)
     }
 
     async fn changes(
@@ -296,5 +196,63 @@ impl ModuleCore for FakeCore {
         scope: &str,
     ) -> Result<Follow, fs_interfaces::module::Refusal> {
         Ok(Follow::in_scope(scope))
+    }
+}
+
+impl ModuleCore for FakeCore {
+    async fn apply(&self, sent: &Stamped) -> Result<Applied, fs_interfaces::module::Refusal> {
+        *self
+            .sent
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(sent.clone());
+        let (cx, c) = (sent.who(), &sent.command().what);
+        let record = c.record.clone().unwrap_or_default();
+        let args: Vec<(String, String)> = c
+            .args
+            .iter()
+            .map(|v| (v.path.clone(), v.text.clone()))
+            .collect();
+        let step = c.step.clone().unwrap_or_default();
+        let who = who_of(cx);
+        let mode = self.src.mode;
+        let out = if let Some(done) = self.src.sh.replay(mode, false, &step.run, &step.step) {
+            Outcome::Done(done)
+        } else {
+            self.src.sh.write_if(
+                || self.src.effect(&c.command, &record, &args),
+                &record,
+                &args,
+                c.expect.as_deref().unwrap_or_default(),
+                &who,
+                (&step.run, &step.step),
+            )
+        };
+        outcome(out)
+    }
+
+    async fn revert(
+        &self,
+        cx: &Context,
+        change: &str,
+        step: StepRef,
+        _at: Utc,
+    ) -> Result<Applied, fs_interfaces::module::Refusal> {
+        let Some(id) = uuid_number(change) else {
+            return Err(refusal(&crate::fake::refuse(
+                "unknown-change",
+                404,
+                "no such change",
+            )));
+        };
+        let out = if let Some(done) = self
+            .src
+            .sh
+            .replay(self.src.mode, true, &step.run, &step.step)
+        {
+            Outcome::Done(done)
+        } else {
+            self.src.sh.revert(id, &who_of(cx), (&step.run, &step.step))
+        };
+        outcome(out)
     }
 }

@@ -122,7 +122,7 @@ pub struct PageQuery {
     pub cursor: String,
     /// At most this many; 0 = the default of the service.
     pub limit: u32,
-    /// The `where` of the wire (level 3); `None` = every record. What it means stands at `ModuleCore::page`.
+    /// The `where` of the wire (level 3); `None` = every record. A module is never handed one: the wrapper applies it (`ModuleRead::filters`).
     pub filter: Option<ConditionSpec>,
 }
 
@@ -262,7 +262,7 @@ impl Refusal {
     }
 
     /// `form-source-unknown-scope` 404: the module does not know the scope (see
-    /// [`ModuleCore::resolve_scope`](super::ModuleCore::resolve_scope)).
+    /// [`ModuleRead::resolve_scope`](super::ModuleRead::resolve_scope)).
     #[must_use]
     pub fn unknown_scope(detail: &str) -> Self {
         Self::of("unknown-scope", 404, detail)

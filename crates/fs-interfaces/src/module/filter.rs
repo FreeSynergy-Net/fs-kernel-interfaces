@@ -3,7 +3,8 @@
 //! Pattern: Guard Clause in ONE place - the server side that turns the wire call into a [`PageQuery`] asks it; a module that
 //! never looks at [`PageQuery::filter`] is so never reached with one it did not declare.
 //!
-//! The declaration is the list `filters` (filter leaf kinds) of the form's entry in the module's `catalog/forms.json`.
+//! The declaration is the list `filters` (filter leaf kinds) of a form: the keys of the makers the module hands the wrapper
+//! ([`ModuleRead::filters`](super::ModuleRead::filters)); the form's entry in the module's `catalog/forms.json` is the published copy.
 
 use super::{PageQuery, Refusal};
 use crate::object::ConditionSpec;

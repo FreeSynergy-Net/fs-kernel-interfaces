@@ -11,9 +11,9 @@ use std::task::{Context as TaskCx, Poll, Waker};
 
 use fs_interfaces::module::fake::OwnerOnlyModule;
 use fs_interfaces::module::{
-    Actor, Applied, Blob, Caller, ChangeFeed, ChangeKind, ChangePage, ChangeRef, ChangesQuery,
-    Context, FeedBreak, FeedLoss, FieldClash, Follow, Invocation, ModuleCore, Origin, Page,
-    PageQuery, Refusal, RightsRules, StepRef,
+    Actor, Blob, Caller, ChangeFeed, ChangeKind, ChangePage, ChangeRef, ChangesQuery, Context,
+    Declaration, FeedBreak, FeedLoss, FieldClash, Follow, ModuleRead, Origin, Page, PageQuery,
+    Refusal, RightsRules,
 };
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
@@ -113,7 +113,7 @@ fn default_resolve_scope_passes_through() {
 /// A module with scopes: resolves a name to the fixed id; any other scope is unknown.
 struct Boards(OwnerOnlyModule);
 
-impl ModuleCore for Boards {
+impl ModuleRead for Boards {
     fn level(&self) -> u32 {
         self.0.level()
     }
@@ -123,17 +123,14 @@ impl ModuleCore for Boards {
     fn rules(&self) -> &dyn RightsRules {
         self.0.rules()
     }
+    fn declared(&self) -> &Declaration {
+        self.0.declared()
+    }
     async fn page(&self, cx: &Context, query: PageQuery) -> Result<Page, Refusal> {
         self.0.page(cx, query).await
     }
     async fn blob(&self, cx: &Context, record: &str, field: &str) -> Result<Blob, Refusal> {
         self.0.blob(cx, record, field).await
-    }
-    async fn apply(&self, cx: &Context, command: Invocation) -> Result<Applied, Refusal> {
-        self.0.apply(cx, command).await
-    }
-    async fn revert(&self, cx: &Context, change: &str, step: StepRef) -> Result<Applied, Refusal> {
-        self.0.revert(cx, change, step).await
     }
     async fn changes(&self, cx: &Context, query: ChangesQuery) -> Result<ChangePage, Refusal> {
         self.0.changes(cx, query).await

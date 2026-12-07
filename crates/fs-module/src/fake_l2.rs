@@ -67,7 +67,7 @@ pub(crate) struct Shared {
     pub cards: RefCell<Vec<(String, String, String)>>,
     pub next: RefCell<u32>,
     log: RefCell<Log>,
-    /// The plain callbacks of `ModuleCore::feed` (next to the capnp sinks in the log): `commit` tells them every new change.
+    /// The plain callbacks of `ModuleRead::feed` (next to the capnp sinks in the log): `commit` tells them every new change.
     feeds: RefCell<Vec<ChangeFeed>>,
 }
 
@@ -210,7 +210,7 @@ impl Shared {
         entry
     }
 
-    /// Registers a plain callback for every change from now on (`ModuleCore::feed`).
+    /// Registers a plain callback for every change from now on (`ModuleRead::feed`).
     pub(crate) fn add_feed(&self, sink: ChangeFeed) {
         self.feeds.borrow_mut().push(sink);
     }

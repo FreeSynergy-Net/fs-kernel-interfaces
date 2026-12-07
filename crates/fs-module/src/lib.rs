@@ -7,31 +7,38 @@
 
 mod commands_json;
 pub mod conformance;
+mod declaration;
 mod declared;
 mod fake;
 mod fake_core;
 mod fake_core_ids;
+mod fake_core_out;
 mod fake_fixture;
 mod fake_l2;
 mod fake_l2_wire;
 mod fake_l2_write;
 mod fake_rows;
+mod fake_rules;
 mod fake_run;
 mod fake_server;
 mod fake_values;
 mod fixture;
+mod param_field;
 mod param_source;
 mod sets;
 mod tree_case;
 
 pub use commands_json::{CommandsJsonError, read_commands};
+pub use declaration::declaration;
 pub use fake::{FakeSource, IMAGE, Mode, Refusal};
-pub use fake_core::{FakeCore, FakeRules};
+pub use fake_core::FakeCore;
 pub use fake_fixture::FakeFixture;
+pub use fake_rules::FakeRules;
 pub use fixture::{
     Access, BlobSample, Choice, CommandKind, DeclaredCommand, DeclaredForm, FilterCase,
     FormSourceFixture, LaneCase, Ordered, Param, ParamKind, Sample, ValueField, ValueKind, Verify,
 };
+pub use param_field::{UnsaidField, check_param_fields};
 pub use param_source::ParamSource;
 pub use sets::{Absent, DeclaredKind, JoinedSet, SetFault, check_sets, read_kinds};
 pub use tree_case::TreeCase;
