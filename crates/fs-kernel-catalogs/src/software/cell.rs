@@ -1,6 +1,6 @@
 //! Pattern: Value object – one square of the table package × version × target; the unit the workflow builds and resumes by.
 
-use super::{Declaration, PackageName, TargetId, Version};
+use super::{Declaration, PackageName, Release, TargetId};
 
 /// One wanted artifact. A cell is done when the catalog has an [`Artifact`](super::Artifact) for it; a run that stops
 /// half way loses nothing, the next run sees the same missing cells.
@@ -9,7 +9,7 @@ pub struct Cell {
     /// The package.
     pub package: PackageName,
     /// The version.
-    pub version: Version,
+    pub version: Release,
     /// The target.
     pub target: TargetId,
 }
@@ -22,7 +22,7 @@ impl Declaration {
             .iter()
             .map(|t| Cell {
                 package: self.package.clone(),
-                version: self.version,
+                version: self.version.clone(),
                 target: t.clone(),
             })
             .collect()

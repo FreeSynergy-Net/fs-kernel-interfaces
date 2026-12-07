@@ -12,6 +12,7 @@ mod cell;
 mod declaration;
 mod ids;
 mod offer;
+mod release;
 mod target;
 
 pub use artifact::{Artifact, DestinationId, Mirror, MirrorState, SignatureRef};
@@ -20,4 +21,5 @@ pub use cell::Cell;
 pub use declaration::{Declaration, WorkId};
 pub use ids::{PackageName, Pre, Stage, Version};
 pub use offer::Offer;
+pub use release::{Release, VersionOrder};
 pub use target::{Arch, PackagerId, TargetId, ToolchainId};
