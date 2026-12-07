@@ -18,7 +18,7 @@ mod query;
 pub use fs_kernel_registry as registry;
 pub mod software;
 mod source;
-mod text;
+mod translated;
 mod trust;
 
 pub use catalog::{Catalog, CatalogError, Imported};
@@ -28,5 +28,5 @@ pub use exchange::{Exchange, Reading, Skipped};
 pub use kind::CatalogKind;
 pub use query::{Listing, Page, Query};
 pub use source::{Source, SourceId};
-pub use text::Text;
+pub use translated::{Line, Prose, Translated};
 pub use trust::{Claims, Fetched, Seen, SourceTrust, TrustRefusal, Vouched};

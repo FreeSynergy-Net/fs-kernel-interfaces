@@ -11,5 +11,7 @@ publish = false
 
 # The contract holds descriptions only: no XML reader, no network, no database. Those come with the kind's implementation.
 [dependencies]
+# The checked basic types (text, language): no second text type here. Same pin as fs-interfaces.
+fs-types = { version = "0.1", registry = "freesynergy" }
 fs-kernel-signing = { path = "../fs-kernel-signing" }
 fs-kernel-registry = { path = "../fs-kernel-registry" }
