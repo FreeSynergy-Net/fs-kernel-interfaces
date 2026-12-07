@@ -78,6 +78,8 @@ impl<'a> Fetched<'a> {
 }
 
 /// The proof that a catalog file was believed. Only a [`SourceTrust`] object makes one; the reader of the file asks for it.
+/// The module that reads a source refuses a proof whose [`Vouched::by_key`] is not the key of a trust object that the
+/// source demands.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Vouched {
     by: String,

@@ -1,6 +1,7 @@
 //! The rules themselves: a careful object passes, a careless one is named.
 
 use std::any::Any;
+use std::fmt::Write;
 
 use fs_kernel_catalogs::conformance::{Sample, run_catalog, run_exchange};
 use fs_kernel_catalogs::registry::Keyed;
@@ -9,6 +10,7 @@ use fs_kernel_catalogs::{
     Reading, Source, Vouched,
 };
 use fs_kernel_signing::Digest;
+use sha2::{Digest as _, Sha256};
 
 struct One;
 impl Entry for One {
@@ -32,9 +34,26 @@ impl Entry for One {
     }
 }
 
-/// `careful` says whether it looks at the proof; it knows the one hash of the sample.
+const FILE: &[u8] = b"file";
+
+/// How an object under test decides whether the proof fits the bytes.
+type Look = fn(&[u8], &Digest) -> bool;
+
+fn measures(bytes: &[u8], proven: &Digest) -> bool {
+    digest(bytes) == *proven
+}
+
+/// Compares the number in the proof with one it knows and never looks at the bytes.
+fn knows_the_number(_: &[u8], proven: &Digest) -> bool {
+    digest(FILE) == *proven
+}
+
+fn ignores(_: &[u8], _: &Digest) -> bool {
+    true
+}
+
 struct Format {
-    careful: bool,
+    look: Look,
 }
 impl Keyed for Format {
     fn key(&self) -> &'static str {
@@ -54,8 +73,8 @@ impl Exchange for Format {
             expires: None,
         })
     }
-    fn read(&self, _: &[u8], vouched: &Vouched) -> Result<Reading, CatalogError> {
-        if self.careful && vouched.seen().digest != digest('a') {
+    fn read(&self, bytes: &[u8], vouched: &Vouched) -> Result<Reading, CatalogError> {
+        if !(self.look)(bytes, &vouched.seen().digest) {
             return Err(CatalogError::NotVouched);
         }
         let mut reading = Reading::new();
@@ -107,35 +126,54 @@ impl Catalog for Shelf {
     }
 }
 
-fn digest(c: char) -> Digest {
-    Digest::parse(&c.to_string().repeat(64)).unwrap()
+fn digest(bytes: &[u8]) -> Digest {
+    let mut hex = String::new();
+    for byte in Sha256::digest(bytes) {
+        write!(hex, "{byte:02x}").unwrap();
+    }
+    Digest::parse(&hex).unwrap()
 }
 
 fn sample() -> Sample<'static> {
     Sample {
-        bytes: b"file",
-        digest: digest('a'),
-        other: digest('b'),
+        bytes: FILE,
+        digest: digest(FILE),
+        tampered: b"filf",
+        other: digest(b"another file"),
     }
 }
 
+fn failures(look: Look) -> (Vec<String>, Vec<String>) {
+    let format = Format { look };
+    (
+        run_exchange(&format, &sample()).failures,
+        run_catalog(&mut Shelf::default(), &format, &sample()).failures,
+    )
+}
+
 #[test]
-fn an_object_that_checks_the_proof_passes() {
-    let format = Format { careful: true };
-    let read = run_exchange(&format, &sample());
-    assert!(read.failures.is_empty(), "{:?}", read.failures);
-    let report = run_catalog(&mut Shelf::default(), &format, &sample());
-    assert!(report.failures.is_empty(), "{:?}", report.failures);
+fn an_object_that_measures_the_bytes_passes() {
+    let (read, import) = failures(measures);
+    assert!(read.is_empty(), "{read:?}");
+    assert!(import.is_empty(), "{import:?}");
+}
+
+#[test]
+fn an_object_that_never_looks_at_the_bytes_is_named() {
+    let (read, import) = failures(knows_the_number);
+    assert_eq!(read, ["read: changed bytes are refused with NotVouched"]);
+    assert_eq!(
+        import,
+        [
+            "import: changed bytes are refused with NotVouched",
+            "import: changed bytes leave nothing in the catalog",
+        ]
+    );
 }
 
 #[test]
 fn an_object_that_ignores_the_proof_is_named() {
-    let format = Format { careful: false };
-    assert_eq!(run_exchange(&format, &sample()).failures.len(), 1);
-    assert_eq!(
-        run_catalog(&mut Shelf::default(), &format, &sample())
-            .failures
-            .len(),
-        2
-    );
+    let (read, import) = failures(ignores);
+    assert_eq!(read.len(), 2);
+    assert_eq!(import.len(), 4);
 }

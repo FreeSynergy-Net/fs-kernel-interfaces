@@ -13,3 +13,13 @@ publish = false
 [dependencies]
 fs-kernel-signing = { path = "../fs-kernel-signing" }
 fs-kernel-registry = { path = "../fs-kernel-registry" }
+
+[features]
+# The shared conformance rules. Test equipment (it makes a `Vouched` for a named hash), so off by default.
+conformance = []
+
+[dev-dependencies]
+# The crate itself with the rules, so `cargo test` always runs `tests/conformance.rs`.
+fs-kernel-catalogs = { path = ".", features = ["conformance"] }
+# The test objects measure the bytes for real.
+sha2 = "0.10"

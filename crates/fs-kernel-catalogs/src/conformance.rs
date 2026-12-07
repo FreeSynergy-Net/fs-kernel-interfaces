@@ -4,7 +4,12 @@
 //!
 //! The rule: the proof is tied to the bytes. The same bytes with a [`Vouched`] given for another file are refused with
 //! [`CatalogError::NotVouched`] and nothing of them is read; with their own proof they are taken (so an object that
-//! refuses everything does not pass). The caller gives both hashes: this crate measures nothing.
+//! refuses everything does not pass). The other direction too: changed bytes with the proof of the unchanged file are
+//! refused the same way, so an object that never measures the bytes does not pass. The caller gives the bytes and the
+//! hashes: this crate measures nothing.
+//!
+//! Test equipment: only with the cargo feature `conformance` (off by default; adapters turn it on in their
+//! dev-dependencies), because it makes a [`Vouched`] for a hash the caller names.
 
 use fs_kernel_signing::Digest;
 
@@ -18,6 +23,8 @@ pub struct Sample<'a> {
     pub bytes: &'a [u8],
     /// Their SHA-256.
     pub digest: Digest,
+    /// Other bytes, e.g. `bytes` with one byte changed.
+    pub tampered: &'a [u8],
     /// The SHA-256 of some other file.
     pub other: Digest,
 }
@@ -68,6 +75,11 @@ pub fn run_exchange(format: &dyn Exchange, sample: &Sample<'_>) -> Report {
         matches!(foreign, Err(CatalogError::NotVouched)),
         "read: a proof of another file is refused with NotVouched",
     );
+    let tampered = format.read(sample.tampered, &proof(&sample.digest));
+    report.check(
+        matches!(tampered, Err(CatalogError::NotVouched)),
+        "read: changed bytes are refused with NotVouched",
+    );
     let own = format.read(sample.bytes, &proof(&sample.digest));
     report.check(
         own.is_ok_and(|r| !r.entries.is_empty()),
@@ -92,6 +104,15 @@ pub fn run_catalog(
     report.check(
         count(catalog) == Some(0),
         "import: a refused file leaves nothing in the catalog",
+    );
+    let tampered = catalog.import(format, sample.tampered, &proof(&sample.digest));
+    report.check(
+        matches!(tampered, Err(CatalogError::NotVouched)),
+        "import: changed bytes are refused with NotVouched",
+    );
+    report.check(
+        count(catalog) == Some(0),
+        "import: changed bytes leave nothing in the catalog",
     );
     let own = catalog.import(format, sample.bytes, &proof(&sample.digest));
     report.check(

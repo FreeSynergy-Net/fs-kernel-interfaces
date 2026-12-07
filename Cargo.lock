@@ -589,8 +589,10 @@ dependencies = [
 name = "fs-kernel-catalogs"
 version = "0.5.4"
 dependencies = [
+ "fs-kernel-catalogs",
  "fs-kernel-registry",
  "fs-kernel-signing",
+ "sha2",
 ]
 
 [[package]]

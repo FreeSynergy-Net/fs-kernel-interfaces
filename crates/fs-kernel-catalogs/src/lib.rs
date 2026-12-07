@@ -10,6 +10,7 @@
 //! registry of [`CatalogKind`].
 
 mod catalog;
+#[cfg(feature = "conformance")]
 pub mod conformance;
 mod delta;
 mod entry;
