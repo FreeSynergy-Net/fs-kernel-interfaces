@@ -20,6 +20,6 @@ pub use catalog::{Published, SoftwareCatalog};
 pub use cell::Cell;
 pub use declaration::{Declaration, WorkId};
 pub use ids::{PackageName, Pre, Stage, Version};
-pub use offer::Offer;
+pub use offer::{Offer, Released, Screenshot};
 pub use release::{Release, VersionOrder};
 pub use target::{Arch, PackagerId, TargetId, ToolchainId};

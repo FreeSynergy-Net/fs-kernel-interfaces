@@ -62,8 +62,10 @@ pub struct Artifact {
     pub cell: Cell,
     /// SHA-256 of the file as shipped (after an embedded signature).
     pub digest: Digest,
-    /// Size in bytes.
+    /// Size of the file in bytes (what is downloaded).
     pub size: u64,
+    /// Size on disk after installing, in bytes, when the file names it.
+    pub installed_size: Option<u64>,
     /// The signature; `None` only while a target is still unsigned (shown as such, never hidden). A reader does not
     /// install such an artifact: without a signature there is no `Verified` (see `fs_kernel_signing::Verifier`).
     pub signature: Option<SignatureRef>,
