@@ -235,4 +235,7 @@ fn the_stamp_carries_the_profile_of_the_run_and_none_without_a_run() {
     assert_eq!(from_the_seat.profile(), Some(&sealed()));
     assert!(refuse_profile_write(&seat(Actor::Person).in_run(sealed())).is_err());
     assert!(refuse_profile_write(&seat(Actor::Person)).is_ok());
+    let other = ProfileRef::named("session").expect("a name");
+    let twice = seat(Actor::Bot).in_run(sealed()).in_run(other);
+    assert_eq!(twice.run, Some(sealed()));
 }

@@ -46,9 +46,10 @@ impl Context {
 
     /// The same connection as the seat of a RUN under `profile`. Only the layer that owns the connection calls this, once, when
     /// the connection is made; no contract method takes a profile from a call argument, the trail or the values of the caller.
+    /// A context that already belongs to a run KEEPS its profile: replacing it could widen what the run may do.
     #[must_use]
     pub fn in_run(mut self, profile: ProfileRef) -> Self {
-        self.run = Some(profile);
+        self.run.get_or_insert(profile);
         self
     }
 
