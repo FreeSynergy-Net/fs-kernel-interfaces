@@ -1,37 +1,96 @@
 //! Pattern: Strategy – "may this catalog file from this source be believed?"; each way of vouching (a detached
 //! `OpenPGP` signature of the catalog, a TUF root) is one object in the one registry type. Deviation: a source may
 //! demand several objects at once; the module asks each and all must vouch (that fold lives in the module, not here).
+//!
+//! Who reads what: the catalog KIND reads serial and expiry out of its own file format ([`Claims`]) and hands them
+//! in; a trust object never parses a catalog format, so the same object serves the next kind of catalog. The claims
+//! count only if the proof holds for the very bytes they were read from.
+
+use fs_kernel_signing::Digest;
 
 use crate::Source;
 use crate::registry::Keyed;
 
-/// One catalog file as it came from a source, before anything is read from it.
+/// What a catalog file says about itself, read by its kind's format BEFORE it is believed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Claims {
+    /// The serial written into the file; counts up with every publish.
+    pub serial: u64,
+    /// Until when the file says it is valid, in seconds since the Unix epoch (UTC); `None` when the format has no expiry.
+    pub expires: Option<u64>,
+}
+
+/// The last file accepted from a source: what the module stores and hands in at the next fetch.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Seen {
+    /// Its serial.
+    pub serial: u64,
+    /// SHA-256 of its bytes. Makes "same serial, other bytes" visible.
+    pub digest: Digest,
+}
+
+/// One catalog file as it came from a source, before anything in it is believed.
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub struct Fetched<'a> {
     /// Where it came from.
     pub source: &'a Source,
     /// The catalog file.
     pub file: &'a [u8],
-    /// What came with it under the object's own name (a `.asc`, TUF metadata); `None` when nothing was delivered.
+    /// What the file says about itself (read by the kind, not yet believed).
+    pub claims: Claims,
+    /// Now, in seconds since the Unix epoch (UTC); handed in so that a check can be repeated and tested.
+    pub now: u64,
+    /// What came with the file under the object's own name (a `.asc`, TUF metadata); `None` when nothing was delivered.
     pub proof: Option<&'a [u8]>,
-    /// The highest serial already accepted from this source; `None` on first contact.
-    pub seen_serial: Option<u64>,
+    /// The last file accepted from this source; `None` on first contact.
+    pub seen: Option<&'a Seen>,
+}
+
+impl<'a> Fetched<'a> {
+    /// A file from a source with its own claims, at a moment; first contact and nothing delivered with it.
+    #[must_use]
+    pub fn new(source: &'a Source, file: &'a [u8], claims: Claims, now: u64) -> Self {
+        Self {
+            source,
+            file,
+            claims,
+            now,
+            proof: None,
+            seen: None,
+        }
+    }
+
+    /// With what was delivered beside the file.
+    #[must_use]
+    pub fn with_proof(mut self, proof: &'a [u8]) -> Self {
+        self.proof = Some(proof);
+        self
+    }
+
+    /// With the last accepted file of this source.
+    #[must_use]
+    pub fn with_seen(mut self, seen: &'a Seen) -> Self {
+        self.seen = Some(seen);
+        self
+    }
 }
 
 /// The proof that a catalog file was believed. Only a [`SourceTrust`] object makes one; the reader of the file asks for it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Vouched {
     by: String,
-    serial: u64,
+    seen: Seen,
 }
 
 impl Vouched {
-    /// For trust objects only, after every check of the object held. A reviewer says NO to any other caller.
+    /// For trust objects only, after every check of the object held; `digest` is the SHA-256 the object measured
+    /// over the file. A reviewer says NO to any other caller.
     #[must_use]
-    pub fn by(trust: &dyn SourceTrust, serial: u64) -> Self {
+    pub fn by(trust: &dyn SourceTrust, serial: u64, digest: Digest) -> Self {
         Self {
             by: trust.key().to_owned(),
-            serial,
+            seen: Seen { serial, digest },
         }
     }
 
@@ -42,10 +101,10 @@ impl Vouched {
         &self.by
     }
 
-    /// The serial of the accepted file; the module stores it as the new `seen_serial`.
+    /// Serial and hash of the accepted file; the module stores it and hands it in as [`Fetched::seen`] next time.
     #[must_use]
-    pub fn serial(&self) -> u64 {
-        self.serial
+    pub fn seen(&self) -> &Seen {
+        &self.seen
     }
 }
 
@@ -59,14 +118,19 @@ pub enum TrustRefusal {
     Invalid,
     /// The proof fits, but its key is not trusted for this source; the fingerprint for the message.
     UnknownKey(String),
-    /// The file is older than one already accepted (a rollback), or as old with other bytes.
+    /// The file is older than the one already accepted.
     Rollback {
         /// The serial already accepted.
         seen: u64,
         /// The serial of this file.
         got: u64,
     },
-    /// The file says itself that it is no longer valid.
+    /// The file has the serial of the one already accepted but other bytes: two different files under one serial.
+    Forked {
+        /// The serial both carry.
+        serial: u64,
+    },
+    /// The file says itself that it is no longer valid ([`Claims::expires`] is not after [`Fetched::now`]).
     Expired,
     /// The object has no root of trust for this source (no key, no TUF root). It refuses; it never answers "fine".
     NoRoot,
@@ -76,7 +140,10 @@ pub enum TrustRefusal {
 
 /// Vouches for catalog files in ONE way. [`Keyed::key`] names the way; the registry is `Registry<dyn SourceTrust>`.
 pub trait SourceTrust: Keyed + Send + Sync {
-    /// Checks the file: proof, serial against `seen_serial`, expiry.
+    /// Checks the file, in this order: the proof over the bytes; then the claims – serial against
+    /// [`Fetched::seen`] (lower: [`TrustRefusal::Rollback`]; equal with another hash: [`TrustRefusal::Forked`];
+    /// equal with the same hash is the same file and is vouched for again), expiry against [`Fetched::now`].
+    /// An object whose own proof carries a version and an expiry (TUF) uses the stricter of its own and the claims.
     ///
     /// # Errors
     /// [`TrustRefusal`]: which check failed. Without a root for the source the answer is [`TrustRefusal::NoRoot`].
