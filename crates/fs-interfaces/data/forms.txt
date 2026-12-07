@@ -317,3 +317,42 @@ me@1.0.0 | Me | planned | The one person that is this installation: its id and t
 > id | reference | ! | 1
 > type | text | ! | 1
 > create | command | - | 0..1 |
+
+# scene@1.0.0 (3D scenes). The words of the fields live in `fs-kernel-scene-stage` (`vocabulary`), a test there holds both together.
+# Rule channel <-> field (one rule, no table to keep by hand):
+#   field path = "scene." + channel with every "-" read as "."   (shape-form -> scene.shape.form, camera-yfov -> scene.camera.yfov)
+#   ONE exception: channel `name` = the plain field `name` (glTF 2.0 node.name); the renderer scene3d uses it as the label when a
+#   module gives no `scene.label`, and the block asks for it (fs-kernel-components-scene src/asked.rs).
+#   A field segment never contains "-", so the rule is reversible.
+# Not channels: `scene.of` (set by the renderer, never by a module), `scene.point`, `scene.other` (signal fields).
+#   Channels and standards:
+#     nodes: the objects of the tree (glTF `scene.nodes`); the module's own records, the renderer turns them into scene nodes.
+#     name, place, model, kind/camera-*/light-*: glTF 2.0 node `name`; node TRS as ONE text of ten numbers `tx ty tz qx qy qz qw sx sy sz`
+#       (metres, unit quaternion, +Y up); `model` = identity of a model object (glTF/GLB bytes come from the module `model`);
+#       camera-yfov = glTF `camera.perspective.yfov` (radians); light-type/-intensity/-color = KHR_lights_punctual `type`
+#       (directional|point|spot), `intensity` (lux | candela), `color` (linear RGB "r g b", 0..1).
+#     color, background: linear RGB "r g b" in 0..1 as text (like glTF factors); ambient: lux (number).
+#     kind: ONLY for objects that ARE a scene thing (`scene.group|model|marker|generated|shape|camera|light`); a module never maps its
+#       object kind onto it (an unknown value is refused as unsupported).
+#     label, generator, recipe, shape-form, shape-size, body, clip, camera-control: own and open (no standard names them).
+scene@1.0.0 | Scene | planned | Module objects as a 3D scene: every channel but nodes is optional, an object that gives none is shown as a neutral marker with its name
+> nodes | records | ! | 1
+> name | text | - | 0..1
+> label | text | - | 0..1
+> kind | text | - | 0..1
+> model | reference | - | 0..1
+> generator | text | - | 0..1
+> recipe | text | - | 0..1
+> shape-form | text | - | 0..1
+> shape-size | text | - | 0..1
+> color | text | - | 0..1
+> place | text | - | 0..1
+> body | text | - | 0..1
+> clip | text | - | 0..1
+> background | text | - | 0..1
+> ambient | number | - | 0..1
+> camera-control | text | - | 0..1
+> camera-yfov | number | - | 0..1
+> light-type | text | - | 0..1
+> light-intensity | number | - | 0..1
+> light-color | text | - | 0..1
