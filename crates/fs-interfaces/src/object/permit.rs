@@ -109,12 +109,13 @@ impl Permit {
         let Some(profile) = sent.profile() else {
             return Err(Refusal::of("forbidden", 403, "outside profile: no profile"));
         };
-        if !self.lists(&sent.command().what.command) {
+        let key = &sent.command().what.command;
+        if !self.lists(key) {
             return Err(outside(profile, "command"));
         }
         if !self.budget.covers(used) {
             return Err(outside(profile, "budget"));
         }
-        Ok(Asked::new(profile.clone(), &self.conditions))
+        Ok(Asked::new(profile.clone(), key, &self.conditions))
     }
 }

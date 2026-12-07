@@ -6,21 +6,23 @@
 
 use crate::module::Refusal;
 
-use super::{Answer, ConditionSpec, ProfileRef};
+use super::{Answer, ConditionSpec, ProfileRef, Stamped};
 
 /// Pattern: Typestate - the command is listed and inside the budget; the conditions are still to ask. Not a go-ahead.
 #[derive(Debug)]
 #[must_use = "this is not the go-ahead: ask the conditions and call `answered`"]
 pub struct Asked<'a> {
     profile: ProfileRef,
+    command: String,
     conditions: &'a [ConditionSpec],
 }
 
 impl<'a> Asked<'a> {
     /// Only the permit makes this.
-    pub(super) fn new(profile: ProfileRef, conditions: &'a [ConditionSpec]) -> Self {
+    pub(super) fn new(profile: ProfileRef, command: &str, conditions: &'a [ConditionSpec]) -> Self {
         Self {
             profile,
+            command: command.into(),
             conditions,
         }
     }
@@ -44,16 +46,18 @@ impl<'a> Asked<'a> {
         }
         Ok(Cleared {
             profile: self.profile,
+            command: self.command,
         })
     }
 }
 
 /// Pattern: Typestate (token) - this ONE command may go on under its profile. Made only by [`Asked::answered`]; not `Clone`, so
-/// one check clears one command.
+/// one check clears one command, and it says which one (card S32).
 #[derive(Debug)]
 #[must_use = "the go-ahead is what the receiving end asks for before it dispatches"]
 pub struct Cleared {
     profile: ProfileRef,
+    command: String,
 }
 
 impl Cleared {
@@ -61,6 +65,19 @@ impl Cleared {
     #[must_use]
     pub fn profile(&self) -> &ProfileRef {
         &self.profile
+    }
+
+    /// The command key that was cleared. The receiving end dispatches only a stamp with this key and this profile
+    /// ([`Cleared::is_for`]): a go-ahead for one command never lets another one through.
+    #[must_use]
+    pub fn command(&self) -> &str {
+        &self.command
+    }
+
+    /// Whether this go-ahead is for `sent`: the same command key under the same profile.
+    #[must_use]
+    pub fn is_for(&self, sent: &Stamped) -> bool {
+        sent.profile() == Some(&self.profile) && sent.command().what.command == self.command
     }
 }
 

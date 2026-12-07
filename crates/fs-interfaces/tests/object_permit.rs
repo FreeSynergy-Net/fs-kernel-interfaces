@@ -79,6 +79,19 @@ fn a_listed_command_inside_the_budget_gives_the_conditions_to_ask() {
     assert_eq!(asked.conditions(), [spec("run.sealed")]);
     let cleared = asked.answered(&[Answer::Yes]).expect("cleared");
     assert_eq!(cleared.profile(), &sealed());
+    assert_eq!(cleared.command(), "capture.read");
+    assert!(cleared.is_for(&sent("capture.read")));
+    assert!(!cleared.is_for(&sent("capture.menu.open")));
+    let other = ProfileRef::named("session").expect("a name");
+    let elsewhere = Command::new("Capture", "Read", "capture.read").stamped_by_run(
+        seat(Actor::Bot),
+        Utc::from_millis(0),
+        other,
+    );
+    assert!(!cleared.is_for(&elsewhere));
+    let no_run = Command::new("Capture", "Read", "capture.read")
+        .stamped_by_connection(seat(Actor::Bot), Utc::from_millis(0));
+    assert!(!cleared.is_for(&no_run));
 }
 
 #[test]
