@@ -22,6 +22,11 @@ pub struct ConditionSpec {
 /// The prefix of the argument names that say what a condition is asked ABOUT (`about.run`, `about.sender`, `about.giver`,
 /// `about.result`). A stored description never carries one: they are added by [`ConditionSpec::about`] when it is asked.
 pub const ABOUT: &str = "about.";
+/// The fact every leaf reads that asks about ONE object: its id (the same word as the record of a command).
+/// Without it such a leaf answers `Open`.
+pub const ABOUT_RECORD: &str = "about.record";
+/// The kind of the object [`ABOUT_RECORD`] names (`Task`); a leaf of another kind answers `No`.
+pub const ABOUT_KIND: &str = "about.kind";
 
 impl ConditionSpec {
     /// Whether an argument anywhere in this description (its own or one of a part) already says what it is asked about.

@@ -9,7 +9,8 @@ use std::task::{Context, Poll, Waker};
 
 use fs_interfaces::module::{Refusal, Value};
 use fs_interfaces::object::{
-    ABOUT, ARG_DIGEST, ARG_SOURCE, ARG_VERSION, ConditionSpec, Keyed, Node, ProfileSubject, Reply,
+    ABOUT, ABOUT_KIND, ABOUT_RECORD, ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION,
+    ConditionSpec, Keyed, Node, ProfileSubject, Reply,
 };
 
 /// The futures of this contract never wait in these tests: one poll must finish them.
@@ -160,7 +161,39 @@ fn asked_about_nothing_a_stored_condition_passes_only_when_it_fixes_nothing() {
 #[test]
 fn the_argument_names_of_the_package_commands_are_fixed() {
     assert_eq!(
-        [ARG_VERSION, ARG_DIGEST, ARG_SOURCE],
-        ["version", "digest", "source"]
+        [ARG_VERSION, ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION],
+        ["version", "digest", "source", "transaction"]
     );
+}
+
+#[test]
+fn the_commit_of_a_transaction_is_a_command_key_of_its_own() {
+    let list = include_str!("../data/capabilities.txt");
+    let keys: Vec<&str> = list
+        .lines()
+        .filter_map(|l| l.split(" | ").next())
+        .filter(|k| k.starts_with("package."))
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "package.install",
+            "package.update",
+            "package.uninstall",
+            "package.restore",
+            "package.commit"
+        ]
+    );
+}
+
+#[test]
+fn the_facts_about_one_object_are_named_once_and_pass_as_facts() {
+    assert_eq!([ABOUT_RECORD, ABOUT_KIND], ["about.record", "about.kind"]);
+    let asked = leaf("task.keyword", &[("keyword", "garden")])
+        .about(&[
+            Value::new(ABOUT_RECORD, "t1"),
+            Value::new(ABOUT_KIND, "Task"),
+        ])
+        .expect("bound");
+    assert_eq!(asked.args.len(), 3);
 }

@@ -20,6 +20,21 @@
 //! what the backend itself replaced at its last switch for this package: any other version, or "none" after an update,
 //! is refused - the way back is no door for a downgrade.
 //!
+//! Several packages in ONE run ([`ARG_TRANSACTION`], pattern: Unit of Work). A command still names one file; what belongs
+//! together is collected and applied once, so the system is asked once and the person confirms once:
+//! - `package.install` / `package.update` with the argument `transaction` are checked exactly like without it (name,
+//!   version, the stage, the proof, the bytes) and then only NOTED under that name. Nothing on the system changes;
+//! - `package.commit` (record = the transaction name, no argument) applies everything noted under it in one run: all
+//!   of it or nothing. It is refused, and the notes are dropped, when the sender is not the one who collected them,
+//!   when a noted file was withdrawn from the stage (that is the cancel) or is no longer the one that was checked;
+//! - a transaction that is never committed changes nothing and ends with the backend object; a commit uses the name up;
+//! - after a commit every package has its own way back (`package.restore`), as if it had been installed alone;
+//! - who may send is asked per command as always: a package that the sender may not install is never noted, so a
+//!   commit cannot carry anything past the rules. A backend bounds how many packages one transaction holds and how
+//!   many are open, and refuses beyond that.
+//!
+//! The transaction name is made by the sender: 1 to 64 of `a-z 0-9 -`, never part of a path.
+//!
 //! Name and version in a command are the ones of the vouched description that named this hash; the module that sends
 //! the command takes all three from the same description (the proof binds the bytes, not the name).
 
@@ -35,13 +50,19 @@ pub const ARG_DIGEST: &str = "digest";
 /// Argument of `package.install` and `package.update` (optional): where the file came from, kept in the list of files.
 pub const ARG_SOURCE: &str = "source";
 
+/// Argument of `package.install` and `package.update` (optional): the name of the transaction the package is collected
+/// under instead of being applied at once; `package.commit` with that name as its record applies them together.
+pub const ARG_TRANSACTION: &str = "transaction";
+
 /// Pattern: Value Object - what the machine is; read once at start.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Host {
     /// The platform triplet (`x86_64-unknown-linux-gnu`).
     pub triplet: String,
-    /// More facts by name (`os-release.id`, `package-manager`), as text.
+    /// More facts by name (`os-release.id`, `package-manager`), as text. `os-release.id` holds the words of `ID` AND of
+    /// `ID_LIKE` of the os-release file, separated by spaces, `ID` first - a backend that asks for a family (`debian`,
+    /// `fedora`) also fits the systems derived from it.
     pub facts: Vec<Value>,
 }
 
