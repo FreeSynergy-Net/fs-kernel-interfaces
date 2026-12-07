@@ -1,3 +1,5 @@
+//! Pattern: Published Language - the fixed names both sides of the contract use.
+//!
 //! The words of a scene, fixed once. Coordinates, units and names follow glTF 2.0 (Khronos; right-handed, +Y up, metres, radians,
 //! rotation as a unit quaternion x y z w); lights follow `KHR_lights_punctual`. Numbers are decimal text separated by one space.
 //!

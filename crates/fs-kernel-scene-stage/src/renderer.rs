@@ -1,3 +1,5 @@
+//! Pattern: Strategy (one entry of the renderer registry) - object tree in, scene tree out.
+//!
 //! The renderer `scene3d`: object tree in, scene tree out.
 
 use std::collections::BTreeSet;

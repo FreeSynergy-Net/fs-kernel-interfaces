@@ -1,3 +1,5 @@
+//! Pattern: Bridge (implementation side) - the scene inside an engine.
+//!
 //! The engine side: what is on the stage.
 
 use fs_interfaces::module::Refusal;

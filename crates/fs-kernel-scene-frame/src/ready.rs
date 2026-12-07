@@ -1,3 +1,5 @@
+//! Pattern: Value Object - the notice of one finished picture.
+//!
 //! The engine's word "this buffer now holds a finished picture".
 
 use std::time::Duration;
