@@ -20,5 +20,11 @@ fs-jscalendar = { version = "0.1", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 tokio = { version = "1", features = ["time"] }
 
+# Browser only (wasm32-unknown-unknown): ids get their random bytes from Web Crypto (`globalThis.crypto.getRandomValues`).
+# No weak fallback: without it the call panics. No effect on other targets.
+# `uuid` comes in through `fs-jscalendar`; this entry only switches its feature on.
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+uuid = { version = "1", default-features = false, features = ["js"] }
+
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }
