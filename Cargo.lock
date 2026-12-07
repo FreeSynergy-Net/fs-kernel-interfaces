@@ -533,13 +533,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-catalogs"
-version = "0.5.2"
-dependencies = [
- "fs-signing",
-]
-
-[[package]]
 name = "fs-events"
 version = "0.5.4"
 dependencies = [
@@ -570,6 +563,7 @@ dependencies = [
  "capnp-compiler",
  "capnpc",
  "capnpc-embedded",
+ "fs-kernel-registry",
  "fs-types",
  "semver",
 ]
@@ -589,6 +583,25 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
  "uuid",
+]
+
+[[package]]
+name = "fs-kernel-catalogs"
+version = "0.5.3"
+dependencies = [
+ "fs-kernel-registry",
+ "fs-kernel-signing",
+]
+
+[[package]]
+name = "fs-kernel-registry"
+version = "0.5.3"
+
+[[package]]
+name = "fs-kernel-signing"
+version = "0.5.3"
+dependencies = [
+ "fs-kernel-registry",
 ]
 
 [[package]]
@@ -647,10 +660,6 @@ dependencies = [
  "rustix 1.1.6",
  "windows-sys 0.59.0",
 ]
-
-[[package]]
-name = "fs-signing"
-version = "0.5.2"
 
 [[package]]
 name = "fs-storage"

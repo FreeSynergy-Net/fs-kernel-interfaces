@@ -1,0 +1,13 @@
+[package]
+name = "fs-kernel-registry"
+description = "The ONE registry type of FreeSynergy (key -> object behind one trait) and its key trait. A leaf: std only, so every contract and every tool can use it without the weight of the other contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+# A leaf by rule: nothing may be added here.
+[dependencies]

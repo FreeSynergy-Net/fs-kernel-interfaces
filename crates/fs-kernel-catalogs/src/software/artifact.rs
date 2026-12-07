@@ -1,6 +1,6 @@
 //! Pattern: Value object – one built cell: its hash, its signature and every place it can be fetched from.
 
-use fs_signing::{Digest, SignatureKind};
+use fs_kernel_signing::{Digest, SignatureKind};
 
 use super::Cell;
 

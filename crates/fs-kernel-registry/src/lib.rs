@@ -1,15 +1,14 @@
-//! Pattern: Registry – key -> object behind one trait; a new variant is one object plus one `register`, no existing code changes.
+//! ONE registry type for every category of variants.
 //!
-//! STAND-IN (06.12.2026): the same API as `fs_interfaces::object::{Keyed, Registry, Refused}` of the data-model session
-//! (branch `unreviewed/object-model`, 5e415a5), so the swap is ONE `pub use` here and no caller changes. Kept apart only
-//! because the crate `fs-interfaces` pulls capnp and fs-types into the build tool; asked of the data model: a leaf crate
-//! for these three names. Nothing else may grow in this file.
+//! Pattern: Registry (`coding.md` section 2) - key -> object behind one trait; a new variant is one object plus one `register` call, no
+//! existing file changes. Deviation: filled explicitly by the composition root (no `inventory`/`linkme`: link-time collection does
+//! not work for a module that is loaded later or runs in another process); a later-loaded variant registers a proxy object the same way.
 
 use std::collections::BTreeMap;
 use std::fmt;
 
 /// Pattern: Registry (entry side) - every variant names itself; the key is its only identity in the registry.
-/// Here: lower case, digits, `-` and `_` (`software`, `linux-gnu`, `deb`, `github-release`).
+/// Spelling: lower case, digits and `.`, `-`, `_` (`person.update`, `all`, `linux-gnu`); a version as `name@x.y.z` where one is needed.
 pub trait Keyed {
     /// The key of this variant. The same on every call.
     fn key(&self) -> &str;
