@@ -5,11 +5,15 @@
 //! Who reads what: the catalog KIND reads serial and expiry out of its own file format ([`Claims`]) and hands them
 //! in; a trust object never parses a catalog format, so the same object serves the next kind of catalog. The claims
 //! count only if the proof holds for the very bytes they were read from.
+//!
+//! What proves a file is ASKED for by name through [`Proofs`] (a signature is one file, a TUF chain is many): the
+//! object knows the names, the delivery knows the places, and the object itself never touches a network or a path.
 
 use fs_kernel_signing::Digest;
 
-use crate::Source;
+use crate::proofs::NoProofs;
 use crate::registry::Keyed;
+use crate::{FileName, Proofs, Source};
 
 /// What a catalog file says about itself, read by its kind's format BEFORE it is believed. The reader of these two
 /// values ([`Exchange::claims`](crate::Exchange::claims)) is the only code that touches unvouched bytes; it is small and bounded.
@@ -36,36 +40,48 @@ pub struct Seen {
 pub struct Fetched<'a> {
     /// Where it came from.
     pub source: &'a Source,
+    /// The name of the catalog file in its source (`catalog.xml`). A signature object asks for the proof beside this
+    /// name (`catalog.xml.asc`); a TUF object looks this name up in the signed list of targets.
+    pub name: &'a FileName,
     /// The catalog file.
     pub file: &'a [u8],
     /// What the file says about itself (read by the kind, not yet believed).
     pub claims: Claims,
     /// Now, in seconds since the Unix epoch (UTC); handed in so that a check can be repeated and tested.
     pub now: u64,
-    /// What came with the file under the object's own name (a `.asc`, TUF metadata); `None` when nothing was delivered.
-    pub proof: Option<&'a [u8]>,
+    /// What the source delivered beside the file, asked for by name (a `.asc`, the files of a TUF chain). Every
+    /// answer is unvouched bytes; the object states a size limit with each question.
+    pub proofs: &'a dyn Proofs,
     /// The last file accepted from this source; `None` on first contact.
     pub seen: Option<&'a Seen>,
 }
 
 impl<'a> Fetched<'a> {
-    /// A file from a source with its own claims, at a moment; first contact and nothing delivered with it.
+    /// A file from a source under its name there, with its own claims, at a moment; first contact and nothing
+    /// delivered with it ([`NoProofs`]).
     #[must_use]
-    pub fn new(source: &'a Source, file: &'a [u8], claims: Claims, now: u64) -> Self {
+    pub fn new(
+        source: &'a Source,
+        name: &'a FileName,
+        file: &'a [u8],
+        claims: Claims,
+        now: u64,
+    ) -> Self {
         Self {
             source,
+            name,
             file,
             claims,
             now,
-            proof: None,
+            proofs: &NoProofs,
             seen: None,
         }
     }
 
-    /// With what was delivered beside the file.
+    /// With what the source delivered beside the file.
     #[must_use]
-    pub fn with_proof(mut self, proof: &'a [u8]) -> Self {
-        self.proof = Some(proof);
+    pub fn with_proofs(mut self, proofs: &'a dyn Proofs) -> Self {
+        self.proofs = proofs;
         self
     }
 
@@ -115,7 +131,7 @@ impl Vouched {
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum TrustRefusal {
-    /// Nothing came with the file.
+    /// The source has no file of the name the object needs ([`Proofs::proof`] answered `None`).
     Unsigned,
     /// The proof does not fit the file.
     Invalid,
@@ -147,6 +163,12 @@ pub trait SourceTrust: Keyed + Send + Sync {
     /// [`Fetched::seen`] (lower: [`TrustRefusal::Rollback`]; equal with another hash: [`TrustRefusal::Forked`];
     /// equal with the same hash is the same file and is vouched for again), expiry against [`Fetched::now`].
     /// An object whose own proof carries a version and an expiry (TUF) uses the stricter of its own and the claims.
+    ///
+    /// The object asks [`Fetched::proofs`] for what it needs, each question with a limit it fixes itself, and a
+    /// bounded number of questions (a chain has a longest length the object names). A [`ProofFault`](crate::ProofFault)
+    /// is [`TrustRefusal::Failed`], never "no proof". An object whose proof is a chain that moves on (a TUF root
+    /// that was rotated) keeps the newest link it has believed between calls ITSELF, in a place handed to it when it
+    /// is built: after a rotation an older root no longer opens anything, even when the source withholds the new one.
     ///
     /// # Errors
     /// [`TrustRefusal`]: which check failed. Without a root for the source the answer is [`TrustRefusal::NoRoot`].

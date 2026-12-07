@@ -14,7 +14,10 @@
 use fs_kernel_signing::Digest;
 
 use crate::registry::Keyed;
-use crate::{Catalog, CatalogError, Exchange, Fetched, Page, SourceTrust, TrustRefusal, Vouched};
+use crate::{
+    Catalog, CatalogError, Exchange, Fetched, FileName, Page, ProofFault, Proofs, SourceTrust,
+    TrustRefusal, Vouched,
+};
 
 /// A readable file of the format under test.
 #[derive(Debug, Clone)]
@@ -128,4 +131,32 @@ fn count(catalog: &dyn Catalog) -> Option<usize> {
         limit: usize::MAX,
     };
     catalog.list(&page).ok().map(|l| l.entries.len())
+}
+
+/// The rules for what a delivery hands out beside a catalog file ([`Proofs`]); every delivery runs them.
+/// `present` is a file the source has, with its bytes (not empty); `absent` is a name the source does not have.
+#[must_use]
+pub fn run_proofs(proofs: &dyn Proofs, present: (&FileName, &[u8]), absent: &FileName) -> Report {
+    let mut report = Report::default();
+    let (name, bytes) = present;
+    let whole = proofs.proof(name, bytes.len());
+    report.check(
+        whole
+            .as_ref()
+            .is_ok_and(|got| got.as_deref() == Some(bytes)),
+        "a file within the limit is handed over as it is",
+    );
+    report.check(
+        proofs.proof(name, bytes.len()) == whole,
+        "the same name asked twice gives the same bytes",
+    );
+    report.check(
+        proofs.proof(name, bytes.len().saturating_sub(1)) == Err(ProofFault::TooLarge),
+        "a file larger than the limit is TooLarge: not cut, and not `no such file`",
+    );
+    report.check(
+        proofs.proof(absent, usize::MAX) == Ok(None),
+        "a name the source does not have is `None`",
+    );
+    report
 }
