@@ -1,3 +1,5 @@
+//! Pattern: Command (made from data) - a form line turns a signal into a command.
+//!
 //! Which signal becomes which command: data of a form description, not code.
 
 use fs_interfaces::module::Value;

@@ -1,3 +1,5 @@
+//! Pattern: Value Object - the description of the picture asked for.
+//!
 //! What picture the host asks for.
 
 /// Size of a picture in physical pixels.
