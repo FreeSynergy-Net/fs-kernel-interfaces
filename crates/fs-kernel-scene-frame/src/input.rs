@@ -9,13 +9,25 @@ use std::time::Duration;
 /// engine adapter); names and meaning follow W3C Pointer Events and UI Events (`KeyboardEvent.code`).
 #[derive(Clone, Debug, PartialEq)]
 pub enum SceneInput {
-    PointerMoved { x: f32, y: f32 },
+    PointerMoved {
+        x: f32,
+        y: f32,
+    },
     /// `button` as in W3C `MouseEvent.button` (0 = main, 1 = middle, 2 = secondary).
-    PointerButton { button: u8, down: bool },
+    PointerButton {
+        button: u8,
+        down: bool,
+    },
     PointerLeft,
-    Wheel { dx: f32, dy: f32 },
+    Wheel {
+        dx: f32,
+        dy: f32,
+    },
     /// `code` is the W3C `KeyboardEvent.code` (physical key, e.g. `KeyW`, `Space`).
-    Key { code: String, down: bool },
+    Key {
+        code: String,
+        down: bool,
+    },
     /// The picture has or lost the keyboard focus inside the host's GUI.
     Focus(bool),
 }

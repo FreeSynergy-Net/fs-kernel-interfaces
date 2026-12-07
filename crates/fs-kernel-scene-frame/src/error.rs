@@ -25,10 +25,16 @@ impl fmt::Display for FrameError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NoCommonTransport => write!(f, "engine and host share no frame transport"),
-            Self::Unsupported { transport, why } => write!(f, "frame transport {} cannot serve the request: {why}", transport.0),
+            Self::Unsupported { transport, why } => write!(
+                f,
+                "frame transport {} cannot serve the request: {why}",
+                transport.0
+            ),
             Self::NotOpen => write!(f, "the frame stream is not open"),
             Self::NoFreeBuffer => write!(f, "no free frame buffer"),
-            Self::UnknownBuffer(index) => write!(f, "frame buffer {} is not in the swap set", index.0),
+            Self::UnknownBuffer(index) => {
+                write!(f, "frame buffer {} is not in the swap set", index.0)
+            }
             Self::Lost(what) => write!(f, "the frame stream is lost: {what}"),
         }
     }

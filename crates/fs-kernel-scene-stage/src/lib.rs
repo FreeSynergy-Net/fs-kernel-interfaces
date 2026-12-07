@@ -13,7 +13,7 @@
 //! 5. The engine reports [`Signal`]s (picked, contact, came to rest). A form description says which signal becomes which command
 //!    ([`OnSignal`], data); the host sends it through `Dispatch` like every other command. What a contact MEANS is decided there.
 //!
-//! How the picture reaches the window is the other contract, `fs-scene-frame`. Not in here: any engine type, game rules, file
+//! How the picture reaches the window is the other contract, `fs-kernel-scene-frame`. Not in here: any engine type, game rules, file
 //! formats, the model data itself (module `model`).
 
 mod anchor;

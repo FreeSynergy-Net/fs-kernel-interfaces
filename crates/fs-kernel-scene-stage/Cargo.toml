@@ -1,5 +1,5 @@
 [package]
-name = "fs-scene-stage"
+name = "fs-kernel-scene-stage"
 description = "The contract `scene-stage` of FreeSynergy: how module objects become a 3D scene (the renderer `scene3d` over the object tree, the scene vocabulary after glTF 2.0, the engine port `Stage`, signals that become commands), without any engine type"
 version.workspace = true
 edition.workspace = true
@@ -11,4 +11,4 @@ publish = ["freesynergy"]
 
 [dependencies]
 # The object model (tree, renderer registry, command) and the value types. No engine, no toolkit, no GPU crate may appear here.
-fs-interfaces = { path = "../fs-interfaces", version = "0.5.2", registry = "freesynergy" }
+fs-interfaces = { path = "../fs-interfaces", version = "0.5.3", registry = "freesynergy" }

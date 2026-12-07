@@ -2,11 +2,14 @@
 
 use fs_interfaces::module::Value;
 use fs_interfaces::object::{Node, Renderer};
-use fs_scene_stage::vocabulary::{field, kind, signal};
-use fs_scene_stage::{OnSignal, Scene3d, Signal};
+use fs_kernel_scene_stage::vocabulary::{field, kind, signal};
+use fs_kernel_scene_stage::{OnSignal, Scene3d, Signal};
 
 fn value<'a>(node: &'a Node, path: &str) -> Option<&'a str> {
-    node.values.iter().find(|v| v.path == path).map(|v| v.text.as_str())
+    node.values
+        .iter()
+        .find(|v| v.path == path)
+        .map(|v| v.text.as_str())
 }
 
 #[test]
@@ -25,7 +28,9 @@ fn an_object_without_scene_fields_is_a_labelled_marker() {
 fn a_given_model_is_shown_and_a_second_visit_is_skipped() {
     let mut piece = Node::new("ChessPiece", "c1");
     piece.values.push(Value::new(field::MODEL, "m7"));
-    piece.values.push(Value::new(field::PLACE, "0 0 0 0 0 0 1 1 1 1"));
+    piece
+        .values
+        .push(Value::new(field::PLACE, "0 0 0 0 0 0 1 1 1 1"));
     let mut board = Node::new("ChessGame", "g1");
     board.values.push(Value::new(field::KIND, kind::GROUP));
     board.children = vec![piece.clone(), piece];
@@ -37,13 +42,26 @@ fn a_given_model_is_shown_and_a_second_visit_is_skipped() {
 
 #[test]
 fn a_signal_becomes_the_command_of_the_form_line() {
-    let line = OnSignal { signal: signal::PICKED.into(), of: "ChessPiece".into(), activity: "Update".into(), command: "piece.select".into() };
-    let picked = Signal { key: signal::PICKED.into(), node: "c1".into(), of: "ChessPiece".into(), ..Signal::default() };
+    let line = OnSignal {
+        signal: signal::PICKED.into(),
+        of: "ChessPiece".into(),
+        activity: "Update".into(),
+        command: "piece.select".into(),
+    };
+    let picked = Signal {
+        key: signal::PICKED.into(),
+        node: "c1".into(),
+        of: "ChessPiece".into(),
+        ..Signal::default()
+    };
     let command = line.command_for(&picked).expect("matches");
     assert_eq!(command.kind, "ChessPiece");
     assert_eq!(command.what.command, "piece.select");
     assert_eq!(command.what.record.as_deref(), Some("c1"));
-    let other = Signal { of: "Person".into(), ..picked };
+    let other = Signal {
+        of: "Person".into(),
+        ..picked
+    };
     assert!(line.command_for(&other).is_none());
 }
 

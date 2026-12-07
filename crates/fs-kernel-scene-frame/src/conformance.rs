@@ -7,16 +7,24 @@ use std::time::Duration;
 
 use fs_interfaces::object::{Keyed, Registry};
 
-use crate::{FrameError, FrameReady, FrameSize, FrameSource, FrameSpec, PixelFormat, Reach, SwapSet, Tick, TransportOffer};
+use crate::{
+    FrameError, FrameReady, FrameSize, FrameSource, FrameSpec, PixelFormat, Reach, SwapSet, Tick,
+    TransportOffer,
+};
 
-/// One rule of the contract; its key names it in the test output. `accepted` is what the testing host can import; the source
-/// starts closed and is left closed.
+/// Pattern: Specification (in a Registry) - one rule of the contract as an object; its key names it in the test output.
+///
+/// `accepted` is what the testing host can import; the source starts closed and is left closed.
 pub trait SourceRule: Keyed {
     /// Run the rule.
     ///
     /// # Errors
     /// A text saying what the source did instead.
-    fn check(&self, source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Result<(), String>;
+    fn check(
+        &self,
+        source: &mut dyn FrameSource,
+        accepted: &[TransportOffer],
+    ) -> Result<(), String>;
 }
 
 type Run = fn(&mut dyn FrameSource, &[TransportOffer]) -> Result<(), String>;
@@ -31,7 +39,11 @@ impl Keyed for Rule {
 }
 
 impl SourceRule for Rule {
-    fn check(&self, source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Result<(), String> {
+    fn check(
+        &self,
+        source: &mut dyn FrameSource,
+        accepted: &[TransportOffer],
+    ) -> Result<(), String> {
         let result = (self.1)(source, accepted);
         source.close();
         result
@@ -39,6 +51,9 @@ impl SourceRule for Rule {
 }
 
 /// All rules.
+///
+/// # Panics
+/// Never: the rule keys are fixed here and distinct.
 #[must_use]
 pub fn source_rules() -> Registry<dyn SourceRule> {
     let rules: [Rule; 6] = [
@@ -51,13 +66,22 @@ pub fn source_rules() -> Registry<dyn SourceRule> {
     ];
     let mut all: Registry<dyn SourceRule> = Registry::new();
     for rule in rules {
-        all.register(Box::new(rule)).expect("rule keys are distinct");
+        all.register(Box::new(rule))
+            .expect("rule keys are distinct");
     }
     all
 }
 
 fn spec() -> FrameSpec {
-    FrameSpec { size: FrameSize { width: 64, height: 32 }, format: PixelFormat::Rgba8UnormSrgb, scale_milli: 1000, alpha: false }
+    FrameSpec {
+        size: FrameSize {
+            width: 64,
+            height: 32,
+        },
+        format: PixelFormat::Rgba8UnormSrgb,
+        scale_milli: 1000,
+        alpha: false,
+    }
 }
 
 fn open(source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Result<SwapSet, String> {
@@ -65,13 +89,21 @@ fn open(source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Result<Swa
 }
 
 fn frame(source: &mut dyn FrameSource) -> Result<FrameReady, FrameError> {
-    source.frame(&Tick { delta: Duration::from_millis(16), input: Vec::new() })
+    source.frame(&Tick {
+        delta: Duration::from_millis(16),
+        input: Vec::new(),
+    })
 }
 
 /// Open and draw into every buffer without releasing one; the pictures in order.
-fn fill(source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Result<Vec<FrameReady>, String> {
+fn fill(
+    source: &mut dyn FrameSource,
+    accepted: &[TransportOffer],
+) -> Result<Vec<FrameReady>, String> {
     let set = open(source, accepted)?;
-    (0..set.buffers.len()).map(|_| frame(source).map_err(|e| e.to_string())).collect()
+    (0..set.buffers.len())
+        .map(|_| frame(source).map_err(|e| e.to_string()))
+        .collect()
 }
 
 fn not_open_before_open(source: &mut dyn FrameSource, _: &[TransportOffer]) -> Result<(), String> {
@@ -82,7 +114,10 @@ fn not_open_before_open(source: &mut dyn FrameSource, _: &[TransportOffer]) -> R
 }
 
 fn nothing_in_common(source: &mut dyn FrameSource, _: &[TransportOffer]) -> Result<(), String> {
-    match source.open(&spec(), &[TransportOffer::new("no-such-transport", Reach::SameMachine)]) {
+    match source.open(
+        &spec(),
+        &[TransportOffer::new("no-such-transport", Reach::SameMachine)],
+    ) {
         Err(FrameError::NoCommonTransport) => Ok(()),
         other => Err(format!("open with a foreign list gave {other:?}")),
     }
@@ -91,7 +126,10 @@ fn nothing_in_common(source: &mut dyn FrameSource, _: &[TransportOffer]) -> Resu
 fn numbers_rise(source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Result<(), String> {
     let set = open(source, accepted)?;
     if set.buffers.len() < 2 {
-        return Err(format!("a swap set needs at least 2 buffers, got {}", set.buffers.len()));
+        return Err(format!(
+            "a swap set needs at least 2 buffers, got {}",
+            set.buffers.len()
+        ));
     }
     let first = frame(source).map_err(|e| e.to_string())?;
     source.release(first.buffer);
@@ -99,12 +137,20 @@ fn numbers_rise(source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Re
     if second.seq > first.seq && second.scene_time >= first.scene_time {
         Ok(())
     } else {
-        Err(format!("picture numbers or scene time went back: {first:?} then {second:?}"))
+        Err(format!(
+            "picture numbers or scene time went back: {first:?} then {second:?}"
+        ))
     }
 }
 
-fn buffers_run_out(source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Result<(), String> {
-    let mut held: Vec<_> = fill(source, accepted)?.iter().map(|ready| ready.buffer.0).collect();
+fn buffers_run_out(
+    source: &mut dyn FrameSource,
+    accepted: &[TransportOffer],
+) -> Result<(), String> {
+    let mut held: Vec<_> = fill(source, accepted)?
+        .iter()
+        .map(|ready| ready.buffer.0)
+        .collect();
     let count = held.len();
     held.sort_unstable();
     held.dedup();
@@ -118,7 +164,9 @@ fn buffers_run_out(source: &mut dyn FrameSource, accepted: &[TransportOffer]) ->
 }
 
 fn release_frees(source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Result<(), String> {
-    let Some(first) = fill(source, accepted)?.first().map(|ready| ready.buffer) else { return Err("empty swap set".into()) };
+    let Some(first) = fill(source, accepted)?.first().map(|ready| ready.buffer) else {
+        return Err("empty swap set".into());
+    };
     source.release(first);
     match frame(source) {
         Ok(ready) if ready.buffer == first => Ok(()),
@@ -126,8 +174,13 @@ fn release_frees(source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> R
     }
 }
 
-fn reopen_releases_all(source: &mut dyn FrameSource, accepted: &[TransportOffer]) -> Result<(), String> {
+fn reopen_releases_all(
+    source: &mut dyn FrameSource,
+    accepted: &[TransportOffer],
+) -> Result<(), String> {
     fill(source, accepted)?;
     open(source, accepted)?;
-    frame(source).map(|_| ()).map_err(|e| format!("after reopening, frame gave {e}"))
+    frame(source)
+        .map(|_| ())
+        .map_err(|e| format!("after reopening, frame gave {e}"))
 }
