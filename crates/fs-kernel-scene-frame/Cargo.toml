@@ -9,6 +9,6 @@ authors.workspace = true
 repository.workspace = true
 publish = ["freesynergy"]
 
-# Only the object model (`Keyed`, `Registry`: the ONE registry type). Neither wgpu nor Bevy nor Blinc may appear in this contract.
+# Only the registry leaf (`Keyed`, `Registry`: the ONE registry type, std only). Neither wgpu nor Bevy nor Blinc may appear in this contract.
 [dependencies]
-fs-interfaces = { path = "../fs-interfaces", version = "0.5.3", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.5.4", registry = "freesynergy" }

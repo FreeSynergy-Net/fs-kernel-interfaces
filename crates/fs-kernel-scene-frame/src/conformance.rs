@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use fs_interfaces::object::{Keyed, Registry};
+use fs_kernel_registry::{Keyed, Registry};
 
 use crate::{
     FrameError, FrameReady, FrameSize, FrameSource, FrameSpec, PixelFormat, Reach, SwapSet, Tick,

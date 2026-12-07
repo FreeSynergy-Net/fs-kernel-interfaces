@@ -601,6 +601,21 @@ name = "fs-kernel-registry"
 version = "0.5.4"
 
 [[package]]
+name = "fs-kernel-scene-frame"
+version = "0.5.4"
+dependencies = [
+ "fs-kernel-registry",
+]
+
+[[package]]
+name = "fs-kernel-scene-stage"
+version = "0.5.4"
+dependencies = [
+ "fs-interfaces",
+ "fs-kernel-registry",
+]
+
+[[package]]
 name = "fs-kernel-signing"
 version = "0.5.4"
 dependencies = [
@@ -651,20 +666,6 @@ dependencies = [
  "async-trait",
  "fs-types",
  "tokio",
-]
-
-[[package]]
-name = "fs-scene-frame"
-version = "0.5.2"
-dependencies = [
- "fs-interfaces",
-]
-
-[[package]]
-name = "fs-scene-stage"
-version = "0.5.2"
-dependencies = [
- "fs-interfaces",
 ]
 
 [[package]]
