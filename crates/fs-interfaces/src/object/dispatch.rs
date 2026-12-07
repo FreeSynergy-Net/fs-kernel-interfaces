@@ -11,7 +11,7 @@ use std::pin::Pin;
 
 use crate::module::{Applied, Page, PageQuery, Refusal};
 
-use super::{Command, Keyed, Node, Registry, TreeAsk};
+use super::{Command, Keyed, Node, Proof, ProofAsk, Redeem, Registry, Sight, TreeAsk, not_shown};
 
 /// The answer of a link: a boxed local future (not `Send`: modules run in a `LocalSet`), refusals as values.
 pub type Reply<'a, T> = Pin<Box<dyn Future<Output = Result<T, Refusal>> + 'a>>;
@@ -27,6 +27,20 @@ pub trait Dispatch {
 
     /// Read a tree: a view of the graph from a chosen root.
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node>;
+
+    /// Ask the owner of an object for a [`Proof`] that the asker of THIS link may see it (rules: `object::proof`).
+    /// The default is a link that issues none: `unsupported` 501 - which says nothing about any object.
+    fn prove(&self, ask: ProofAsk) -> Reply<'_, Proof> {
+        let _ = ask;
+        Box::pin(async { Err(Refusal::of("unsupported", 501, "prove")) })
+    }
+
+    /// Redeem a proof at the owner of the object it is expected to be about. The answer is the sight that was proven,
+    /// or [`NOT_SHOWN`](super::NOT_SHOWN) for every reason there is. The default redeems nothing.
+    fn redeem(&self, redeem: Redeem) -> Reply<'_, Sight> {
+        let _ = redeem;
+        Box::pin(async { Err(not_shown()) })
+    }
 }
 
 /// Pattern: Proxy (one registered link) - a [`Dispatch`] that names the kinds it serves. Its key is the provider (`AppStream` id).
@@ -107,5 +121,18 @@ impl Dispatch for Router {
 
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node> {
         self.via(&ask.kind.clone(), |link| link.tree(ask))
+    }
+
+    fn prove(&self, ask: ProofAsk) -> Reply<'_, Proof> {
+        self.via(&ask.sight.kind.clone(), |link| link.prove(ask))
+    }
+
+    /// By the KIND the redeemer expects, never by anything the proof says: only the provider of that kind is asked. A
+    /// kind nobody serves is [`NOT_SHOWN`](super::NOT_SHOWN) like every other refusal.
+    fn redeem(&self, redeem: Redeem) -> Reply<'_, Sight> {
+        match self.link(&redeem.expected.kind) {
+            Ok(link) => link.redeem(redeem),
+            Err(_) => Box::pin(async { Err(not_shown()) }),
+        }
     }
 }

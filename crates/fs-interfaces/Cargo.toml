@@ -35,3 +35,7 @@ conformance = []
 [[test]]
 name = "owner"
 required-features = ["fake"]
+
+[[test]]
+name = "object_proof"
+required-features = ["fake"]
