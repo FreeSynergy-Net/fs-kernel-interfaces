@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "fs-agreement-directory"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "async-trait",
  "fs-proposal-directory",
@@ -534,7 +534,7 @@ dependencies = [
 
 [[package]]
 name = "fs-events"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "async-trait",
  "chrono",
@@ -547,7 +547,7 @@ dependencies = [
 
 [[package]]
 name = "fs-group-directory"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "async-trait",
  "fs-person-directory",
@@ -557,7 +557,7 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "capnp",
  "capnp-compiler",
@@ -586,7 +586,7 @@ dependencies = [
 
 [[package]]
 name = "fs-mcp"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "capnp",
  "capnp-compiler",
@@ -601,7 +601,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -614,7 +614,7 @@ dependencies = [
 
 [[package]]
 name = "fs-person-directory"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -623,7 +623,7 @@ dependencies = [
 
 [[package]]
 name = "fs-proposal-directory"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -643,7 +643,7 @@ dependencies = [
 
 [[package]]
 name = "fs-storage"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -1593,7 +1593,7 @@ dependencies = [
 
 [[package]]
 name = "regenerate"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "capnp-compiler",
  "capnpc",

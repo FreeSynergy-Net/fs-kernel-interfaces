@@ -26,34 +26,34 @@ jobs:
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-person-directory
-          version: "0.5.2"
+          version: "0.5.3"
       - name: semver fs-interfaces
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-interfaces
-          version: "0.5.2"
+          version: "0.5.3"
       - name: semver fs-module
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-module
-          version: "0.5.2"
+          version: "0.5.3"
       - name: semver fs-events
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-events
-          version: "0.5.2"
+          version: "0.5.3"
       - name: semver fs-group-directory
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-group-directory
-          version: "0.5.2"
+          version: "0.5.3"
       - name: semver fs-proposal-directory
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-proposal-directory
-          version: "0.5.2"
+          version: "0.5.3"
       - name: semver fs-agreement-directory
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-agreement-directory
-          version: "0.5.2"
+          version: "0.5.3"
