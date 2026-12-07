@@ -41,8 +41,8 @@ those, only what the trait or the plan says.
 
 ## `nesting_logic` (the seam)
 
-`nesting_logic/` is the PURE nesting rule over ids and edges (arcs of the member graph, cycle in the tree and in the
-member graph, depth, the hull with the shortest way, reach for ancestors and descendants). It is the seed of the later
+`nesting_logic/` is the PURE nesting rule over ids and edges (arcs of the member graph, cycle and depth in the member
+graph only, the hull with the shortest way, reach for ancestors and descendants). It is the seed of the later
 crate `group-nesting` (written in a parallel run) and is replaced by it: only `state.rs`, `bridge.rs`, `nest_check.rs`,
 `access.rs`, `ops_tree.rs` and `mirror_plan.rs` call it, through its small surface (`Edge`, `Mode`, `arcs`,
 `find_cycle`, `too_deep`, `hull`, `reach`). `bridge.rs` maps the locked `NestingMode` to the logic's `Mode`.
@@ -56,7 +56,7 @@ seed their own data (`Zzconf ...` groups) and run on an empty or a filled provid
 checks that ran (the tests assert a floor, so a rule that quietly cannot set up is noticed).
 
 Rule files: groups (create, read, update, list), trash (`delete`, `restore`, Changed, deadline), nesting (modes,
-rights flow, unequal depth, cycles, depth in the tree AND in the member graph (zigzag chain, TopDown chain), sensitivity, mode changes, `nesting_effect`), requests (both sides agree),
+rights flow, unequal depth, cycles of the member graph, depth in arcs only (zigzag chain, TopDown chain, long tree chain without an arc chain), `Single` cycles (allowed, nothing flows, never mirrored), sensitivity, mode changes, `nesting_effect`), requests (both sides agree),
 members (roles, visibility, leaving, `LastManager`, paging), invites (all states, expiry), rights (`grant`, `may_do`
 with reasons, change stream, history), AI (kinds, edges, switch, `InForce`, admin roles, `restore`; an AI never agrees to a request on a visible group and never gets the numbers of `nesting_effect`), hidden (every
 method with a hidden group, `NotFound` before any other error, the nine sub-object ids, the narrow view, the mirror,
@@ -67,7 +67,12 @@ break one rule (a hidden group leaking through `members`, `nesting_effect` answe
 `AlreadyThere`, no compare-and-set); the rules must fail for them. `tests/sample.rs` checks the sample's shape,
 `tests/doubles.rs` the two decorators, `tests/cycles.rs` the cycle path and the depth check on old data with a cycle.
 
-Mutants proven red in a copy (K0b, source mutations of the fake, one rule each): depth only in the tree (zigzag rule);
+The tree may hold a cycle: only the member graph (arcs of `BottomUp`/`TopDown`) is free of cycles, so a cycle made or
+closed by a `Single` edge is allowed. Every walk over the tree carries a visited set. A reverse pair whose two edges
+give the same arc is allowed too; `arcs` lists that arc once. Groups in a pure `Single` ring have no root
+(`ParentFilter::Roots` does not list them): a tree view must not rely on roots alone.
+
+Mutants proven red in a copy (K0b, source mutations of the fake, one rule each): depth counted over tree edges instead of arcs (zigzag rule);
 an AI agrees to a request without `Manage`; `nesting_effect` for an AI without the `Manage` check (numbers leak); the
 old recursive `longest` (stack overflow on a cycle); cycle path in edge order (the order test). Not provable: dropping
 the `!hidden` filter inside `nesting_effect` changes nothing visible, because an asking AI never gets `Manage` and so
@@ -80,10 +85,12 @@ depend on this crate, so at step K1 the folder moves to `fs-groups-core/src/inte
 
 ## Known deviations from `group-nesting` (decided at the switch)
 
-The fake's pure logic and the parallel crate `group-nesting` agree on: turning `TopDown`, the cycle (tree, then member
-graph), depth 16/17, sensitive in both directions, AI parents and children, `AlreadyThere` and mode change without an
+The fake's pure logic and the parallel crate `group-nesting` agree on: turning `TopDown`, depth 16/17, sensitive in both directions, AI parents and children, `AlreadyThere` and mode change without an
 old edge, the hull backwards without `Single` and old edges. They differ at the edges, and the switch must settle each
 (the fake's answer stays what `DECISIONS` says until then):
+
+0. **Cycle and depth:** the contract and the fake check the member graph only; a check of the tree as a whole does not
+   belong to the rule any more.
 
 1. **AI groups are gone** (ADR 0091, 0095): the fake refuses `ai = true` and has no AI-group rule; the two former deviations (self edge, old edges at an AI group) no longer exist.
 3. **Cycle path:** of several equally short cycles the fake names the smallest in id order (tested); `group-nesting`

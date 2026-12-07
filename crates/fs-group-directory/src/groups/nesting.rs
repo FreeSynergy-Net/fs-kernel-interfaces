@@ -51,15 +51,20 @@
 //! gerichteter Weg X → … → G im Mitgliedsgraph führt (Hülle über alle Bögen, wie Kanidm `memberof`; ein Weg darf
 //! `BottomUp`- und `TopDown`-Bögen mischen, so wie Kanidm es auch tut). Rechnen: eine Breitensuche rückwärts ab G,
 //! O(Gruppen + Kanten + Mitgliedschaften); der erste Fund je Quelle ist der kürzeste Weg (`Inherited::via`).
-//! Kreise: verboten im Mitgliedsgraph (NACH der Umkehrung der `TopDown`-Kanten, VOR jedem Spiegeln; entsteht z. B.,
-//! wenn in einem Baum A in B und B in A steht) und im Baum selbst (alle Modi, auch `Single`); beides ist
-//! `Error::Cycle` mit Pfad. Kanidm selbst würde einen Kreis annehmen und jede Gruppe darin zum Mitglied jeder
-//! anderen machen; darum prüft fs-groups vorher. Tiefe jeder Kette höchstens `MAX_NESTING_DEPTH` KANTEN.
+//! Kreise: verboten NUR im Mitgliedsgraph (Bögen von `BottomUp`/`TopDown`, NACH der Umkehrung der `TopDown`-Kanten,
+//! VOR jedem Spiegeln): `Error::Cycle` mit Pfad. Kanidm selbst würde einen solchen Kreis annehmen und jede Gruppe
+//! darin zum Mitglied jeder anderen machen; darum prüft fs-groups vorher. Ein Kreis im Baum, der nur aus
+//! `Single`-Kanten besteht oder erst durch eine `Single`-Kante geschlossen wird, ist erlaubt ("gelistet in"): er
+//! ändert keine wirksamen Mitglieder und wird nie gespiegelt; jeder Lauf über den Baum muss darauf enden. Ein
+//! Moduswechsel von `Single` auf `BottomUp`/`TopDown` prüft die Bögen erneut. Tiefe jeder Kette im Mitgliedsgraph
+//! höchstens `MAX_NESTING_DEPTH` Bögen.
 //!
 //! Grenzfälle (Konformitätstests): Selbstkante (Kind = Eltern) = `Error::Cycle { path: [A, A] }`, in jedem Modus.
 //! Gleiches Paar noch einmal, in gleichem ODER anderem Modus = `Error::AlreadyThere(id der bestehenden Kante)`:
 //! nicht still idempotent, weil der Fehler die Id nennt; der Weg zu einem anderen Modus ist `change_nesting_mode`.
-//! Umgekehrtes Paar (B unter A, obwohl A unter B steht) = `Error::Cycle` (Baum). Diamanten und mehrere Wege
+//! Umgekehrtes Paar (B unter A, obwohl A unter B steht): `Error::Cycle`, wenn beide Bögen gegeneinander laufen;
+//! erlaubt, wenn eine der Kanten `Single` ist oder beide denselben Bogen ergeben (er zählt und spiegelt einmal).
+//! Diamanten und mehrere Wege
 //! zwischen zwei Gruppen sind erlaubt; jede Person zählt je Gruppe einmal. Sensibel (DSGVO Art. 9): kein Bogen
 //! zwischen einer sensiblen und einer nicht sensiblen Gruppe, in BEIDE Richtungen (aus sensibel heraus würde
 //! Besonderes offen, nach sensibel hinein würden Menschen ohne eigenen Beitritt wirksame Mitglieder einer
@@ -67,10 +72,10 @@
 
 use super::shared::{ObjectId, PersonRef, Revision, Utc};
 
-/// Längste erlaubte Kette von Kanten (Baum, alle Modi) und von Bögen (Mitgliedsgraph); gezählt werden KANTEN
-/// (16 Kanten = 17 Gruppen). Kanidm nennt keine Grenze (Quelltext `plugins/memberof.rs` v1.12.1: Schleife bis
+/// Längste erlaubte Kette von Bögen (Mitgliedsgraph; `Single`-Kanten haben keinen Bogen und zählen nicht)
+/// (16 Bögen = 17 Gruppen). Kanidm nennt keine Grenze (Quelltext `plugins/memberof.rs` v1.12.1: Schleife bis
 /// keine Änderung mehr); die Grenze hält Anzeige, Rechnen und Erklärung ("geerbt aus … über …") überschaubar.
-/// Tiefere Bäume, die jemand von Hand in Kanidm baut, werden nie übernommen: sie bleiben Befunde
+/// Tiefere Ketten, die jemand von Hand in Kanidm baut, werden nie übernommen: sie bleiben Befunde
 /// (`FindingKind::ForeignNesting`). Altdaten oder `restore` über der Grenze: die Kante bleibt weg
 /// (`HistoryKind::NestingRemoved`), wie beim Kreis.
 pub const MAX_NESTING_DEPTH: u32 = 16;

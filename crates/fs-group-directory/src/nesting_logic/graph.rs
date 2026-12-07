@@ -1,4 +1,4 @@
-//! Edges, the member graph and its checks (cycle in the tree and in the member graph, depth).
+//! Edges, the member graph and its checks (cycle and depth, both in the member graph only).
 //!
 //! Pattern: Specification (pure functions over an edge list; ids are any ordered copy type).
 
@@ -31,9 +31,14 @@ impl<I: Copy> Edge<I> {
     }
 }
 
-/// All arcs of the member graph.
-pub(crate) fn arcs<I: Copy>(edges: &[Edge<I>]) -> Vec<(I, I)> {
-    edges.iter().filter_map(Edge::arc).collect()
+/// All arcs of the member graph, each once: a reverse pair of edges (one `BottomUp`, one `TopDown`) is one arc.
+pub(crate) fn arcs<I: Copy + Ord>(edges: &[Edge<I>]) -> Vec<(I, I)> {
+    let mut seen = BTreeSet::new();
+    edges
+        .iter()
+        .filter_map(Edge::arc)
+        .filter(|a| seen.insert(*a))
+        .collect()
 }
 
 /// A way `from` to `to` over `pairs` (breadth first), when there is one. Of several shortest ways it is the
@@ -116,30 +121,25 @@ pub(crate) fn longest<I: Copy + Ord>(pairs: &[(I, I)]) -> u32 {
     best
 }
 
-/// The cycle `new` would close among `edges`: in the tree (all modes) or in the member graph (after turning the
-/// `TopDown` edges round). The path starts and ends with the same group.
+/// The cycle `new` would close in the member graph (after turning the `TopDown` edges round); a `Single` edge has
+/// no arc and closes none. The path starts and ends with the same group.
 pub(crate) fn find_cycle<I: Copy + Ord>(edges: &[Edge<I>], new: &Edge<I>) -> Option<Vec<I>> {
-    let tree: Vec<(I, I)> = edges.iter().map(|e| (e.child, e.parent)).collect();
-    if let Some(mut way) = path(&tree, new.parent, new.child) {
-        way.insert(0, new.child);
-        return Some(way);
-    }
     let (u, v) = new.arc()?;
     let mut way = path(&arcs(edges), v, u)?;
     way.insert(0, u);
     Some(way)
 }
 
-/// Whether the tree or the member graph, with `new` added, is deeper than `max` edges.
+/// Whether the member graph, with `new` added, has a chain of more than `max` arcs (`Single` edges do not count).
 pub(crate) fn too_deep<I: Copy + Ord>(edges: &[Edge<I>], new: &Edge<I>, max: u32) -> bool {
     let mut all: Vec<Edge<I>> = edges.to_vec();
     all.push(*new);
-    let tree: Vec<(I, I)> = all.iter().map(|e| (e.child, e.parent)).collect();
-    longest(&tree) > max || longest(&arcs(&all)) > max
+    longest(&arcs(&all)) > max
 }
 
 /// All groups reachable from `start` over the tree (`up` = towards the parents), breadth first, each once; a group
-/// for which `pass` says no is neither listed nor walked through.
+/// for which `pass` says no is neither listed nor walked through. The tree may hold a cycle (`Single` edges): `seen`
+/// ends the walk, and `start` is never listed.
 pub(crate) fn reach<I: Copy + Ord>(
     edges: &[Edge<I>],
     start: I,

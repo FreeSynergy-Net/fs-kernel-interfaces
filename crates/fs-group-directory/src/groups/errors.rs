@@ -105,12 +105,12 @@ pub enum Error {
         group: ObjectId,
         right: Right,
     },
-    /// Die Kante schlösse einen Kreis im Mitgliedsgraphen (nach Umkehrung der `TopDown`-Kanten) oder im Baum
-    /// (alle Modi, auch `Single`); `path` nennt ihn, erste Gruppe = letzte Gruppe.
+    /// Die Kante schlösse einen Kreis im Mitgliedsgraphen (nach Umkehrung der `TopDown`-Kanten) oder ist eine
+    /// Selbstkante (jeder Modus); `path` nennt ihn, erste Gruppe = letzte Gruppe.
     Cycle {
         path: Vec<ObjectId>,
     },
-    /// Eine Kette (Baum oder Mitgliedsgraph) würde länger als `MAX_NESTING_DEPTH`.
+    /// Eine Kette im Mitgliedsgraph würde länger als `MAX_NESTING_DEPTH`.
     TooDeep {
         max: u32,
     },

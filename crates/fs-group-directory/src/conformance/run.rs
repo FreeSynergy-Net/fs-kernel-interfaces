@@ -9,7 +9,7 @@ use super::parts::{INV, LOG, MEM, NEST, Need, REC, RIG, entry_of, names};
 use super::{
     ConformanceFixture, rules_deep, rules_directions, rules_groups, rules_hidden, rules_invites,
     rules_leaving, rules_members, rules_mirror, rules_nesting, rules_records, rules_requests,
-    rules_rights, rules_until,
+    rules_rights, rules_single_cycle, rules_until,
 };
 
 /// Every part of the contract.
@@ -107,6 +107,13 @@ async fn run(fixture: &dyn ConformanceFixture, entry: Need) -> Report {
         REC | MEM | NEST,
         "mirror",
         rules_mirror::rules(&mut cx)
+    );
+    rule!(
+        cx,
+        entry,
+        REC | MEM | NEST,
+        "single cycle",
+        rules_single_cycle::rules(&mut cx)
     );
     cx.act_me().await;
     cx.report

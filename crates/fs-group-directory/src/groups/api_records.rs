@@ -31,7 +31,7 @@ pub trait GroupRecords: Send + Sync {
     /// bleiben, verlieren diese Eltern). Spiegel: beim nächsten Abgleich entfernt.
     async fn delete(&self, id: ObjectId, expected: Revision) -> Result<Deleted>;
     /// Bis `restorable_until`; holt alles zurück, was `delete` mitnahm. Eine Kante, die inzwischen einen Kreis
-    /// schlösse (oder zu tief, oder sensibel unverträglich wäre, ), bleibt weg und
+    /// im Mitgliedsgraph schlösse (oder zu tief, oder sensibel unverträglich wäre, ), bleibt weg und
     /// steht als `NestingRemoved` im Protokoll; Mitgliedschaften, die die KI-Regel inzwischen verletzen (Person
     /// inzwischen als KI markiert), kommen zurück und zählen nicht
     /// (`InForce::KindMismatch`); offene Anfragen von `delete` sind `Withdrawn` und kommen nicht zurück.

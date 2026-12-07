@@ -1,4 +1,4 @@
-//! The checks of one edge (self edge, AI rule, cycle, depth, sensitivity) and `nesting_effect`.
+//! The checks of one edge (self edge, AI rule, cycle and depth of the member graph, sensitivity) and `nesting_effect`.
 //!
 //! Pattern: Specification (one check function every writer of edges calls; the same rules at the request, at the
 //! answer, at a mode change and at `restore`).

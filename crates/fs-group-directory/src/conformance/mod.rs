@@ -49,6 +49,7 @@ mod rules_requests_more;
 mod rules_rights;
 mod rules_scope;
 mod rules_scope_ai;
+mod rules_single_cycle;
 mod rules_trash;
 mod rules_until;
 mod run;

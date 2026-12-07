@@ -16,8 +16,8 @@ pub trait GroupNestings: Send + Sync {
     /// Gruppe gelten für alle darunter. `TopDown`: Mitgliedschaft fließt nach unten, Rechte fließen nach oben
     /// (Chefs in `member` von Vizechefs: Chefs dürfen, was die Vizechefs dürfen, und sind auch deren wirksame
     /// Mitglieder). Die fragende Person braucht `Manage` an mindestens einer Seite; an beiden: `Linked`, sonst
-    /// `Requested` an die andere Seite. Geprüft (auch beim Zustimmen erneut): `Cycle` (auch Selbstkante und
-    /// umgekehrtes Paar), `TooDeep`, `ModeConflict` (sensibel, beide Richtungen), `Single` ist nur Anzeige, nicht gespiegelt; schon
+    /// `Requested` an die andere Seite. Geprüft (auch beim Zustimmen erneut): `Cycle` (Kreis im
+    /// Mitgliedsgraph; Selbstkante in jedem Modus; ein durch `Single` geschlossener Kreis ist erlaubt), `TooDeep`, `ModeConflict` (sensibel, beide Richtungen), `Single` ist nur Anzeige, nicht gespiegelt; schon
     /// da: `AlreadyThere` (Kante in gleichem oder anderem Modus, oder offene Anfrage; trägt die Id).
     async fn request_nesting(
         &self,
@@ -70,7 +70,8 @@ pub trait GroupNestings: Send + Sync {
     /// Kante lösen: `Manage` an einer Seite genügt (Austritt geht immer). Offene Anfragen dieser Kante stehen
     /// danach auf `Withdrawn`.
     async fn remove_nesting(&self, nesting: ObjectId, expected: Revision) -> Result<()>;
-    /// Alle Vorfahren (alle Modi), Breitensuche, jede Gruppe einmal; endet auch auf Fremddaten mit Schleife.
+    /// Alle Vorfahren (alle Modi), Breitensuche, jede Gruppe einmal, nie `id` selbst; endet auch auf
+    /// einem Kreis (`Single`-Kanten dürfen einen bilden, Fremddaten auch).
     /// Nur Gruppen, die die fragende Person lesen darf (sensible und verborgene fehlen, auch auf dem Weg; für
     /// eine KI auch Admin-Gruppen).
     async fn ancestors(&self, id: ObjectId) -> Result<Vec<ObjectId>>;

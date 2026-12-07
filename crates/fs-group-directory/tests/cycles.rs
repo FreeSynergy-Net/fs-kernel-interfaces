@@ -43,11 +43,11 @@ async fn cycle_path(x_first: bool) -> (Vec<ObjectId>, Vec<ObjectId>) {
     }
     for (child, parent) in pairs {
         let made = fake
-            .request_nesting(child, parent, NestingMode::Single)
+            .request_nesting(child, parent, NestingMode::BottomUp)
             .await;
         assert!(matches!(made, Ok(NestOutcome::Linked(_))), "{made:?}");
     }
-    let Err(Error::Cycle { path }) = fake.request_nesting(c, p, NestingMode::Single).await else {
+    let Err(Error::Cycle { path }) = fake.request_nesting(c, p, NestingMode::BottomUp).await else {
         panic!("a cycle was expected");
     };
     (path, vec![c, p, x.min(y), c])

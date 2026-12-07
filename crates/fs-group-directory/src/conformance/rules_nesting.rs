@@ -254,23 +254,23 @@ async fn cycles(cx: &mut Cx<'_>) {
     );
     let back = cx
         .nest()
-        .request_nesting(b.id, a.id, NestingMode::Single)
+        .request_nesting(b.id, a.id, NestingMode::BottomUp)
         .await;
     cx.ensure(
-        matches!(err(&back), Some(Error::Cycle { .. })),
-        "cycle: the reverse pair is a Cycle in the tree, also with Single",
+        matches!(err(&back), Some(Error::Cycle { path }) if path.len() == 3 && path.first() == path.last()),
+        "cycle: the reverse pair with arcs against each other is a Cycle",
     );
     cx.link(b.id, c.id, NestingMode::BottomUp).await;
     let mixed = cx
         .nest()
         .request_nesting(a.id, c.id, NestingMode::TopDown)
         .await;
-    cx.ensure(matches!(err(&mixed), Some(Error::Cycle { path }) if path.len() >= 3 && path.first() == path.last()), "cycle: a cycle over mixed modes without a tree cycle has a path");
+    cx.ensure(matches!(err(&mixed), Some(Error::Cycle { path }) if path.len() >= 3 && path.first() == path.last()), "cycle: a cycle over mixed modes has a path");
     cx.ensure(
         cx.nest()
             .request_nesting(c.id, a.id, NestingMode::BottomUp)
             .await
             .is_err(),
-        "cycle: a longer cycle in the tree",
+        "cycle: a longer cycle in the member graph",
     );
 }

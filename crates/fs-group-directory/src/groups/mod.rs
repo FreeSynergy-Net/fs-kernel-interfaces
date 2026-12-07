@@ -41,8 +41,8 @@
 //!   `Manage` ebenso. Die letzte Eigentümerin bleibt (`LastOwner`, auf dem Weg über `remove_member` `LastManager`).
 //! - Verschachtelung hat EINEN Ort: die Kante (`Nesting`, Modus je Kante `BottomUp`/`TopDown`/`Single`;
 //!   `default_mode` der oberen Gruppe ist nur die Voreinstellung für `nest_default`). Eine Gruppe ist nie Mitglied
-//!   (`Error::WrongArt`); sie kann aber Inhaberin eines Rechts sein. Kreise sind über alle Modi verboten
-//!   (`Error::Cycle` mit Pfad, ADR 0047, 0056). Jede Kante braucht die Zustimmung beider Seiten (ADR 0056); Lösen
+//!   (`Error::WrongArt`); sie kann aber Inhaberin eines Rechts sein. Kreise sind nur im Mitgliedsgraph
+//!   verboten (`BottomUp`/`TopDown`; `Error::Cycle` mit Pfad, ADR 0047, 0056); `Single` darf einen Kreis schließen. Jede Kante braucht die Zustimmung beider Seiten (ADR 0056); Lösen
 //!   und Abschwächen geht einseitig. `BottomUp` (wie Kanidm): Mitglieder zählen nach oben, die Rechte der oberen
 //!   Gruppe gelten für alle darunter. `TopDown`: Mitgliedschaft fließt nach unten, Rechte nach oben. `Single`: nur
 //!   Baum, nichts fließt (in Kanidm flach, nicht gespiegelt). Ebenen (lokal, regional, ...) sind Kanten, kein Typ.

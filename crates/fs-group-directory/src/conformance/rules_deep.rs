@@ -1,4 +1,4 @@
-//! Rules: the depth limit counts in the MEMBER graph too, not only in the tree (zigzag chain of changing directions).
+//! Rules: the depth limit counts the arcs of the member graph, never the edges of the tree.
 //!
 //! Pattern: Template method (a fixed list of rules; the groups are seeded through the trait).
 
@@ -8,6 +8,7 @@ use crate::groups::{Error, MAX_NESTING_DEPTH, NestingMode};
 pub(crate) async fn rules(cx: &mut Cx<'_>) {
     zigzag(cx).await;
     topdown_chain(cx).await;
+    tree_chain_without_arc_chain(cx).await;
 }
 
 /// `g0 -> g1 -> ... -> gN` in the member graph, but the tree is flat: the edges alternate `TopDown` (the lower group
@@ -77,4 +78,32 @@ async fn topdown_chain(cx: &mut Cx<'_>) {
         matches!(err(&r), Some(Error::TooDeep { max }) if *max == MAX_NESTING_DEPTH),
         "depth: a TopDown chain of more than 16 edges is TooDeep",
     );
+}
+
+/// A tree chain longer than the limit is fine when its arcs form no such chain: all `Single` (no arc), or `BottomUp`
+/// and `TopDown` in turn (no two arcs follow each other).
+async fn tree_chain_without_arc_chain(cx: &mut Cx<'_>) {
+    let modes = [
+        [NestingMode::Single, NestingMode::Single],
+        [NestingMode::BottomUp, NestingMode::TopDown],
+    ];
+    for turn in modes {
+        let mut chain = Vec::new();
+        for i in 0..=MAX_NESTING_DEPTH + 1 {
+            let Some(g) = cx.group(&format!("tree{i}")).await else {
+                return;
+            };
+            chain.push(g);
+        }
+        for (i, w) in chain.windows(2).enumerate() {
+            if cx.link(w[0].id, w[1].id, turn[i % 2]).await.is_none() {
+                return;
+            }
+        }
+        let up = cx.nest().ancestors(chain[0].id).await;
+        cx.ensure(
+            up.is_ok_and(|v| v.len() == chain.len() - 1),
+            "depth: only arcs count, a longer tree chain without an arc chain is allowed",
+        );
+    }
 }
