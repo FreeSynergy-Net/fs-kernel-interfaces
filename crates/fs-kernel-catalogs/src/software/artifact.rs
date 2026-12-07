@@ -64,7 +64,8 @@ pub struct Artifact {
     pub digest: Digest,
     /// Size in bytes.
     pub size: u64,
-    /// The signature; `None` only while a target is still unsigned (shown as such, never hidden).
+    /// The signature; `None` only while a target is still unsigned (shown as such, never hidden). A reader does not
+    /// install such an artifact: without a signature there is no `Verified` (see `fs_kernel_signing::Verifier`).
     pub signature: Option<SignatureRef>,
     /// Every place it can be fetched from.
     pub mirrors: Vec<Mirror>,
