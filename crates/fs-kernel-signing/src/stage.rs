@@ -5,6 +5,7 @@
 //! proof [`Verified`] must not (a proof rebuilt from text proves nothing). So the module that had the file checked
 //! puts bytes and proof here, sends the command with the hash, and takes them out again afterwards.
 
+use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -16,11 +17,21 @@ use crate::{Digest, Verified};
 /// these very bytes. A reviewer says NO to any other maker. This crate measures nothing, so the USER of a `Staged`
 /// measures [`Staged::bytes`] against [`Verified::digest`] before the first byte is acted on, and works from that
 /// same buffer (no path is read again).
-#[derive(Debug)]
 pub struct Staged {
     verified: Verified,
     bytes: Vec<u8>,
     withdrawn: AtomicBool,
+}
+
+/// The proof and the LENGTH only: a `{:?}` in an error path never writes a package into a log.
+impl fmt::Debug for Staged {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Staged")
+            .field("verified", &self.verified)
+            .field("bytes", &self.bytes.len())
+            .field("withdrawn", &self.withdrawn())
+            .finish()
+    }
 }
 
 impl Staged {

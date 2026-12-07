@@ -58,3 +58,16 @@ fn a_withdrawal_is_seen_by_the_one_who_already_holds_the_bytes() {
     staged.withdraw();
     assert!(held.withdrawn());
 }
+
+#[test]
+fn debug_shows_the_length_and_never_the_bytes() {
+    let verified = Verified::by(&Bench, digest('a'), "fp".into()).expect("a proof");
+    let shown = format!(
+        "{:?}",
+        Staged::new(verified, b"SECRET-PACKAGE-BYTES".to_vec())
+    );
+    assert!(
+        shown.contains("bytes: 20") && !shown.contains("SECRET") && !shown.contains("83"),
+        "{shown}"
+    );
+}

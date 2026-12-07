@@ -11,7 +11,8 @@
 //!   backend asks the stage for it, measures the bytes against the proof and refuses when nothing waits there;
 //! - cancelling is the withdrawal of what was staged; the backend asks between its steps and leaves the system as it was;
 //! - the way back is a command of its own, `package.restore` (the record, and the version that was active before or
-//!   none): the module sends it when a later step of an update fails.
+//!   none): the module sends it when a later step of an update fails. It is the way back of the SAME run, sent under
+//!   the sender of the install it undoes (the model's `revert`), never by a machine on its own.
 //!
 //! Name and version in a command are the ones of the vouched description that named this hash; the module that sends
 //! the command takes all three from the same description (the proof binds the bytes, not the name).
