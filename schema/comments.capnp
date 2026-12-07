@@ -16,7 +16,7 @@
 # call fails with the problem `invalid-reply` (RFC 9457, status 422). The Web Annotation model (a selector for a place in a text)
 # may be added later; nothing here builds it.
 #
-# Bots (version 1): `create`, `update` and `delete` from a seat whose actor is a bot are refused with the problem
+# Bots (version 1): `create`, `update`, `delete`, `restore` and `purge` from a seat whose actor is a bot are refused with the problem
 # `not-a-person`. A seat does not yet say who the bot itself is, and the person a bot acts for is never the author.
 # Reading by a bot follows the normal rules.
 #
@@ -27,6 +27,8 @@
 #   - `purge` (or the setting "delete is final") makes the AS2 `Tombstone` final: the body is gone for good; the placeholder
 #     stays as long as a reply hangs on it;
 #   - `tombstone = true` means "the placeholder is shown", in both states; `body` is empty then;
+#   - in the placeholder `envelope.attributedTo` is EMPTY for every reader, in the trash and after purge; the id, `context`,
+#     `inReplyTo` and the time stay. The author sees the own trashed comment in the trash view of the set;
 #   - `restore` and `purge`: the author. The owner of the commented object may delete, but not restore another person's text
 #     into view. Both are command keys of the module; this interface has no method for them.
 #
