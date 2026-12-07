@@ -162,3 +162,109 @@ pub fn run_proofs(proofs: &dyn Proofs, present: (&FileName, &[u8]), absent: &Fil
     );
     report
 }
+
+/// The rules of a [`VersionOrder`](crate::software::VersionOrder) as requirements use it. `low` and `high` are two
+/// releases the order under test must be able to place, `low` being the older one.
+///
+/// Rules: the two are placed and the order is turned round when the arguments are; each of the six comparisons of
+/// the standard holds exactly where it must (low, equal, high); a requirement without a release is fulfilled by
+/// both; and with an order that cannot place (a test object here), NO comparison is fulfilled - `ne` included.
+#[must_use]
+pub fn run_order(
+    order: &dyn crate::software::VersionOrder,
+    name: &crate::software::PackageName,
+    low: &crate::software::Release,
+    high: &crate::software::Release,
+) -> Report {
+    use crate::software::{Compare, Requirement};
+    use std::cmp::Ordering::{Equal, Greater, Less};
+
+    let mut report = Report::default();
+    report.check(
+        order.place(low, high) == Some(Less),
+        "the older release is placed before the newer one",
+    );
+    report.check(
+        order.place(high, low) == Some(Greater),
+        "turned round, the newer one is placed after",
+    );
+    report.check(
+        order.place(low, low) == Some(Equal),
+        "a release is equal to itself",
+    );
+    report.check(
+        order.place(low, high) == Some(order.compare(low, high)),
+        "place and compare agree where the order can tell",
+    );
+    // (comparison, fulfilled by an older installed release, by the same, by a newer one) against `required`.
+    let table = [
+        (Compare::Eq, false, true, false),
+        (Compare::Ne, true, false, true),
+        (Compare::Lt, true, false, false),
+        (Compare::Gt, false, false, true),
+        (Compare::Le, true, true, false),
+        (Compare::Ge, false, true, true),
+    ];
+    for (compare, by_older, by_same, by_newer) in table {
+        let word = compare.as_str();
+        let above = Requirement::of(name.clone(), compare, high.clone());
+        let below = Requirement::of(name.clone(), compare, low.clone());
+        report.check(
+            above.met_by(low, order) == by_older,
+            &format!("{word}: an older installed release"),
+        );
+        report.check(
+            above.met_by(high, order) == by_same,
+            &format!("{word}: the same installed release"),
+        );
+        report.check(
+            below.met_by(high, order) == by_newer,
+            &format!("{word}: a newer installed release"),
+        );
+        report.check(
+            Compare::parse(word) == Some(compare),
+            &format!("{word}: the word of the standard reads back"),
+        );
+        report.check(
+            !above.met_by(low, &Unplaced),
+            &format!("{word}: not fulfilled when the order cannot place"),
+        );
+        report.check(
+            !above.met_by(high, &Unplaced),
+            &format!("{word}: not fulfilled when the order cannot place (same text)"),
+        );
+    }
+    let any = Requirement::any(name.clone());
+    report.check(
+        any.met_by(low, order) && any.met_by(high, order),
+        "without a release every installed one fulfils",
+    );
+    report
+}
+
+/// An order that can place nothing: the fail-closed side of [`run_order`].
+struct Unplaced;
+
+impl Keyed for Unplaced {
+    fn key(&self) -> &'static str {
+        "conformance-unplaced"
+    }
+}
+
+impl crate::software::VersionOrder for Unplaced {
+    fn compare(
+        &self,
+        _: &crate::software::Release,
+        _: &crate::software::Release,
+    ) -> std::cmp::Ordering {
+        std::cmp::Ordering::Equal
+    }
+
+    fn place(
+        &self,
+        _: &crate::software::Release,
+        _: &crate::software::Release,
+    ) -> Option<std::cmp::Ordering> {
+        None
+    }
+}

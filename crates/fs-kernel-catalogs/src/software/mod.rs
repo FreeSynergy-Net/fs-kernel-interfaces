@@ -13,6 +13,7 @@ mod declaration;
 mod ids;
 mod offer;
 mod release;
+mod requirement;
 mod target;
 
 pub use artifact::{Artifact, DestinationId, Mirror, MirrorState, SignatureRef};
@@ -22,4 +23,5 @@ pub use declaration::{Declaration, WorkId};
 pub use ids::{PackageName, Pre, Stage, Version};
 pub use offer::{Offer, Released, Screenshot};
 pub use release::{Release, VersionOrder};
+pub use requirement::{Compare, Requirement};
 pub use target::{Arch, PackagerId, TargetId, ToolchainId};

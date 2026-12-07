@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use fs_kernel_signing::Digest;
 
-use super::{Artifact, PackageName, Release, TargetId};
+use super::{Artifact, PackageName, Release, Requirement, TargetId};
 use fs_types::BasicValue;
 
 use crate::{Entry, EntryId, Line, Prose};
@@ -104,6 +104,11 @@ pub struct Offer {
     pub provides: BTreeMap<String, Vec<String>>,
     /// Everything else the standard carries (`homepage`, `fs:kind`, `fs:facets` ...), by its key.
     pub properties: BTreeMap<String, String>,
+    /// The other packages this one needs (`<requires><id>`), as the reader found them. A reader carries each item
+    /// whole or not at all: an item it cannot carry (no usable id, an unknown comparison, a version the door refuses,
+    /// a requirement on the offer itself) is reported and the entry loses its files - never dropped silently, never
+    /// carried half. `<recommends>` and `<supports>` are not in this list. The install flow reads only this field.
+    pub requires: Vec<Requirement>,
 }
 
 impl Offer {
@@ -119,6 +124,7 @@ impl Offer {
             screenshots: Vec::new(),
             provides: BTreeMap::new(),
             properties: BTreeMap::new(),
+            requires: Vec::new(),
         }
     }
 

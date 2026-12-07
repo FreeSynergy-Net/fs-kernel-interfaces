@@ -61,4 +61,12 @@ impl std::fmt::Display for Release {
 pub trait VersionOrder: Keyed + Send + Sync {
     /// `Less` when `a` is older than `b`. Total: any two releases can be compared, and two equal texts are `Equal`.
     fn compare(&self, a: &Release, b: &Release) -> Ordering;
+
+    /// The same question for a caller that must not act on a guess: `None` when this order cannot tell which of the
+    /// two is newer (a text it does not understand). [`Requirement::met_by`](super::Requirement::met_by) asks this
+    /// and takes `None` as "not fulfilled". The default believes [`VersionOrder::compare`]; an order whose `compare`
+    /// falls back to something (text order, "equal") for texts it cannot read overrides this and says `None` there.
+    fn place(&self, a: &Release, b: &Release) -> Option<Ordering> {
+        Some(self.compare(a, b))
+    }
 }
