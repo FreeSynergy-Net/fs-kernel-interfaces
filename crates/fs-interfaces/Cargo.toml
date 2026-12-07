@@ -29,7 +29,8 @@ capnpc-embedded = "0.2"
 [features]
 # Test sources of the local owner (`owner::fake`: FixedOwner, NoOwner, `check`); not for production.
 fake = []
-# The shared rules of `object::Format` (`run_format`). Test equipment for format packages, off by default.
+# The shared rules of `object::Format` (`run_format`) and of a proof table (`run_proofs`). Test equipment for format
+# packages and providers, off by default.
 conformance = []
 
 [[test]]
@@ -43,3 +44,7 @@ required-features = ["fake"]
 [[test]]
 name = "object_proof_command"
 required-features = ["fake"]
+
+[[test]]
+name = "object_proof_kit"
+required-features = ["conformance", "fake"]
