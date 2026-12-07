@@ -1,11 +1,10 @@
-//! Pattern: Template Method - the report, the fixed list of rows and the small steps every row is written with.
-
-use std::collections::BTreeSet;
+//! Pattern: Template Method - the fixed list of rows, their run and the small steps every row is written with.
 
 use crate::module::{Actor, Refusal};
 use crate::object::{Proof, ProofAsk, Redeem, Sight, not_shown};
 
-use super::fixture::{LinkMode, Pending, ProofFixture, ProofSeat, ProofWorld};
+use super::fixture::{LinkMode, Pending, ProofFixture, ProofSeat, ProofWorld, SocketSide};
+use super::report::{NO_SOCKET, ProofFailure, ProofReport, ProofSkip};
 use super::{rows_caller, rows_door, rows_life};
 
 /// The rows, word for word and in the order of the head of `object::proof` (a test holds the two together).
@@ -30,7 +29,7 @@ pub const PROOF_ROWS: [&str; 16] = [
 
 type Row = for<'a> fn(&'a mut Probe<'_>) -> Pending<'a, ()>;
 
-/// The rows run once in every link mode, in the order of [`PROOF_ROWS`]; the last name there is run by [`run_proofs`].
+/// The rows run once in every link mode the fixture has, in the order of [`PROOF_ROWS`]; the last name there is run by [`run_proofs`].
 const ROWS: [Row; 15] = [
     rows_caller::wrong_person,
     rows_caller::bot,
@@ -49,34 +48,6 @@ const ROWS: [Row; 15] = [
     rows_door::other_parameter,
 ];
 
-/// One thing a row did not get.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ProofFailure {
-    /// The row, one of [`PROOF_ROWS`].
-    pub row: &'static str,
-    /// The link mode it ran in; `None` for the row about both.
-    pub mode: Option<LinkMode>,
-    /// What did not hold.
-    pub what: &'static str,
-}
-
-/// What a run of [`run_proofs`] found.
-#[derive(Debug, Default)]
-pub struct ProofReport {
-    /// What failed; empty = the implementation keeps the rows.
-    pub failures: Vec<ProofFailure>,
-    /// How many checks ran.
-    pub checked: usize,
-}
-
-impl ProofReport {
-    /// The names of the rows with a failure.
-    #[must_use]
-    pub fn failed_rows(&self) -> BTreeSet<&'static str> {
-        self.failures.iter().map(|f| f.row).collect()
-    }
-}
-
 /// One row in one world.
 pub(super) struct Probe<'w> {
     pub(super) world: &'w dyn ProofWorld,
@@ -85,7 +56,21 @@ pub(super) struct Probe<'w> {
     mode: Option<LinkMode>,
 }
 
-impl Probe<'_> {
+impl<'w> Probe<'w> {
+    fn new(
+        world: &'w dyn ProofWorld,
+        report: &'w mut ProofReport,
+        row: &'static str,
+        mode: LinkMode,
+    ) -> Self {
+        Self {
+            world,
+            report,
+            row,
+            mode: Some(mode),
+        }
+    }
+
     pub(super) fn check(&mut self, holds: bool, what: &'static str) {
         self.report.checked += 1;
         if !holds {
@@ -143,42 +128,59 @@ impl Probe<'_> {
     }
 }
 
-/// Run every row of `object::proof` against `fixture`, each in a fresh world per link mode.
+/// Run every row of `object::proof` against `fixture`, each in a fresh world per link mode. Without a socket world
+/// ([`SocketSide::NoneUntilOe2`]) the rows run linked only, and the row "both link modes" is reported as skipped.
 pub async fn run_proofs(fixture: &dyn ProofFixture) -> ProofReport {
     let mut report = ProofReport::default();
-    let modes = [LinkMode::Linked, LinkMode::Socket];
+    // Asked ONCE: a fixture cannot have a socket world for one row and none for the next.
+    let socket = match fixture.socket() {
+        SocketSide::Worlds(worlds) => Some(worlds),
+        SocketSide::NoneUntilOe2 => None,
+    };
     for (row, name) in ROWS.iter().zip(PROOF_ROWS) {
-        for mode in modes {
-            if let Some(world) = fixture.open(mode).await {
-                let mut probe = Probe {
-                    world: world.as_ref(),
-                    report: &mut report,
-                    row: name,
-                    mode: Some(mode),
-                };
-                row(&mut probe).await;
-            }
+        let linked = fixture.linked().await;
+        row(&mut Probe::new(
+            linked.as_ref(),
+            &mut report,
+            name,
+            LinkMode::Linked,
+        ))
+        .await;
+        if let Some(worlds) = socket {
+            let world = worlds.open().await;
+            row(&mut Probe::new(
+                world.as_ref(),
+                &mut report,
+                name,
+                LinkMode::Socket,
+            ))
+            .await;
         }
     }
-    // "both link modes": there are two, and one short life of a proof reads the same in each.
-    for mode in modes {
-        let world = fixture.open(mode).await;
-        report.checked += 1;
-        let Some(world) = world else {
-            report.failures.push(ProofFailure {
-                row: PROOF_ROWS[15],
-                mode: Some(mode),
-                what: "the implementation has a link of this mode",
-            });
-            continue;
-        };
-        let mut probe = Probe {
-            world: world.as_ref(),
-            report: &mut report,
-            row: PROOF_ROWS[15],
-            mode: Some(mode),
-        };
-        rows_door::one_life(&mut probe).await;
-    }
+    // "both link modes": one short life of a proof reads the same in each. With one mode there is nothing to compare.
+    let both = PROOF_ROWS[15];
+    let Some(worlds) = socket else {
+        report.skipped.push(ProofSkip {
+            row: both,
+            why: NO_SOCKET,
+        });
+        return report;
+    };
+    let linked = fixture.linked().await;
+    rows_door::one_life(&mut Probe::new(
+        linked.as_ref(),
+        &mut report,
+        both,
+        LinkMode::Linked,
+    ))
+    .await;
+    let world = worlds.open().await;
+    rows_door::one_life(&mut Probe::new(
+        world.as_ref(),
+        &mut report,
+        both,
+        LinkMode::Socket,
+    ))
+    .await;
     report
 }

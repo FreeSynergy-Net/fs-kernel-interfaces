@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use fs_interfaces::module::{Actor, Refusal};
 use fs_interfaces::object::{
-    Command, Dispatch, Link, LinkMode, Pending, ProofFixture, ProofScene, ProofSeat, ProofWorld,
-    Redeem, Reply, Router, Sight, WrittenDown, not_shown,
+    Command, Dispatch, Link, Pending, ProofFixture, ProofScene, ProofSeat, ProofWorld, Redeem,
+    Reply, Router, Sight, SocketSide, SocketWorlds, WrittenDown, not_shown,
 };
 use fs_types::PersonRef;
 
@@ -16,19 +16,38 @@ use super::fake::{AUDIENCE, BYSTANDER, CAP, Flaw, Seat, Table, asker, other};
 pub struct Fake(pub Flaw);
 
 impl ProofFixture for Fake {
-    fn open(&self, mode: LinkMode) -> Pending<'_, Option<Box<dyn ProofWorld>>> {
+    fn linked(&self) -> Pending<'_, Box<dyn ProofWorld>> {
         let flaw = self.0;
-        Box::pin(async move {
-            if flaw == Flaw::NoSocket && mode == LinkMode::Socket {
-                return None;
-            }
-            // a socket that loses the one-time use: the modes then differ
-            let flaw = match (flaw, mode) {
-                (Flaw::SocketDiffers, LinkMode::Socket) => Flaw::Reusable,
-                _ => flaw,
-            };
-            Some(Box::new(World::new(flaw)) as Box<dyn ProofWorld>)
-        })
+        Box::pin(async move { Box::new(World::new(flaw)) as Box<dyn ProofWorld> })
+    }
+
+    fn socket(&self) -> SocketSide<'_> {
+        SocketSide::Worlds(self)
+    }
+}
+
+impl SocketWorlds for Fake {
+    fn open(&self) -> Pending<'_, Box<dyn ProofWorld>> {
+        // a socket that loses the one-time use: the modes then differ
+        let flaw = match self.0 {
+            Flaw::SocketDiffers => Flaw::Reusable,
+            flaw => flaw,
+        };
+        Box::pin(async move { Box::new(World::new(flaw)) as Box<dyn ProofWorld> })
+    }
+}
+
+/// The fake as an implementation without a socket.
+pub struct LinkedOnly(pub Flaw);
+
+impl ProofFixture for LinkedOnly {
+    fn linked(&self) -> Pending<'_, Box<dyn ProofWorld>> {
+        let flaw = self.0;
+        Box::pin(async move { Box::new(World::new(flaw)) as Box<dyn ProofWorld> })
+    }
+
+    fn socket(&self) -> SocketSide<'_> {
+        SocketSide::NoneUntilOe2
     }
 }
 

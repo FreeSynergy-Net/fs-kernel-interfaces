@@ -9,14 +9,19 @@ use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::object::{PROOF_ROWS, ProofReport, run_proofs};
+use fs_interfaces::object::{
+    NO_SOCKET, PROOF_ROWS, ProofFixture, ProofReport, ProofSkip, run_proofs,
+};
 
 use self::fake::Flaw;
-use self::world::Fake;
+use self::world::{Fake, LinkedOnly};
 
 fn run(flaw: Flaw) -> ProofReport {
-    let fixture = Fake(flaw);
-    let mut future = pin!(run_proofs(&fixture));
+    report_of(&Fake(flaw))
+}
+
+fn report_of(fixture: &dyn ProofFixture) -> ProofReport {
+    let mut future = pin!(run_proofs(fixture));
     match future
         .as_mut()
         .poll(&mut Context::from_waker(Waker::noop()))
@@ -46,10 +51,55 @@ fn the_reference_fake_keeps_every_row() {
     let report = run(Flaw::None);
     assert_eq!(report.failures, [], "{} checks", report.checked);
     assert!(report.checked > 100, "{}", report.checked);
+    assert_eq!(
+        report.skipped,
+        [],
+        "a fixture with a socket world skips nothing"
+    );
+    assert_eq!(report.passed_rows().len(), PROOF_ROWS.len());
+}
+
+#[test]
+fn without_a_socket_world_one_row_is_skipped_by_name() {
+    let report = report_of(&LinkedOnly(Flaw::None));
+    let both = PROOF_ROWS[15];
+    assert_eq!(report.failures, []);
+    assert_eq!(
+        report.skipped,
+        [ProofSkip {
+            row: both,
+            why: NO_SOCKET
+        }]
+    );
+    assert_eq!(NO_SOCKET, "not run: no socket world, comes with OE-2");
+    assert!(!report.passed_rows().contains(both), "never green");
+    assert!(!report.failed_rows().contains(both), "never red");
+    assert_eq!(report.passed_rows().len(), PROOF_ROWS.len() - 1);
+    let shown = report.to_string();
+    assert!(
+        shown.contains(&format!("SKIPPED  {both}: {NO_SOCKET}\n")),
+        "{shown}"
+    );
+    assert!(report.checked < run(Flaw::None).checked);
+}
+
+#[test]
+fn the_skip_hides_no_failure_of_the_linked_half() {
+    for (flaw, rows) in RED {
+        let report = report_of(&LinkedOnly(flaw));
+        // a flaw that lives in the socket alone is not there without one; row 16 is skipped, never red
+        let want: std::collections::BTreeSet<&str> = rows
+            .iter()
+            .filter(|n| flaw != Flaw::SocketDiffers && **n != 16)
+            .map(|n| PROOF_ROWS[n - 1])
+            .collect();
+        assert_eq!(report.failed_rows(), want, "{flaw:?}");
+        assert_eq!(report.skipped.len(), 1, "{flaw:?}");
+    }
 }
 
 /// Each flaw and the rows it turns red, by number (1 = "wrong person" ... 16 = "both link modes").
-const RED: [(Flaw, &[usize]); 24] = [
+const RED: [(Flaw, &[usize]); 23] = [
     (Flaw::IgnoresPerson, &[1]),
     (Flaw::OnePersonOnly, &[1]),
     (Flaw::IgnoresActor, &[2]),
@@ -72,7 +122,6 @@ const RED: [(Flaw, &[usize]); 24] = [
     (Flaw::WritesProofs, &[14]),
     (Flaw::ReplaysProofs, &[14]),
     (Flaw::TakesAnyProof, &[15]),
-    (Flaw::NoSocket, &[16]),
     (Flaw::SocketDiffers, &[4, 13, 16]),
 ];
 

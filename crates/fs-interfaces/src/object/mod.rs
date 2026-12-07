@@ -58,8 +58,9 @@ pub use self::proof::{
 };
 #[cfg(feature = "conformance")]
 pub use self::proof_kit::{
-    LinkMode, OLD, PROOF_ROWS, Pending, ProofFailure, ProofFixture, ProofReport, ProofScene,
-    ProofSeat, ProofWorld, WrittenDown, run_proofs,
+    LinkMode, NO_SOCKET, OLD, PROOF_ROWS, Pending, ProofFailure, ProofFixture, ProofReport,
+    ProofScene, ProofSeat, ProofSkip, ProofWorld, SocketSide, SocketWorlds, WrittenDown,
+    run_proofs,
 };
 pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};

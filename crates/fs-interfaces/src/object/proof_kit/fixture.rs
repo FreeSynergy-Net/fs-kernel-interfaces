@@ -81,11 +81,30 @@ pub struct WrittenDown {
     pub replayable: Vec<Command>,
 }
 
-/// Pattern: Abstract Factory - one per implementation.
+/// Pattern: Abstract Factory - one per implementation. No method has a default.
 pub trait ProofFixture {
-    /// A FRESH world (empty table) in `mode`; `None` = the implementation has no link of this mode (the row
-    /// "both link modes" is then red).
-    fn open(&self, mode: LinkMode) -> Pending<'_, Option<Box<dyn ProofWorld>>>;
+    /// A FRESH world (empty table) with the owner linked in. Every implementation has one: this half is never skipped.
+    fn linked(&self) -> Pending<'_, Box<dyn ProofWorld>>;
+
+    /// The socket half: its worlds, or the written statement that there are none yet.
+    fn socket(&self) -> SocketSide<'_>;
+}
+
+/// Pattern: Abstract Factory - the worlds behind a socket. Who has this has to deliver a world: there is no "not today".
+pub trait SocketWorlds {
+    /// A FRESH world (empty table) with the owner behind a socket.
+    fn open(&self) -> Pending<'_, Box<dyn ProofWorld>>;
+}
+
+/// Pattern: Null Object (named) - what a fixture says about its socket half. A closed set, read in ONE place
+/// ([`run_proofs`](super::run_proofs)); `NoneUntilOe2` goes away with the wire of OE-2.
+#[derive(Clone, Copy)]
+pub enum SocketSide<'a> {
+    /// There is a socket world: every row runs in it too.
+    Worlds(&'a dyn SocketWorlds),
+    /// There is none: the row "both link modes" is reported as skipped, with
+    /// [`NO_SOCKET`](super::NO_SOCKET). A green run then says NOTHING about a socket.
+    NoneUntilOe2,
 }
 
 /// One owner with its table, the seats to it, and the receiving side. No method has a default: every row must run

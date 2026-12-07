@@ -40,7 +40,6 @@ pub enum Flaw {
     WritesProofs,
     ReplaysProofs,
     TakesAnyProof,
-    NoSocket,
     SocketDiffers,
 }
 
