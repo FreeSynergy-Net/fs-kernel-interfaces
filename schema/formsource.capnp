@@ -80,6 +80,41 @@ interface ChangeSink {
   ended   @1 (problem :Common.Problem) -> ();
 }
 
+# Level 3 (object model, OM-2), appended: the whole command (kind, activity, trail) and the tree. The Rust side is `fs_interfaces::object`.
+
+# Pattern: Call Stack as a value - one running workflow above a command (`object::Frame`).
+struct Frame {
+  workflow @0 :Text;   # key of the workflow
+  input    @1 :Text;   # fingerprint of its input (hex of the hash over the canonical bytes)
+}
+
+# Pattern: Value Object - a set of field names (dotted, of the module), or everything (`object::Disclosure`). Empty = nothing (fail closed).
+struct Disclosure {
+  everything @0 :Bool;
+  fields     @1 :List(Text);                     # read only when `everything` is false
+}
+
+# Pattern: Parameter Object - which tree is asked (`object::TreeAsk`).
+struct TreeAsk {
+  kind  @0 :Text;          # kind of the root
+  root  @1 :Text;          # id of the root
+  form  @2 :Text;          # `name@x.y.z`; its channels name the fields that are asked
+  depth @3 :UInt32;        # levels below the root; 0 = the root alone
+  asked @4 :Disclosure;    # the module meets it with the owner's maximum; the asker never gets more
+}
+
+# Pattern: Composite - one object of the view (`object::Node`). A record the asker may not see is ABSENT: no node, not counted,
+# and `more` never tells that it exists. An object already shown above comes as a reference (`id` set, no children), so a cycle ends.
+struct Node {
+  id       @0 :Text;                             # empty for a node that is no object
+  kind     @1 :Text;
+  role     @2 :Text;                             # how it hangs on its parent; empty at the root
+  values   @3 :List(Value);
+  hidden   @4 :List(HiddenField);                # asked fields of a SHOWN record that are not given, and why
+  children @5 :List(Node);                       # in the order of the module
+  more     @6 :Text;                             # cursor if there are more children than given; empty = complete
+}
+
 interface FormSource {
   # Pattern: Remote Proxy - the host talks to the module service through this capability as to an object; the module stays its own process.
   # Deviation: not transparent - every answer is foreign data (own limits, mask control characters), errors are visible, no silent retry.
@@ -178,4 +213,23 @@ interface FormSource {
   #   revert    unknown-change    404
   #   changes   bad-arguments     400
   #   watch     unknown-form      404   (watch throws an RPC exception like `page`)
+
+  # ---- Level 3 (object model), appended: @9 and @10. A service below level 3 answers these with `unimplemented`; the host asks `hello` first. ----
+
+  invokeBy @9 (command :Text, record :Text, args :List(Value), expect :Text, step :StepRef, kind :Text, activity :Text, trail :List(Frame))
+           -> (failed :Bool, problem :Common.Problem, result :WriteResult, conflict :Conflict);
+  # Pattern: Command - the whole `object::Command`: `invokeIf` plus the kind of object, its AS2 activity and the workflows above it
+  # (`trail`, outermost first; empty = sent by a person or program directly). Everything said at `invokeIf` holds, also the answers.
+  # There is NO sender here: the receiving end stamps it from the connection. `kind`, `activity` and `trail` are what the caller says
+  # (foreign data): no right depends on them; the command is looked up by its key. The trail is passed on unchanged.
+
+  tree @10 (ask :TreeAsk) -> (root :Node);
+  # Pattern: Composite (query) - a view of the graph from a chosen root. A read: a failure is an RPC exception like `page`.
+  # A node tree is foreign data: the caller keeps its own limits (depth, nodes, bytes).
+  #
+  # Problem kinds appended to the table above (level 3); `invokeBy` has those of `invokeIf`:
+  #   method    kind              status
+  #   tree      unknown-form      404
+  #   tree      unknown-record    404   (also a root the asker may not see)
+  #   tree      unsupported       501
 }

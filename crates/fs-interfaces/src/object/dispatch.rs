@@ -63,12 +63,13 @@ impl Router {
     /// taken. Nothing changed in either case.
     #[allow(clippy::result_large_err)]
     pub fn add(&mut self, link: Box<dyn Link>) -> Result<&mut Self, Refusal> {
-        let (key, kinds) = (link.key().to_owned(), link.kinds());
+        let kinds = link.kinds();
         if let Some(taken) = kinds.iter().find(|k| self.by_kind.contains_key(*k)) {
             return Err(Refusal::of("ambiguous-kind", 409, taken));
         }
-        self.links
-            .register(link)
+        let key = self
+            .links
+            .insert(link)
             .map_err(|no| Refusal::of("link-refused", 409, no.code()))?;
         self.by_kind
             .extend(kinds.into_iter().map(|kind| (kind, key.clone())));
