@@ -1,15 +1,16 @@
 //! Stufe 4, part 1: the fake module "only the owner may change" under the rules of the contract (needs feature `fake`).
 #![cfg(feature = "fake")]
 
-use fs_interfaces::module::fake::{CREATE, OwnerOnlyModule, SET};
+use fs_interfaces::module::fake::{CREATE, KIND, OwnerOnlyModule, SET};
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as TaskCx, Poll, Waker};
 
 use fs_interfaces::module::{
     Actor, Ask, Caller, ChangeKind, ChangeRef, Claimed, Conflict, Context, FieldClash, HiddenField,
-    HiddenReason, Invocation, ModuleCore, Origin, Refusal, StepRef, Value, Verdict,
+    HiddenReason, ModuleCore, ModuleRead, Origin, Refusal, StepRef, Verdict,
 };
+use fs_interfaces::object::Command;
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
 
@@ -58,11 +59,21 @@ fn non_owner_is_denied_owner_is_allowed() {
     let alice = cx("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01");
     let bob = cx("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e02");
     let at = Utc::from_millis(0);
-    let mut create = Invocation::default();
-    create.command = CREATE.into();
-    create.args = vec![Value::new("text", "hello")];
-    let applied = run(module.apply(&alice, create)).expect("create");
+    // The test stands where the wrapper stands: it stamps the declared command with the context of the connection.
+    let facts = module.declared().get(CREATE).expect("declared");
+    assert_eq!(
+        (facts.kind.as_str(), facts.activity.as_str()),
+        (KIND, "Create")
+    );
+    let sent = Command::new(&facts.kind, &facts.activity, CREATE)
+        .arg("text", "hello")
+        .stamped_by_connection(alice.clone(), at);
+    let applied = run(module.apply(&sent)).expect("create");
     assert_eq!(applied.record, "note-1");
+    assert_eq!(module.applied(), 1);
+    let gone = run(module.revert(&alice, "a-1", StepRef::default(), at))
+        .expect_err("the fake keeps no log");
+    assert_eq!(gone.kind, "not-revertible");
     assert_eq!(
         module.rules().may(&Ask::new(&bob, SET, Some("note-1"), at)),
         Verdict::deny("not-owner")

@@ -3,8 +3,10 @@
 
 mod common;
 
-use common::{FORM, call, cx, page_query};
-use fs_interfaces::module::{Ask, HiddenReason, ModuleCore, Refusal, RightsRules, Verdict};
+use common::{FORM, call, cx, page_query, sent};
+use fs_interfaces::module::{
+    Ask, HiddenReason, ModuleCore, ModuleRead, Refusal, RightsRules, Verdict,
+};
 use fs_module::{FakeCore, FakeRules, FakeSource, Mode};
 use fs_types::Utc;
 
@@ -20,7 +22,7 @@ async fn core_acts_without_asking_rights_the_rules_deny_the_same_call() {
     );
     // The same call on the core itself runs: a module never checks rights (the wrapper asks the rules first).
     let done = core
-        .apply(&c, call("card.move", "c3", &[("column", "todo")]))
+        .apply(&sent(&c, call("card.move", "c3", &[("column", "todo")])))
         .await
         .expect("the core does not check rights");
     assert_eq!(done.record, "c3");
@@ -75,12 +77,12 @@ fn fake_source_run_is_rights_then_effect_as_before() {
 async fn core_refuses_unknown_command_and_bad_arguments_as_values() {
     let (core, c) = (FakeCore::new(Mode::Strict), cx("p"));
     let e = core
-        .apply(&c, call("card.nope", "c1", &[]))
+        .apply(&sent(&c, call("card.nope", "c1", &[])))
         .await
         .unwrap_err();
     assert_eq!((e.kind.as_str(), e.status), ("unknown-command", 404));
     let e = core
-        .apply(&c, call("card.move", "c1", &[]))
+        .apply(&sent(&c, call("card.move", "c1", &[])))
         .await
         .unwrap_err();
     assert_eq!((e.kind.as_str(), e.status), ("bad-arguments", 400));

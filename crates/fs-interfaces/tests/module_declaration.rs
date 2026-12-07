@@ -1,0 +1,141 @@
+//! OM-4c: the declaration of a module's commands (`Declaration`), the value the wrapper asks before the rules.
+//! Rows D1 and D2 as far as the value decides them, D5 (an incomplete declaration is refused whole) and D6 (declared = handled).
+
+use fs_interfaces::module::{Actor, CommandFacts, Declaration, KEY_SHOWN_MAX};
+
+fn notes() -> Declaration {
+    Declaration::of(vec![
+        CommandFacts::new("note.create", "Note", "Create"),
+        CommandFacts::new("note.purge", "Note", "Delete").for_people_only(),
+        CommandFacts::new("note.list", "Note", "View").reading("list"),
+    ])
+    .expect("complete")
+}
+
+#[test]
+fn d1_a_key_outside_the_declaration_is_unknown_for_everybody() {
+    let d = notes();
+    for actor in [Actor::Person, Actor::Bot] {
+        let r = d.admit("note.nope", actor).expect_err("not declared");
+        assert_eq!((r.kind.as_str(), r.status), ("unknown-command", 404));
+    }
+    // Not a prefix, not another case, not with space around: a key is declared exactly or not at all.
+    for near in ["note", "note.create ", "Note.create", "note.create.x", ""] {
+        assert!(d.admit(near, Actor::Person).is_err(), "{near:?}");
+    }
+    assert_eq!(
+        Declaration::default()
+            .admit("note.create", Actor::Person)
+            .expect_err("empty")
+            .status,
+        404
+    );
+}
+
+#[test]
+fn d1_the_refusal_shows_only_key_characters_and_not_more_than_the_cap() {
+    let d = notes();
+    let long = "x".repeat(KEY_SHOWN_MAX * 3);
+    assert_eq!(
+        d.admit(&long, Actor::Person)
+            .expect_err("long")
+            .detail
+            .len(),
+        KEY_SHOWN_MAX
+    );
+    let odd = d
+        .admit("a b\n<c>\u{202e}.d-e_f", Actor::Person)
+        .expect_err("odd");
+    assert_eq!(odd.detail, "abc.d-e_f");
+}
+
+#[test]
+fn d2_human_only_refuses_a_bot_and_lets_a_person_through() {
+    let d = notes();
+    let r = d.admit("note.purge", Actor::Bot).expect_err("a bot");
+    assert_eq!(
+        (r.kind.as_str(), r.status, r.detail.as_str()),
+        ("forbidden", 403, "human-only")
+    );
+    assert!(
+        d.admit("note.purge", Actor::Person)
+            .expect("a person")
+            .human_only
+    );
+    // A command that is not human-only is open to both; the rules decide after.
+    assert!(d.admit("note.create", Actor::Bot).is_ok());
+}
+
+#[test]
+fn the_facts_are_what_was_declared_and_the_keys_are_sorted() {
+    let d = notes();
+    let list = d.get("note.list").expect("declared");
+    assert_eq!(
+        (
+            list.kind.as_str(),
+            list.activity.as_str(),
+            list.reads.as_deref()
+        ),
+        ("Note", "View", Some("list"))
+    );
+    assert_eq!(d.get("note.create").expect("declared").reads, None);
+    assert!(d.get("note.nope").is_none());
+    assert_eq!(
+        d.keys().collect::<Vec<_>>(),
+        ["note.create", "note.list", "note.purge"]
+    );
+}
+
+#[test]
+fn d5_an_incomplete_declaration_is_refused_as_a_whole() {
+    let good = || CommandFacts::new("note.create", "Note", "Create");
+    let broken = [
+        CommandFacts::new("", "Note", "Create"),
+        CommandFacts::new("note.set", "", "Update"),
+        CommandFacts::new("note.set", "Note", " "),
+        CommandFacts::new("note.set", "Note", "View").reading(""),
+        good(),
+    ];
+    for bad in broken {
+        let r = Declaration::of(vec![good(), bad.clone()]).expect_err("incomplete");
+        assert_eq!(
+            (r.kind.as_str(), r.status),
+            ("bad-arguments", 400),
+            "{bad:?}"
+        );
+    }
+    assert!(Declaration::of(vec![good()]).is_ok());
+    assert_eq!(
+        Declaration::of(Vec::new()).expect("nothing declared"),
+        Declaration::default()
+    );
+}
+
+#[test]
+fn d6_declared_and_handled_must_be_the_same_set() {
+    let d = notes();
+    // The read word needs no handler: the wrapper answers it.
+    assert!(d.handled_by(["note.purge", "note.create"]).is_ok());
+    let missing = d
+        .handled_by(["note.create"])
+        .expect_err("purge has no handler");
+    assert!(missing.detail.contains("note.purge"), "{}", missing.detail);
+    let extra = d
+        .handled_by(["note.create", "note.purge", "note.hidden"])
+        .expect_err("not declared");
+    assert!(extra.detail.contains("note.hidden"), "{}", extra.detail);
+    // A handler for a read word would be a second door for a read.
+    let second_door = d
+        .handled_by(["note.create", "note.purge", "note.list"])
+        .expect_err("read word");
+    assert!(
+        second_door.detail.contains("note.list"),
+        "{}",
+        second_door.detail
+    );
+    assert!(
+        Declaration::default()
+            .handled_by(std::iter::empty::<&str>())
+            .is_ok()
+    );
+}
