@@ -20,6 +20,7 @@ mod rules_order;
 mod rules_read;
 mod rules_rights;
 mod rules_shape;
+mod rules_tree;
 mod rules_values;
 
 mod run;

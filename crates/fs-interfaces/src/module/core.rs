@@ -64,6 +64,9 @@ pub trait ModuleCore: 'static {
     /// 3. a leaf reads field values ONLY from the cut record of step 1 (a field that is not there = `Open`), never from the store;
     /// 4. handing the filter to the store is allowed only as a speed-up of exactly this result.
     ///
+    /// A module examines at most its own maximum of records per call (not below its maximum page size), counting only records
+    /// the asker may see; at that maximum it answers a short or empty page WITH a cursor, never "no more" before the end.
+    ///
     /// A module that cannot filter this form answers `unsupported`, never the unfiltered page.
     ///
     /// # Errors

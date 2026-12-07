@@ -144,9 +144,13 @@ interface FormSource {
   #     invoke  internal          500
   #
   #   Three rules that were gaps (stated here, no wire change):
-  #   - `limit = 0` means "the service's own default page size" (never an empty page for a non-empty set); a larger `limit` may be capped by the
+  #   - `limit = 0` means "the service's own default page size" (never an empty page for a non-empty set without a `where`); a larger `limit` may be capped by the
   #     service to its own maximum, and `next` then says whether more follows.
-  #   - An empty page (`records` empty) always has an empty `next`; otherwise a caller pages forever.
+  #   - Without a `where`, an empty page has an empty `next`. Under a `where` ONLY an empty `next` means the end: a page may be
+  #     short or empty and still carry a cursor (the service stopped at its maximum of examined records).
+  #   - What is counted as examined are records THIS asker may see. A record the asker may not see never shapes a page:
+  #     not its length, not its cursor, not the number of pages.
+  #   - A service's maximum of examined records is not below its maximum page size.
   #   - A refused write (`failed = true`) leaves `result` empty: it names no record and carries no text.
   #
   #   Values: a value of art `time` (in `page` records, also a `facts` field of art time, and in `invoke` args; for example `due`) is an RFC 3339
@@ -173,6 +177,11 @@ interface FormSource {
   #   - The condition is asked AFTER rights and disclosure, about what THIS asker is given: a leaf that reads a field the asker
   #     is not given for this record answers OPEN, whatever the value is. `not` of OPEN is OPEN. So `where` never tells
   #     anything about a field that `page` would not show.
+  #   - A service examines at most its own maximum of records per call. When that is reached it answers a SHORT page WITH a
+  #     cursor: never "no more" before the end, never a failure. The host goes on with the cursor.
+  #   - What can be filtered is declared per form: the list `filters` (filter leaf kinds) of the form's entry in the module's
+  #     `catalog/forms.json`; no list or an empty one = the form cannot be filtered. The server side refuses a `where` for such
+  #     a form (`unsupported`), and a leaf kind outside the list (`bad-arguments`), before the module is asked.
   #   - Only leaf kinds the service DECLARED as filter leaves for this form may stand in a `where`. A filter leaf reads nothing
   #     but the cut record and the `about.*` facts. Every other kind - also one the service knows for rights or workflows
   #     (member of a group, may do X) - fails the whole call (`bad-arguments`).

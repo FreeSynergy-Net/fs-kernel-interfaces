@@ -1,4 +1,4 @@
-//! The rows W1-W8 and W10 of `where` on `page` (level 3). W9 (bound on examined records) is not here: not decided.
+//! The rows W0-W10 of `where` on `page` (level 3). W0 runs for every declared form of every fixture.
 //!
 //! Pattern: Template Method (fixed rows; the fixture's [`FilterCase`] supplies askers and filter leaves).
 
@@ -8,13 +8,27 @@ use fs_interfaces::object::ConditionSpec;
 use super::cx::{Cx, NOWHERE, Page, page_of};
 use crate::FilterCase;
 
+/// W0, never skipped: a `where` with a leaf kind nobody knows never gets a page, whatever the form declares. A service that
+/// does not read the parameter turns red.
+pub(crate) async fn never_ignored(cx: &mut Cx<'_>) {
+    let mut unknown = ConditionSpec::default();
+    unknown.kind = NOWHERE.into();
+    for form in cx.fx.forms() {
+        let r = page_of(&cx.src, (&form.key, &form.scope), &[], 100, Some(&unknown)).await;
+        let ok = cx.names(&r, "bad-arguments") || cx.names(&r, "unsupported");
+        cx.ensure(ok, &format!("W0 {}: a `where` is never ignored", form.key));
+    }
+}
+
 pub(crate) async fn filter(cx: &mut Cx<'_>) {
     let Some(c) = cx.fx.filter() else {
-        cx.skip("W1-W8, W10 where on page: filter not declared");
+        cx.skip("W1-W10 where on page: filter not declared");
         return;
     };
     no_oracle(cx, &c).await;
-    counted_and_same(cx, &c).await;
+    counted(cx, &c).await;
+    same_as_plain(cx, &c).await;
+    examined_bound(cx, &c).await;
     refused(cx, &c).await;
 }
 
@@ -91,8 +105,8 @@ async fn no_oracle(cx: &mut Cx<'_>, c: &FilterCase) {
     );
 }
 
-/// W4 and W7: numbers are of the shown records; an always-`Yes` filter changes nothing for the owner.
-async fn counted_and_same(cx: &mut Cx<'_>, c: &FilterCase) {
+/// W4: numbers are of the shown records.
+async fn counted(cx: &mut Cx<'_>, c: &FilterCase) {
     for (owner, spec) in [
         (true, &c.always),
         (true, &c.secret_is),
@@ -108,14 +122,64 @@ async fn counted_and_same(cx: &mut Cx<'_>, c: &FilterCase) {
         });
         cx.ensure(ok, "W4 total and estimate are of the shown records");
     }
-    for limit in [1, 100] {
-        let with = all(cx, c, true, Some(&c.always), limit).await;
-        let without = all(cx, c, true, None, limit).await;
-        cx.ensure(
-            matches!((with, without), (Ok(a), Ok(b)) if a == b),
-            "W7 an always-Yes filter gives the owner the page without `where`",
-        );
+}
+
+/// The same pages: records, set commands and cursors; a number under a `where` may be "not known", never another one.
+fn same_pages(with: &[Page], without: &[Page]) -> bool {
+    with.len() == without.len()
+        && with.iter().zip(without).all(|(w, p)| {
+            w.rows == p.rows
+                && w.set_may == p.set_may
+                && w.next == p.next
+                && (!w.has_total || !p.has_total || w.total == p.total)
+                && (!w.has_estimate || !p.has_estimate || w.estimate == p.estimate)
+        })
+}
+
+/// W7, for both askers: an always-`Yes` filter changes nothing. For the second asker this also shows that a record it may not
+/// see shapes no page.
+async fn same_as_plain(cx: &mut Cx<'_>, c: &FilterCase) {
+    for (owner, who) in [(true, "the owner"), (false, "the second asker")] {
+        for limit in [1, 100] {
+            let with = all(cx, c, owner, Some(&c.always), limit).await;
+            let without = all(cx, c, owner, None, limit).await;
+            cx.ensure(
+                matches!((with, without), (Ok(a), Ok(b)) if same_pages(&a, &b)),
+                &format!("W7 an always-Yes filter gives {who} the pages without `where`"),
+            );
+        }
     }
+    let ids = |pages: Vec<Page>| pages.into_iter().flat_map(|p| p.rows).map(|r| r.id);
+    let owner = all(cx, c, true, None, 100).await;
+    let asker = all(cx, c, false, None, 100).await;
+    if let (Ok(owner), Ok(asker)) = (owner, asker) {
+        let seen: Vec<_> = ids(asker).collect();
+        if ids(owner).all(|id| seen.contains(&id)) {
+            cx.skip("W7 invisible records: no record is hidden from the second asker");
+        }
+    }
+}
+
+/// W9: matches behind the maximum of examined records. The first page is short or empty AND has a cursor; following the
+/// cursors reaches every match once; "no more" comes only at the end.
+async fn examined_bound(cx: &mut Cx<'_>, c: &FilterCase) {
+    if c.far_records.is_empty() {
+        cx.ensure(false, "W9 setup: `far` and `far_records` are given");
+        return;
+    }
+    let ok = all(cx, c, true, Some(&c.far), 100)
+        .await
+        .is_ok_and(|pages| {
+            let mut got: Vec<_> = pages.iter().flat_map(|p| &p.rows).map(|r| &r.id).collect();
+            let mut want: Vec<_> = c.far_records.iter().collect();
+            got.sort();
+            want.sort();
+            got == want
+                && pages
+                    .first()
+                    .is_some_and(|p| !p.next.is_empty() && p.rows.len() < want.len())
+        });
+    cx.ensure(ok, "W9 a short page with a cursor at the examined maximum");
 }
 
 /// W5, W6, W8, W10: the whole call fails, no record is answered.
