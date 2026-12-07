@@ -1,7 +1,32 @@
 //! OM-4c: the declaration of a module's commands (`Declaration`), the value the wrapper asks before the rules.
 //! Rows D1 and D2 as far as the value decides them, D5 (an incomplete declaration is refused whole) and D6 (declared = handled).
+#![cfg(feature = "fake")]
 
-use fs_interfaces::module::{Actor, CommandFacts, Declaration, KEY_SHOWN_MAX};
+use fs_interfaces::module::{
+    Actor, Caller, CommandFacts, Context, Declaration, KEY_SHOWN_MAX, READ_SET,
+};
+use fs_interfaces::object::ProfileRef;
+use fs_interfaces::owner::fake::person;
+
+fn cx(actor: Actor) -> Context {
+    let caller = Caller::Connection {
+        system_id: "1000".into(),
+        system_name: None,
+    };
+    Context::from_connection(
+        caller,
+        actor,
+        person("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01"),
+    )
+}
+
+fn human() -> Context {
+    cx(Actor::Person)
+}
+
+fn bot() -> Context {
+    cx(Actor::Bot)
+}
 
 fn notes() -> Declaration {
     Declaration::of(vec![
@@ -15,17 +40,17 @@ fn notes() -> Declaration {
 #[test]
 fn d1_a_key_outside_the_declaration_is_unknown_for_everybody() {
     let d = notes();
-    for actor in [Actor::Person, Actor::Bot] {
-        let r = d.admit("note.nope", actor).expect_err("not declared");
+    for who in [human(), bot()] {
+        let r = d.admit("note.nope", &who).expect_err("not declared");
         assert_eq!((r.kind.as_str(), r.status), ("unknown-command", 404));
     }
     // Not a prefix, not another case, not with space around: a key is declared exactly or not at all.
     for near in ["note", "note.create ", "Note.create", "note.create.x", ""] {
-        assert!(d.admit(near, Actor::Person).is_err(), "{near:?}");
+        assert!(d.admit(near, &human()).is_err(), "{near:?}");
     }
     assert_eq!(
         Declaration::default()
-            .admit("note.create", Actor::Person)
+            .admit("note.create", &human())
             .expect_err("empty")
             .status,
         404
@@ -37,14 +62,11 @@ fn d1_the_refusal_shows_only_key_characters_and_not_more_than_the_cap() {
     let d = notes();
     let long = "x".repeat(KEY_SHOWN_MAX * 3);
     assert_eq!(
-        d.admit(&long, Actor::Person)
-            .expect_err("long")
-            .detail
-            .len(),
+        d.admit(&long, &human()).expect_err("long").detail.len(),
         KEY_SHOWN_MAX
     );
     let odd = d
-        .admit("a b\n<c>\u{202e}.d-e_f", Actor::Person)
+        .admit("a b\n<c>\u{202e}.d-e_f", &human())
         .expect_err("odd");
     assert_eq!(odd.detail, "abc.d-e_f");
 }
@@ -52,18 +74,28 @@ fn d1_the_refusal_shows_only_key_characters_and_not_more_than_the_cap() {
 #[test]
 fn d2_human_only_refuses_a_bot_and_lets_a_person_through() {
     let d = notes();
-    let r = d.admit("note.purge", Actor::Bot).expect_err("a bot");
+    let r = d.admit("note.purge", &bot()).expect_err("a bot");
     assert_eq!(
         (r.kind.as_str(), r.status, r.detail.as_str()),
         ("forbidden", 403, "human-only")
     );
     assert!(
-        d.admit("note.purge", Actor::Person)
+        d.admit("note.purge", &human())
             .expect("a person")
             .human_only
     );
+    // K1: a person's context that belongs to a RUN is not the person: a workflow step never sends a people-only command.
+    let step = human().in_run(ProfileRef::named("sealed").expect("a name"));
+    let r = d
+        .admit("note.purge", &step)
+        .expect_err("a run on a person's context");
+    assert_eq!((r.status, r.detail.as_str()), (403, "human-only"));
+    assert!(
+        d.admit("note.create", &step).is_ok(),
+        "a run may send what is not people-only"
+    );
     // A command that is not human-only is open to both; the rules decide after.
-    assert!(d.admit("note.create", Actor::Bot).is_ok());
+    assert!(d.admit("note.create", &bot()).is_ok());
 }
 
 #[test]
@@ -94,6 +126,10 @@ fn d5_an_incomplete_declaration_is_refused_as_a_whole() {
         CommandFacts::new("note.set", "", "Update"),
         CommandFacts::new("note.set", "Note", " "),
         CommandFacts::new("note.set", "Note", "View").reading(""),
+        // K2: a read word the wrapper has no door for fails at the start, not at the first call.
+        CommandFacts::new("note.set", "Note", "View").reading("lst"),
+        CommandFacts::new("note.set", "Note", "View").reading("List"),
+        CommandFacts::new("note.set", "Note", "View").reading("create"),
         good(),
     ];
     for bad in broken {
@@ -105,6 +141,11 @@ fn d5_an_incomplete_declaration_is_refused_as_a_whole() {
         );
     }
     assert!(Declaration::of(vec![good()]).is_ok());
+    // Every word of the shipped read set is a read word.
+    for word in ["get", "list", "search"] {
+        let read = CommandFacts::new("note.read", "Note", "View").reading(word);
+        assert!(Declaration::of(vec![read]).is_ok(), "{word} of {READ_SET}");
+    }
     assert_eq!(
         Declaration::of(Vec::new()).expect("nothing declared"),
         Declaration::default()

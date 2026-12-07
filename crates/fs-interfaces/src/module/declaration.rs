@@ -9,7 +9,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{Actor, Refusal};
+use super::{Actor, Context, Refusal};
+use crate::function_sets::FunctionSets;
+
+/// The function set whose words a command may BE (`reads`): the wrapper answers exactly these through its read door.
+pub const READ_SET: &str = "records.read";
 
 /// How much of a key that is not declared a refusal shows. The ONE place a caller's key text is cut: nobody else
 /// puts an undeclared key into a refusal, a log line or a trace.
@@ -73,22 +77,33 @@ impl Declaration {
     /// The declaration of `commands`.
     ///
     /// # Errors
-    /// `bad-arguments`: a key twice, an empty key, kind, activity or read word. An incomplete declaration is refused
-    /// as a whole: the module does not start, no command is served "as far as declared".
+    /// `bad-arguments`: a key twice, an empty key, kind or activity, or a read word that is not a function of the
+    /// shipped set [`READ_SET`] (`lst` for `list`: the wrapper would have no read door for it, and the command would
+    /// be neither a read nor handled). An incomplete declaration is refused as a whole: the module does not start,
+    /// no command is served "as far as declared".
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
     pub fn of(commands: Vec<CommandFacts>) -> Result<Self, Refusal> {
+        let sets = FunctionSets::shipped();
+        let read_words = sets.get(READ_SET).map(|s| s.functions.as_slice());
         let mut by_key = BTreeMap::new();
         for facts in commands {
             let empty = [
-                ("key", Some(&facts.key)),
-                ("kind", Some(&facts.kind)),
-                ("activity", Some(&facts.activity)),
-                ("read word", facts.reads.as_ref()),
+                ("key", &facts.key),
+                ("kind", &facts.kind),
+                ("activity", &facts.activity),
             ]
             .into_iter()
-            .find(|(_, text)| text.is_some_and(|t| t.trim().is_empty()));
+            .find(|(_, text)| text.trim().is_empty());
             if let Some((what, _)) = empty {
                 return Err(incomplete(&facts.key, &format!("has an empty {what}")));
+            }
+            let known =
+                |word: &String| read_words.is_some_and(|ws| ws.iter().any(|f| f.word == *word));
+            if facts.reads.as_ref().is_some_and(|word| !known(word)) {
+                return Err(incomplete(
+                    &facts.key,
+                    &format!("reads with a word that is not in `{READ_SET}`"),
+                ));
             }
             let key = facts.key.clone();
             if by_key.insert(key.clone(), facts).is_some() {
@@ -110,18 +125,20 @@ impl Declaration {
     }
 
     /// The first two questions of the wrapper, before the profile and the rules are asked: is `key` declared, and
-    /// may an `actor` of this sort send it at all?
+    /// may THIS sender send it at all? `who` is the context of the seat, with the run the seat was started for.
     ///
     /// # Errors
     /// `unknown-command` 404: not declared (the detail shows at most [`KEY_SHOWN_MAX`] characters of the key, and
-    /// only key characters). `forbidden` 403 (`human-only`): declared for people only and `actor` is not a person -
-    /// a sort of actor that comes later is refused too.
+    /// only key characters). `forbidden` 403 (`human-only`): declared for people only and the sender is not a person
+    /// at their own connection - a bot, a sort of actor that comes later, and ALSO a person's context that belongs to
+    /// a run ([`Context::run`]): a workflow step is not the person, whoever started the workflow.
     #[allow(clippy::result_large_err)]
-    pub fn admit(&self, key: &str, actor: Actor) -> Result<&CommandFacts, Refusal> {
+    pub fn admit(&self, key: &str, who: &Context) -> Result<&CommandFacts, Refusal> {
         let Some(facts) = self.commands.get(key) else {
             return Err(Refusal::of("unknown-command", 404, &shown(key)));
         };
-        if facts.human_only && actor != Actor::Person {
+        let in_person = who.actor == Actor::Person && who.run.is_none();
+        if facts.human_only && !in_person {
             return Err(Refusal::forbidden("human-only"));
         }
         Ok(facts)
