@@ -132,3 +132,36 @@ fn delete_goes_into_the_trash_unless_the_setting_says_otherwise() {
         "records.delete-into-trash"
     );
 }
+
+/// A includes B and C, B includes D; D and C both state `x`. Neither includes the other: refused, in both include orders.
+#[test]
+fn a_word_stated_by_two_included_sets_that_do_not_include_one_another_is_refused() {
+    for includes in ["b, c", "c, b"] {
+        let text = format!(
+            "a | 1 | - | - | - | {includes}\nb | 1 | - | - | - | d\nc | 1 | - | - | - | -\nd | 1 | - | - | - | -\n\
+             c | 1 | x | read | - | -\nd | 1 | x | read | - | -\n"
+        );
+        assert_eq!(codes(&text), ["function-sets-word-ambiguous"], "{includes}");
+    }
+}
+
+/// The same diamond, but C includes D: C is the including one and wins, whatever the order of the includes.
+#[test]
+fn in_a_diamond_the_including_set_wins_whatever_the_order_of_the_includes() {
+    for includes in ["b, c", "c, b"] {
+        let text = format!(
+            "a | 1 | - | - | - | {includes}\nb | 1 | - | - | - | d\nc | 1 | - | - | - | d\nd | 1 | - | - | - | -\n\
+             c | 1 | x | write | y | -\nc | 1 | y | write | - | -\nd | 1 | x | write | - | -\n"
+        );
+        let sets = FunctionSets::read(&text).expect("one answer per word");
+        let stated = sets.stated_of("a", 1);
+        let (from, x) = stated.iter().find(|(_, f)| f.word == "x").unwrap();
+        assert_eq!(
+            (*from, x.reverts.as_deref()),
+            ("c", Some("y")),
+            "{includes}"
+        );
+        let (from, _) = sets.stated_of("b", 1)[0];
+        assert_eq!(from, "d", "b does not include c");
+    }
+}

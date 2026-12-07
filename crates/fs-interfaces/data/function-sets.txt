@@ -6,7 +6,8 @@
 #   head of a set:  set | its version (whole number) | - | - | - | the sets it includes, separated by `,` (or `-`)
 #   one function:   set | the version of the set it came with | word | read / write / delete | the word that takes it back (or `-`) | -
 # A set that states a word of a set it includes REPLACES that function for its kinds (`records.trash` changes what `delete`
-# means: into the trash, taken back by `restore`).
+# means: into the trash, taken back by `restore`). Two sets that state the same word and are both included by a third must
+# include one another (the including one wins); otherwise the file is refused - nothing is ranked by the order of lines.
 # The command key of a kind is `<kind>.<word>` (`task.create`, `group.member.add`). Only append: a new function raises the
 # version of its set; a word, its access and its partner never change. `#` starts a comment line.
 records | 1 | - | - | - | records.read

@@ -2,7 +2,8 @@
 //!
 //! Pattern: Composite in a Registry – a set holds functions and includes other sets; the registry is filled from the data
 //! file, a new set or function is a new line there and touches no code. Deviation: a set that states a word of a set it
-//! includes replaces that function (the nearest statement wins), so "delete goes into the trash" is data too.
+//! includes replaces that function (the including set wins; two sets that state one word without one including the other
+//! are refused, nothing is ranked), so "delete goes into the trash" is data too.
 //!
 //! A set says THAT a function exists and what it means (its word, what it does to the data, what takes it back). It never
 //! says who may: rights, `human only` and the profile of a run stay where they are. The names of the sets are rows of
@@ -108,7 +109,8 @@ impl FunctionSets {
     ///
     /// # Errors
     /// Every [`Fault`] found: a line of another form, a set without a head, a function newer than its set, an unknown
-    /// access word, a word twice in one set, a word with two different access words in the file, a partner that is no function of the set as a kind sees it, an included set
+    /// access word, a word twice in one set, a word with two different access words in the file, a word that two included sets state
+    /// where neither includes the other, a partner that is no function of the set as a kind sees it, an included set
     /// that does not exist, a set that includes itself by a way round.
     pub fn read(text: &str) -> Result<Self, Vec<Fault>> {
         let mut faults = Vec::new();
@@ -193,22 +195,37 @@ impl FunctionSets {
         }
         let all = Self { sets };
         if faults.is_empty() {
-            for set in all.sets.iter() {
-                let seen = all.functions_of(&set.name, set.version);
-                for f in &seen {
-                    if let Some(partner) = &f.reverts
-                        && !seen.iter().any(|g| &g.word == partner)
-                    {
-                        faults.push(fault(0, "function-sets-partner", partner));
-                    }
-                }
-            }
+            faults = all.faults_of_the_whole();
         }
         if faults.is_empty() {
             Ok(all)
         } else {
             Err(faults)
         }
+    }
+
+    /// What only shows once every set is known: a word two unrelated sets state, a partner nobody offers.
+    fn faults_of_the_whole(&self) -> Vec<Fault> {
+        let mut faults = Vec::new();
+        for set in self.sets.iter() {
+            match self.resolve(&set.name, set.version) {
+                Err(word) => faults.push(fault(
+                    0,
+                    "function-sets-word-ambiguous",
+                    &format!("{}: {word}", set.name),
+                )),
+                Ok(seen) => {
+                    for (_, f) in seen.values() {
+                        if let Some(partner) = &f.reverts
+                            && !seen.contains_key(partner.as_str())
+                        {
+                            faults.push(fault(0, "function-sets-partner", partner));
+                        }
+                    }
+                }
+            }
+        }
+        faults
     }
 
     /// The set under `name`.
@@ -223,13 +240,60 @@ impl FunctionSets {
     }
 
     /// Every function a kind has that joined `name` at `version`: the set's own functions that came up to that version,
-    /// and those of the sets it includes (at their current version), where a nearer statement of a word replaces a
-    /// farther one. Empty for an unknown set. In order of the word.
+    /// and those of every set it includes, directly or over other sets (at their current version). Where two of these
+    /// sets state the same word, the one that includes the other wins; a file where neither includes the other is
+    /// refused at reading, so there is always one answer and the order of the lines never matters. Empty for an unknown
+    /// set. In order of the word.
     #[must_use]
     pub fn functions_of(&self, name: &str, version: u32) -> Vec<&Function> {
-        let mut found: BTreeMap<&str, &Function> = BTreeMap::new();
-        self.collect(name, Some(version), &mut found, &mut Vec::new());
-        found.into_values().collect()
+        self.stated_of(name, version)
+            .into_iter()
+            .map(|(_, f)| f)
+            .collect()
+    }
+
+    /// The same as [`FunctionSets::functions_of`], each function with the name of the set that states it.
+    #[must_use]
+    pub fn stated_of(&self, name: &str, version: u32) -> Vec<(&str, &Function)> {
+        self.resolve(name, version)
+            .map(|found| found.into_values().collect())
+            .unwrap_or_default()
+    }
+
+    /// The winning statement per word, or the word two unrelated sets both state.
+    fn resolve(&self, name: &str, version: u32) -> Result<BTreeMap<&str, (&str, &Function)>, &str> {
+        let mut reached = Vec::new();
+        self.reach(name, &mut reached);
+        let mut found: BTreeMap<&str, (&str, &Function)> = BTreeMap::new();
+        for (at, set) in reached.iter().enumerate() {
+            for f in &set.functions {
+                if at == 0 && f.since > version {
+                    continue;
+                }
+                match found.get(f.word.as_str()) {
+                    Some((from, _)) if self.includes(from, &set.name) => {}
+                    Some((from, _)) if !self.includes(&set.name, from) => return Err(&f.word),
+                    _ => {
+                        found.insert(&f.word, (&set.name, f));
+                    }
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    /// `name` first, then every set it includes, each once.
+    fn reach<'a>(&'a self, name: &str, reached: &mut Vec<&'a FunctionSet>) {
+        let Some(set) = self.sets.get(name) else {
+            return;
+        };
+        if reached.iter().any(|r| r.name == set.name) {
+            return;
+        }
+        reached.push(set);
+        for included in &set.includes {
+            self.reach(included, reached);
+        }
     }
 
     /// Whether `set` includes `other`, directly or by a way over other sets. A set does not include itself.
@@ -261,31 +325,6 @@ impl FunctionSets {
             .flat_map(|s| s.functions.iter())
             .map(|f| (f.word.as_str(), f.access.as_str()))
             .collect()
-    }
-
-    fn collect<'a>(
-        &'a self,
-        name: &str,
-        upto: Option<u32>,
-        found: &mut BTreeMap<&'a str, &'a Function>,
-        way: &mut Vec<&'a str>,
-    ) {
-        let Some(set) = self.sets.get(name) else {
-            return;
-        };
-        if way.contains(&set.name.as_str()) {
-            return;
-        }
-        way.push(&set.name);
-        for f in &set.functions {
-            if upto.is_none_or(|v| f.since <= v) {
-                found.entry(f.word.as_str()).or_insert(f);
-            }
-        }
-        for included in &set.includes {
-            self.collect(included, None, found, way);
-        }
-        way.pop();
     }
 }
 

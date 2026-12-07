@@ -160,3 +160,44 @@ fn a_module_without_kinds_declares_nothing_and_the_reader_is_tolerant() {
     );
     assert!(read_kinds("no json").is_err());
 }
+
+#[test]
+fn two_joined_sets_that_state_one_word_without_including_one_another_are_red() {
+    let (_, commands) = base();
+    for kind in [
+        DeclaredKind::new("task")
+            .with_set("records", 1)
+            .with_set("values", 1),
+        DeclaredKind::new("task")
+            .with_set("values", 1)
+            .with_set("records", 1),
+    ] {
+        let found = codes(&[kind], &commands);
+        assert!(
+            found.contains(&"set-word-ambiguous: task.get".to_owned()),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
+fn the_trash_wins_over_the_base_also_when_another_family_brings_the_base_first() {
+    let (_, mut commands) = base();
+    commands.push(command("task.restore", "write", Some("task.delete")));
+    commands.push(command("task.purge", "delete", None));
+    commands.push(command("task.versions", "read", None));
+    commands.push(command("task.revert", "write", None));
+    for kind in [
+        DeclaredKind::new("task")
+            .with_set("records.versions", 1)
+            .with_set("records.trash", 1),
+        DeclaredKind::new("task")
+            .with_set("records.trash", 1)
+            .with_set("records.versions", 1),
+    ] {
+        assert_eq!(
+            codes(&[kind], &commands),
+            ["set-function-revert: task.delete"]
+        );
+    }
+}

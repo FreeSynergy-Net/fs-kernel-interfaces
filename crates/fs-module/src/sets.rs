@@ -145,6 +145,8 @@ impl std::fmt::Display for SetFault {
 /// Checks what the kinds of a module declare against the function sets. Empty = the module keeps the rule.
 ///
 /// - `set-unknown`: a joined set that is not in the list; `set-version-unknown`: version 0 or newer than the list.
+/// - `set-word-ambiguous`: two joined sets state the same word and neither includes the other (`records` and `values`
+///   on one kind); nothing is ranked by the order in which the sets are named.
 /// - `set-function-neither`: a function of a joined set that is neither a declared command nor declared away.
 /// - `set-function-both`: declared AND declared away.
 /// - `set-function-access`: the command does not state the access of the function.
@@ -166,8 +168,11 @@ pub fn check_sets(
         let key_of = |word: &str| format!("{}.{word}", kind.kind);
         let command_of = |word: &str| commands.iter().find(|c| c.key == key_of(word));
         let is_absent = |word: &str| kind.absent.iter().any(|a| a.function == word);
-        // The functions of the kind: per word the statement of the set that no other joined set with that word includes.
-        let mut functions = std::collections::BTreeMap::new();
+        // The functions of the kind: per word the statement of the set that includes the other sets stating it.
+        let mut functions: std::collections::BTreeMap<
+            &str,
+            (&str, &fs_interfaces::function_sets::Function),
+        > = std::collections::BTreeMap::new();
         for joined in &kind.sets {
             let Some(set) = sets.get(&joined.name) else {
                 fail("set-unknown", format!("{}: {}", kind.kind, joined.name));
@@ -180,12 +185,15 @@ pub fn check_sets(
                 );
                 continue;
             }
-            for f in sets.functions_of(&joined.name, joined.version) {
-                let nearer = functions
-                    .get(f.word.as_str())
-                    .is_none_or(|(from, _): &(&str, _)| sets.includes(&joined.name, from));
-                if nearer {
-                    functions.insert(f.word.as_str(), (joined.name.as_str(), f));
+            for (from, f) in sets.stated_of(&joined.name, joined.version) {
+                match functions.get(f.word.as_str()) {
+                    Some(&(had, _)) if had == from || sets.includes(had, from) => {}
+                    Some(&(had, _)) if !sets.includes(from, had) => {
+                        fail("set-word-ambiguous", key_of(&f.word));
+                    }
+                    _ => {
+                        functions.insert(f.word.as_str(), (from, f));
+                    }
                 }
             }
         }
