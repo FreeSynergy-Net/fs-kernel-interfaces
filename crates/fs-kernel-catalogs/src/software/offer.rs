@@ -6,7 +6,9 @@ use std::collections::BTreeMap;
 use fs_kernel_signing::Digest;
 
 use super::{Artifact, PackageName, Release, TargetId};
-use crate::{Entry, EntryId, Text};
+use fs_types::BasicValue;
+
+use crate::{Entry, EntryId, Line, Prose};
 
 /// One release of a package: what the publisher says about it and the files that exist for it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,7 +21,7 @@ pub struct Released {
     /// True for a release the publisher marks as not final (`AppStream`: `type="development"`). Shown as such.
     pub development: bool,
     /// What changed.
-    pub notes: Text,
+    pub notes: Prose,
     /// The files of this release, all targets. May be empty: a release that is announced but not built.
     pub artifacts: Vec<Artifact>,
 }
@@ -32,7 +34,7 @@ impl Released {
             version,
             date: None,
             development: false,
-            notes: Text::default(),
+            notes: Prose::default(),
             artifacts: Vec::new(),
         }
     }
@@ -54,7 +56,7 @@ pub struct Screenshot {
     /// SHA-256 of the picture, when the file names one.
     pub digest: Option<Digest>,
     /// The line under it.
-    pub caption: Text,
+    pub caption: Line,
     /// Licence of the picture (SPDX expression), when the file names one.
     pub licence: Option<String>,
 }
@@ -66,7 +68,7 @@ impl Screenshot {
         Self {
             url: url.to_owned(),
             digest: None,
-            caption: Text::default(),
+            caption: Line::default(),
             licence: None,
         }
     }
@@ -76,19 +78,22 @@ impl Screenshot {
 /// `exes`): the files are ONE list per release, each says its target, so a new format adds no field.
 ///
 /// The offer carries what the file says, for every machine and every language. What ONE machine or person gets
-/// is asked of it ([`Offer::for_target`], [`Text::pick`]); whether the entry is locked, fits this machine or may be
+/// is asked of it ([`Offer::for_target`], [`Translated::pick`](crate::Translated::pick)); whether the entry is locked, fits this machine or may be
 /// installed is decided by the module `packages` from the properties – never by a reader of the file.
+///
+/// Texts are checked values (`fs-types`): a text of the file the door refuses is left out and reported in
+/// [`Reading::skipped`](crate::Reading), with the entry kept when its name and one title remain.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Offer {
     /// The `AppStream` component id.
     pub name: PackageName,
     /// The name to show.
-    pub title: Text,
+    pub title: Line,
     /// One line.
-    pub summary: Text,
+    pub summary: Line,
     /// The long text.
-    pub description: Text,
+    pub description: Prose,
     /// The releases, NEWEST FIRST. The reader puts them in this order with the catalog's
     /// [`VersionOrder`](super::VersionOrder); nobody sorts them again. May be empty: an entry that is announced
     /// ("coming soon") is an offer without a release, shown as such and not skipped.
@@ -104,12 +109,12 @@ pub struct Offer {
 impl Offer {
     /// An offer with a name and a title; the reader fills the rest.
     #[must_use]
-    pub fn new(name: PackageName, title: Text) -> Self {
+    pub fn new(name: PackageName, title: Line) -> Self {
         Self {
             name,
             title,
-            summary: Text::default(),
-            description: Text::default(),
+            summary: Line::default(),
+            description: Prose::default(),
             releases: Vec::new(),
             screenshots: Vec::new(),
             provides: BTreeMap::new(),
@@ -117,14 +122,15 @@ impl Offer {
         }
     }
 
-    /// The newest release, with or without files.
+    /// The newest release, with or without files. Releases marked `development` count too: which channel a person
+    /// follows is a profile, applied by the module `packages`, not here.
     #[must_use]
     pub fn newest(&self) -> Option<&Released> {
         self.releases.first()
     }
 
     /// The newest release that HAS a file for this target, and that file. An older release is still offered to a
-    /// machine the newest one was not built for.
+    /// machine the newest one was not built for. `development` releases count too (see [`Offer::newest`]).
     #[must_use]
     pub fn for_target(&self, target: &TargetId) -> Option<(&Released, &Artifact)> {
         self.releases
@@ -139,11 +145,17 @@ impl Entry for Offer {
     }
 
     fn title(&self) -> String {
-        self.title.pick(&[]).to_owned()
+        self.title
+            .pick(&[])
+            .map(BasicValue::canonical)
+            .unwrap_or_default()
     }
 
     fn summary(&self) -> String {
-        self.summary.pick(&[]).to_owned()
+        self.summary
+            .pick(&[])
+            .map(BasicValue::canonical)
+            .unwrap_or_default()
     }
 
     fn revision(&self) -> String {

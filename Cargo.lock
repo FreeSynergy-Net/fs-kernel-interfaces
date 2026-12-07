@@ -592,6 +592,7 @@ dependencies = [
  "fs-kernel-catalogs",
  "fs-kernel-registry",
  "fs-kernel-signing",
+ "fs-types",
  "sha2",
 ]
 
