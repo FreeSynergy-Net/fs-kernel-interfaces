@@ -256,7 +256,7 @@ fn schema_dir() -> PathBuf {
 fn form_source_exists_and_the_handshake_is_a_plain_number() {
     use fs_interfaces::formsource_capnp::form_source;
     assert!(std::any::type_name::<form_source::Client>().contains("form_source"));
-    assert_eq!(forms::FORM_SOURCE_LEVEL, 2);
+    assert_eq!(forms::FORM_SOURCE_LEVEL, 3);
     assert_eq!(forms::FORM_SOURCE_MIN_LEVEL, 1);
     let text = std::fs::read_to_string(schema_dir().join("formsource.capnp")).unwrap();
     assert!(text.contains("@0xfa9420fd361f284b;"));
@@ -266,6 +266,7 @@ fn form_source_exists_and_the_handshake_is_a_plain_number() {
         text.contains("scope :Text"),
         "FormSource.page has the parameter scope"
     );
+    assert!(text.contains("invokeBy @9 (") && text.contains("tree @10 ("));
 }
 
 /// The ids of the older contracts did not move (taken from the main head 548be3f).

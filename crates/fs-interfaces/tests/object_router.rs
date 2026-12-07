@@ -155,6 +155,53 @@ fn a_later_link_can_neither_take_a_kind_over_nor_take_it_down() {
     assert_eq!(*seen.borrow(), ["people send Person Update person.update "]);
 }
 
+/// A link that names itself differently every time it is asked (against the rule of `Keyed`).
+struct Changing(Fake, Rc<std::cell::Cell<usize>>);
+
+impl Keyed for Changing {
+    fn key(&self) -> &str {
+        self.1.set(self.1.get() + 1);
+        if self.1.get() == 1 { "first" } else { "second" }
+    }
+}
+
+impl Dispatch for Changing {
+    fn send(&self, command: Command) -> Reply<'_, Applied> {
+        self.0.send(command)
+    }
+
+    fn page<'a>(&'a self, kind: &'a str, query: PageQuery) -> Reply<'a, Page> {
+        self.0.page(kind, query)
+    }
+
+    fn tree(&self, ask: TreeAsk) -> Reply<'_, Node> {
+        self.0.tree(ask)
+    }
+}
+
+impl Link for Changing {
+    fn kinds(&self) -> Vec<String> {
+        self.0.kinds()
+    }
+}
+
+#[test]
+fn the_router_reads_the_key_of_a_link_once() {
+    let seen = Seen::default();
+    let reads = Rc::new(std::cell::Cell::new(0));
+    let mut bus = Router::new();
+    let inner = Fake {
+        key: "unused",
+        kind: "Person",
+        seen: seen.clone(),
+    };
+    bus.add(Box::new(Changing(inner, reads.clone()))).unwrap();
+    assert_eq!(reads.get(), 1);
+    // Its kinds are not stranded: the command still arrives.
+    now(bus.send(Command::new("Person", "Update", "person.update"))).unwrap();
+    assert_eq!(seen.borrow().len(), 1);
+}
+
 #[test]
 fn object_sets_kind_and_record_whatever_the_caller_wrote() {
     let (bus, seen) = router(&[("people", "Person"), ("groups", "Group")]);

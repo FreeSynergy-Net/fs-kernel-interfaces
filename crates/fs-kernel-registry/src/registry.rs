@@ -65,6 +65,16 @@ impl<T: ?Sized + Keyed> Registry<T> {
     /// # Errors
     /// [`Refused`]: the key is empty or in use; nothing changed.
     pub fn register(&mut self, entry: Box<T>) -> Result<&mut Self, Refused> {
+        self.insert(entry)?;
+        Ok(self)
+    }
+
+    /// [`Registry::register`], answering the key the variant is stored under. The key is read ONCE: a caller that keeps its
+    /// own index beside the registry uses this answer and never asks the variant again.
+    ///
+    /// # Errors
+    /// [`Refused`]: the key is empty or in use; nothing changed.
+    pub fn insert(&mut self, entry: Box<T>) -> Result<String, Refused> {
         let key = entry.key().to_owned();
         if key.is_empty() {
             return Err(Refused::EmptyKey);
@@ -72,8 +82,8 @@ impl<T: ?Sized + Keyed> Registry<T> {
         if self.entries.contains_key(&key) {
             return Err(Refused::Taken(key));
         }
-        self.entries.insert(key, entry);
-        Ok(self)
+        self.entries.insert(key.clone(), entry);
+        Ok(key)
     }
 
     /// The variant under `key`.
