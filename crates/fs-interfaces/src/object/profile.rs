@@ -72,10 +72,15 @@ pub trait ProfileSubject: Keyed + Send + Sync {
     /// They are READ-ONLY: the store shows them beside the stored ones and refuses every write under one of their names
     /// (a person copies one under a new name to change it), so a stored profile never stands in front of a shipped one.
     /// The store does not copy them into its own records - the subject stays the one place they come from.
+    /// A record that was stored BEFORE an update brought a shipped profile of the same name: on read the shipped one wins,
+    /// the stored one is never used and never offered, and it is reported, so a person can rename it.
+    /// What a subject brings is data too (for `tests` a file in the work tree): the store runs
+    /// [`check`](ProfileSubject::check) on every shipped profile as on a stored one; one that fails is not offered and is named.
     ///
     /// # Errors
-    /// `unavailable`: the place they come from cannot be read. The store then offers NONE of this subject's shipped
-    /// profiles and says so; it never falls back to a stored profile of the same name.
+    /// `unavailable`: the place they come from cannot be read. The store then does not know the shipped names, so it
+    /// offers NO profile of this subject at all - shipped or stored - and refuses every write for the subject, and says
+    /// so. A stored profile is never the only one of a name that may be a shipped one.
     fn shipped(&self) -> Reply<'_, Vec<Node>> {
         Box::pin(async { Ok(Vec::new()) })
     }

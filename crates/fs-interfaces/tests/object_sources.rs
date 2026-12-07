@@ -142,6 +142,19 @@ fn a_fact_has_the_prefix_a_name_and_comes_once() {
     assert_eq!(stored.about(&[]).expect("nothing to add"), stored);
 }
 
+/// The rule before every `make`: a description from a store goes through `about`, also with nothing to say.
+#[test]
+fn asked_about_nothing_a_stored_condition_passes_only_when_it_fixes_nothing() {
+    let clean = all(vec![leaf("work.complete", &[("task", "t1")])]);
+    assert_eq!(clean.about(&[]).expect("passes unchanged"), clean);
+
+    let deep = all(vec![all(vec![leaf(
+        "giver.in_group",
+        &[("group", "ours"), ("about.giver", "alice")],
+    )])]);
+    assert_eq!(kind_of(deep.about(&[])), "bad-arguments");
+}
+
 // ---- package commands ----
 
 #[test]

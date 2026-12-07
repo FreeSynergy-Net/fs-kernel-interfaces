@@ -35,6 +35,8 @@ impl ConditionSpec {
     /// combinator hands them down. A stored condition is a template (`giver.in_group(ours)`, `run.sealed`); this is the ONE
     /// way it learns which giver, result or run is meant - no module has a placeholder scheme of its own.
     /// The maker of a leaf reads the facts it needs like any other argument and answers `Open` when one is missing.
+    /// EVERY description that comes from a store goes through here before [`ConditionMaker::make`], also with no facts
+    /// (`about(&[])`): this call is what refuses a stored description that says what it is about.
     ///
     /// # Errors
     /// `bad-arguments`: a fact whose name does not start with [`ABOUT`], an empty fact name after the prefix, the same fact
@@ -76,6 +78,11 @@ impl ConditionSpec {
 /// registering makers; the combinators are makers like any other.
 pub trait ConditionMaker: Keyed {
     /// The object for `spec`; `makers` builds the parts.
+    ///
+    /// `make` cannot tell a description that was asked about something from a stored one that carries an `about.`
+    /// argument. So the rule of the contract is on the caller: a description that comes from a store goes through
+    /// [`ConditionSpec::about`] BEFORE `make`, also when there is nothing to say (`about(&[])`). A maker reads who or
+    /// what it is about only from the `about.` arguments and refuses an argument name it does not know.
     ///
     /// # Errors
     /// `bad-arguments`: the description does not fit this kind; `unknown-kind`: a part names a kind nobody registered.
