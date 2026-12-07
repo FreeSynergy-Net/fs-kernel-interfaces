@@ -12,8 +12,9 @@ pub const SOURCE: &str = include_str!("../../data/forms.txt");
 /// contract. A host takes every level `>= FORM_SOURCE_MIN_LEVEL` and uses `min(level, FORM_SOURCE_LEVEL)`, so a newer service
 /// still works with it (only what the host knows is used); a service below the minimum is refused with the reason.
 /// Level 1 = `hello`/`page`/`blob`/`invoke` with the rules written in `formsource.capnp`; Level 2 = Stufe 3: heeds `expect`, `step`, `introduce`, `watch` (`invokeIf`, `revert`, `changes`, `introduce`, `watch`);
-/// Level 3 = object model: `invokeBy` (kind, activity, trail) and `tree`.
-pub const FORM_SOURCE_LEVEL: u32 = 3;
+/// Level 3 = object model: `invokeBy` (kind, activity, trail), `tree` and `where`. Its wire parts are here already; the level is DECLARED
+/// only with the field-type words (cut "field types" 6.7), so this constant stays 2 until then and nothing says level 3.
+pub const FORM_SOURCE_LEVEL: u32 = 2;
 
 /// The oldest level a host still accepts. A host takes every level `>= FORM_SOURCE_MIN_LEVEL`, works with `min(level, FORM_SOURCE_LEVEL)` and uses `invokeIf`, `revert`,
 /// `changes`, `introduce` and `watch` only from level 2, `invokeBy` and `tree` only from level 3. A service says its OWN level, never this constant.
