@@ -597,6 +597,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-formats"
+version = "0.5.5"
+dependencies = [
+ "fs-kernel-formats",
+ "fs-kernel-registry",
+]
+
+[[package]]
 name = "fs-kernel-registry"
 version = "0.5.5"
 
