@@ -97,6 +97,7 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         order: p.get("order").and_then(Value::as_f64),
         context: text_of(p, "context"),
         source: read_source(p),
+        sees: text_of(p, "sees"),
     })
 }
 

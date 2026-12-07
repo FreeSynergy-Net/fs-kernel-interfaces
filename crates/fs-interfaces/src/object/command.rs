@@ -9,7 +9,7 @@ use fs_types::Utc;
 
 use crate::module::{Context, Invocation, Value};
 
-use super::{ProfileRef, Trail};
+use super::{ProfileRef, Proof, Trail};
 
 /// Pattern: Command - what is asked, of which kind of object, as which AS2 activity, under which workflows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -23,6 +23,9 @@ pub struct Command {
     pub what: Invocation,
     /// The workflows above this command (guard against endless self-calls).
     pub trail: Trail,
+    /// Proofs of sight for objects of OTHER modules this command names (`object::proof`). Attached by the caller's
+    /// router from the declaration of the command, redeemed by the receiving module; never a right by themselves.
+    pub proofs: Vec<Proof>,
 }
 
 impl Command {
@@ -37,6 +40,7 @@ impl Command {
                 ..Invocation::default()
             },
             trail: Trail::default(),
+            proofs: Vec::new(),
         }
     }
 
@@ -51,6 +55,13 @@ impl Command {
     #[must_use]
     pub fn arg(mut self, path: &str, text: &str) -> Self {
         self.what.args.push(Value::new(path, text));
+        self
+    }
+
+    /// With a proof of sight for an object of another module that this command names.
+    #[must_use]
+    pub fn proving(mut self, proof: Proof) -> Self {
+        self.proofs.push(proof);
         self
     }
 

@@ -104,6 +104,8 @@ pub struct Param {
     pub context: Option<String>,
     /// Where the answers come from (`source`, a form of the same module plus a scope template with `{param}` of the same command, see [`ParamSource`]), e.g. the columns of the chosen board. A source that answers wins over static `choices`; without a value for a variable, an error or an empty list the field stays free input. `None` = not declared.
     pub source: Option<ParamSource>,
+    /// `sees`: this parameter names an object of ANOTHER module that the caller must be able to see; the value is the name of the parameter of the same command that carries the KIND of that object (an id names no kind). The caller's router asks the owner of that kind for a proof of sight and attaches it (`fs_interfaces::object::Proof`); the module redeems it and refuses the command without one. Not `context` (that word fills a value from a scope). A reader that does not know `sees` attaches nothing, and the command is refused: fail closed.
+    pub sees: Option<String>,
 }
 
 /// A declared command by its contract key (`card.move`, not the host id).
