@@ -3,25 +3,134 @@
 use std::any::Any;
 use std::collections::BTreeMap;
 
-use super::{Artifact, PackageName, Release};
-use crate::{Entry, EntryId};
+use fs_kernel_signing::Digest;
+
+use super::{Artifact, PackageName, Release, TargetId};
+use crate::{Entry, EntryId, Text};
+
+/// One release of a package: what the publisher says about it and the files that exist for it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Released {
+    /// The version as written.
+    pub version: Release,
+    /// The day it came out, as the file writes it (ISO 8601 date or date-time); `None` when the file has none.
+    pub date: Option<String>,
+    /// True for a release the publisher marks as not final (`AppStream`: `type="development"`). Shown as such.
+    pub development: bool,
+    /// What changed.
+    pub notes: Text,
+    /// The files of this release, all targets. May be empty: a release that is announced but not built.
+    pub artifacts: Vec<Artifact>,
+}
+
+impl Released {
+    /// A release without date, notes or files; the reader fills the rest.
+    #[must_use]
+    pub fn new(version: Release) -> Self {
+        Self {
+            version,
+            date: None,
+            development: false,
+            notes: Text::default(),
+            artifacts: Vec::new(),
+        }
+    }
+
+    /// The file of this release for a target, if one exists.
+    #[must_use]
+    pub fn artifact(&self, target: &TargetId) -> Option<&Artifact> {
+        self.artifacts.iter().find(|a| &a.cell.target == target)
+    }
+}
+
+/// A picture of the package as the catalog names it. Whether it may be SHOWN (https, hash, clear licence) is a rule
+/// of the catalog module, not of this value: the value carries what the file says, nothing is dropped here.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Screenshot {
+    /// Address of the picture.
+    pub url: String,
+    /// SHA-256 of the picture, when the file names one.
+    pub digest: Option<Digest>,
+    /// The line under it.
+    pub caption: Text,
+    /// Licence of the picture (SPDX expression), when the file names one.
+    pub licence: Option<String>,
+}
+
+impl Screenshot {
+    /// A picture by address; the reader fills the rest.
+    #[must_use]
+    pub fn new(url: &str) -> Self {
+        Self {
+            url: url.to_owned(),
+            digest: None,
+            caption: Text::default(),
+            licence: None,
+        }
+    }
+}
 
 /// One package as the software catalog offers it. Replaces the per-format fields of today's reader (`rpms`, `debs`,
-/// `exes`): the artifacts are ONE list, each says its target, so a new format adds no field.
+/// `exes`): the files are ONE list per release, each says its target, so a new format adds no field.
+///
+/// The offer carries what the file says, for every machine and every language. What ONE machine or person gets
+/// is asked of it ([`Offer::for_target`], [`Text::pick`]); whether the entry is locked, fits this machine or may be
+/// installed is decided by the module `packages` from the properties – never by a reader of the file.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Offer {
     /// The `AppStream` component id.
     pub name: PackageName,
     /// The name to show.
-    pub title: String,
+    pub title: Text,
     /// One line.
-    pub summary: String,
-    /// Newest release that has an artifact.
-    pub version: Release,
-    /// The artifacts of that release, all targets.
-    pub artifacts: Vec<Artifact>,
+    pub summary: Text,
+    /// The long text.
+    pub description: Text,
+    /// The releases, NEWEST FIRST. The reader puts them in this order with the catalog's
+    /// [`VersionOrder`](super::VersionOrder); nobody sorts them again. May be empty: an entry that is announced
+    /// ("coming soon") is an offer without a release, shown as such and not skipped.
+    pub releases: Vec<Released>,
+    /// Pictures.
+    pub screenshots: Vec<Screenshot>,
+    /// What the package provides, by the element name of the standard (`mediatype`, `binary`, `dbus` ...).
+    pub provides: BTreeMap<String, Vec<String>>,
     /// Everything else the standard carries (`homepage`, `fs:kind`, `fs:facets` ...), by its key.
     pub properties: BTreeMap<String, String>,
+}
+
+impl Offer {
+    /// An offer with a name and a title; the reader fills the rest.
+    #[must_use]
+    pub fn new(name: PackageName, title: Text) -> Self {
+        Self {
+            name,
+            title,
+            summary: Text::default(),
+            description: Text::default(),
+            releases: Vec::new(),
+            screenshots: Vec::new(),
+            provides: BTreeMap::new(),
+            properties: BTreeMap::new(),
+        }
+    }
+
+    /// The newest release, with or without files.
+    #[must_use]
+    pub fn newest(&self) -> Option<&Released> {
+        self.releases.first()
+    }
+
+    /// The newest release that HAS a file for this target, and that file. An older release is still offered to a
+    /// machine the newest one was not built for.
+    #[must_use]
+    pub fn for_target(&self, target: &TargetId) -> Option<(&Released, &Artifact)> {
+        self.releases
+            .iter()
+            .find_map(|r| r.artifact(target).map(|a| (r, a)))
+    }
 }
 
 impl Entry for Offer {
@@ -30,17 +139,25 @@ impl Entry for Offer {
     }
 
     fn title(&self) -> String {
-        self.title.clone()
+        self.title.pick(&[]).to_owned()
     }
 
     fn summary(&self) -> String {
-        self.summary.clone()
+        self.summary.pick(&[]).to_owned()
     }
 
     fn revision(&self) -> String {
-        let mut hashes: Vec<&str> = self.artifacts.iter().map(|a| a.digest.as_str()).collect();
-        hashes.sort_unstable();
-        format!("{} {}", self.version, hashes.join(" "))
+        let mut parts: Vec<String> = Vec::new();
+        for release in &self.releases {
+            let mut hashes: Vec<&str> = release
+                .artifacts
+                .iter()
+                .map(|a| a.digest.as_str())
+                .collect();
+            hashes.sort_unstable();
+            parts.push(format!("{} {}", release.version, hashes.join(" ")));
+        }
+        parts.join(" | ")
     }
 
     fn property(&self, key: &str) -> Option<String> {
