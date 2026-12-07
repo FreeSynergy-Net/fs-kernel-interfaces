@@ -8,12 +8,14 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use crate::{
-    BufferIndex, BufferTicket, FrameError, FrameReady, FrameSeq, FrameSink, FrameSource, FrameSpec,
-    Reach, SwapSet, Tick, TransportId, TransportOffer, pick_transport,
+    BufferIndex, BufferTicket, FrameError, FrameReady, FrameSeq, FrameSink, FrameSize, FrameSource,
+    FrameSpec, Reach, SwapSet, Tick, TransportId, TransportOffer, pick_transport,
 };
 
 const NAME: &str = "fake-memory";
 const BUFFERS: usize = 2;
+/// Longest side the fake serves, in pixels.
+const MAX_SIDE: u32 = 16_384;
 
 /// The bytes the two fakes share (what GPU memory is for a real transport).
 #[derive(Clone, Debug, Default)]
@@ -63,13 +65,22 @@ impl FrameSource for FakeSource {
     ) -> Result<SwapSet, FrameError> {
         let chosen =
             pick_transport(&self.exports(), accepted).ok_or(FrameError::NoCommonTransport)?;
-        let stride = u64::from(spec.size.width) * 4;
-        let len = usize::try_from(stride * u64::from(spec.size.height)).map_err(|_| {
-            FrameError::Unsupported {
-                transport: chosen.id.clone(),
-                why: "picture too large".into(),
-            }
-        })?;
+        let refuse = |why: &str| FrameError::Unsupported {
+            transport: chosen.id.clone(),
+            why: why.into(),
+        };
+        let FrameSize { width, height } = spec.size;
+        if width == 0 || height == 0 {
+            return Err(refuse("picture has no pixels"));
+        }
+        if width > MAX_SIDE || height > MAX_SIDE {
+            return Err(refuse("picture too large"));
+        }
+        let stride = u64::from(width) * 4;
+        let len = stride
+            .checked_mul(u64::from(height))
+            .and_then(|bytes| usize::try_from(bytes).ok())
+            .ok_or_else(|| refuse("picture too large"))?;
         if let Ok(mut all) = self.memory.0.lock() {
             *all = vec![vec![0; len]; BUFFERS];
         }
