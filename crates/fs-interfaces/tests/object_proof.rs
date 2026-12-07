@@ -122,20 +122,19 @@ fn bus(seen: &Seen) -> Router {
 }
 
 #[test]
-fn the_provable_words_are_exactly_the_read_set_of_the_data() {
+fn the_provable_words_lie_inside_the_read_set_of_the_data() {
     let sets = FunctionSets::shipped();
     let set = sets.get("records.read").expect("the set exists");
-    let mut words: Vec<&str> = sets
-        .functions_of("records.read", set.version)
-        .into_iter()
-        .map(|f| f.word.as_str())
-        .collect();
-    words.sort_unstable();
-    let mut floor = PROVABLE.to_vec();
-    floor.sort_unstable();
-    assert_eq!(words, floor, "the floor and the data name the same words");
-    for f in sets.functions_of("records.read", set.version) {
-        assert_eq!(f.access, "read", "{}", f.word);
+    let read = sets.functions_of("records.read", set.version);
+    assert_eq!(
+        PROVABLE,
+        ["get"],
+        "version 1: may see ONE record, nothing else"
+    );
+    for word in PROVABLE {
+        let function = read.iter().find(|f| f.word == word);
+        let function = function.unwrap_or_else(|| panic!("{word} is no word of records.read"));
+        assert_eq!(function.access, "read", "{word}");
     }
 }
 
@@ -143,6 +142,8 @@ fn the_provable_words_are_exactly_the_read_set_of_the_data() {
 fn a_sight_is_only_for_a_read_word_and_names_kind_and_record() {
     assert!(Sight::new("Task", "t1", "get").is_ok());
     for word in [
+        "list",
+        "search",
         "delete",
         "update",
         "create",
@@ -176,7 +177,7 @@ fn a_proof_is_bounded_plain_text_and_never_printed() {
     assert_eq!(proof.expose(), "s3cret-t0ken");
     let shown = format!(
         "{proof:?} {:?}",
-        Command::new("Note", "Create", "comment.create").proving(proof.clone())
+        Command::new("Note", "Create", "comment.create").proving("context", proof.clone())
     );
     assert!(!shown.contains("s3cret"), "{shown}");
 }

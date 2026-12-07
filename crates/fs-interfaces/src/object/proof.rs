@@ -20,6 +20,25 @@
 //! 4. Every refusal of `redeem` is the ONE word [`NOT_SHOWN`]: no redeemer learns which check failed or whether the
 //!    object exists.
 //! 5. A provider keeps at most a fixed number of live proofs per asker and connection.
+//! 6. WHO redeems is read from the link, never from the request ([`Redeem`] has no "I am module X"): the audience check
+//!    uses the identity the owner's side holds for the connection. Over a socket that is the peer check; in one process the
+//!    link a module is handed at its start is stamped with ITS provider key by the composition root. A redeemer without
+//!    such an identity redeems nothing.
+//! 7. A proof is made of at least 256 bit from the system's random source, and the table finds it by a hash of its text
+//!    (no comparison of secrets byte by byte). [`Proof::new`] taking one character is the value type, not this rule.
+//! 8. A proof is never written down. Whoever stores, logs, traces or replays a [`Command`](super::Command) drops its proofs
+//!    ([`Command::without_proofs`](super::Command::without_proofs)); a replayed command carries none and asks anew.
+//! 9. A proof belongs to ONE parameter of the command ([`Proven`]). The receiver redeems exactly the proof named for a
+//!    parameter that declares `sees`, once; a proof for a parameter without `sees` is never redeemed; two proofs for one
+//!    parameter, or more than [`PROOFS_MAX`], and the command is refused before any redeem
+//!    ([`Command::proof_for`](super::Command::proof_for)).
+//!
+//! The rows of the conformance kit (built with the table, package OE-3 - it does not land without them, and no tag
+//! declares this port stable before): wrong person · a bot with a person's proof · a run seat refused (prove and redeem) ·
+//! used twice · too old · another record · another kind · another word · a redeem from a non-audience does NOT use it up ·
+//! an unknown proof changes nothing · a provider that does not own the kind is never asked · an unseen object answers like
+//! an unknown one (same door, same path, also in timing class) · the cap of live proofs · a stored or replayed command
+//! carries no proof · the proof of another parameter is not taken · both link modes.
 
 use std::fmt;
 
@@ -30,12 +49,16 @@ use crate::module::{Actor, Refusal};
 /// The one word of every refusal around a proof (status 403). It says nothing about why.
 pub const NOT_SHOWN: &str = "not-shown";
 
-/// The function words a proof can be about: the words of the set `records.read`, and no other. A fixed floor: the data
-/// of the function sets cannot widen it (a test compares the two). "May delete" is not a proof of this port.
-pub const PROVABLE: [&str; 3] = ["get", "list", "search"];
+/// The function words a proof can be about. Version 1: `get` alone ("may see this one record") - `list` and `search`
+/// of ONE record have no written meaning. A fixed floor inside the set `records.read`: the data of the function sets
+/// cannot widen it (a test holds it to a subset of that set). "May delete" is not a proof of this port.
+pub const PROVABLE: [&str; 1] = ["get"];
 
 /// The longest text of a proof, in bytes.
 pub const PROOF_MAX: usize = 128;
+
+/// The most proofs one command carries.
+pub const PROOFS_MAX: usize = 4;
 
 /// The refusal [`NOT_SHOWN`].
 #[must_use]
@@ -66,6 +89,17 @@ impl fmt::Debug for Proof {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("Proof(..)")
     }
+}
+
+/// Pattern: Value Object - a proof together with the NAME of the parameter of the command it is for. The receiver never
+/// guesses which proof belongs to which object: a wrong guess would be a redeem from the right audience, and use the proof up.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Proven {
+    /// The parameter of the command (as `commands.json` names it) whose object the proof is about.
+    pub param: String,
+    /// The proof.
+    pub proof: Proof,
 }
 
 /// What a proof is about: ONE object, by kind AND id (an id names no kind), and one word of [`PROVABLE`].

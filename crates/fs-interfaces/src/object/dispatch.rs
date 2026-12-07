@@ -128,11 +128,19 @@ impl Dispatch for Router {
     }
 
     /// By the KIND the redeemer expects, never by anything the proof says: only the provider of that kind is asked. A
-    /// kind nobody serves is [`NOT_SHOWN`](super::NOT_SHOWN) like every other refusal.
+    /// kind nobody serves is [`NOT_SHOWN`](super::NOT_SHOWN) like every other refusal - and so is an answer that is not
+    /// exactly the sight that was expected: a provider that answers for another record, kind or word is not believed.
     fn redeem(&self, redeem: Redeem) -> Reply<'_, Sight> {
-        match self.link(&redeem.expected.kind) {
-            Ok(link) => link.redeem(redeem),
-            Err(_) => Box::pin(async { Err(not_shown()) }),
-        }
+        let Ok(link) = self.link(&redeem.expected.kind) else {
+            return Box::pin(async { Err(not_shown()) });
+        };
+        let expected = redeem.expected.clone();
+        let answer = link.redeem(redeem);
+        Box::pin(async move {
+            match answer.await {
+                Ok(sight) if sight == expected => Ok(sight),
+                _ => Err(not_shown()),
+            }
+        })
     }
 }

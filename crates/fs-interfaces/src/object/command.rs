@@ -7,9 +7,9 @@
 
 use fs_types::Utc;
 
-use crate::module::{Context, Invocation, Value};
+use crate::module::{Context, Invocation, Refusal, Value};
 
-use super::{ProfileRef, Proof, Trail};
+use super::{PROOFS_MAX, ProfileRef, Proof, Proven, Trail, not_shown};
 
 /// Pattern: Command - what is asked, of which kind of object, as which AS2 activity, under which workflows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -23,9 +23,10 @@ pub struct Command {
     pub what: Invocation,
     /// The workflows above this command (guard against endless self-calls).
     pub trail: Trail,
-    /// Proofs of sight for objects of OTHER modules this command names (`object::proof`). Attached by the caller's
-    /// router from the declaration of the command, redeemed by the receiving module; never a right by themselves.
-    pub proofs: Vec<Proof>,
+    /// Proofs of sight for objects of OTHER modules this command names (`object::proof`), each with the parameter it
+    /// is for. Attached by the caller's router from the declaration of the command, redeemed by the receiving module;
+    /// never a right by themselves, and never written down ([`Command::without_proofs`]).
+    pub proofs: Vec<Proven>,
 }
 
 impl Command {
@@ -58,10 +59,43 @@ impl Command {
         self
     }
 
-    /// With a proof of sight for an object of another module that this command names.
+    /// With a proof of sight for the object of another module that the parameter `param` names.
     #[must_use]
-    pub fn proving(mut self, proof: Proof) -> Self {
-        self.proofs.push(proof);
+    pub fn proving(mut self, param: &str, proof: Proof) -> Self {
+        self.proofs.push(Proven {
+            param: param.to_owned(),
+            proof,
+        });
+        self
+    }
+
+    /// The ONE proof that came for the parameter `param`. The receiving module asks this for a parameter that declares
+    /// `sees`, and redeems exactly what it gets, once.
+    ///
+    /// # Errors
+    /// `bad-arguments` 400, before any redeem: the command carries more than [`PROOFS_MAX`] proofs, or two for this
+    /// parameter. `not-shown` 403: none came for it.
+    #[allow(clippy::result_large_err)]
+    pub fn proof_for(&self, param: &str) -> Result<&Proof, Refusal> {
+        if self.proofs.len() > PROOFS_MAX {
+            return Err(Refusal::of("bad-arguments", 400, "too many proofs"));
+        }
+        let mut named = self.proofs.iter().filter(|p| p.param == param);
+        let first = named.next().ok_or_else(not_shown)?;
+        if named.next().is_some() {
+            return Err(Refusal::of(
+                "bad-arguments",
+                400,
+                "two proofs for one parameter",
+            ));
+        }
+        Ok(&first.proof)
+    }
+
+    /// The same command without its proofs: what is stored, logged, traced or replayed. A proof is never written down.
+    #[must_use]
+    pub fn without_proofs(mut self) -> Self {
+        self.proofs.clear();
         self
     }
 

@@ -35,3 +35,7 @@ required-features = ["fake"]
 [[test]]
 name = "object_proof"
 required-features = ["fake"]
+
+[[test]]
+name = "object_proof_command"
+required-features = ["fake"]
