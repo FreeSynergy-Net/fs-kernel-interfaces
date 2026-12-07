@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use fs_signing::{KeyRef, Signer};
+use fs_kernel_signing::{KeyRef, Signer};
 
 use super::{Artifact, Cell, Declaration};
 use crate::{Catalog, CatalogError, Exchange};

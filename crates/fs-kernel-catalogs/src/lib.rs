@@ -15,9 +15,10 @@ mod entry;
 mod exchange;
 mod kind;
 mod query;
-pub mod registry;
+pub use fs_kernel_registry as registry;
 pub mod software;
 mod source;
+mod trust;
 
 pub use catalog::{Catalog, CatalogError};
 pub use delta::Delta;
@@ -26,3 +27,4 @@ pub use exchange::Exchange;
 pub use kind::CatalogKind;
 pub use query::{Listing, Page, Query};
 pub use source::{Source, SourceId};
+pub use trust::{Fetched, SourceTrust, TrustRefusal, Vouched};

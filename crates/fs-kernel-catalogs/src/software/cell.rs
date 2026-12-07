@@ -31,6 +31,12 @@ impl Declaration {
 
 impl std::fmt::Display for Cell {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}@{}@{}", self.package.as_str(), self.version, self.target)
+        write!(
+            f,
+            "{}@{}@{}",
+            self.package.as_str(),
+            self.version,
+            self.target
+        )
     }
 }
