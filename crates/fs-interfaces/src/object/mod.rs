@@ -47,7 +47,9 @@ pub use self::os::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, O
 pub use self::parent::{Object, ObjectRef};
 pub use self::permit::Permit;
 pub use self::profile::{Permits, ProfileRef, ProfileSubject, refuse_profile_write};
-pub use self::proof::{NOT_SHOWN, PROOF_MAX, PROVABLE, Proof, ProofAsk, Redeem, Sight, not_shown};
+pub use self::proof::{
+    NOT_SHOWN, PROOF_MAX, PROOFS_MAX, PROVABLE, Proof, ProofAsk, Proven, Redeem, Sight, not_shown,
+};
 pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};
