@@ -101,6 +101,7 @@ struct TreeAsk {
   form  @2 :Text;          # `name@x.y.z`; its channels name the fields that are asked
   depth @3 :UInt32;        # levels below the root; 0 = the root alone
   asked @4 :Disclosure;    # the module meets it with the owner's maximum; the asker never gets more
+  after @5 :Text;          # cursor of `Node.more`, to go on below ONE node; empty = from the start (rules at `tree`)
 }
 
 # Pattern: Composite - one object of the view (`object::Node`). A record the asker may not see is ABSENT: no node, not counted,
@@ -112,7 +113,7 @@ struct Node {
   values   @3 :List(Value);
   hidden   @4 :List(HiddenField);                # asked fields of a SHOWN record that are not given, and why
   children @5 :List(Node);                       # in the order of the module
-  more     @6 :Text;                             # cursor if there are more children than given; empty = complete
+  more     @6 :Text;                             # cursor if there are more children than given; empty = complete (a node without an id never carries it)
 }
 
 interface FormSource {
@@ -156,10 +157,34 @@ interface FormSource {
   # The level of this contract the service speaks (a plain number, 1 today) and who it is (`fake` for example data).
   # A caller refuses a level it does not know, visibly.
 
-  page @1 (form :Text, scope :Text, cursor :Common.Cursor, limit :UInt32) -> (page :RecordPage, next :Common.Cursor);
+  page @1 (form :Text, scope :Text, cursor :Common.Cursor, limit :UInt32, where :Common.ConditionSpec)
+       -> (page :RecordPage, next :Common.Cursor);
   # Records for a form (`name@x.y.z` of `forms.txt`), values by the field names of the module. `scope` narrows them (a board, a group, a
   # time range; its meaning belongs to the module, empty = all the person may see). `next` empty = the end. Unknown form or scope:
   # the call fails with a `Common.Problem` (`form-source-unknown-form`, `form-source-unknown-scope`).
+  #
+  # `where` (level 3; unset = every record): a condition as data, the same shape as every other condition of the object model.
+  # The service asks it once per record, with the facts `about.record` (the id) and `about.kind` (the kind) added by the
+  # service itself - a caller that sends an argument starting with `about.` is refused (`bad-arguments`).
+  #   - Only a record the condition answers YES for is on the page. NO and OPEN leave it out.
+  #   - A record that is left out is not counted: `total` and `estimate` are of the shown records, the cursor runs over them.
+  #   - Under a `where`, `total` and `estimate` are counted over the CUT records that answered YES, or are answered "not known";
+  #     they are never the store's count of a filter that was handed down. The cursor carries no count of what was skipped.
+  #   - The condition is asked AFTER rights and disclosure, about what THIS asker is given: a leaf that reads a field the asker
+  #     is not given for this record answers OPEN, whatever the value is. `not` of OPEN is OPEN. So `where` never tells
+  #     anything about a field that `page` would not show.
+  #   - Only leaf kinds the service DECLARED as filter leaves for this form may stand in a `where`. A filter leaf reads nothing
+  #     but the cut record and the `about.*` facts. Every other kind - also one the service knows for rights or workflows
+  #     (member of a group, may do X) - fails the whole call (`bad-arguments`).
+  #   - An unknown or doubled argument, or a tree deeper or larger than the service allows: the whole call fails
+  #     (`bad-arguments`); a part is never ignored.
+  #   - A service that cannot filter this form fails with `unsupported`; it never answers the unfiltered page.
+  #   - A service below level 3 does not read the parameter: the host sends `where` only after `hello` said level 3.
+  #
+  # Problem kinds appended to the table above (level 3):
+  #   method    kind              status
+  #   page      bad-arguments     400   (the condition)
+  #   page      unsupported       501   (cannot filter)
 
   blob @2 (record :Text, field :Text) -> (blob :Common.Blob);
   # The bytes of an image or file field of one record (screenshots of capture).
@@ -226,10 +251,19 @@ interface FormSource {
   tree @10 (ask :TreeAsk) -> (root :Node);
   # Pattern: Composite (query) - a view of the graph from a chosen root. A read: a failure is an RPC exception like `page`.
   # A node tree is foreign data: the caller keeps its own limits (depth, nodes, bytes).
+  # The module keeps its OWN maximum of depth and nodes, whatever is asked.
+  #
+  # Going on: `Node.more` belongs to ONE node. Going on = a new `tree` ask with `root` = that node's `id`, `kind` = its kind,
+  # and the cursor in `TreeAsk.after`; empty = from the start. The answer's root is that node again, its children are the next ones.
+  #   - A node WITHOUT an id (a renderer's grouping) never carries `more`: its children come complete or the cut is made at the
+  #     object above.
+  #   - A cursor is opaque, bound to the asker and the ask (another asker, another root or another `asked` -> `bad-arguments`),
+  #     and never tells how many are left.
   #
   # Problem kinds appended to the table above (level 3); `invokeBy` has those of `invokeIf`:
   #   method    kind              status
   #   tree      unknown-form      404
   #   tree      unknown-record    404   (also a root the asker may not see)
   #   tree      unsupported       501
+  #   tree      bad-arguments     400   (cursor)
 }

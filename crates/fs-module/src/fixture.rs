@@ -4,6 +4,7 @@
 
 pub use crate::declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 use fs_interfaces::formsource_capnp::form_source;
+use fs_interfaces::object::ConditionSpec;
 
 /// Pattern: Template Method – die Regeln der Suite stehen fest, die Fixture liefert nur Client, erklärte Formen und gültige Beispielaufrufe.
 pub trait FormSourceFixture {
@@ -87,6 +88,63 @@ pub trait FormSourceFixture {
     /// Fields that carry a value in the form of a standard (colour, duration, priority ...): form key, path and kind (empty = rule 22 skipped).
     fn value_fields(&self) -> Vec<ValueField> {
         Vec::new()
+    }
+
+    /// The part "filter" (`where` on `page`, level 3): see [`FilterCase`]. `None` = rows W1-W8 and W10 are reported as skipped
+    /// ("not declared"), never as passed. A module that says level 3 AND has a filterable form must bring it.
+    fn filter(&self) -> Option<FilterCase> {
+        None
+    }
+}
+
+/// What the rows W1-W8 and W10 need: two records; the second asker is not given one field of one of them. The leaves are the
+/// fixture's own filter leaves.
+///
+/// Pattern: Parameter Object - the data of one filter setup. Build it with [`FilterCase::new`]; the other fields are set by name.
+#[derive(Clone)]
+#[non_exhaustive]
+pub struct FilterCase {
+    /// The filterable form.
+    pub form: String,
+    /// The scope to read it with.
+    pub scope: String,
+    /// The second asker: sees `record`, but not its hidden field. The owner is [`FormSourceFixture::client`].
+    pub asker: form_source::Client,
+    /// The record with the field hidden from `asker`.
+    pub record: String,
+    /// "hidden field = its real value" (the owner gets `record` with it).
+    pub secret_is: ConditionSpec,
+    /// "hidden field = another value" (the owner does not get `record` with it).
+    pub secret_not: ConditionSpec,
+    /// A leaf on a field `asker` is given that answers `Yes` for `record`; it has at least one argument.
+    pub visible_is: ConditionSpec,
+    /// A condition that answers `Yes` for every record of the form.
+    pub always: ConditionSpec,
+    /// Conditions deeper or larger than the service allows (W8); at least one.
+    pub beyond: Vec<ConditionSpec>,
+    /// A rights or membership leaf the service has registered elsewhere, well formed (W10).
+    pub borrowed: ConditionSpec,
+    /// A form (key, scope) the service cannot filter (`None` = W6 skipped).
+    pub unfilterable: Option<(String, String)>,
+}
+
+impl FilterCase {
+    /// A case for `form` with the second asker and the record that has the hidden field; every condition is empty until set.
+    #[must_use]
+    pub fn new(form: &str, asker: form_source::Client, record: &str) -> Self {
+        Self {
+            form: form.into(),
+            scope: String::new(),
+            asker,
+            record: record.into(),
+            secret_is: ConditionSpec::default(),
+            secret_not: ConditionSpec::default(),
+            visible_is: ConditionSpec::default(),
+            always: ConditionSpec::default(),
+            beyond: Vec::new(),
+            borrowed: ConditionSpec::default(),
+            unfilterable: None,
+        }
     }
 }
 

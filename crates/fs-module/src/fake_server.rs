@@ -33,6 +33,10 @@ impl form_source::Server for FakeSource {
         mut r: form_source::PageResults,
     ) -> Reply {
         let p = p.get()?;
+        if p.has_where() {
+            // Never the unfiltered page: the fake cannot filter.
+            return Err(refuse("unsupported", 501, "this source cannot filter").error());
+        }
         let page = self
             .rows(
                 p.get_form()?.to_str()?,

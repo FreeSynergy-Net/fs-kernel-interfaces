@@ -11,8 +11,8 @@ use tokio::task::LocalSet;
 async fn the_strict_fake_passes_every_rule() {
     let r = LocalSet::new().run_until(run(Mode::Strict, true, 1)).await;
     assert!(r.failures.is_empty(), "{:#?}", r.failures);
-    // Skipped by design: rule 9 on the locked set command, rule 12 (blob WITHOUT an image field; the next test runs it), L2-9 gone (no redaction).
-    assert_eq!(r.skipped.len(), 3, "{:#?}", r.skipped);
+    // Skipped by design: rule 9 on the locked set command, rule 12 (blob WITHOUT an image field; the next test runs it), L2-9 gone (no redaction), the filter rows (not declared).
+    assert_eq!(r.skipped.len(), 4, "{:#?}", r.skipped);
     assert!(r.checked > 60, "{}", r.checked);
 }
 
@@ -20,7 +20,7 @@ async fn the_strict_fake_passes_every_rule() {
 async fn the_fake_without_image_and_with_two_boards_passes_too() {
     let r = LocalSet::new().run_until(run(Mode::Strict, false, 2)).await;
     assert!(r.failures.is_empty(), "{:#?}", r.failures);
-    assert_eq!(r.skipped.len(), 3, "{:#?}", r.skipped); // rule 9 (locked set command), rule 20 (no image field), L2-9 gone
+    assert_eq!(r.skipped.len(), 4, "{:#?}", r.skipped); // rule 9 (locked set command), rule 20 (no image field), L2-9 gone, filter rows
 }
 
 #[tokio::test(flavor = "current_thread")]

@@ -28,6 +28,8 @@ pub struct Node {
     /// The children, in the order of the module.
     pub children: Vec<Node>,
     /// A cursor if there are more children than were given; empty = complete.
+    /// A node WITHOUT an id (a renderer's grouping) never carries `more`: its children come complete or the cut is made at the
+    /// object above. Going on: a new ask with `root` = this node's `id`, `kind` = its kind and [`TreeAsk::after`] = this cursor.
     pub more: String,
 }
 
@@ -57,6 +59,10 @@ pub struct TreeAsk {
     pub depth: u32,
     /// What the asker wants to see. The module meets it with the owner's maximum; the asker never gets more.
     pub asked: Disclosure,
+    /// The cursor of [`Node::more`]; empty = from the start. The answer's root is that node again, its children are the next
+    /// ones. A cursor is opaque, bound to the asker and the ask (another asker, another root or another `asked` ->
+    /// `bad-arguments`), and never tells how many are left. The module keeps its OWN maximum of depth and nodes, whatever is asked.
+    pub after: String,
 }
 
 impl TreeAsk {
