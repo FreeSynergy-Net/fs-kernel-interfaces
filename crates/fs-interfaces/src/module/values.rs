@@ -213,7 +213,7 @@ pub struct Applied {
     pub change: Option<ChangeRef>,
 }
 
-/// Pattern: Result Object - a refusal as a value: `form-source-<kind>` with a status, never a foreign sentence.
+/// Pattern: Result Object - a refusal as a value: a kind with a status, never a foreign sentence.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Refusal {
