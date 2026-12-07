@@ -29,6 +29,8 @@ mod parent;
 mod permit;
 mod profile;
 mod proof;
+#[cfg(feature = "conformance")]
+mod proof_kit;
 mod registry;
 mod trail;
 mod tree;
@@ -53,6 +55,11 @@ pub use self::permit::Permit;
 pub use self::profile::{Permits, ProfileRef, ProfileSubject, refuse_profile_write};
 pub use self::proof::{
     NOT_SHOWN, PROOF_MAX, PROOFS_MAX, PROVABLE, Proof, ProofAsk, Proven, Redeem, Sight, not_shown,
+};
+#[cfg(feature = "conformance")]
+pub use self::proof_kit::{
+    LinkMode, OLD, PROOF_ROWS, Pending, ProofFailure, ProofFixture, ProofReport, ProofScene,
+    ProofSeat, ProofWorld, WrittenDown, run_proofs,
 };
 pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};
