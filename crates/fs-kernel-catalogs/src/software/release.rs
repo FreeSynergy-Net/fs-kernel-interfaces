@@ -66,6 +66,7 @@ pub trait VersionOrder: Keyed + Send + Sync {
     /// two is newer (a text it does not understand). [`Requirement::met_by`](super::Requirement::met_by) asks this
     /// and takes `None` as "not fulfilled". The default believes [`VersionOrder::compare`]; an order whose `compare`
     /// falls back to something (text order, "equal") for texts it cannot read overrides this and says `None` there.
+    /// The conformance rules (`run_order`) are handed the texts an order cannot read and turn red when it places one.
     fn place(&self, a: &Release, b: &Release) -> Option<Ordering> {
         Some(self.compare(a, b))
     }

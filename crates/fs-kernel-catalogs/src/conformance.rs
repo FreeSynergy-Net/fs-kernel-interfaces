@@ -166,6 +166,12 @@ pub fn run_proofs(proofs: &dyn Proofs, present: (&FileName, &[u8]), absent: &Fil
 /// The rules of a [`VersionOrder`](crate::software::VersionOrder) as requirements use it. `low` and `high` are two
 /// releases the order under test must be able to place, `low` being the older one.
 ///
+/// `unreadable` are release texts the order under test CANNOT read. Empty means "my standard orders every text" - an
+/// order that passes an empty list says so in its own doc. For each of them the order must say so itself:
+/// [`VersionOrder::place`](crate::software::VersionOrder::place) is `None` in both directions, and none of the six
+/// comparisons is fulfilled. This is the rule that catches an order whose `compare` falls back to something for such a
+/// text and that forgot to override `place` (the default believes `compare`: fail open).
+///
 /// Rules: the two are placed and the order is turned round when the arguments are; each of the six comparisons of
 /// the standard holds exactly where it must (low, equal, high); a requirement without a release is fulfilled by
 /// both; and with an order that cannot place (a test object here), NO comparison is fulfilled - `ne` included.
@@ -175,6 +181,7 @@ pub fn run_order(
     name: &crate::software::PackageName,
     low: &crate::software::Release,
     high: &crate::software::Release,
+    unreadable: &[crate::software::Release],
 ) -> Report {
     use crate::software::{Compare, Requirement};
     use std::cmp::Ordering::{Equal, Greater, Less};
@@ -233,6 +240,21 @@ pub fn run_order(
             !above.met_by(high, &Unplaced),
             &format!("{word}: not fulfilled when the order cannot place (same text)"),
         );
+    }
+    for odd in unreadable {
+        let text = odd.as_str();
+        report.check(
+            order.place(odd, low).is_none() && order.place(low, odd).is_none(),
+            &format!("{text}: the order says itself that it cannot place it (both ways)"),
+        );
+        for (compare, ..) in table {
+            let wanted = Requirement::of(name.clone(), compare, low.clone());
+            let turned = Requirement::of(name.clone(), compare, odd.clone());
+            report.check(
+                !wanted.met_by(odd, order) && !turned.met_by(low, order),
+                &format!("{text}: {} is not fulfilled", compare.as_str()),
+            );
+        }
     }
     let any = Requirement::any(name.clone());
     report.check(
