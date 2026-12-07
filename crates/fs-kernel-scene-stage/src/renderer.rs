@@ -5,7 +5,8 @@
 use std::collections::BTreeSet;
 
 use fs_interfaces::module::{Refusal, Value};
-use fs_interfaces::object::{Keyed, Node, Renderer};
+use fs_interfaces::object::{Node, Renderer};
+use fs_kernel_registry::Keyed;
 
 use crate::vocabulary::{RENDERER, field, kind};
 
