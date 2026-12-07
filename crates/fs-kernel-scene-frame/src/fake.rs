@@ -6,8 +6,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use crate::{
-    BufferIndex, BufferTicket, FrameError, FrameReady, FrameSeq, FrameSink, FrameSource, FrameSpec, Reach, SwapSet, Tick, TransportId,
-    TransportOffer, pick_transport,
+    BufferIndex, BufferTicket, FrameError, FrameReady, FrameSeq, FrameSink, FrameSource, FrameSpec,
+    Reach, SwapSet, Tick, TransportId, TransportOffer, pick_transport,
 };
 
 const NAME: &str = "fake-memory";
@@ -21,7 +21,10 @@ impl FakeMemory {
     /// A copy of the bytes of one buffer (empty if there is none).
     #[must_use]
     pub fn bytes(&self, buffer: BufferIndex) -> Vec<u8> {
-        self.0.lock().map(|all| all.get(usize::from(buffer.0)).cloned().unwrap_or_default()).unwrap_or_default()
+        self.0
+            .lock()
+            .map(|all| all.get(usize::from(buffer.0)).cloned().unwrap_or_default())
+            .unwrap_or_default()
     }
 }
 
@@ -39,7 +42,10 @@ impl FakeSource {
     /// A source drawing into `memory`.
     #[must_use]
     pub fn new(memory: FakeMemory) -> Self {
-        Self { memory, ..Self::default() }
+        Self {
+            memory,
+            ..Self::default()
+        }
     }
 }
 
@@ -48,11 +54,20 @@ impl FrameSource for FakeSource {
         vec![TransportOffer::new(NAME, Reach::SameProcess)]
     }
 
-    fn open(&mut self, spec: &FrameSpec, accepted: &[TransportOffer]) -> Result<SwapSet, FrameError> {
-        let chosen = pick_transport(&self.exports(), accepted).ok_or(FrameError::NoCommonTransport)?;
+    fn open(
+        &mut self,
+        spec: &FrameSpec,
+        accepted: &[TransportOffer],
+    ) -> Result<SwapSet, FrameError> {
+        let chosen =
+            pick_transport(&self.exports(), accepted).ok_or(FrameError::NoCommonTransport)?;
         let stride = u64::from(spec.size.width) * 4;
-        let len = usize::try_from(stride * u64::from(spec.size.height))
-            .map_err(|_| FrameError::Unsupported { transport: chosen.id.clone(), why: "picture too large".into() })?;
+        let len = usize::try_from(stride * u64::from(spec.size.height)).map_err(|_| {
+            FrameError::Unsupported {
+                transport: chosen.id.clone(),
+                why: "picture too large".into(),
+            }
+        })?;
         if let Ok(mut all) = self.memory.0.lock() {
             *all = vec![vec![0; len]; BUFFERS];
         }
@@ -60,15 +75,25 @@ impl FrameSource for FakeSource {
         self.busy = vec![false; BUFFERS];
         self.seq = 0;
         self.time = Duration::ZERO;
-        let buffers = (0..BUFFERS).map(|_| BufferTicket::default().with("stride", stride)).collect();
-        Ok(SwapSet { transport: chosen.id, spec: *spec, buffers })
+        let buffers = (0..BUFFERS)
+            .map(|_| BufferTicket::default().with("stride", stride))
+            .collect();
+        Ok(SwapSet {
+            transport: chosen.id,
+            spec: *spec,
+            buffers,
+        })
     }
 
     fn frame(&mut self, tick: &Tick) -> Result<FrameReady, FrameError> {
         if self.open.is_none() {
             return Err(FrameError::NotOpen);
         }
-        let free = self.busy.iter().position(|busy| !busy).ok_or(FrameError::NoFreeBuffer)?;
+        let free = self
+            .busy
+            .iter()
+            .position(|busy| !busy)
+            .ok_or(FrameError::NoFreeBuffer)?;
         self.seq += 1;
         self.time += tick.delta;
         if let Ok(mut all) = self.memory.0.lock() {
@@ -76,7 +101,11 @@ impl FrameSource for FakeSource {
         }
         self.busy[free] = true;
         let buffer = BufferIndex(u8::try_from(free).unwrap_or(u8::MAX));
-        Ok(FrameReady { buffer, seq: FrameSeq(self.seq), scene_time: self.time })
+        Ok(FrameReady {
+            buffer,
+            seq: FrameSeq(self.seq),
+            scene_time: self.time,
+        })
     }
 
     fn release(&mut self, buffer: BufferIndex) {
@@ -113,7 +142,10 @@ impl FrameSink for FakeSink {
 
     fn attach(&mut self, set: SwapSet) -> Result<(), FrameError> {
         if set.transport != TransportId::new(NAME) {
-            return Err(FrameError::Unsupported { transport: set.transport, why: "the fake imports only fake-memory".into() });
+            return Err(FrameError::Unsupported {
+                transport: set.transport,
+                why: "the fake imports only fake-memory".into(),
+            });
         }
         self.set = Some(set);
         self.shown = None;

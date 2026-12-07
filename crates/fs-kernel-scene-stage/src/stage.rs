@@ -18,7 +18,7 @@ pub enum SceneChange {
 }
 
 /// Pattern: Bridge (implementation side) - the scene inside an engine. Implemented by the engine adapter (the wrapper around Bevy)
-/// and by the proxy to an engine in another process; lives beside `fs_scene_frame::FrameSource` on the same object.
+/// and by the proxy to an engine in another process; lives beside `fs_kernel_scene_frame::FrameSource` on the same object.
 ///
 /// Who owns a place: the module, for everything it placed. The exception is a node whose body is `moving`: after it was put, the
 /// ENGINE moves it, and a later `Put` that carries no `scene.place` leaves it where the simulation has it. A `Put` WITH a place
