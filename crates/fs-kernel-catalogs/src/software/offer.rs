@@ -3,6 +3,7 @@
 use std::any::Any;
 use std::collections::BTreeMap;
 
+use fs_kernel_formats::{FormatSpec, ServiceSpec};
 use fs_kernel_signing::Digest;
 
 use super::{Artifact, PackageName, Release, Requirement, TargetId};
@@ -109,6 +110,12 @@ pub struct Offer {
     /// a requirement on the offer itself) is reported and the entry loses its files - never dropped silently, never
     /// carried half. `<recommends>` and `<supports>` are not in this list. The install flow reads only this field.
     pub requires: Vec<Requirement>,
+    /// The formats the package handles, as the package itself declares them (the catalog copies, nobody types it
+    /// twice). A reader carries a declaration whole or reports it ([`FormatSpec::faults`]); it never mends one.
+    /// The format directory IS this field over all offers: [`open::answer`](crate::open::answer) reads nothing else.
+    pub formats: Vec<FormatSpec>,
+    /// The services without a standard the package serves (a connection package), declared the same way.
+    pub services: Vec<ServiceSpec>,
 }
 
 impl Offer {
@@ -125,6 +132,8 @@ impl Offer {
             provides: BTreeMap::new(),
             properties: BTreeMap::new(),
             requires: Vec::new(),
+            formats: Vec::new(),
+            services: Vec::new(),
         }
     }
 
@@ -180,6 +189,17 @@ impl Entry for Offer {
 
     fn property(&self, key: &str) -> Option<String> {
         self.properties.get(key).cloned()
+    }
+
+    /// Many-valued for the format directory: [`FACT_READS`](crate::open::FACT_READS) and
+    /// [`FACT_WRITES`](crate::open::FACT_WRITES) hold for EVERY media type one of [`Offer::formats`] reads or writes.
+    fn holds(&self, key: &str, value: &str) -> bool {
+        let names = |format: &&FormatSpec| format.media_type.as_str() == value;
+        match key {
+            crate::open::FACT_READS => self.formats.iter().filter(|f| f.reads).any(|f| names(&f)),
+            crate::open::FACT_WRITES => self.formats.iter().filter(|f| f.writes).any(|f| names(&f)),
+            _ => self.property(key).as_deref() == Some(value),
+        }
     }
 
     fn as_any(&self) -> &dyn Any {

@@ -16,7 +16,7 @@ pub struct Page {
 pub struct Query {
     /// Words looked for in title and summary (and whatever else the kind indexes).
     pub text: String,
-    /// Exact facts `(key, value)` as [`Entry::property`] names them; all must hold.
+    /// Exact facts `(key, value)`, each asked with [`Entry::holds`] (a fact may have several values); all must hold.
     pub facts: Vec<(String, String)>,
     /// Which page.
     pub page: Page,

@@ -591,6 +591,7 @@ name = "fs-kernel-catalogs"
 version = "0.5.5"
 dependencies = [
  "fs-kernel-catalogs",
+ "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-kernel-signing",
  "fs-types",

@@ -23,6 +23,12 @@ pub trait Entry: Send + Sync {
     fn revision(&self) -> String;
     /// A named fact of the kind's standard, as text (`homepage`, `license` ...); `None` when the entry has none.
     fn property(&self, key: &str) -> Option<String>;
+    /// Whether the fact `key` has the value `value`. The default asks [`Entry::property`]; a kind overrides it for
+    /// facts that have SEVERAL values (software: every media type an offer reads). A catalog answers
+    /// [`Query::facts`](crate::Query) with this question, never by comparing `property` itself.
+    fn holds(&self, key: &str, value: &str) -> bool {
+        self.property(key).as_deref() == Some(value)
+    }
     /// The kind's own type.
     fn as_any(&self) -> &dyn Any;
 }

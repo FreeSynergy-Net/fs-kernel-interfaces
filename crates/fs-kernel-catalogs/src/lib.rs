@@ -17,6 +17,7 @@ mod entry;
 mod exchange;
 mod fresh;
 mod kind;
+pub mod open;
 mod proofs;
 mod query;
 pub use fs_kernel_registry as registry;
