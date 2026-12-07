@@ -22,6 +22,22 @@ impl Digest {
         }
     }
 
+    /// The SHA-256 of `bytes`: the ONE place that measures. Whoever compares a file with a digest measures the bytes it
+    /// will really use, with this, and never takes a digest somebody else says the file has. Feature `measure`.
+    #[cfg(feature = "measure")]
+    #[must_use]
+    pub fn of(bytes: &[u8]) -> Self {
+        use sha2::Digest as _;
+        use std::fmt::Write as _;
+        let hash = sha2::Sha256::digest(bytes);
+        let mut hex = String::with_capacity(64);
+        for byte in hash {
+            // writing into a String cannot fail
+            let _ = write!(hex, "{byte:02x}");
+        }
+        Self(hex)
+    }
+
     /// The 64 hex digits.
     #[must_use]
     pub fn as_str(&self) -> &str {

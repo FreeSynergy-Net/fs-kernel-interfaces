@@ -620,6 +620,8 @@ name = "fs-kernel-signing"
 version = "0.5.4"
 dependencies = [
  "fs-kernel-registry",
+ "fs-kernel-signing",
+ "sha2",
 ]
 
 [[package]]

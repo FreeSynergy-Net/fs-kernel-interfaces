@@ -163,6 +163,7 @@ pub trait SourceTrust: Keyed + Send + Sync {
     /// [`Fetched::seen`] (lower: [`TrustRefusal::Rollback`]; equal with another hash: [`TrustRefusal::Forked`];
     /// equal with the same hash is the same file and is vouched for again), expiry against [`Fetched::now`].
     /// An object whose own proof carries a version and an expiry (TUF) uses the stricter of its own and the claims.
+    /// The claims check is ONE function for every object: [`freshness`](crate::freshness).
     ///
     /// The object asks [`Fetched::proofs`] for what it needs, each question with a limit it fixes itself, and a
     /// bounded number of questions (a chain has a longest length the object names). A [`ProofFault`](crate::ProofFault)

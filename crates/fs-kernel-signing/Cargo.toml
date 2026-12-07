@@ -13,3 +13,14 @@ publish = false
 # a community's own key store) brings its own dependencies.
 [dependencies]
 fs-kernel-registry = { path = "../fs-kernel-registry" }
+# Only with the feature `measure`; the contract itself stays std only.
+sha2 = { version = "0.10", optional = true }
+
+[features]
+# `Digest::of(bytes)`: the ONE place a SHA-256 becomes a `Digest`. For the crates that measure files (verifiers, trust
+# objects, OS backends); whoever only names a digest does not need it.
+measure = ["dep:sha2"]
+
+[dev-dependencies]
+# The crate itself with `measure`, so `cargo test` always runs its test.
+fs-kernel-signing = { path = ".", features = ["measure"] }
