@@ -2,7 +2,10 @@
 //!
 //! Pattern: Context Object - who, over which way, with which program, on which device; built ONLY on the module side from
 //! the connection. Deviation: never a parameter of the caller; what the program says about itself (`Claimed`, from
-//! `introduce`) counts for history and undo, never for rights.
+//! `introduce`) counts for history and undo, never for rights. Which living connection it is says [`Link`], made by the
+//! layer that owns the connection ([`Connection`]).
+
+use std::sync::{Arc, Weak};
 
 use fs_types::PersonRef;
 
@@ -29,6 +32,8 @@ pub struct Context {
     /// The profile of the run this connection belongs to, fixed by whoever made the connection; `None` = no run (a person
     /// working in their own program). It only ever narrows: a bot without one is NOT free, the receiving end refuses it.
     pub run: Option<ProfileRef>,
+    /// Which living connection this is; read with [`Context::link`].
+    link: Link,
 }
 
 impl Context {
@@ -41,7 +46,27 @@ impl Context {
             person,
             claimed: Claimed::default(),
             run: None,
+            link: Link::default(),
         }
+    }
+
+    /// The same context, tied to the living connection `of`. Only the layer that owns the connection calls this, once,
+    /// when the connection is made, and keeps `of` until the connection ends. A context that is already tied KEEPS its
+    /// connection: nothing moves a context onto another one.
+    #[must_use]
+    pub fn over(mut self, of: &Connection) -> Self {
+        if self.link.0.is_none() {
+            self.link = of.link();
+        }
+        self
+    }
+
+    /// Which connection this context came over. Whatever must belong to ONE connection and end with it (an open
+    /// transaction of `object::os`) keeps a clone and asks [`Link::same`] and [`Link::living`]; the sender alone does not
+    /// say it, every program of one person is the same sender.
+    #[must_use]
+    pub fn link(&self) -> &Link {
+        &self.link
     }
 
     /// The same connection as the seat of a RUN under `profile`. Only the layer that owns the connection calls this, once, when
@@ -58,6 +83,54 @@ impl Context {
     pub fn with_claimed(mut self, claimed: Claimed) -> Self {
         self.claimed = claimed;
         self
+    }
+}
+
+/// Pattern: RAII guard (Identity Object) - ONE living connection, held by the layer that owns it (the receiving end of a
+/// socket; in link mode the dispatcher, for as long as the calling program is linked in). It cannot be copied, nothing a
+/// sender writes can name it, and dropping it ends the connection for everything that asks its [`Link`].
+#[derive(Debug, Default)]
+pub struct Connection(Arc<()>);
+
+impl Connection {
+    /// A new connection, different from every other.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The mark of this connection, as a [`Context`] carries it.
+    #[must_use]
+    pub fn link(&self) -> Link {
+        Link(Some(Arc::downgrade(&self.0)))
+    }
+}
+
+/// Pattern: Identity Object - the mark of one connection in a [`Context`]. It says two things and nothing else: whether
+/// two contexts came over the SAME connection, and whether that connection still lives. No right follows from it.
+///
+/// A context that was never tied to a connection ([`Context::over`]) carries the empty mark: it is the same as nothing,
+/// not even as itself, and never lives - whoever needs a connection refuses such a sender.
+///
+/// Honest limit, as for [`Context`]: a holder of a context can clone its mark. The protection is architecture - a module
+/// sees only the contexts of commands sent to it, and only the owning layer builds one.
+#[derive(Clone, Debug, Default)]
+pub struct Link(Option<Weak<()>>);
+
+impl Link {
+    /// Whether `other` is the mark of the same connection. Two empty marks are NOT the same.
+    #[must_use]
+    pub fn same(&self, other: &Self) -> bool {
+        match (&self.0, &other.0) {
+            (Some(a), Some(b)) => Weak::ptr_eq(a, b),
+            _ => false,
+        }
+    }
+
+    /// Whether the connection still lives (its [`Connection`] was not dropped).
+    #[must_use]
+    pub fn living(&self) -> bool {
+        self.0.as_ref().is_some_and(|c| c.strong_count() > 0)
     }
 }
 

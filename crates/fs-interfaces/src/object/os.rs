@@ -27,7 +27,11 @@
 //! - a transaction belongs to the living CONNECTION that noted its first item - not to the sender alone: every program
 //!   of one person is the same sender. Only that connection notes more under the name and commits it; from any other
 //!   connection both are refused and nothing is noted. The transaction ends with its connection (and with the backend
-//!   object); what was never committed changes nothing. Run and profile follow from the connection;
+//!   object); what was never committed changes nothing. Run and profile follow from the connection. The connection
+//!   is the one of the command's sender (`Stamped::who`, `Context::link`): the backend keeps that mark with the
+//!   transaction, asks `Link::same` for every further note and for the commit, and drops what `Link::living` denies.
+//!   It also keeps person and actor of the first note and refuses any other. A sender whose context is tied to no
+//!   connection gets no transaction: both commands are refused. No argument and no method names a connection;
 //! - one package once: a second note for the same record under the same name is refused;
 //! - `package.commit` (record = the transaction name, no argument) applies everything noted under it in one run. A
 //!   note is no clearance for good: at the commit every item is checked AGAIN as a single command would be at that

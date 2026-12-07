@@ -26,7 +26,7 @@ mod values;
 pub mod fake;
 
 pub use self::change::{ChangeKind, ChangePage, ChangeRef, ChangesQuery, Conflict, FieldClash};
-pub use self::context::{Actor, Caller, Claimed, Context};
+pub use self::context::{Actor, Caller, Claimed, Connection, Context, Link};
 pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore};
 pub use self::follow::Follow;
 pub use self::provider_kind::{ProviderKind, SAMPLE_PROVIDER};
