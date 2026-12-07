@@ -1,8 +1,8 @@
 //! Reads the commands of a `catalog/commands.json` into [`DeclaredCommand`]s: the key, the optional title `label`, and the
-//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `label` (the field's name), `hint`, `default`, `repeats`, `order`, and per command `question` (the word of the confirm question), `access`, `revert` and `one_of`.
+//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `label` (the field's name), `hint`, `default`, `repeats`, `order`, and per command `question` (the word of the confirm question), `access`, `revert`, `one_of`, and what the wrapper asks: `object`, `activity`, `human_only`, `reads`; per parameter also `sees` and `field`.
 //!
 //! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `call`, ...) is ignored, a
-//! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` is `false`, an unknown art is
+//! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` is `false` (`human_only` alone closes on an unclear word), an unknown art is
 //! [`ParamKind::Other`]. A field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` stays valid.
 
@@ -70,6 +70,10 @@ pub fn read_commands(
                 question: text_of(c, "question"),
                 revert: text_of(c, "revert"),
                 one_of: read_one_of(c),
+                object: text_of(c, "object"),
+                activity: text_of(c, "activity"),
+                human_only: read_human_only(c),
+                reads: text_of(c, "reads"),
             })
         })
         .collect()
@@ -98,7 +102,14 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         context: text_of(p, "context"),
         source: read_source(p),
         sees: text_of(p, "sees"),
+        field: text_of(p, "field"),
     })
+}
+
+/// `human_only`: missing or `false` = a bot may send it; `true` = people only. Anything else (a text, a number, `null`) = people only too:
+/// this is the one field of the file where "read as missing" would open a door, so an unclear word closes it.
+fn read_human_only(c: &Value) -> bool {
+    !matches!(c.get("human_only"), None | Some(Value::Bool(false)))
 }
 
 /// `source`: `{ "form", "scope" }`; a missing `form`, a non-text value or a broken template (an open `{`) = `None`; a missing `scope` is an empty template. A variable that names no parameter is kept.

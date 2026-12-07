@@ -38,7 +38,7 @@ impl ProfileRef {
 
 /// The rule on the TARGET: no run and no bot writes a profile, by whatever command (`profile.update`, a generic `value.set`,
 /// an import, a restore, a revert). The store of the kind `Profile` calls this for EVERY write before it changes anything,
-/// with the context the module is handed (`ModuleCore::apply`) or [`Stamped::who`](super::Stamped::who).
+/// with the sender of the command the module is handed ([`Stamped::who`](super::Stamped::who) of `ModuleCore::apply`).
 ///
 /// # Errors
 /// `forbidden` 403: the connection belongs to a run, or the sender is not a person.

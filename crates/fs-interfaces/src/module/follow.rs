@@ -12,7 +12,7 @@ use super::ChangeRef;
 type Test = Rc<dyn Fn(&ChangeRef) -> bool>;
 
 /// Pattern: Specification - which changes one subscriber follows. [`Follow::all`] admits every change (the default of
-/// [`ModuleCore::follows`](super::ModuleCore::follows)); a module with scopes (boards, folders) builds a narrower one with [`Follow::by`].
+/// [`ModuleRead::follows`](super::ModuleRead::follows)); a module with scopes (boards, folders) builds a narrower one with [`Follow::by`].
 #[derive(Clone)]
 pub struct Follow {
     test: Option<Test>,
@@ -37,7 +37,7 @@ impl Follow {
     }
 
     /// Admits the changes that lie in the scope `id` (the fixed id from
-    /// [`ModuleCore::resolve_scope`](super::ModuleCore::resolve_scope), see [`ChangeRef::scopes`]). The one specification all modules
+    /// [`ModuleRead::resolve_scope`](super::ModuleRead::resolve_scope), see [`ChangeRef::scopes`]). The one specification all modules
     /// use for scopes, so no module writes its own closure. An empty `id` means "all scopes" (like an empty `scope` at `follows`) and
     /// admits every change.
     #[must_use]
