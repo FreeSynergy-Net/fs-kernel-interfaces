@@ -5,9 +5,9 @@
 //! profile as data. Deviation: no profile type here - a stored profile is read as a [`Node`] like every other object.
 //! Whatever runs under a profile never picks or changes its own profile: the receiving end of the link stamps it from the connection.
 
-use crate::module::{Actor, Refusal};
+use crate::module::{Actor, Context, Refusal};
 
-use super::{Keyed, Node, Permit, Reply, Stamped};
+use super::{Keyed, Node, Permit, Reply};
 
 /// Pattern: Value Object - the name of a stored profile. Never empty.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -36,13 +36,14 @@ impl ProfileRef {
 }
 
 /// The rule on the TARGET: no run and no bot writes a profile, by whatever command (`profile.update`, a generic `value.set`,
-/// an import, a restore, a revert). The store of the kind `Profile` calls this for EVERY write before it changes anything.
+/// an import, a restore, a revert). The store of the kind `Profile` calls this for EVERY write before it changes anything,
+/// with the context the module is handed (`ModuleCore::apply`) or [`Stamped::who`](super::Stamped::who).
 ///
 /// # Errors
-/// `forbidden` 403: the stamp carries a profile (the sender is a run), or the sender is not a person.
+/// `forbidden` 403: the connection belongs to a run, or the sender is not a person.
 #[allow(clippy::result_large_err)]
-pub fn refuse_profile_write(sent: &Stamped) -> Result<(), Refusal> {
-    if sent.profile().is_some() || sent.who().actor != Actor::Person {
+pub fn refuse_profile_write(who: &Context) -> Result<(), Refusal> {
+    if who.run.is_some() || who.actor != Actor::Person {
         return Err(Refusal::of(
             "forbidden",
             403,

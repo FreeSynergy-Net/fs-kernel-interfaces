@@ -134,7 +134,7 @@ fn a_stamp_without_a_profile_is_refused_by_every_permit() {
 
 /// A fake store of the kind `Profile`: every write, by whatever command, passes the rule on the target first.
 fn fake_profile_store_write(sent: &Stamped) -> Result<(), Refusal> {
-    refuse_profile_write(sent)
+    refuse_profile_write(sent.who())
 }
 
 #[test]
@@ -228,4 +228,11 @@ fn the_stamp_carries_the_profile_of_the_run_and_none_without_a_run() {
         .stamped_by_connection(seat(Actor::Bot), Utc::from_millis(0));
     assert_eq!(plain.profile(), None);
     assert!(ProfileRef::named("").is_err());
+    let seat_of_a_run = seat(Actor::Bot).in_run(sealed());
+    assert_eq!(seat_of_a_run.run, Some(sealed()));
+    let from_the_seat = Command::new("Capture", "Read", "capture.read")
+        .stamped_by_connection(seat_of_a_run, Utc::from_millis(0));
+    assert_eq!(from_the_seat.profile(), Some(&sealed()));
+    assert!(refuse_profile_write(&seat(Actor::Person).in_run(sealed())).is_err());
+    assert!(refuse_profile_write(&seat(Actor::Person)).is_ok());
 }

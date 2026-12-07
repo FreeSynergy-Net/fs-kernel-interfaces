@@ -6,6 +6,8 @@
 
 use fs_types::PersonRef;
 
+use crate::object::ProfileRef;
+
 /// Pattern: Context Object - who asks, for ONE connection until it ends.
 ///
 /// Honest limits: `#[non_exhaustive]` only stops a struct literal outside this crate. The fields are `pub` (readable), the
@@ -24,6 +26,9 @@ pub struct Context {
     pub person: PersonRef,
     /// What the program says about itself (`introduce`); empty until then. Never a right.
     pub claimed: Claimed,
+    /// The profile of the run this connection belongs to, fixed by whoever made the connection; `None` = no run (a person
+    /// working in their own program). It only ever narrows: a bot without one is NOT free, the receiving end refuses it.
+    pub run: Option<ProfileRef>,
 }
 
 impl Context {
@@ -35,7 +40,16 @@ impl Context {
             actor,
             person,
             claimed: Claimed::default(),
+            run: None,
         }
+    }
+
+    /// The same connection as the seat of a RUN under `profile`. Only the layer that owns the connection calls this, once, when
+    /// the connection is made; no contract method takes a profile from a call argument, the trail or the values of the caller.
+    #[must_use]
+    pub fn in_run(mut self, profile: ProfileRef) -> Self {
+        self.run = Some(profile);
+        self
     }
 
     /// The same connection after `introduce`: replaces `claimed` only, no right changes with it.

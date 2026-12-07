@@ -69,7 +69,6 @@ impl Command {
         Stamped {
             who,
             at,
-            profile: None,
             command: self,
         }
     }
@@ -79,12 +78,7 @@ impl Command {
     /// the profile is what the connection was started with, never what the caller or the trail says.
     #[must_use]
     pub fn stamped_by_run(self, who: Context, at: Utc, profile: ProfileRef) -> Stamped {
-        Stamped {
-            who,
-            at,
-            profile: Some(profile),
-            command: self,
-        }
+        self.stamped_by_connection(who.in_run(profile), at)
     }
 }
 
@@ -96,7 +90,6 @@ impl Command {
 pub struct Stamped {
     who: Context,
     at: Utc,
-    profile: Option<ProfileRef>,
     command: Command,
 }
 
@@ -113,11 +106,11 @@ impl Stamped {
         self.at
     }
 
-    /// The profile of the run this command belongs to; `None` = no run (a person working in their own program).
+    /// The profile of the run this command belongs to, read from the connection ([`Context::run`]: ONE place); `None` = no run (a person working in their own program).
     /// A bot without a profile is NOT free: the receiving end gives it the empty permit.
     #[must_use]
     pub fn profile(&self) -> Option<&ProfileRef> {
-        self.profile.as_ref()
+        self.who.run.as_ref()
     }
 
     /// What was asked.
