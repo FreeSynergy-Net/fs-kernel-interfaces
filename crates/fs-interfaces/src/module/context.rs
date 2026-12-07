@@ -31,6 +31,13 @@ pub struct Context {
     pub claimed: Claimed,
     /// The profile of the run this connection belongs to, fixed by whoever made the connection; `None` = no run (a person
     /// working in their own program). It only ever narrows: a bot without one is NOT free, the receiving end refuses it.
+    ///
+    /// It is a NAME, not a permit. For a run started by a run it is the profile that run ASKED for; what it may do is
+    /// the overlap with every profile above it, and only the receiving end keeps that. A `Context` does not say today
+    /// whether a run stands above this one, so the name may have been chosen by a run. Therefore: a module never
+    /// decides a right by this name, and whatever it reads under this name (its own subject: HOW it works) must be safe
+    /// for any run to choose - it never grants anything. What a run may do comes only from the permit the receiving
+    /// end applied before the module was asked.
     pub run: Option<ProfileRef>,
     /// Which living connection this is; read with [`Context::link`].
     link: Link,

@@ -71,3 +71,12 @@ fn debug_shows_the_length_and_never_the_bytes() {
         "{shown}"
     );
 }
+
+#[test]
+fn a_request_carries_the_callers_time_only_when_it_was_given() {
+    let digest = fs_kernel_signing::Digest::parse(&"ab".repeat(32)).expect("a digest");
+    let path = std::path::Path::new("file");
+    let plain = fs_kernel_signing::VerifyRequest::new(path, &digest);
+    assert_eq!(plain.now, None);
+    assert_eq!(plain.at(1_800_000_000).now, Some(1_800_000_000));
+}
