@@ -4,6 +4,7 @@
 //! may be appended later), so code outside this crate builds them with `Default` plus assignment or a constructor, not a literal.
 
 use super::{ChangeRef, Conflict};
+use crate::object::ConditionSpec;
 
 /// Where a change came from (`introduce` gave program and instance, never a right; `person` is from the connection).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -121,6 +122,17 @@ pub struct PageQuery {
     pub cursor: String,
     /// At most this many; 0 = the default of the service.
     pub limit: u32,
+    /// The `where` of the wire (level 3); `None` = every record. What it means stands at `ModuleCore::page`.
+    pub filter: Option<ConditionSpec>,
+}
+
+impl PageQuery {
+    /// The same query, only the records `spec` answers `Yes` for.
+    #[must_use]
+    pub fn only(mut self, spec: ConditionSpec) -> Self {
+        self.filter = Some(spec);
+        self
+    }
 }
 
 /// One page of records.

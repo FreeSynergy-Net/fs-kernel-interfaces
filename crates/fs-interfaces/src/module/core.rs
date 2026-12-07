@@ -57,8 +57,17 @@ pub trait ModuleCore: 'static {
 
     /// One page of records of a form.
     ///
+    /// With [`PageQuery::filter`] (the `where` of the wire; the rules stand at `page` in `formsource.capnp`) a module:
+    /// 1. reads the records the asker may see and cuts each to what the asker is given (as without a filter);
+    /// 2. for each: `spec.about(&[about.record, about.kind])`, makes it with its FILTER makers (a registry of its own, declared
+    ///    per form), never with the makers of its rights, asks it; keeps `Yes`;
+    /// 3. a leaf reads field values ONLY from the cut record of step 1 (a field that is not there = `Open`), never from the store;
+    /// 4. handing the filter to the store is allowed only as a speed-up of exactly this result.
+    ///
+    /// A module that cannot filter this form answers `unsupported`, never the unfiltered page.
+    ///
     /// # Errors
-    /// [`Refusal`]: unknown form or scope, bad cursor.
+    /// [`Refusal`]: unknown form or scope, bad cursor, `bad-arguments` (the condition), `unsupported` (cannot filter).
     async fn page(&self, cx: &Context, query: PageQuery) -> Result<Page, Refusal>;
 
     /// The bytes of a binary field.

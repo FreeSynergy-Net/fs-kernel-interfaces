@@ -83,7 +83,10 @@ impl ModuleCore for OwnerOnlyModule {
         &self.rules
     }
 
-    async fn page(&self, _cx: &Context, _query: PageQuery) -> Result<Page, Refusal> {
+    async fn page(&self, _cx: &Context, query: PageQuery) -> Result<Page, Refusal> {
+        if query.filter.is_some() {
+            return Err(Refusal::of("unsupported", 501, "this fake cannot filter"));
+        }
         let texts = self.texts.lock().expect("texts");
         let mut records: Vec<RecordView> = texts
             .iter()

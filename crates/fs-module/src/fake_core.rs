@@ -149,6 +149,13 @@ impl ModuleCore for FakeCore {
         _cx: &Context,
         q: PageQuery,
     ) -> Result<Page, fs_interfaces::module::Refusal> {
+        if q.filter.is_some() {
+            return Err(refusal(&crate::fake::refuse(
+                "unsupported",
+                501,
+                "this source cannot filter",
+            )));
+        }
         let rows = self
             .src
             .rows(&q.form, &q.scope, q.cursor.as_bytes(), q.limit)
