@@ -12,6 +12,11 @@ use crate::{Ending, Finding, KindKey, MediaType, Openness};
 pub struct FormatSpec {
     /// The format, by its media type.
     pub media_type: MediaType,
+    /// The more general types a file of this format also IS, by the word of shared-mime-info (`sub-class-of`):
+    /// Markdown is a `text/plain`, an ODF text is an `application/zip`. Every ancestor a sniffer may name from the
+    /// bytes is listed (the list is not walked further). It lets a name or a claim count when the bytes only prove the
+    /// general type ([`Declared::answers`]); it never lets it count against bytes that prove something else.
+    pub sub_class_of: Vec<MediaType>,
     /// The endings its files carry, for detection and file dialogs.
     pub endings: Vec<Ending>,
     /// The package reads this format into our model.
@@ -37,6 +42,7 @@ impl FormatSpec {
     pub fn new(media_type: MediaType) -> Self {
         Self {
             media_type,
+            sub_class_of: Vec::new(),
             endings: Vec::new(),
             reads: false,
             writes: false,
@@ -205,10 +211,25 @@ pub trait Declared {
 }
 
 impl Declared for FormatSpec {
-    /// By media type, and only by a candidate that COUNTS ([`Finding::counting`]): a claim that the bytes contradict
-    /// opens nothing.
+    /// By media type. Two ways, and no third:
+    /// - a candidate that COUNTS ([`Finding::counting`]) names this type; or
+    /// - a weaker candidate (the name, a claim) names this type AND a counting candidate names one of
+    ///   [`FormatSpec::sub_class_of`] - the bytes prove only the general type (`text/plain`, `application/zip`), and
+    ///   this format is a kind of it.
+    ///
+    /// A claim or a name that the bytes contradict opens nothing: a program that is called `invoice.pdf` is not
+    /// answered by the PDF format, because PDF is no sub-class of a program.
     fn answers(&self, finding: &Finding) -> bool {
-        finding.counting().any(|c| c.media_type == self.media_type)
+        if finding.counting().any(|c| c.media_type == self.media_type) {
+            return true;
+        }
+        finding
+            .candidates
+            .iter()
+            .any(|c| c.media_type == self.media_type)
+            && finding
+                .counting()
+                .any(|c| self.sub_class_of.contains(&c.media_type))
     }
 }
 
