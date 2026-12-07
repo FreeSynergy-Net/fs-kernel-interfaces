@@ -585,6 +585,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-scene-frame"
+version = "0.5.3"
+dependencies = [
+ "fs-interfaces",
+]
+
+[[package]]
+name = "fs-kernel-scene-stage"
+version = "0.5.3"
+dependencies = [
+ "fs-interfaces",
+]
+
+[[package]]
 name = "fs-mcp"
 version = "0.5.3"
 dependencies = [
@@ -628,20 +642,6 @@ dependencies = [
  "async-trait",
  "fs-types",
  "tokio",
-]
-
-[[package]]
-name = "fs-scene-frame"
-version = "0.5.2"
-dependencies = [
- "fs-interfaces",
-]
-
-[[package]]
-name = "fs-scene-stage"
-version = "0.5.2"
-dependencies = [
- "fs-interfaces",
 ]
 
 [[package]]

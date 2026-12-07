@@ -6,6 +6,12 @@ use crate::TransportOffer;
 /// offers without a device match; one with and one without never do) and same reach. The host's order wins because the host knows what its
 /// toolkit draws cheapest.
 #[must_use]
-pub fn pick_transport(exports: &[TransportOffer], accepted: &[TransportOffer]) -> Option<TransportOffer> {
-    accepted.iter().find(|offer| exports.contains(offer)).cloned()
+pub fn pick_transport(
+    exports: &[TransportOffer],
+    accepted: &[TransportOffer],
+) -> Option<TransportOffer> {
+    accepted
+        .iter()
+        .find(|offer| exports.contains(offer))
+        .cloned()
 }

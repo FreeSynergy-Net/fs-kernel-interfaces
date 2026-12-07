@@ -18,7 +18,11 @@ pub trait FrameSource {
     ///
     /// # Errors
     /// [`FrameError::NoCommonTransport`] if the lists share nothing, [`FrameError::Unsupported`] for a spec it cannot serve.
-    fn open(&mut self, spec: &FrameSpec, accepted: &[TransportOffer]) -> Result<SwapSet, FrameError>;
+    fn open(
+        &mut self,
+        spec: &FrameSpec,
+        accepted: &[TransportOffer],
+    ) -> Result<SwapSet, FrameError>;
 
     /// Advance the simulation by the tick, draw, and say which buffer holds the finished picture. The engine may run several
     /// fixed simulation steps inside one call (or none, if `delta` is smaller than its step); exactly one picture comes back.
