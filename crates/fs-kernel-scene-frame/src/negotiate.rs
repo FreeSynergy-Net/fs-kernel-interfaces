@@ -1,3 +1,5 @@
+//! Pattern: Content Negotiation (RFC 9110, nearest pattern) - the first common offer in the host's order wins; deviation: one pure function, no protocol.
+//!
 //! Which transport two sides use.
 
 use crate::TransportOffer;
