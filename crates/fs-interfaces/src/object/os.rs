@@ -24,14 +24,23 @@
 //! together is collected and applied once, so the system is asked once and the person confirms once:
 //! - `package.install` / `package.update` with the argument `transaction` are checked exactly like without it (name,
 //!   version, the stage, the proof, the bytes) and then only NOTED under that name. Nothing on the system changes;
-//! - `package.commit` (record = the transaction name, no argument) applies everything noted under it in one run: all
-//!   of it or nothing. It is refused, and the notes are dropped, when the sender is not the one who collected them,
-//!   when a noted file was withdrawn from the stage (that is the cancel) or is no longer the one that was checked;
-//! - a transaction that is never committed changes nothing and ends with the backend object; a commit uses the name up;
+//! - a transaction belongs to the living CONNECTION that noted its first item - not to the sender alone: every program
+//!   of one person is the same sender. Only that connection notes more under the name and commits it; from any other
+//!   connection both are refused and nothing is noted. The transaction ends with its connection (and with the backend
+//!   object); what was never committed changes nothing. Run and profile follow from the connection;
+//! - one package once: a second note for the same record under the same name is refused;
+//! - `package.commit` (record = the transaction name, no argument) applies everything noted under it in one run. A
+//!   note is no clearance for good: at the commit every item is checked AGAIN as a single command would be at that
+//!   moment (still staged and not withdrawn, the proof, the bytes, the file is the named package and version, the
+//!   system state it starts from), and after the run every package must be at its version. A withdrawn file is the
+//!   cancel of the whole transaction. A commit uses the name up, whatever its answer;
+//! - all or nothing, honestly: not every system has a real transaction. A backend that had to switch one by one puts
+//!   back what it switched. If it cannot, the answer is `failed` and names for every package where it stands - never
+//!   `installed` - and the way-back fact of each package says the truth;
 //! - after a commit every package has its own way back (`package.restore`), as if it had been installed alone;
 //! - who may send is asked per command as always: a package that the sender may not install is never noted, so a
-//!   commit cannot carry anything past the rules. A backend bounds how many packages one transaction holds and how
-//!   many are open, and refuses beyond that.
+//!   commit cannot carry anything past the rules. A backend bounds how many packages one transaction holds, how many
+//!   are open and how long, and refuses beyond that.
 //!
 //! The transaction name is made by the sender: 1 to 64 of `a-z 0-9 -`, never part of a path.
 //!
@@ -60,9 +69,10 @@ pub const ARG_TRANSACTION: &str = "transaction";
 pub struct Host {
     /// The platform triplet (`x86_64-unknown-linux-gnu`).
     pub triplet: String,
-    /// More facts by name (`os-release.id`, `package-manager`), as text. `os-release.id` holds the words of `ID` AND of
-    /// `ID_LIKE` of the os-release file, separated by spaces, `ID` first - a backend that asks for a family (`debian`,
-    /// `fedora`) also fits the systems derived from it.
+    /// More facts by name (`os-release.id`, `os-release.id-like`, `package-manager`), as text. `os-release.id` is the
+    /// `ID` of the os-release file and nothing else; `os-release.id-like` holds the words of `ID_LIKE`, separated by
+    /// spaces. A backend that asks for a family (`debian`, `fedora`) reads both, so it also fits the systems derived
+    /// from it.
     pub facts: Vec<Value>,
 }
 
