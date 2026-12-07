@@ -37,6 +37,38 @@ fn a_path_a_parent_and_a_hidden_file_are_refused() {
 }
 
 #[test]
+fn a_name_is_one_plain_file_on_windows_too() {
+    for name in ["a.", "root.json.", "a.."] {
+        assert_eq!(FileName::parse(name), Err(NameRefusal::End), "{name:?}");
+    }
+    for name in [
+        "con",
+        "nul.json",
+        "aux.tar.gz",
+        "prn.x",
+        "com1",
+        "com9.json",
+        "lpt1",
+        "lpt9.asc",
+    ] {
+        assert_eq!(FileName::parse(name), Err(NameRefusal::Device), "{name:?}");
+    }
+    for name in ["CON", "Nul.json", "Catalog.xml", "catalog.XML"] {
+        assert!(FileName::parse(name).is_err(), "{name:?}");
+    }
+    for name in [
+        "console.json",
+        "com0",
+        "com10.json",
+        "lpt",
+        "null",
+        "1.con.json",
+    ] {
+        assert!(FileName::parse(name).is_ok(), "{name:?}");
+    }
+}
+
+#[test]
 fn a_name_is_at_most_255_bytes() {
     assert!(FileName::parse(&"a".repeat(255)).is_ok());
     assert_eq!(FileName::parse(&"a".repeat(256)), Err(NameRefusal::TooLong));

@@ -135,6 +135,8 @@ fn count(catalog: &dyn Catalog) -> Option<usize> {
 
 /// The rules for what a delivery hands out beside a catalog file ([`Proofs`]); every delivery runs them.
 /// `present` is a file the source has, with its bytes (not empty); `absent` is a name the source does not have.
+/// NOT checked here, because it needs the delivery's own place: a link that points out of the place is refused, and
+/// the budget of one fetch. Each delivery tests those itself.
 #[must_use]
 pub fn run_proofs(proofs: &dyn Proofs, present: (&FileName, &[u8]), absent: &FileName) -> Report {
     let mut report = Report::default();

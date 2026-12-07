@@ -14,9 +14,15 @@ use std::fmt;
 const MAX_NAME: usize = 255;
 
 /// The name of ONE file in a source: `catalog.xml`, `catalog.xml.asc`, `timestamp.json`, `3.root.json`.
-/// Never a path. Not a text for people, so not an `fs-types` text: its alphabet is closed (ASCII letters, digits,
-/// `.`, `_`, `-`), it begins with a letter or a digit and is at most 255 bytes long. A name outside these rules
-/// (a TUF role whose name needs encoding) cannot be asked for; the object then refuses the file.
+/// Never a path. Not a text for people, so not an `fs-types` text: its alphabet is closed (ASCII lower-case letters,
+/// digits, `.`, `_`, `-`), it begins with a letter or a digit, does not end with `.` and is at most 255 bytes long.
+/// A name outside these rules (a TUF role whose name needs encoding) cannot be asked for; the object then refuses
+/// the file.
+///
+/// The rules make a name ONE plain file on every system we run on: lower case only, because Windows and macOS fold
+/// case (`Catalog.XML` and `catalog.xml` would be one file there); no dot at the end, because Windows drops it; and
+/// none of the Windows device names (`con`, `prn`, `aux`, `nul`, `com1`-`com9`, `lpt1`-`lpt9`), with or without an
+/// ending (`nul.json`), because opening one opens a device and not a file of the source.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct FileName(String);
 
@@ -28,10 +34,15 @@ pub enum NameRefusal {
     Empty,
     /// More than 255 bytes.
     TooLong,
-    /// The first character is not an ASCII letter or digit (this also stops `.`, `..` and hidden files).
+    /// The first character is not an ASCII lower-case letter or digit (this also stops `.`, `..` and hidden files).
     Start,
-    /// A character outside ASCII letters, digits, `.`, `_`, `-` (this also stops every separator).
+    /// A character outside ASCII lower-case letters, digits, `.`, `_`, `-` (this also stops every separator and
+    /// every upper-case letter).
     Character,
+    /// The name ends with `.`.
+    End,
+    /// The part before the first `.` is a Windows device name.
+    Device,
 }
 
 impl FileName {
@@ -44,14 +55,21 @@ impl FileName {
         if name.len() > MAX_NAME {
             return Err(NameRefusal::TooLong);
         }
-        if !first.is_ascii_alphanumeric() {
+        let plain = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit();
+        if !plain(first) {
             return Err(NameRefusal::Start);
         }
         if !name
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+            .all(|b| plain(b) || matches!(b, b'.' | b'_' | b'-'))
         {
             return Err(NameRefusal::Character);
+        }
+        if name.ends_with('.') {
+            return Err(NameRefusal::End);
+        }
+        if is_device(name.split('.').next().unwrap_or(name)) {
+            return Err(NameRefusal::Device);
         }
         Ok(Self(name.to_owned()))
     }
@@ -61,6 +79,15 @@ impl FileName {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+}
+
+/// True for a Windows device name; `stem` is lower case already.
+fn is_device(stem: &str) -> bool {
+    let numbered = |prefix: &str| {
+        stem.strip_prefix(prefix)
+            .is_some_and(|n| matches!(n.as_bytes(), [b'1'..=b'9']))
+    };
+    matches!(stem, "con" | "prn" | "aux" | "nul") || numbered("com") || numbered("lpt")
 }
 
 impl fmt::Display for FileName {
@@ -86,6 +113,9 @@ pub enum ProofFault {
 /// - it answers only from what belongs to this source and this fetch – a name never leaves that place (the
 ///   [`FileName`] rules stop a path; a link that points out of the place is refused as [`ProofFault::Failed`]);
 /// - it never reads more than `limit + 1` bytes of a file;
+/// - it has a total budget for one fetch (how many answers, how many bytes) and answers [`ProofFault::Failed`] when
+///   it is used up: an object with a mistake in its chain walk cannot make it read without end;
+/// - a name is matched as written, byte for byte, never by a folding file system;
 /// - the same name asked twice within one fetch gives the same bytes (a chain is checked against ONE state);
 /// - it believes nothing and checks nothing: that is the asking object's work.
 pub trait Proofs: fmt::Debug {

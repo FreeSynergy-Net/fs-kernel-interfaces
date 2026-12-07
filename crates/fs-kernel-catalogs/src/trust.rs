@@ -169,6 +169,8 @@ pub trait SourceTrust: Keyed + Send + Sync {
     /// is [`TrustRefusal::Failed`], never "no proof". An object whose proof is a chain that moves on (a TUF root
     /// that was rotated) keeps the newest link it has believed between calls ITSELF, in a place handed to it when it
     /// is built: after a rotation an older root no longer opens anything, even when the source withholds the new one.
+    /// What is kept is kept PER SOURCE, it only moves forward, and a kept state that cannot be read is
+    /// [`TrustRefusal::Failed`], never "first contact": a deleted or broken store must not reopen the old root.
     ///
     /// # Errors
     /// [`TrustRefusal`]: which check failed. Without a root for the source the answer is [`TrustRefusal::NoRoot`].
