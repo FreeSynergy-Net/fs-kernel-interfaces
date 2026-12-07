@@ -18,3 +18,4 @@ size = "read"
 [format]
 "Extension.value" = "problem extension value (plain text); a specialist or display format, not a secret field; it can still hold what a person wrote"
 "Problem.detail" = "problem detail (plain text, RFC 9457); a specialist or display format, not a secret field; it can still hold what a person wrote"
+"ConditionArg.text" = "the argument of a filter leaf as text (a value to compare with); not a secret field, it can still hold what a person wrote"

@@ -124,3 +124,9 @@ struct SupportReport {
   # recognisable: it does not travel to the hub or into content unless someone decided so.
   instance        @3 :Uuid;
 }
+
+# A condition as data: the `where` filter of the object model (`fs_interfaces::object::ConditionSpec`, appended only). One wire form
+# for every contract that filters: a kind (`all`, `any`, `one`, `not`, or a leaf of a module), the arguments of a leaf, the parts of
+# a combinator.
+struct ConditionArg  { path @0 :Text; text @1 :Text; }
+struct ConditionSpec { kind @0 :Text; args @1 :List(ConditionArg); parts @2 :List(ConditionSpec); }
