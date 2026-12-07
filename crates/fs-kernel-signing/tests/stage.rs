@@ -1,0 +1,60 @@
+//! A stage hands out what was put in, under the hash of its proof; a withdrawal is seen by whoever holds it.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use fs_kernel_registry::Keyed;
+use fs_kernel_signing::{Digest, Stage, Staged, Verified, Verifier, VerifyError, VerifyRequest};
+
+struct Bench;
+
+impl Keyed for Bench {
+    fn key(&self) -> &'static str {
+        "bench"
+    }
+}
+
+impl Verifier for Bench {
+    fn verify(&self, request: &VerifyRequest<'_>) -> Result<Verified, VerifyError> {
+        Verified::by(self, request.digest.clone(), "fp".into()).ok_or(VerifyError::Missing)
+    }
+}
+
+#[derive(Default)]
+struct Shelf(BTreeMap<Digest, Arc<Staged>>);
+
+impl Stage for Shelf {
+    fn staged(&self, digest: &Digest) -> Option<Arc<Staged>> {
+        self.0.get(digest).cloned()
+    }
+}
+
+fn digest(digit: char) -> Digest {
+    Digest::parse(&digit.to_string().repeat(64)).expect("a digest")
+}
+
+#[test]
+fn what_waits_is_found_by_the_hash_of_its_proof_and_nothing_else() {
+    let verified = Verified::by(&Bench, digest('a'), "fp".into()).expect("a proof");
+    let mut shelf = Shelf::default();
+    shelf.0.insert(
+        verified.digest().clone(),
+        Arc::new(Staged::new(verified, b"bytes".to_vec())),
+    );
+    let found = shelf.staged(&digest('a')).expect("it waits");
+    assert_eq!(
+        (found.bytes(), found.verified().digest()),
+        (&b"bytes"[..], &digest('a'))
+    );
+    assert!(shelf.staged(&digest('b')).is_none());
+}
+
+#[test]
+fn a_withdrawal_is_seen_by_the_one_who_already_holds_the_bytes() {
+    let verified = Verified::by(&Bench, digest('a'), "fp".into()).expect("a proof");
+    let staged = Arc::new(Staged::new(verified, Vec::new()));
+    let held = Arc::clone(&staged);
+    assert!(!held.withdrawn());
+    staged.withdraw();
+    assert!(held.withdrawn());
+}

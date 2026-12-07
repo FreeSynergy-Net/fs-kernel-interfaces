@@ -8,9 +8,11 @@
 mod digest;
 mod key;
 mod signer;
+mod stage;
 mod verifier;
 
 pub use digest::{Digest, DigestError};
 pub use key::{KeyRef, SignatureKind};
 pub use signer::{PublicKey, SignError, SignRequest, Signature, Signer};
+pub use stage::{Stage, Staged};
 pub use verifier::{Verified, Verifier, VerifyError, VerifyRequest};
