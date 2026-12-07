@@ -7,7 +7,9 @@ use std::rc::Rc;
 
 use fs_interfaces::formsource_capnp::form_source;
 
+use crate::declared::Access;
 use crate::fixture::{CommandKind, DeclaredCommand, DeclaredForm, Param, Sample, Verify};
+use crate::sets::DeclaredKind;
 
 /// How the fake behaves; every mode but `Strict` breaks one rule on purpose.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -153,6 +155,7 @@ impl FakeSource {
                 label: None,
                 kind: CommandKind::Record,
                 params: vec![p("column", true), p("after", false), p("before", false)],
+                access: Some(Access::Write),
                 ..DeclaredCommand::default()
             },
             DeclaredCommand {
@@ -167,6 +170,7 @@ impl FakeSource {
                 label: None,
                 kind: CommandKind::Record,
                 params: vec![],
+                access: Some(Access::Delete),
                 ..DeclaredCommand::default()
             },
             DeclaredCommand {
@@ -174,9 +178,23 @@ impl FakeSource {
                 label: None,
                 kind: CommandKind::Set,
                 params: vec![p("title", true), p("column", true), p("lane", false)],
+                access: Some(Access::Write),
                 ..DeclaredCommand::default()
             },
         ]
+    }
+
+    /// The kind of the fake and the function sets it joined: `card` moves (`ordering`) and is a record (`records`), with
+    /// what the fake does not offer declared away - offer or declare away, rule 23.
+    #[must_use]
+    pub fn kinds() -> Vec<DeclaredKind> {
+        let mut card = DeclaredKind::new("card")
+            .with_set("ordering", 1)
+            .with_set("records", 1);
+        for word in ["update", "get", "list", "search"] {
+            card = card.without(word, format!("card.absent.{word}"));
+        }
+        vec![card]
     }
 
     /// Valid calls on the fake, in an order that works.

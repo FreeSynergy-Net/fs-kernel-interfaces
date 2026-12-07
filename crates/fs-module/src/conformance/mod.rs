@@ -1,4 +1,4 @@
-//! The 22 rules of `module_v1` (`FormSource` level 1), runnable against any [`FormSourceFixture`](crate::FormSourceFixture).
+//! The 23 rules of `module_v1` (`FormSource` level 1), runnable against any [`FormSourceFixture`](crate::FormSourceFixture).
 //!
 //! Pattern: Template Method (a fixed list of rules; the fixture supplies client, declared forms and valid calls). A rule the fixture
 //! cannot set up is reported as skipped, never as passed. Rule 13 (the counter-proof: a fake that breaks a rule must turn red) is

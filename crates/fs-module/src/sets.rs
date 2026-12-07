@@ -1,0 +1,233 @@
+//! What a kind of a module says about function sets in `catalog/commands.json` (`"kinds"`), and the rule that checks it.
+//!
+//! Pattern: Value Object (the declaration) + Specification (the check: one pure function over declarations and the data of
+//! `fs_interfaces::function_sets`). Rule of the house: **offer or declare away, never silent** – for every set a kind joins,
+//! each function is a declared command or is listed as absent with a reason. Null Object: the absent function is shown
+//! locked with that reason, it is never just missing.
+//!
+//! The check says nothing about rights. A set states that a function exists; who may is the module's rules, as before.
+
+use fs_interfaces::function_sets::FunctionSets;
+use serde_json::Value;
+
+use crate::commands_json::CommandsJsonError;
+use crate::declared::{Access, DeclaredCommand};
+
+/// A set a kind joined, at the version the module was written for.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct JoinedSet {
+    /// The name of the set (`records`).
+    pub name: String,
+    /// Its version as the module knows it; functions that came later are not expected of this module.
+    pub version: u32,
+}
+
+/// A function of a joined set that this kind does not offer, with the reason shown to people.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Absent {
+    /// The function word (`search`).
+    pub function: String,
+    /// The word id (MF2) of the reason (`task.absent.search`).
+    pub reason: String,
+}
+
+/// One kind of a module (`task`, `board`) and the function sets it joined.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct DeclaredKind {
+    /// The kind: the first part of its command keys (`task` for `task.create`).
+    pub kind: String,
+    /// The sets it joined.
+    pub sets: Vec<JoinedSet>,
+    /// What it declares away.
+    pub absent: Vec<Absent>,
+}
+
+impl DeclaredKind {
+    /// A kind that joined nothing yet.
+    pub fn new(kind: impl Into<String>) -> Self {
+        Self {
+            kind: kind.into(),
+            ..Self::default()
+        }
+    }
+
+    /// The same kind, joined to `set` at `version`.
+    #[must_use]
+    pub fn with_set(mut self, set: impl Into<String>, version: u32) -> Self {
+        self.sets.push(JoinedSet {
+            name: set.into(),
+            version,
+        });
+        self
+    }
+
+    /// The same kind, with `function` declared away for `reason`.
+    #[must_use]
+    pub fn without(mut self, function: impl Into<String>, reason: impl Into<String>) -> Self {
+        self.absent.push(Absent {
+            function: function.into(),
+            reason: reason.into(),
+        });
+        self
+    }
+}
+
+/// Reads `"kinds"` of `commands.json`: `[{ "kind": "task", "sets": [{ "set": "records", "version": 1 }],
+/// "absent": [{ "function": "search", "reason": "task.absent.search" }] }]`. No `kinds` = none (a module written before
+/// the sets). Unknown fields are ignored.
+///
+/// # Errors
+/// [`CommandsJsonError`] when the text is no JSON, or an entry has no `kind`, a set no name or no whole version, an
+/// absent entry no `function`.
+pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
+    let root: Value =
+        serde_json::from_str(text).map_err(|e| CommandsJsonError::Json(e.to_string()))?;
+    let Some(list) = root.get("kinds").and_then(Value::as_array) else {
+        return Ok(Vec::new());
+    };
+    let shape = |what: &str| CommandsJsonError::Shape(what.to_owned());
+    let text_of = |v: &Value, key: &str| v.get(key).and_then(Value::as_str).map(str::to_owned);
+    list.iter()
+        .map(|k| {
+            let mut kind = DeclaredKind::new(
+                text_of(k, "kind").ok_or_else(|| shape("a kind without `kind`"))?,
+            );
+            for s in k
+                .get("sets")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                let name = text_of(s, "set").ok_or_else(|| shape("a set without `set`"))?;
+                let version = s
+                    .get("version")
+                    .and_then(Value::as_u64)
+                    .and_then(|v| u32::try_from(v).ok())
+                    .ok_or_else(|| shape("a set without a whole `version`"))?;
+                kind.sets.push(JoinedSet { name, version });
+            }
+            for a in k
+                .get("absent")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                kind.absent.push(Absent {
+                    function: text_of(a, "function")
+                        .ok_or_else(|| shape("an absent entry without `function`"))?,
+                    reason: text_of(a, "reason").unwrap_or_default(),
+                });
+            }
+            Ok(kind)
+        })
+        .collect()
+}
+
+/// One breach of the rule, as a fixed code plus what it is about (`set-function-neither: task.search`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct SetFault {
+    /// The code.
+    pub code: &'static str,
+    /// The kind, set, or command key it is about.
+    pub about: String,
+}
+
+impl std::fmt::Display for SetFault {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.code, self.about)
+    }
+}
+
+/// Checks what the kinds of a module declare against the function sets. Empty = the module keeps the rule.
+///
+/// - `set-unknown`: a joined set that is not in the list; `set-version-unknown`: version 0 or newer than the list.
+/// - `set-function-neither`: a function of a joined set that is neither a declared command nor declared away.
+/// - `set-function-both`: declared AND declared away.
+/// - `set-function-access`: the command does not state the access of the function.
+/// - `set-function-revert`: the function has a partner that takes it back and the kind offers that partner, but the
+///   command does not name it as its `revert`.
+/// - `set-absent-unknown`: declared away, but no function of a joined set; `set-absent-no-reason`: without a reason.
+/// - `set-word-other-access`: a command of the kind uses a function word of ANY set with another access (the quiet
+///   re-invention: `x.delete` that only writes).
+#[must_use]
+pub fn check_sets(
+    kinds: &[DeclaredKind],
+    commands: &[DeclaredCommand],
+    sets: &FunctionSets,
+) -> Vec<SetFault> {
+    let mut faults = Vec::new();
+    let mut fail = |code: &'static str, about: String| faults.push(SetFault { code, about });
+    let words = sets.words();
+    for kind in kinds {
+        let key_of = |word: &str| format!("{}.{word}", kind.kind);
+        let command_of = |word: &str| commands.iter().find(|c| c.key == key_of(word));
+        let is_absent = |word: &str| kind.absent.iter().any(|a| a.function == word);
+        // The functions of the kind: per word the statement of the set that no other joined set with that word includes.
+        let mut functions = std::collections::BTreeMap::new();
+        for joined in &kind.sets {
+            let Some(set) = sets.get(&joined.name) else {
+                fail("set-unknown", format!("{}: {}", kind.kind, joined.name));
+                continue;
+            };
+            if joined.version == 0 || joined.version > set.version {
+                fail(
+                    "set-version-unknown",
+                    format!("{}: {}", kind.kind, joined.name),
+                );
+                continue;
+            }
+            for f in sets.functions_of(&joined.name, joined.version) {
+                let nearer = functions
+                    .get(f.word.as_str())
+                    .is_none_or(|(from, _): &(&str, _)| sets.includes(&joined.name, from));
+                if nearer {
+                    functions.insert(f.word.as_str(), (joined.name.as_str(), f));
+                }
+            }
+        }
+        for (word, (_, function)) in &functions {
+            match (command_of(word), is_absent(word)) {
+                (None, false) => fail("set-function-neither", key_of(word)),
+                (Some(_), true) => fail("set-function-both", key_of(word)),
+                (None, true) => {}
+                (Some(command), false) => {
+                    if command.access != Some(Access::from_word(&function.access)) {
+                        fail("set-function-access", key_of(word));
+                    }
+                    if let Some(partner) = &function.reverts
+                        && command_of(partner).is_some()
+                        && command.revert.as_deref() != Some(key_of(partner).as_str())
+                    {
+                        fail("set-function-revert", key_of(word));
+                    }
+                }
+            }
+        }
+        for absent in &kind.absent {
+            if !functions.contains_key(absent.function.as_str()) {
+                fail("set-absent-unknown", key_of(&absent.function));
+            } else if absent.reason.trim().is_empty() {
+                fail("set-absent-no-reason", key_of(&absent.function));
+            }
+        }
+        let prefix = format!("{}.", kind.kind);
+        for command in commands {
+            let Some(word) = command.key.strip_prefix(&prefix) else {
+                continue;
+            };
+            if functions.contains_key(word) {
+                continue;
+            }
+            if let Some(access) = words.get(word)
+                && command.access != Some(Access::from_word(access))
+            {
+                fail("set-word-other-access", command.key.clone());
+            }
+        }
+    }
+    faults
+}

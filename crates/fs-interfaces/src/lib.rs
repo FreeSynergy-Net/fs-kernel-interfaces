@@ -120,6 +120,7 @@ pub mod board_capnp;
 pub mod board;
 pub mod capabilities;
 pub mod forms;
+pub mod function_sets;
 pub mod module;
 pub mod object;
 pub mod owner;

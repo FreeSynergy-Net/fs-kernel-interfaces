@@ -173,3 +173,42 @@ async fn rule_1_refuses_below_min_and_takes_a_newer_level_using_only_what_it_kno
         .await;
     assert!(ok.failures.is_empty(), "{:#?}", ok.failures);
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_function_neither_offered_nor_declared_away_must_turn_rule_23_red() {
+    use fs_module::conformance::run_conformance;
+    use fs_module::{DeclaredKind, FakeFixture, FakeSource};
+    let r = LocalSet::new()
+        .run_until(async {
+            let fake = FakeSource::new(Mode::Strict);
+            // `card` in `records` without a word about `update`, `get`, `list`, `search`: silent, so red.
+            let silent = vec![DeclaredKind::new("card").with_set("records", 1)];
+            let fx = FakeFixture::new(capnp_rpc::new_client(fake)).with_kinds(silent);
+            run_conformance(&fx).await
+        })
+        .await;
+    let red: Vec<_> = r.failures.iter().filter(|f| f.starts_with("23 ")).collect();
+    assert_eq!(red.len(), 5, "{:#?}", r.failures);
+    assert!(
+        red.iter()
+            .any(|f| f.contains("set-function-neither: card.search"))
+    );
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_fixture_without_kinds_is_skipped_at_rule_23_not_passed() {
+    use fs_module::conformance::run_conformance;
+    use fs_module::{FakeFixture, FakeSource};
+    let r = LocalSet::new()
+        .run_until(async {
+            let fake = FakeSource::new(Mode::Strict);
+            run_conformance(&FakeFixture::new(capnp_rpc::new_client(fake)).with_kinds(Vec::new()))
+                .await
+        })
+        .await;
+    assert!(
+        r.skipped.iter().any(|s| s.starts_with("23 ")),
+        "{:#?}",
+        r.skipped
+    );
+}

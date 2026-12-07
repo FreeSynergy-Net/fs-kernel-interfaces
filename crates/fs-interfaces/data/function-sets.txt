@@ -1,0 +1,40 @@
+# Function sets (cut "module function sets", 07.12.2026): what every kind does, what a family shares. ONE list, read by
+# `fs_interfaces::function_sets` (conformance kit, `fs-blueprint check`, Scaffold). The NAMES of the sets are also rows of
+# `capabilities.txt` under the topic `set.` (`set.records` ...). Fields separated by `|`, spaces around them ignored:
+#   set | version | function | access | reverts | includes
+# Two kinds of line:
+#   head of a set:  set | its version (whole number) | - | - | - | the sets it includes, separated by `,` (or `-`)
+#   one function:   set | the version of the set it came with | word | read / write / delete | the word that takes it back (or `-`) | -
+# A set that states a word of a set it includes REPLACES that function for its kinds (`records.trash` changes what `delete`
+# means: into the trash, taken back by `restore`).
+# The command key of a kind is `<kind>.<word>` (`task.create`, `group.member.add`). Only append: a new function raises the
+# version of its set; a word, its access and its partner never change. `#` starts a comment line.
+records | 1 | - | - | - | records.read
+records | 1 | create | write | - | -
+records | 1 | update | write | - | -
+records | 1 | delete | delete | - | -
+records.read | 1 | - | - | - | -
+records.read | 1 | get | read | - | -
+records.read | 1 | list | read | - | -
+records.read | 1 | search | read | - | -
+records.trash | 1 | - | - | - | records
+records.trash | 1 | delete | delete | restore | -
+records.trash | 1 | restore | write | delete | -
+records.trash | 1 | purge | delete | - | -
+records.versions | 1 | - | - | - | records
+records.versions | 1 | versions | read | - | -
+records.versions | 1 | revert | write | - | -
+records.exchange | 1 | - | - | - | records
+records.exchange | 1 | import | write | - | -
+records.exchange | 1 | export | read | - | -
+members | 1 | - | - | - | -
+members | 1 | member.list | read | - | -
+members | 1 | member.add | write | - | -
+members | 1 | member.role | write | - | -
+members | 1 | member.remove | delete | - | -
+ordering | 1 | - | - | - | -
+ordering | 1 | move | write | - | -
+values | 1 | - | - | - | -
+values | 1 | get | read | - | -
+values | 1 | set | write | - | -
+values | 1 | reset | write | - | -

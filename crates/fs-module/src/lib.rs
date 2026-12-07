@@ -21,6 +21,7 @@ mod fake_server;
 mod fake_values;
 mod fixture;
 mod param_source;
+mod sets;
 
 pub use commands_json::{CommandsJsonError, read_commands};
 pub use fake::{FakeSource, IMAGE, Mode, Refusal};
@@ -31,3 +32,4 @@ pub use fixture::{
     LaneCase, Ordered, Param, ParamKind, Sample, ValueField, ValueKind, Verify,
 };
 pub use param_source::ParamSource;
+pub use sets::{Absent, DeclaredKind, JoinedSet, SetFault, check_sets, read_kinds};

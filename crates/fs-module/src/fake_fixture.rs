@@ -18,6 +18,7 @@ pub struct FakeFixture {
     level: u32,
     blob: bool,
     boards: usize,
+    kinds: Vec<crate::DeclaredKind>,
 }
 
 impl FakeFixture {
@@ -30,6 +31,7 @@ impl FakeFixture {
             level: 2,
             blob: false,
             boards: 1,
+            kinds: FakeSource::kinds(),
         }
     }
 
@@ -44,6 +46,13 @@ impl FakeFixture {
     #[must_use]
     pub fn with_level(mut self, level: u32) -> Self {
         self.level = level;
+        self
+    }
+
+    /// The kinds the fixture declares instead of the fake's own (for the counter-proof of rule 23).
+    #[must_use]
+    pub fn with_kinds(mut self, kinds: Vec<crate::DeclaredKind>) -> Self {
+        self.kinds = kinds;
         self
     }
 
@@ -80,6 +89,9 @@ impl FormSourceFixture for FakeFixture {
     }
     fn commands(&self) -> Vec<DeclaredCommand> {
         FakeSource::commands()
+    }
+    fn kinds(&self) -> Vec<crate::DeclaredKind> {
+        self.kinds.clone()
     }
     fn samples(&self) -> Vec<Sample> {
         FakeSource::samples()

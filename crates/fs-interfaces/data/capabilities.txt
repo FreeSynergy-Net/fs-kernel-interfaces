@@ -116,3 +116,11 @@ board | Card boards | planned | A stored arrangement of objects of any kind: col
 # capture (appended): fs-module-capture; the host asks for capture.list.
 capture | Screenshots | planned | Screenshots of screens and windows, taken and kept by the person (fs-module-capture)
 capture.list | List screenshots | stable | Listing the screenshots of the capture folder of the person
+set.records | Records | stable | Function set: create, update, delete (and reading through set.records.read) on a kind that holds records
+set.records.read | Reading records | stable | Function set: get, list, search - written once for every kind, never by a module
+set.records.trash | Trash | planned | Function set: delete goes into the trash, restore, purge
+set.records.versions | Versions | planned | Function set: the versions of a record and going back to one
+set.records.exchange | Import and export | planned | Function set: import and export through the format packages
+set.members | Members | stable | Function set: member.list, member.add, member.role, member.remove
+set.ordering | Order | stable | Function set: move an entry to a place between two neighbours
+set.values | Values | stable | Function set: get, set, reset on a kind that holds single values

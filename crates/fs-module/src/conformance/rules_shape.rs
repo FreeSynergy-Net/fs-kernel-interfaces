@@ -92,3 +92,22 @@ pub(crate) async fn hidden_fields(cx: &mut Cx<'_>) {
         }
     }
 }
+
+/// Rule 23: offer or declare away – every function of a set a kind joined is a declared command or is absent with a reason
+/// ([`crate::check_sets`]). A fixture without kinds is skipped.
+pub(crate) fn function_sets(cx: &mut Cx<'_>) {
+    let kinds = cx.fx.kinds();
+    if kinds.is_empty() {
+        cx.skip("23 function sets (the fixture declares no kinds)");
+        return;
+    }
+    let sets = fs_interfaces::function_sets::FunctionSets::shipped();
+    let faults = crate::check_sets(&kinds, &cx.fx.commands(), &sets);
+    cx.ensure(
+        faults.is_empty(),
+        "23 every function of a joined set is offered or declared away",
+    );
+    for fault in faults {
+        cx.ensure(false, &format!("23 {fault}"));
+    }
+}

@@ -35,5 +35,6 @@ pub async fn run_conformance(fx: &dyn FormSourceFixture) -> Report {
     rules_order::by_neighbours(&mut cx).await;
     rules_values::standard_values(&mut cx).await;
     rules_shape::refusal_shape(&mut cx);
+    rules_shape::function_sets(&mut cx);
     cx.report
 }
