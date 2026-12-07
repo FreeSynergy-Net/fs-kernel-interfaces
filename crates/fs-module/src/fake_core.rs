@@ -1,7 +1,6 @@
 //! `FakeCore`: the fake as a `ModuleCore` (no capnp), and `FakeRules`, its rights. The effect lives in the module, the right in the rules.
 //!
-//! Pattern: Fake Object (Test Double) as `ModuleCore`; deviation: it checks no rights, they are in `FakeRules` (a wrapper asks them).
-//! It uses the same facts as `FakeSource` (`Shared`, `effect`, `rows`), so there is ONE body of the fake.
+//! Pattern: Fake Object (Test Double) as `ModuleCore`; deviation: it checks no rights, they are in `FakeRules` (a wrapper asks them). It uses the same facts as `FakeSource` (`Shared`, `effect`, `rows`), so there is ONE body of the fake.
 
 #![allow(clippy::unused_async_trait_impl, clippy::unnecessary_literal_bound)] // the fake has nothing to await; the trait is async
 #![allow(clippy::result_large_err)] // `module::Refusal` is the error type of the contract `ModuleCore`
