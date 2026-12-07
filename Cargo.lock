@@ -587,7 +587,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-catalogs"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "fs-kernel-registry",
  "fs-kernel-signing",
@@ -595,11 +595,11 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.5.3"
+version = "0.5.4"
 
 [[package]]
 name = "fs-kernel-signing"
-version = "0.5.3"
+version = "0.5.4"
 dependencies = [
  "fs-kernel-registry",
 ]
