@@ -563,6 +563,7 @@ dependencies = [
  "capnp-compiler",
  "capnpc",
  "capnpc-embedded",
+ "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
  "semver",

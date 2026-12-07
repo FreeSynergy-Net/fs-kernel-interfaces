@@ -17,6 +17,7 @@ mod condition;
 mod condition_spec;
 mod disclosure;
 mod dispatch;
+mod format;
 mod handler;
 mod os;
 mod parent;
@@ -33,6 +34,9 @@ pub use self::condition::{All, Answer, Any, Condition, Not, One, Verdict};
 pub use self::condition_spec::{ABOUT, ABOUT_KIND, ABOUT_RECORD, ConditionMaker, ConditionSpec};
 pub use self::disclosure::Disclosure;
 pub use self::dispatch::{Dispatch, Link, Reply, Router};
+pub use self::format::{Format, FormatProblem, LeftOut, ReadLimits, Reading, Written};
+#[cfg(feature = "conformance")]
+pub use self::format::{FormatReport, run_format};
 pub use self::handler::{Handler, Handlers};
 pub use self::os::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend};
 pub use self::parent::{Object, ObjectRef};

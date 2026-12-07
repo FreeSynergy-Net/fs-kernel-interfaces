@@ -16,6 +16,8 @@ semver = "1.0.28"
 fs-types = { version = "0.1", registry = "freesynergy" }
 # The one registry type, a leaf (std only); re-exported as `object::registry`.
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.5.5", registry = "freesynergy" }
+# What a format package declares (media type, direction, shape): a leaf too; the trait `object::Format` returns it.
+fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.5.5", registry = "freesynergy" }
 
 [dev-dependencies]
 # Our own pure-Rust schema compiler (ADR 0040), 0.2.3 from crates.io (enum fallback).
@@ -27,6 +29,8 @@ capnpc-embedded = "0.2"
 [features]
 # Test sources of the local owner (`owner::fake`: FixedOwner, NoOwner, `check`); not for production.
 fake = []
+# The shared rules of `object::Format` (`run_format`). Test equipment for format packages, off by default.
+conformance = []
 
 [[test]]
 name = "owner"
