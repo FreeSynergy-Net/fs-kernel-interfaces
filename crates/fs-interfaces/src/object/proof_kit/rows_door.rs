@@ -1,4 +1,4 @@
-//! The rows about the door, the routing, the receiving end, and both link modes.
+//! Pattern: Specification - the rows about the door, the routing, the receiving end, and both link modes.
 
 use std::cell::Cell;
 use std::rc::Rc;
