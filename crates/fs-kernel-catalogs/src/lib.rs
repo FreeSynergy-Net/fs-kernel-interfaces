@@ -10,6 +10,7 @@
 //! registry of [`CatalogKind`].
 
 mod catalog;
+pub mod conformance;
 mod delta;
 mod entry;
 mod exchange;
