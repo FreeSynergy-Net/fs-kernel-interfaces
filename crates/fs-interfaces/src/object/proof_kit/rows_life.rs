@@ -1,4 +1,4 @@
-//! The rows about how long a proof lives, who may use it up, and how many there are.
+//! Pattern: Specification - the rows about how long a proof lives, who may use it up, and how many there are.
 
 use crate::object::{Proof, ProofAsk};
 

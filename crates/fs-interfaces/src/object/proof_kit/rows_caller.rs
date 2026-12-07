@@ -1,4 +1,4 @@
-//! The rows about WHO and WHAT the owner compares. Every mismatch from the audience also uses the proof up (rule 2).
+//! Pattern: Specification - the rows about WHO and WHAT the owner compares. A mismatch also uses the proof up (rule 2).
 
 use crate::module::Actor;
 use crate::object::Redeem;

@@ -1,4 +1,4 @@
-//! What an implementation fills in so that [`run_proofs`](super::run_proofs) can drive it.
+//! Pattern: Abstract Factory - what an implementation fills in so that [`run_proofs`](super::run_proofs) can drive it.
 
 use std::future::Future;
 use std::pin::Pin;

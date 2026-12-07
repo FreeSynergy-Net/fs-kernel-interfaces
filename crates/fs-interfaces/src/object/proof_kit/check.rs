@@ -1,4 +1,4 @@
-//! The report, the list of rows and the small steps every row is written with.
+//! Pattern: Template Method - the report, the fixed list of rows and the small steps every row is written with.
 
 use std::collections::BTreeSet;
 
