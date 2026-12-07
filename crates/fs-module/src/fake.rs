@@ -27,7 +27,7 @@ pub enum Mode {
     LaxValues,
     /// Breaks the rule "only `assignee` repeats": a second value at `priority` of the same card (both values are right).
     LaxRepeat,
-    /// Breaks rule 6 for `watch` and `changes`: an unknown scope is not refused, it is passed through (like the default of `ModuleCore::resolve_scope`).
+    /// Breaks rule 6 for `watch` and `changes`: an unknown scope is not refused, it is passed through (like the default of `ModuleRead::resolve_scope`).
     LaxScope,
 }
 
@@ -36,6 +36,8 @@ pub const FORM: &str = "cards-in-columns@1.0.0";
 pub(crate) const LOCKED: &str = "c3";
 /// A command on the whole set that the asking person may NOT run (it is not in `RecordPage.may`).
 pub(crate) const SET_LOCKED: &str = "card.clear";
+/// The kind of object the fake keeps (`object` of its commands).
+pub(crate) const CARD: &str = "Card";
 /// The bytes of the image the fake serves for card `c1`, field `image` (when built `with_blob`).
 pub const IMAGE: &[u8] = b"\x89PNG-fake-image-bytes";
 
@@ -149,38 +151,34 @@ impl FakeSource {
             kind: None,
             ..Param::default()
         };
+        // What the wrapper asks (`ModuleRead::declared`): every command is for a `Card` and names its AS2 activity.
+        let c = |key: &str, kind, activity: &str, access, params| DeclaredCommand {
+            key: key.into(),
+            kind,
+            params,
+            access,
+            object: Some(CARD.into()),
+            activity: Some(activity.into()),
+            ..DeclaredCommand::default()
+        };
+        let (write, delete) = (Some(Access::Write), Some(Access::Delete));
         vec![
-            DeclaredCommand {
-                key: "card.move".into(),
-                label: None,
-                kind: CommandKind::Record,
-                params: vec![p("column", true), p("after", false), p("before", false)],
-                access: Some(Access::Write),
-                ..DeclaredCommand::default()
-            },
-            DeclaredCommand {
-                key: SET_LOCKED.into(),
-                label: None,
-                kind: CommandKind::Set,
-                params: vec![],
-                ..DeclaredCommand::default()
-            },
-            DeclaredCommand {
-                key: "card.delete".into(),
-                label: None,
-                kind: CommandKind::Record,
-                params: vec![],
-                access: Some(Access::Delete),
-                ..DeclaredCommand::default()
-            },
-            DeclaredCommand {
-                key: "card.create".into(),
-                label: None,
-                kind: CommandKind::Set,
-                params: vec![p("title", true), p("column", true), p("lane", false)],
-                access: Some(Access::Write),
-                ..DeclaredCommand::default()
-            },
+            c(
+                "card.move",
+                CommandKind::Record,
+                "Move",
+                write.clone(),
+                vec![p("column", true), p("after", false), p("before", false)],
+            ),
+            c(SET_LOCKED, CommandKind::Set, "Delete", None, vec![]),
+            c("card.delete", CommandKind::Record, "Delete", delete, vec![]),
+            c(
+                "card.create",
+                CommandKind::Set,
+                "Create",
+                write,
+                vec![p("title", true), p("column", true), p("lane", false)],
+            ),
         ]
     }
 

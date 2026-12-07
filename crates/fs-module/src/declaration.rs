@@ -1,0 +1,45 @@
+//! From the declared commands of a `catalog/commands.json` to the checked value a module hands its wrapper.
+//!
+//! Pattern: Factory Method (one way in) - a module reads its INSTALLED `commands.json` ([`crate::read_commands`]) and makes its
+//! [`Declaration`] here, once, at the start; it never fills a [`CommandFacts`] by hand, so the file stays the one source.
+
+use fs_interfaces::module::{CommandFacts, Declaration, Refusal};
+
+use crate::fixture::DeclaredCommand;
+
+/// The declaration of `commands` (`ModuleRead::declared`).
+///
+/// # Errors
+/// `bad-arguments`: a command without `object` or without `activity`, and everything [`Declaration::of`] refuses (a key
+/// twice, an empty word). The declaration is refused as a whole: the module does not start.
+#[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal> {
+    let facts = commands
+        .iter()
+        .map(|c| {
+            let object = said(&c.key, "object", c.object.as_deref())?;
+            let activity = said(&c.key, "activity", c.activity.as_deref())?;
+            let mut facts = CommandFacts::new(&c.key, object, activity);
+            if c.human_only {
+                facts = facts.for_people_only();
+            }
+            if let Some(word) = &c.reads {
+                facts = facts.reading(word);
+            }
+            Ok(facts)
+        })
+        .collect::<Result<Vec<_>, Refusal>>()?;
+    Declaration::of(facts)
+}
+
+/// The word a command must declare, or the refusal that names what is missing.
+#[allow(clippy::result_large_err)]
+fn said<'a>(key: &str, name: &str, word: Option<&'a str>) -> Result<&'a str, Refusal> {
+    word.ok_or_else(|| {
+        Refusal::of(
+            "bad-arguments",
+            400,
+            &format!("command `{key}` declares no `{name}`"),
+        )
+    })
+}

@@ -1,0 +1,170 @@
+//! What a module declares about its commands, as the checked value the wrapper asks before anything else.
+//!
+//! Pattern: Value Object (a checked set) - [`Declaration`] is built ONCE, at the start, from the module's installed
+//! `catalog/commands.json` (`fs_module::declaration`); the traits only hand it over ([`ModuleRead::declared`]). The
+//! declaration stays DATA: it is written by a person (`commands.toml`), never derived from the handlers, so
+//! "declared = handled" ([`Declaration::handled_by`]) can fail.
+//!
+//! [`ModuleRead::declared`]: super::ModuleRead::declared
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use super::{Actor, Refusal};
+
+/// How much of a key that is not declared a refusal shows. The ONE place a caller's key text is cut: nobody else
+/// puts an undeclared key into a refusal, a log line or a trace.
+pub const KEY_SHOWN_MAX: usize = 64;
+
+/// Pattern: Value Object - what a wrapper must know about ONE declared command before it lets it through.
+/// From outside the crate: [`CommandFacts::new`], then [`for_people_only`](CommandFacts::for_people_only) and
+/// [`reading`](CommandFacts::reading).
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct CommandFacts {
+    /// The contract key.
+    pub key: String,
+    /// The kind of object it is for (the name of its type description).
+    pub kind: String,
+    /// The AS2 activity type.
+    pub activity: String,
+    /// Only a person may send it; a bot is refused whatever its rights say.
+    pub human_only: bool,
+    /// The function word of the set `records.read` this command IS (`get`, `list`, `search`); such a command is
+    /// answered by the wrapper through its own read door and never reaches `apply`.
+    pub reads: Option<String>,
+}
+
+impl CommandFacts {
+    /// The command `key` for an object of `kind`, as AS2 `activity`; a bot may send it, it reaches `apply`.
+    #[must_use]
+    pub fn new(key: &str, kind: &str, activity: &str) -> Self {
+        Self {
+            key: key.into(),
+            kind: kind.into(),
+            activity: activity.into(),
+            human_only: false,
+            reads: None,
+        }
+    }
+
+    /// The same command, only for a person.
+    #[must_use]
+    pub fn for_people_only(mut self) -> Self {
+        self.human_only = true;
+        self
+    }
+
+    /// The same command, as the function `word` of the set `records.read`.
+    #[must_use]
+    pub fn reading(mut self, word: &str) -> Self {
+        self.reads = Some(word.into());
+        self
+    }
+}
+
+/// Pattern: Value Object (a checked set) - the declared commands of a module, by key. Built ONCE, at the start.
+/// The empty declaration (`Default`) declares nothing: every command is `unknown-command`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Declaration {
+    commands: BTreeMap<String, CommandFacts>,
+}
+
+impl Declaration {
+    /// The declaration of `commands`.
+    ///
+    /// # Errors
+    /// `bad-arguments`: a key twice, an empty key, kind, activity or read word. An incomplete declaration is refused
+    /// as a whole: the module does not start, no command is served "as far as declared".
+    #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+    pub fn of(commands: Vec<CommandFacts>) -> Result<Self, Refusal> {
+        let mut by_key = BTreeMap::new();
+        for facts in commands {
+            let empty = [
+                ("key", Some(&facts.key)),
+                ("kind", Some(&facts.kind)),
+                ("activity", Some(&facts.activity)),
+                ("read word", facts.reads.as_ref()),
+            ]
+            .into_iter()
+            .find(|(_, text)| text.is_some_and(|t| t.trim().is_empty()));
+            if let Some((what, _)) = empty {
+                return Err(incomplete(&facts.key, &format!("has an empty {what}")));
+            }
+            let key = facts.key.clone();
+            if by_key.insert(key.clone(), facts).is_some() {
+                return Err(incomplete(&key, "is declared twice"));
+            }
+        }
+        Ok(Self { commands: by_key })
+    }
+
+    /// The facts of `key`; `None` = not declared.
+    #[must_use]
+    pub fn get(&self, key: &str) -> Option<&CommandFacts> {
+        self.commands.get(key)
+    }
+
+    /// All keys, sorted.
+    pub fn keys(&self) -> impl Iterator<Item = &str> {
+        self.commands.keys().map(String::as_str)
+    }
+
+    /// The first two questions of the wrapper, before the profile and the rules are asked: is `key` declared, and
+    /// may an `actor` of this sort send it at all?
+    ///
+    /// # Errors
+    /// `unknown-command` 404: not declared (the detail shows at most [`KEY_SHOWN_MAX`] characters of the key, and
+    /// only key characters). `forbidden` 403 (`human-only`): declared for people only and `actor` is not a person -
+    /// a sort of actor that comes later is refused too.
+    #[allow(clippy::result_large_err)]
+    pub fn admit(&self, key: &str, actor: Actor) -> Result<&CommandFacts, Refusal> {
+        let Some(facts) = self.commands.get(key) else {
+            return Err(Refusal::of("unknown-command", 404, &shown(key)));
+        };
+        if facts.human_only && actor != Actor::Person {
+            return Err(Refusal::forbidden("human-only"));
+        }
+        Ok(facts)
+    }
+
+    /// "Declared = handled": `handlers` are the keys a module has a handler for. Every declared command that is not
+    /// a read word needs one, and no handler may stand for a key that is not declared (or that is a read word: the
+    /// wrapper answers those itself). The wrapper asks this ONCE, when it is built.
+    ///
+    /// # Errors
+    /// `bad-arguments`: the two sets differ; the detail names the first key that is only on one side. The module
+    /// does not start.
+    #[allow(clippy::result_large_err)]
+    pub fn handled_by<'a>(
+        &self,
+        handlers: impl IntoIterator<Item = &'a str>,
+    ) -> Result<(), Refusal> {
+        let handled: BTreeSet<&str> = handlers.into_iter().collect();
+        let wanted: BTreeSet<&str> = self
+            .commands
+            .values()
+            .filter(|c| c.reads.is_none())
+            .map(|c| c.key.as_str())
+            .collect();
+        if let Some(key) = wanted.difference(&handled).next() {
+            return Err(incomplete(key, "is declared and has no handler"));
+        }
+        if let Some(key) = handled.difference(&wanted).next() {
+            return Err(incomplete(key, "has a handler and is not declared for one"));
+        }
+        Ok(())
+    }
+}
+
+/// A declaration that cannot stand; `key` is the module's own text, so it is shown as written.
+fn incomplete(key: &str, why: &str) -> Refusal {
+    Refusal::of("bad-arguments", 400, &format!("command `{key}` {why}"))
+}
+
+/// What a refusal shows of a key nobody declared: its key characters, cut at [`KEY_SHOWN_MAX`].
+fn shown(key: &str) -> String {
+    key.chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+        .take(KEY_SHOWN_MAX)
+        .collect()
+}

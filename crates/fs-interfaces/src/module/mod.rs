@@ -1,7 +1,8 @@
-//! The module side of rights (`FormSource` level 2, Stufe 4 part 1): `Context`, `RightsRules`, `ModuleCore` and their values.
+//! The module side of rights (`FormSource` level 2, Stufe 4 part 1): `Context`, `RightsRules`, `ModuleRead`, `ModuleCore` and their values.
 //!
 //! Pattern: Template Method (as a wrapper) + Strategy - a module delivers only reading, changing, taking back and its own
-//! rules ([`ModuleCore`], [`RightsRules`]); the order check -> change -> record -> report is written ONCE, in the
+//! rules and its declaration ([`ModuleRead`], [`ModuleCore`], [`RightsRules`], [`Declaration`]); the order declared -> check ->
+//! stamp -> change -> record -> report is written ONCE, in the
 //! wrapper `fs_rpc::Guarded<M>` (not here: this crate stays free of tokio and fs-rpc). Deviation: no default flow in the
 //! trait (in Rust it could be overridden and the check skipped), a generic wrapper instead.
 //!
@@ -17,6 +18,7 @@
 mod change;
 mod context;
 mod core;
+mod declaration;
 mod filter;
 mod follow;
 mod provider_kind;
@@ -28,7 +30,8 @@ pub mod fake;
 
 pub use self::change::{ChangeKind, ChangePage, ChangeRef, ChangesQuery, Conflict, FieldClash};
 pub use self::context::{Actor, Caller, Claimed, Connection, Context, Link};
-pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore};
+pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore, ModuleRead};
+pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX};
 pub use self::follow::Follow;
 pub use self::provider_kind::{ProviderKind, SAMPLE_PROVIDER};
 pub use self::rules::{Ask, HiddenReason, RightsRules, Verdict};

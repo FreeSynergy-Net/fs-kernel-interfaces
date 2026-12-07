@@ -1,6 +1,6 @@
 //! A fake module "only the owner may change" (feature `fake`): proves the contract can be implemented and gives the wrapper tests a subject.
 //!
-//! Pattern: Strategy (test variant of [`RightsRules`]) in a Template Method subject ([`ModuleCore`]). Deviation: the fake keeps its
+//! Pattern: Strategy (test variant of [`RightsRules`]) in a Template Method subject ([`ModuleRead`] + [`ModuleCore`]). Deviation: the fake keeps its
 //! records in memory and writes no change log; it counts the calls of `apply` so a test can show that a refused call never got there.
 
 #![allow(clippy::unused_async_trait_impl, clippy::unnecessary_literal_bound)] // the fake has nothing to await; the trait is async
@@ -9,13 +9,14 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use fs_types::PersonRef;
+use fs_types::{PersonRef, Utc};
 
-use super::ModuleCore;
 use super::{
-    Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, HiddenReason, Invocation,
-    Page, PageQuery, RecordView, Refusal, RightsRules, StepRef, Value, Verdict,
+    Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, CommandFacts, Context, Declaration,
+    HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal, RightsRules,
+    StepRef, Value, Verdict,
 };
+use crate::object::Stamped;
 
 type Owners = Arc<Mutex<HashMap<String, PersonRef>>>;
 
@@ -23,6 +24,8 @@ type Owners = Arc<Mutex<HashMap<String, PersonRef>>>;
 pub const CREATE: &str = "note.create";
 /// The command that changes a record; only its owner may run it.
 pub const SET: &str = "note.set";
+/// The kind of object the fake keeps.
+pub const KIND: &str = "Note";
 
 /// The rules: a create is free, every other command only for the owner of the record.
 #[derive(Clone, Debug, Default)]
@@ -49,18 +52,32 @@ impl RightsRules for OwnerOnly {
 }
 
 /// The fake module: records `id -> text`, owners in a table shared with its rules.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct OwnerOnlyModule {
     rules: OwnerOnly,
+    declared: Declaration,
     texts: Mutex<HashMap<String, String>>,
     applied: AtomicUsize,
 }
 
 impl OwnerOnlyModule {
-    /// An empty module.
+    /// An empty module that declares [`CREATE`] and [`SET`].
+    ///
+    /// # Panics
+    /// Never: the two commands of the fake are a complete declaration.
     #[must_use]
     pub fn new() -> Self {
-        Self::default()
+        let declared = Declaration::of(vec![
+            CommandFacts::new(CREATE, KIND, "Create"),
+            CommandFacts::new(SET, KIND, "Update"),
+        ])
+        .expect("the declaration of the fake");
+        Self {
+            rules: OwnerOnly::default(),
+            declared,
+            texts: Mutex::default(),
+            applied: AtomicUsize::new(0),
+        }
     }
 
     /// How often `apply` ran: a call the rules refused never counts.
@@ -70,7 +87,13 @@ impl OwnerOnlyModule {
     }
 }
 
-impl ModuleCore for OwnerOnlyModule {
+impl Default for OwnerOnlyModule {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ModuleRead for OwnerOnlyModule {
     fn level(&self) -> u32 {
         2
     }
@@ -81,6 +104,10 @@ impl ModuleCore for OwnerOnlyModule {
 
     fn rules(&self) -> &dyn RightsRules {
         &self.rules
+    }
+
+    fn declared(&self) -> &Declaration {
+        &self.declared
     }
 
     async fn page(&self, _cx: &Context, query: PageQuery) -> Result<Page, Refusal> {
@@ -115,8 +142,17 @@ impl ModuleCore for OwnerOnlyModule {
         })
     }
 
-    async fn apply(&self, cx: &Context, command: Invocation) -> Result<Applied, Refusal> {
+    async fn changes(&self, _cx: &Context, _query: ChangesQuery) -> Result<ChangePage, Refusal> {
+        Ok(ChangePage::default())
+    }
+
+    fn feed(&self, _sink: ChangeFeed) {}
+}
+
+impl ModuleCore for OwnerOnlyModule {
+    async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal> {
         self.applied.fetch_add(1, Ordering::SeqCst);
+        let (cx, command) = (sent.who(), &sent.command().what);
         let text = command
             .args
             .iter()
@@ -133,7 +169,7 @@ impl ModuleCore for OwnerOnlyModule {
                     .insert(id.clone(), cx.person.clone());
                 id
             }
-            SET => command.record.ok_or_else(|| Refusal {
+            SET => command.record.clone().ok_or_else(|| Refusal {
                 kind: "bad-arguments".into(),
                 status: 400,
                 ..Refusal::default()
@@ -158,6 +194,7 @@ impl ModuleCore for OwnerOnlyModule {
         _cx: &Context,
         _change: &str,
         _step: StepRef,
+        _at: Utc,
     ) -> Result<Applied, Refusal> {
         Err(Refusal {
             kind: "not-revertible".into(),
@@ -165,10 +202,4 @@ impl ModuleCore for OwnerOnlyModule {
             ..Refusal::default()
         })
     }
-
-    async fn changes(&self, _cx: &Context, _query: ChangesQuery) -> Result<ChangePage, Refusal> {
-        Ok(ChangePage::default())
-    }
-
-    fn feed(&self, _sink: ChangeFeed) {}
 }
