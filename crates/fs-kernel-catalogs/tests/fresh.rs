@@ -63,16 +63,6 @@ fn the_same_serial_is_the_same_file_or_a_fork() {
         freshness(claims(7, None), &digest('2'), Some(floor), NOW),
         Err(TrustRefusal::Forked { serial: 7 })
     );
-    // a floor without a kept hash cannot see the fork; it still stops the rollback
-    let blind = Floor {
-        serial: 7,
-        digest: None,
-    };
-    assert_eq!(
-        freshness(claims(7, None), &digest('2'), Some(blind), NOW),
-        Ok(())
-    );
-    assert!(freshness(claims(6, None), &digest('2'), Some(blind), NOW).is_err());
 }
 
 #[test]

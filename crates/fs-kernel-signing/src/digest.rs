@@ -28,8 +28,32 @@ impl Digest {
     #[must_use]
     pub fn of(bytes: &[u8]) -> Self {
         use sha2::Digest as _;
+        Self::hex(&sha2::Sha256::digest(bytes))
+    }
+
+    /// The SHA-256 of everything `reader` gives, read to its end in pieces: the same answer as [`Digest::of`] without the
+    /// whole file in memory. The caller bounds how much it lets a reader give (`Read::take`). Feature `measure`.
+    ///
+    /// # Errors
+    /// The reader failed; nothing was measured then.
+    #[cfg(feature = "measure")]
+    pub fn of_reader(reader: &mut dyn std::io::Read) -> std::io::Result<Self> {
+        use sha2::Digest as _;
+        let mut hasher = sha2::Sha256::new();
+        let mut piece = vec![0_u8; 64 * 1024];
+        loop {
+            match reader.read(&mut piece) {
+                Ok(0) => return Ok(Self::hex(&hasher.finalize())),
+                Ok(n) => hasher.update(&piece[..n]),
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(e) => return Err(e),
+            }
+        }
+    }
+
+    #[cfg(feature = "measure")]
+    fn hex(hash: &[u8]) -> Self {
         use std::fmt::Write as _;
-        let hash = sha2::Sha256::digest(bytes);
         let mut hex = String::with_capacity(64);
         for byte in hash {
             // writing into a String cannot fail

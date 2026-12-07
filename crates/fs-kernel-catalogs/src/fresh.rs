@@ -1,5 +1,5 @@
 //! Pattern: Specification - "is this file not older than what was accepted, and still valid?", the claims check of
-//! [`SourceTrust::check`](crate::SourceTrust::check) as ONE function. Moved unchanged from the `OpenPGP` trust object:
+//! [`SourceTrust::check`](crate::SourceTrust::check) as ONE function. Moved from the `OpenPGP` trust object (there the hash of the floor was optional; here it is required):
 //! the rule is the same for every kind of proof (a signature, a TUF chain).
 
 use fs_kernel_signing::Digest;
@@ -11,15 +11,16 @@ use crate::{Claims, Seen, TrustRefusal};
 pub struct Floor<'a> {
     /// Its serial.
     pub serial: u64,
-    /// Its SHA-256, where one was kept. Without it "same serial, other bytes" cannot be seen.
-    pub digest: Option<&'a Digest>,
+    /// Its SHA-256. Required: without it "same serial, other bytes" could not be seen, and every accepted file was
+    /// measured. A memory that kept only the serial is corrected, not served.
+    pub digest: &'a Digest,
 }
 
 impl<'a> From<&'a Seen> for Floor<'a> {
     fn from(seen: &'a Seen) -> Self {
         Self {
             serial: seen.serial,
-            digest: Some(&seen.digest),
+            digest: &seen.digest,
         }
     }
 }
@@ -47,7 +48,7 @@ pub fn freshness(
                 got: claims.serial,
             });
         }
-        if claims.serial == old.serial && old.digest.is_some_and(|d| d != digest) {
+        if claims.serial == old.serial && old.digest != digest {
             return Err(TrustRefusal::Forked {
                 serial: claims.serial,
             });
