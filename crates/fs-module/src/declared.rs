@@ -1,4 +1,4 @@
-//! The declarations a module makes in `catalog/commands.json`: commands, parameters, arts, access.
+//! The declarations a module makes in `catalog/commands.json`: commands, parameters, arts, access, and what the wrapper must know (object, activity, human-only, read word).
 //!
 //! Pattern: Value Object – each type is one plain declared fact (`DeclaredCommand`, `Param`, `Choice`, `ParamKind`, `Access`, `CommandKind`); re-exported from `fixture` and the crate root, so the public paths stay unchanged.
 use crate::param_source::ParamSource;
@@ -106,6 +106,8 @@ pub struct Param {
     pub source: Option<ParamSource>,
     /// `sees`: this parameter names an object of ANOTHER module that the caller must be able to see; the value is the name of the parameter of the same command that carries the KIND of that object (an id names no kind). The caller's router asks the owner of that kind for a proof of sight and attaches it (`fs_interfaces::object::Proof`); the module redeems it and refuses the command without one. Not `context` (that word fills a value from a scope). A reader that does not know `sees` attaches nothing, and the command is refused: fail closed.
     pub sees: Option<String>,
+    /// `field`: the type field of the command's kind this parameter sets (`allDay` for the parameter `all-day`): the ONE declared mapping parameter -> stored fact. The host fills a dialog through the fact, never by comparing spellings; a parameter without `field` is filled by equal name. `None` = it sets nothing stored, or its name is the field's ([`crate::check_param_fields`] turns red where that is not true).
+    pub field: Option<String>,
 }
 
 /// A declared command by its contract key (`card.move`, not the host id).
@@ -130,6 +132,14 @@ pub struct DeclaredCommand {
     pub question: Option<String>,
     /// Alternatives among the parameters (`"one_of"`: `[["record","id"]]`): from each inner list at least one name must be given. Those names are then not counted as required one by one. Empty = none.
     pub one_of: Vec<Vec<String>>,
+    /// The kind of object the command is for (`"object"`: the name of its type description, `Person`); `None` when not declared. REQUIRED from contract 0.6.0 on: [`crate::declaration`] refuses a command without it.
+    pub object: Option<String>,
+    /// The AS2 activity type (`"activity"`: `Create`, `Update`, `Delete` ...); `None` when not declared. REQUIRED like `object`.
+    pub activity: Option<String>,
+    /// Only a person may send it (`"human_only"`); `false` when not declared. A word that is not a JSON flag is read as `true`: an unclear word closes.
+    pub human_only: bool,
+    /// The function word of the set `records.read` this command IS (`"reads"`: `get`, `list`, `search`); `None` = it is not a read word.
+    pub reads: Option<String>,
 }
 
 impl DeclaredCommand {
