@@ -111,3 +111,6 @@ render | HTML pages as pictures | planned | Drawing HTML and CSS (text, file: or
 render.html | Draw HTML | planned | One call, one picture: HTML/CSS plus a surface and a scale in, an RGBA8 picture out; files only below a given root
 # board (appended): the contract `board.capnp`; planned until the board module serves it. The command keys board.*, column.*, card.move above stay.
 board | Card boards | planned | A stored arrangement of objects of any kind: columns, hand order, limits
+# capture (appended): fs-module-capture; the host asks for capture.list.
+capture | Screenshots | planned | Screenshots of screens and windows, taken and kept by the person (fs-module-capture)
+capture.list | List screenshots | stable | Listing the screenshots of the capture folder of the person
