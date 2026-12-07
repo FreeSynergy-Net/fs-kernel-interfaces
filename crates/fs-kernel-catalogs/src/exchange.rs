@@ -55,7 +55,11 @@ pub trait Exchange: Keyed + Send + Sync {
     /// [`Vouched`] of that source's trust objects; a file the person picks by hand brings the one of the trust object
     /// that stands for "the person chose this file". There is no way to read without naming who vouched.
     ///
+    /// The proof is tied to the bytes HERE: the reader measures the SHA-256 of `bytes` first and refuses when it is not
+    /// `vouched.seen().digest`. A `Vouched` given for another file opens nothing.
+    ///
     /// # Errors
+    /// [`CatalogError::NotVouched`] when the bytes are not the vouched ones.
     /// [`CatalogError::Format`] when the bytes are not this format. A single entry that cannot be read is not an
     /// error: it goes into [`Reading::skipped`].
     fn read(&self, bytes: &[u8], vouched: &Vouched) -> Result<Reading, CatalogError>;

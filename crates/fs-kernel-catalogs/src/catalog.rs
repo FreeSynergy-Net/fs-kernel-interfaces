@@ -2,6 +2,16 @@
 
 use crate::{Delta, Exchange, Listing, Page, Query, Skipped, Source, Vouched};
 
+/// What an import did.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Imported {
+    /// What changed in the catalog.
+    pub delta: Delta,
+    /// What the file held and was left out, with the reason.
+    pub skipped: Vec<Skipped>,
+}
+
 /// Why a catalog operation failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CatalogError {
@@ -13,6 +23,8 @@ pub enum CatalogError {
     DuplicateSource(String),
     /// The two catalogs are of different kinds.
     KindMismatch,
+    /// The bytes are not the bytes the proof was given for (their SHA-256 is not the one in the [`Vouched`]).
+    NotVouched,
     /// Storage or network failed; first error line.
     Failed(String),
 }
@@ -43,16 +55,18 @@ pub trait Catalog: Send + Sync {
     fn compare(&self, other: &dyn Catalog) -> Result<Delta, CatalogError>;
 
     /// IMPORT: takes the entries of one file in; returns what that changed and what was left out. Importing the same
-    /// file twice changes nothing. Like [`Exchange::read`] it asks for the proof that the bytes were believed.
+    /// file twice changes nothing. Like [`Exchange::read`] it asks for the proof that the bytes were believed, and it
+    /// measures the bytes itself BEFORE it reads them: a proof given for another file is refused.
     ///
     /// # Errors
+    /// [`CatalogError::NotVouched`] when the SHA-256 of `bytes` is not the one in `vouched`;
     /// [`CatalogError::Format`] when the bytes are not the format.
     fn import(
         &mut self,
         format: &dyn Exchange,
         bytes: &[u8],
         vouched: &Vouched,
-    ) -> Result<(Delta, Vec<Skipped>), CatalogError>;
+    ) -> Result<Imported, CatalogError>;
 
     /// EXPORT: all entries as one file of the format.
     ///
