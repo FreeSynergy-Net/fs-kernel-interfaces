@@ -543,6 +543,7 @@ dependencies = [
  "fs-person-directory",
  "fs-types",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
@@ -660,6 +661,7 @@ dependencies = [
  "fs-types",
  "serde_json",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
