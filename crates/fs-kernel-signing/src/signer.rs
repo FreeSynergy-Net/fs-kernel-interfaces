@@ -2,7 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::{Digest, KeyRef, SignatureKind};
+use fs_kernel_registry::Keyed;
+
+use crate::{Digest, KeyRef};
 
 /// What is to be signed: the file, the hash the caller measured, and the name of the key.
 #[derive(Debug, Clone)]
@@ -53,12 +55,10 @@ pub enum SignError {
     Failed(String),
 }
 
-/// Signs artifacts of ONE signature kind. The key stays behind this object: no method returns it, and an
+/// Signs artifacts of ONE signature kind. [`Keyed::key`] is the kind's name (`openpgp-detached`); the registry of
+/// signers is `Registry<dyn Signer>`, the same shape as the registry of [`Verifier`](crate::Verifier)s. The key stays behind this object: no method returns it, and an
 /// implementation must not write it to a file, the environment of a child process it does not own, or a log.
-pub trait Signer: Send + Sync {
-    /// The kind this object signs. The registry of signers is keyed by it.
-    fn kind(&self) -> SignatureKind;
-
+pub trait Signer: Keyed + Send + Sync {
     /// Signs the artifact.
     ///
     /// # Errors
