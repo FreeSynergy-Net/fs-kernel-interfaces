@@ -1,0 +1,128 @@
+//! The makers of the four combinators: `all`, `any`, `one`, `not`.
+//!
+//! Pattern: Factory Method in a Registry - the combinators are makers like any other ([`ConditionMaker`]): a module
+//! registers them beside its own leaves ([`register_combinators`]) and a description with parts then builds through
+//! the SAME registry. One type, four objects: what differs is the key and how the built parts are joined.
+//!
+//! A combinator takes parts and nothing else: an argument on it is refused (the facts a description is asked about
+//! go to the leaves, [`ConditionSpec::about`]), `not` takes exactly one part, the others at least one, and a part of
+//! a kind nobody registered refuses the whole description.
+
+use crate::module::Refusal;
+
+use super::{
+    All, Any, Condition, ConditionMaker, ConditionSpec, Keyed, Not, One, Refused, Registry,
+    SPEC_DEPTH_MAX, SPEC_NODES_MAX,
+};
+
+/// The keys of the combinators; every other kind of a description is a leaf.
+pub const COMBINATORS: [&str; 4] = ["all", "any", "one", "not"];
+
+type Parts = Vec<Box<dyn Condition>>;
+type Join = fn(Parts) -> Result<Box<dyn Condition>, Refusal>;
+
+/// Pattern: Factory Method - the maker of ONE combinator.
+struct Combinator {
+    key: &'static str,
+    join: Join,
+}
+
+fn bad(detail: &str) -> Refusal {
+    Refusal::of("bad-arguments", 400, detail)
+}
+
+#[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+fn all(parts: Parts) -> Result<Box<dyn Condition>, Refusal> {
+    Ok(Box::new(All::of(parts)?))
+}
+
+#[allow(clippy::result_large_err)]
+fn any(parts: Parts) -> Result<Box<dyn Condition>, Refusal> {
+    Ok(Box::new(Any::of(parts)?))
+}
+
+#[allow(clippy::result_large_err)]
+fn one(parts: Parts) -> Result<Box<dyn Condition>, Refusal> {
+    Ok(Box::new(One::of(parts)?))
+}
+
+#[allow(clippy::result_large_err)]
+fn not(mut parts: Parts) -> Result<Box<dyn Condition>, Refusal> {
+    match (parts.pop(), parts.is_empty()) {
+        (Some(only), true) => Ok(Box::new(Not(only))),
+        _ => Err(bad("`not` takes exactly one part")),
+    }
+}
+
+/// The four objects, in the order of [`COMBINATORS`].
+const MAKERS: [Combinator; 4] = [
+    Combinator {
+        key: "all",
+        join: all,
+    },
+    Combinator {
+        key: "any",
+        join: any,
+    },
+    Combinator {
+        key: "one",
+        join: one,
+    },
+    Combinator {
+        key: "not",
+        join: not,
+    },
+];
+
+/// How many nodes `spec` has and how deep it is; stops counting once a bound is passed.
+fn size(spec: &ConditionSpec, depth: usize, nodes: &mut usize) -> bool {
+    *nodes += 1;
+    depth <= SPEC_DEPTH_MAX
+        && *nodes <= SPEC_NODES_MAX
+        && spec.parts.iter().all(|p| size(p, depth + 1, nodes))
+}
+
+impl Keyed for Combinator {
+    fn key(&self) -> &str {
+        self.key
+    }
+}
+
+impl ConditionMaker for Combinator {
+    #[allow(clippy::result_large_err)]
+    fn make(
+        &self,
+        spec: &ConditionSpec,
+        makers: &Registry<dyn ConditionMaker>,
+    ) -> Result<Box<dyn Condition>, Refusal> {
+        if !spec.args.is_empty() {
+            return Err(bad("a combinator takes parts, no arguments"));
+        }
+        // The same bounds as the flat form, for a description that did not come through it.
+        if !size(spec, 1, &mut 0) {
+            return Err(bad("the condition is too deep or too large"));
+        }
+        let parts = spec
+            .parts
+            .iter()
+            .map(|part| {
+                makers
+                    .get(&part.kind)
+                    .ok_or_else(|| Refusal::of("unknown-kind", 400, "no maker for a part"))?
+                    .make(part, makers)
+            })
+            .collect::<Result<Parts, Refusal>>()?;
+        (self.join)(parts)
+    }
+}
+
+/// Add the four combinators to `makers` (a module calls this once, beside the registration of its own leaves).
+///
+/// # Errors
+/// [`Refused`]: one of the four keys is taken already - a module never brings its own `all` or `not`.
+pub fn register_combinators(makers: &mut Registry<dyn ConditionMaker>) -> Result<(), Refused> {
+    for maker in MAKERS {
+        makers.register(Box::new(maker))?;
+    }
+    Ok(())
+}

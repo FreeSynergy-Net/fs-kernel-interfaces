@@ -6,10 +6,7 @@
 //! The declaration is the list `filters` (filter leaf kinds) of the form's entry in the module's `catalog/forms.json`.
 
 use super::{PageQuery, Refusal};
-use crate::object::ConditionSpec;
-
-/// The combinators of the object model; every other node of a `where` is a leaf.
-const COMBINATORS: [&str; 4] = ["all", "any", "one", "not"];
+use crate::object::{COMBINATORS, ConditionSpec};
 
 impl PageQuery {
     /// Whether this query may go to the module: `filters` are the filter leaf kinds declared for [`PageQuery::form`]
