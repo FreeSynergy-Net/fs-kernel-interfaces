@@ -10,7 +10,7 @@ What is different here: an interface is a target, not something that grows. It i
 
 Latest tag: `v0.4.1` (0.2.0 and 0.3.0 were never tagged). The latest version is `0.5.4` (a behaviour change of `fs-group-directory`: `Single` edges may form a cycle, and the new draft contracts `fs-kernel-registry`, `fs-kernel-signing` and `fs-kernel-catalogs`; `0.5.3` appended the module `object`, the base contract of the object model; `0.5.2` added `Invocation::canonical`, `Refusal::step_reused`; `0.5.1` added `fs-module` `Param.source`; `0.5.0` was a break of `fs-module` after `0.4.2`; `0.4.0` was the first one in the registry `freesynergy`) (`fs-interfaces = { version = "0.4", registry = "freesynergy" }`; also `fs-module`, `fs-person-directory`, `fs-events` and `fs-group-directory`).
 
-- The basic types (e-mail, phone, person reference, instant, type description ...) are not here: they live in [`fs-types`](https://github.com/FreeSynergy-Net/fs-types) (ADR 0093). Our schemas import `"/types.capnp"` from it; a program that needs these types pins `fs-types` itself. `fs_types::Capabilities` stays in `fs-types` next to `fs_interfaces::provider::Capabilities` (V3 open).
+- The basic types (e-mail, phone, person reference, instant, type description ...) are not here: they live in [`fs-types`](https://github.com/FreeSynergy-Net/fs-kernel-types) (ADR 0093). Our schemas import `"/types.capnp"` from it; a program that needs these types pins `fs-types` itself. `fs_types::Capabilities` stays in `fs-types` next to `fs_interfaces::provider::Capabilities` (V3 open).
 - Cap'n Proto schemas for: common types, tasks, messenger, hub, people, groups, files, events, places and texts, and, according to the design file, surveys, history, resources, whiteboard and streaming. The README table lists the first ten; the DESIGN file has the full list.
 - The Rust code generated from them is committed, so a normal build needs no schema compiler.
 - A shared provider rule: `Unsupported` and `Capabilities` for "what can you do?" and "this is not possible".
@@ -33,7 +33,7 @@ Interfaces is the common language of the programs. FreeSynergy is a family of pr
 
 ## For developers
 
-- Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-capnpc)), `fs-mcp`, `fs-kernel-registry` (the one registry type), `fs-kernel-signing` and `fs-kernel-catalogs` (draft contracts), and the 3D contracts `fs-kernel-scene-frame` and `fs-kernel-scene-stage` (traits and values only, no schema).
+- Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-tool-capnpc)), `fs-mcp`, `fs-kernel-registry` (the one registry type), `fs-kernel-signing` and `fs-kernel-catalogs` (draft contracts), and the 3D contracts `fs-kernel-scene-frame` and `fs-kernel-scene-stage` (traits and values only, no schema).
 - Each schema in `schema/` starts with a header naming status, owner and consumers. Never renumber or remove a field; only append.
 - Use it from the registry `freesynergy`: `fs-interfaces = { version = "0.5", registry = "freesynergy" }` (0.4.0 and 0.4.1 are tagged).
 - After a schema change: `cargo run -p regenerate` and `cargo test -p fs-interfaces`. No C++ toolchain needed.
@@ -126,7 +126,7 @@ cargo run -p regenerate
 cargo test -p fs-interfaces
 ```
 
-`regenerate` uses our own compiler [`capnp-compiler`](https://github.com/FreeSynergy-Net/fs-capnpc) with `capnpc` 0.27. The test
+`regenerate` uses our own compiler [`capnp-compiler`](https://github.com/FreeSynergy-Net/fs-tool-capnpc) with `capnpc` 0.27. The test
 `generated_matches_official` checks that the committed files are identical to what the official compiler
 (`capnpc-embedded` 0.2, capnp 1.4.0 as WASM) and our compiler produce.
 
