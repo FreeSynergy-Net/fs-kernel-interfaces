@@ -30,7 +30,7 @@ impl Renderer for Scene3d {
     }
 }
 
-/// One object as a scene node, or `None` if this object was already shown (the storage is a graph; a second visit is a reference).
+/// One object as a scene node, or `None` if this object was already shown (the storage is a graph; a second visit is left out).
 fn scene_node(object: &Node, seen: &mut BTreeSet<String>) -> Option<Node> {
     if !object.id.is_empty() && !seen.insert(object.id.clone()) {
         return None;
