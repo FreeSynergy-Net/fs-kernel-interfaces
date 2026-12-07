@@ -1,0 +1,5 @@
+# Risk marks for board.capnp (DRAFT, owner module board; stage 1, provisional; they move into the contract as annotations later).
+# A method or union member without an entry counts as `unknown` and is listed by the tests.
+
+[Boards]
+"@interface" = { risk = "excluded", reason = "draft contract without a provider; tools are offered only after the security review of the board module (an unproven sender gets references and board data only)" }

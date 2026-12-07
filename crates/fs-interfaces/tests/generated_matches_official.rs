@@ -12,7 +12,7 @@ use std::collections::HashMap;
 mod stage;
 use std::path::{Path, PathBuf};
 
-const SCHEMAS: [&str; 24] = [
+const SCHEMAS: [&str; 25] = [
     "common",
     "tasks",
     "messenger",
@@ -37,6 +37,7 @@ const SCHEMAS: [&str; 24] = [
     "formsource",
     "vault",
     "render",
+    "board",
 ];
 
 /// File id of `types.capnp` in `fs-types`.
