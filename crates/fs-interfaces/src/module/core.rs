@@ -67,7 +67,7 @@ pub trait ModuleRead: 'static {
     /// What the module declares about its commands. REQUIRED, no default: a module without a declaration does not
     /// build. The wrapper asks it before the rules ([`Declaration::admit`]): a key that is not in it is
     /// `unknown-command` 404 and reaches neither the rules nor the module; a command declared human-only is refused
-    /// for everyone who is not a person.
+    /// for everyone who is not a person at their own connection (a bot, and a run on a person's context).
     fn declared(&self) -> &Declaration;
 
     /// The filter leaf makers of `form`: their keys are the `filters` of the form (`catalog/forms.json` is the
