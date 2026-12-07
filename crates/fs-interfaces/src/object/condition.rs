@@ -77,7 +77,7 @@ pub struct One(Vec<Box<dyn Condition>>);
 #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 fn some(parts: Vec<Box<dyn Condition>>) -> Result<Vec<Box<dyn Condition>>, Refusal> {
     if parts.is_empty() {
-        return Err(Refusal::new(
+        return Err(Refusal::of(
             "bad-arguments",
             400,
             "a condition needs at least one part",

@@ -213,7 +213,7 @@ pub struct Applied {
     pub change: Option<ChangeRef>,
 }
 
-/// Pattern: Result Object - a refusal as a value: a kind with a status, never a foreign sentence.
+/// Pattern: Result Object - a refusal as a value: `form-source-<kind>` with a status, never a foreign sentence.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Refusal {
@@ -228,10 +228,10 @@ pub struct Refusal {
 }
 
 impl Refusal {
-    /// A refusal of `kind` with `status` and a code or short text; no conflict. The named constructors below and those of other
-    /// contracts (`fs-kernel-scene-stage`, a generator ...) are built on this one, so no crate fills the fields by hand.
+    /// `form-source-<kind>` with a status and a code or short text; no conflict. Public so other contracts
+    /// (`fs-kernel-scene-stage`) build their refusals on it instead of filling the fields by hand.
     #[must_use]
-    pub fn new(kind: &str, status: u16, detail: &str) -> Self {
+    pub fn of(kind: &str, status: u16, detail: &str) -> Self {
         Self {
             kind: kind.into(),
             status,
@@ -245,7 +245,7 @@ impl Refusal {
     pub fn conflict(detail: &str, conflict: Conflict) -> Self {
         Self {
             conflict: Some(conflict),
-            ..Self::new("conflict", 409, detail)
+            ..Self::of("conflict", 409, detail)
         }
     }
 
@@ -253,19 +253,19 @@ impl Refusal {
     /// [`ModuleCore::resolve_scope`](super::ModuleCore::resolve_scope)).
     #[must_use]
     pub fn unknown_scope(detail: &str) -> Self {
-        Self::new("unknown-scope", 404, detail)
+        Self::of("unknown-scope", 404, detail)
     }
 
     /// `form-source-step-reused` 422: the `step` key was already used for another request (or by another sender); nothing was
     /// written. Pattern: Idempotent Receiver with request fingerprint; 422 because the payload differs (409 is for "still running").
     #[must_use]
     pub fn step_reused(detail: &str) -> Self {
-        Self::new("step-reused", 422, detail)
+        Self::of("step-reused", 422, detail)
     }
 
     /// `form-source-forbidden` 403 for a rules `Deny`.
     #[must_use]
     pub fn forbidden(reason: &str) -> Self {
-        Self::new("forbidden", 403, reason)
+        Self::of("forbidden", 403, reason)
     }
 }

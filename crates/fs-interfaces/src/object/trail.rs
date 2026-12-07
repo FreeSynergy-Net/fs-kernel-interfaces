@@ -56,10 +56,10 @@ impl Trail {
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
     pub fn enter(&self, frame: Frame, limit: usize) -> Result<Self, Refusal> {
         if self.frames.contains(&frame) {
-            return Err(Refusal::new("loop", 508, "same-call"));
+            return Err(Refusal::of("loop", 508, "same-call"));
         }
         if self.frames.len() >= limit {
-            return Err(Refusal::new("loop", 508, "too-deep"));
+            return Err(Refusal::of("loop", 508, "too-deep"));
         }
         let mut frames = self.frames.clone();
         frames.push(frame);
