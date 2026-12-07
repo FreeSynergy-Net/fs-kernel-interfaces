@@ -14,6 +14,17 @@ pub struct Known<'a> {
     pub media_type: MediaType,
 }
 
+/// Bytes that prove only a general type: the sniffer under test may name nothing more special from them.
+#[derive(Debug, Clone)]
+pub struct General<'a> {
+    /// The first bytes (plain words, an archive without a telling first entry).
+    pub head: &'a [u8],
+    /// A name that tempts (`notes.md`): it must not turn into content evidence.
+    pub name: &'a str,
+    /// The only types a content answer may name for these bytes (`text/plain`).
+    pub at_most: Vec<MediaType>,
+}
+
 /// What a run found.
 #[derive(Debug, Default)]
 pub struct Report {
@@ -37,12 +48,13 @@ impl Report {
 ///
 /// Rules: the same sample gives the same answer twice; an empty sample gives no content answer; every answer carries
 /// the sniffer's own key; a known file is named with content evidence; a claim or a name alone never turns into
-/// content evidence; bytes beyond [`HEAD_LIMIT`] do not change the answer.
+/// content evidence; bytes beyond [`HEAD_LIMIT`] do not change the answer; for `general` bytes (plain words under a
+/// tempting name) a content answer names no more special type than the bytes prove.
 ///
 /// # Panics
 /// Never: the one text it reads as a media type is a fixed, valid one.
 #[must_use]
-pub fn run_sniffer(sniffer: &dyn Sniffer, known: &[Known<'_>]) -> Report {
+pub fn run_sniffer(sniffer: &dyn Sniffer, known: &[Known<'_>], general: &[General<'_>]) -> Report {
     let mut report = Report::default();
     let empty = Sample::new(&[]);
     report.check(
@@ -86,6 +98,18 @@ pub fn run_sniffer(sniffer: &dyn Sniffer, known: &[Known<'_>]) -> Report {
         report.check(
             at_limit == sniffer.sniff(&Sample::new(&long)),
             &format!("{name}: bytes beyond the limit do not change the answer"),
+        );
+    }
+    for one in general {
+        let answers = sniffer.sniff(&Sample::new(one.head).named(one.name));
+        report.check(
+            answers
+                .iter()
+                .all(|c| c.evidence != Evidence::Content || one.at_most.contains(&c.media_type)),
+            &format!(
+                "{}: a content answer names no more special type than the bytes prove",
+                one.name
+            ),
         );
     }
     report

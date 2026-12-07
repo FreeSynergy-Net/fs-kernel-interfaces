@@ -12,15 +12,15 @@ use fs_kernel_registry::Keyed;
 use crate::{Candidate, MediaType};
 
 /// An address, already parsed by the caller with a real URL parser. This crate parses no addresses.
+///
+/// The parts cannot be changed after it is made and are read through accessors. They are still only what the caller
+/// handed in: that [`Address::host`] really is the host of [`Address::whole`] is checked where the request is made
+/// ([`Fetcher`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
-#[non_exhaustive]
 pub struct Address {
-    /// The scheme, lower case, without the colon (`https`, `webcal`, `geo`).
-    pub scheme: String,
-    /// The host, lower case, when the scheme has one.
-    pub host: Option<String>,
-    /// The whole address as the parser normalised it.
-    pub whole: String,
+    scheme: String,
+    host: Option<String>,
+    whole: String,
 }
 
 impl Address {
@@ -41,6 +41,24 @@ impl Address {
             host: host.map(|h| h.trim_end_matches('.').to_ascii_lowercase()),
             whole: whole.to_owned(),
         })
+    }
+
+    /// The scheme, lower case, without the colon (`https`, `webcal`, `geo`).
+    #[must_use]
+    pub fn scheme(&self) -> &str {
+        &self.scheme
+    }
+
+    /// The host, lower case, when the scheme has one. This is what declared host patterns are matched against.
+    #[must_use]
+    pub fn host(&self) -> Option<&str> {
+        self.host.as_deref()
+    }
+
+    /// The whole address as the parser normalised it. This is what a fetcher requests.
+    #[must_use]
+    pub fn whole(&self) -> &str {
+        &self.whole
     }
 }
 
@@ -68,6 +86,11 @@ pub enum NotFetched {
 }
 
 /// The ONE door to the network for all probes. Its maker sets and enforces the bounds; a probe cannot widen them.
+///
+/// Rule for every fetcher (a conformance rule of the URL probes): it parses [`Address::whole`] itself, takes the host
+/// from what it really requests, and refuses with [`NotFetched::Refused`] when that host is not [`Address::host`]. A
+/// host pattern that matched one host must never lead to a request to another (confused deputy); the same holds for
+/// every redirect it follows.
 pub trait Fetcher {
     /// ONE request to `address`, asking for the media types in `accept` (in that order of preference).
     ///

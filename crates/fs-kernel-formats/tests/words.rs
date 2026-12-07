@@ -1,93 +1,12 @@
-//! The leaf of the formats contract: the checked words, the declaration, what counts in a finding.
+//! The checked words of a declaration: media type, ending, kind, openness, host pattern, address, sample.
 
-use fs_kernel_formats::conformance::{Known, run_sniffer};
-use fs_kernel_formats::registry::Keyed;
+mod common;
+
+use common::media;
 use fs_kernel_formats::{
-    Address, Candidate, Declared, Ending, Evidence, Finding, FormatSpec, HEAD_LIMIT, HostPattern,
-    KindKey, MediaType, Openness, Sample, ServiceSpec, Sniffer, SpecFault,
+    Address, Declared, Ending, Finding, FormatSpec, HEAD_LIMIT, HostPattern, KindKey, MediaType,
+    Openness, Sample, ServiceSpec, SpecFault,
 };
-
-fn media(text: &str) -> MediaType {
-    MediaType::new(text).expect("a media type")
-}
-
-/// Knows PDF by its first bytes and claims nothing else.
-struct Magic;
-
-impl Keyed for Magic {
-    fn key(&self) -> &'static str {
-        "test-magic"
-    }
-}
-
-impl Sniffer for Magic {
-    fn sniff(&self, sample: &Sample<'_>) -> Vec<Candidate> {
-        if sample.head().starts_with(b"%PDF-") {
-            return vec![Candidate::new(
-                media("application/pdf"),
-                Evidence::Content,
-                self.key(),
-            )];
-        }
-        if sample.head().starts_with(b"MZ") {
-            return vec![Candidate::new(
-                media("application/vnd.microsoft.portable-executable"),
-                Evidence::Content,
-                self.key(),
-            )];
-        }
-        Vec::new()
-    }
-}
-
-/// Believes the claim and the ending.
-struct Hearsay;
-
-impl Keyed for Hearsay {
-    fn key(&self) -> &'static str {
-        "test-hearsay"
-    }
-}
-
-impl Sniffer for Hearsay {
-    fn sniff(&self, sample: &Sample<'_>) -> Vec<Candidate> {
-        let mut found: Vec<Candidate> = sample
-            .claim()
-            .map(|c| Candidate::new(c.clone(), Evidence::Claim, self.key()))
-            .into_iter()
-            .collect();
-        if sample
-            .name()
-            .is_some_and(|n| Ending::of_name(n).iter().any(|e| e.as_str() == "pdf"))
-        {
-            found.push(Candidate::new(
-                media("application/pdf"),
-                Evidence::Name,
-                self.key(),
-            ));
-        }
-        found
-    }
-}
-
-/// Breaks the rule: turns a mere claim into content evidence.
-struct Gullible;
-
-impl Keyed for Gullible {
-    fn key(&self) -> &'static str {
-        "test-gullible"
-    }
-}
-
-impl Sniffer for Gullible {
-    fn sniff(&self, sample: &Sample<'_>) -> Vec<Candidate> {
-        sample
-            .claim()
-            .map(|c| Candidate::new(c.clone(), Evidence::Content, self.key()))
-            .into_iter()
-            .collect()
-    }
-}
 
 #[test]
 fn a_media_type_is_folded_checked_and_loses_its_parameters() {
@@ -180,43 +99,6 @@ fn an_unclear_word_is_closed_and_a_declaration_names_its_own_faults() {
 }
 
 #[test]
-fn the_bytes_beat_the_name_and_the_name_beats_the_claim() {
-    let claim = media("application/pdf");
-    let program = Sample::new(b"MZ\x90\x00")
-        .named("invoice.pdf")
-        .claimed(&claim);
-    let finding = Finding::sniffed(&program, [&Hearsay as &dyn Sniffer, &Magic]);
-    let counting: Vec<&str> = finding.counting().map(|c| c.media_type.as_str()).collect();
-    assert_eq!(counting, ["application/vnd.microsoft.portable-executable"]);
-    assert!(
-        finding.disagrees(),
-        "the person is told that claim and name say something else"
-    );
-
-    let mut pdf = FormatSpec::new(claim.clone());
-    pdf.reads = true;
-    assert!(
-        !pdf.answers(&finding),
-        "a program that claims to be a PDF is not opened as a PDF"
-    );
-
-    let honest = Sample::new(b"%PDF-1.7")
-        .named("invoice.pdf")
-        .claimed(&claim);
-    let finding = Finding::sniffed(&honest, [&Magic as &dyn Sniffer, &Hearsay]);
-    assert!(pdf.answers(&finding) && !finding.disagrees());
-
-    // No bytes known: the name counts, the claim alone would too.
-    let unknown = Sample::new(b"plain words").named("invoice.pdf");
-    let finding = Finding::sniffed(&unknown, [&Magic as &dyn Sniffer, &Hearsay]);
-    assert!(pdf.answers(&finding));
-    assert!(
-        !pdf.answers(&Finding::new()),
-        "nothing found, nothing answered"
-    );
-}
-
-#[test]
 fn a_sample_never_holds_more_than_the_head() {
     let long = vec![7_u8; HEAD_LIMIT + 100];
     assert_eq!(Sample::new(&long).head().len(), HEAD_LIMIT);
@@ -262,36 +144,11 @@ fn a_host_pattern_is_compared_by_labels() {
 fn an_address_is_taken_from_a_parser_and_only_its_scheme_is_checked() {
     let address = Address::new("HTTPS", Some("Example.org."), "https://example.org/a").unwrap();
     assert_eq!(
-        (address.scheme.as_str(), address.host.as_deref()),
+        (address.scheme(), address.host()),
         ("https", Some("example.org"))
     );
+    assert_eq!(address.whole(), "https://example.org/a");
     for bad in ["", "1http", "ht tp", "http:"] {
         assert_eq!(Address::new(bad, None, "x"), None, "{bad:?}");
     }
-}
-
-#[test]
-fn the_rules_pass_an_honest_sniffer_and_turn_red_on_one_that_believes_a_claim() {
-    let pdf = [Known {
-        head: b"%PDF-1.7\n",
-        media_type: media("application/pdf"),
-    }];
-    let report = run_sniffer(&Magic, &pdf);
-    assert_eq!(report.failures, Vec::<String>::new());
-    assert_eq!(report.checked, 2 + 4);
-    assert_eq!(run_sniffer(&Hearsay, &[]).failures, Vec::<String>::new());
-    let red = run_sniffer(&Gullible, &[]);
-    assert_eq!(
-        red.failures,
-        ["a claim and a name without bytes never become content evidence"]
-    );
-    let blind = run_sniffer(&Hearsay, &pdf);
-    assert!(
-        blind
-            .failures
-            .iter()
-            .any(|f| f.contains("recognised from its bytes")),
-        "{:#?}",
-        blind.failures
-    );
 }
