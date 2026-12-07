@@ -1,0 +1,12 @@
+# PROBE only (order PL-2): never merged.
+name: platform
+on:
+  push:
+    branches: [unreviewed/platform-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_platform-check.yml@ba34ccf9e28d8ab091d4168fb69b0109552778b4
