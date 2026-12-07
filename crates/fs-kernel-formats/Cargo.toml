@@ -1,0 +1,21 @@
+[package]
+name = "fs-kernel-formats"
+description = "What a format or service package of FreeSynergy declares (media type, endings, direction, shape, open or closed) and how the type of a file, dropped data or an address is found out - plain values and traits. A leaf: std and the registry leaf only, so a package that parses foreign bytes and a reader of the catalog both get it without the weight of the other contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+# A leaf by rule: only the registry leaf. No parser, no I/O, no text type of another crate.
+[dependencies]
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.5.5", registry = "freesynergy" }
+
+[features]
+# The shared conformance rules for sniffers and declarations. Test equipment, off by default.
+conformance = []
+
+[dev-dependencies]
+fs-kernel-formats = { path = ".", features = ["conformance"] }

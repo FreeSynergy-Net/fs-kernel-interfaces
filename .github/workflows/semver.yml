@@ -22,6 +22,11 @@ jobs:
       - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@2a63db92f5f04c45a3e512978aa65ad78ad143f0
         with:
           cache-key: semver
+      - name: semver fs-kernel-formats
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@2a63db92f5f04c45a3e512978aa65ad78ad143f0
+        with:
+          package: fs-kernel-formats
+          version: "0.5.5"
       - name: semver fs-person-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@2a63db92f5f04c45a3e512978aa65ad78ad143f0
         with:
