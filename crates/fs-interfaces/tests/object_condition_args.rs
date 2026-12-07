@@ -1,7 +1,9 @@
 //! CS-1: a `ConditionSpec` as flat pairs (command arguments, table rows) and back.
 
 use fs_interfaces::module::Value;
-use fs_interfaces::object::{ConditionSpec, SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX};
+use fs_interfaces::object::{
+    ConditionSpec, SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX,
+};
 
 fn leaf(kind: &str, args: &[(&str, &str)]) -> ConditionSpec {
     let mut s = ConditionSpec::default();
@@ -212,4 +214,30 @@ fn writing_refuses_what_reading_would_refuse() {
         read.about(&[Value::new("about.answered.q2", "yes")])
             .is_ok()
     );
+}
+
+#[test]
+fn one_text_is_bounded_both_ways() {
+    let fits = "x".repeat(SPEC_TEXT_MAX);
+    let long = "x".repeat(SPEC_TEXT_MAX + 1);
+    assert!(leaf(&fits, &[(&fits, &fits)]).to_args("c").is_ok());
+    for spec in [
+        leaf(&long, &[]),
+        leaf("a", &[(&long, "1")]),
+        leaf("a", &[("x", &long)]),
+    ] {
+        assert!(spec.to_args("c").is_err());
+    }
+    let name = format!("c.arg.{long}");
+    for broken in [
+        vec![("c.kind", long.as_str())],
+        vec![("c.kind", "a"), (name.as_str(), "1")],
+        vec![("c.kind", "a"), ("c.arg.x", long.as_str())],
+    ] {
+        assert!(refused(&broken));
+    }
+    assert!(!refused(&[
+        ("c.kind", fits.as_str()),
+        ("c.arg.x", fits.as_str())
+    ]));
 }

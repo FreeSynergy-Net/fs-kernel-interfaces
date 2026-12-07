@@ -36,7 +36,7 @@ pub use self::asked::{Asked, Cleared};
 pub use self::budget::{AI_TASKS, Budget, DEPTH, SECONDS, STEPS, Used};
 pub use self::command::{Command, Stamped};
 pub use self::condition::{All, Answer, Any, Condition, Not, One, Verdict};
-pub use self::condition_args::{SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX};
+pub use self::condition_args::{SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX};
 pub use self::condition_spec::{ABOUT, ABOUT_KIND, ABOUT_RECORD, ConditionMaker, ConditionSpec};
 pub use self::disclosure::Disclosure;
 pub use self::dispatch::{Dispatch, Link, Reply, Router};

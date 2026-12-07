@@ -6,6 +6,7 @@
 //! exception is checked by its text (`form-source-<kind>`); the full decoding of the problem is tested by the host.
 
 mod commands_json;
+mod condition_kit;
 pub mod conformance;
 mod declared;
 mod fake;
@@ -25,6 +26,7 @@ mod sets;
 mod tree_case;
 
 pub use commands_json::{CommandsJsonError, read_commands};
+pub use condition_kit::check_leaf_maker;
 pub use fake::{FakeSource, IMAGE, Mode, Refusal};
 pub use fake_core::{FakeCore, FakeRules};
 pub use fake_fixture::FakeFixture;

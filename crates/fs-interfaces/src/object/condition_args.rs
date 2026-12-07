@@ -32,6 +32,9 @@ pub const SPEC_DEPTH_MAX: usize = 8;
 pub const SPEC_NODES_MAX: usize = 64;
 /// The most arguments of ONE node in the flat form.
 pub const SPEC_ARGS_MAX: usize = 16;
+/// The longest kind, argument name or argument text in the flat form, in bytes. This is the ONE place that bounds a
+/// single text of a stored condition; a transport may bound a whole command, never less than this.
+pub const SPEC_TEXT_MAX: usize = 1024;
 
 const KIND: &str = "kind";
 const ARG: &str = "arg.";
@@ -44,7 +47,8 @@ impl ConditionSpec {
     /// # Errors
     /// `bad-arguments`: what [`ConditionSpec::from_args`] would refuse - an empty kind or argument name, an argument
     /// twice or named `about.…`, deeper than [`SPEC_DEPTH_MAX`], more nodes than [`SPEC_NODES_MAX`], more arguments
-    /// on a node than [`SPEC_ARGS_MAX`]. So whatever was written can be read again, and is the same description.
+    /// on a node than [`SPEC_ARGS_MAX`], a kind, name or text longer than [`SPEC_TEXT_MAX`]. So whatever was written
+    /// can be read again, and is the same description.
     pub fn to_args(&self, prefix: &str) -> Result<Vec<Value>, Refusal> {
         let mut out = Vec::new();
         let mut nodes = 0;
@@ -63,7 +67,7 @@ impl ConditionSpec {
         if depth > SPEC_DEPTH_MAX || *nodes > SPEC_NODES_MAX {
             return Err(bad("the condition is too deep or too large"));
         }
-        check_node(&self.kind, self.args.iter().map(|a| a.path.as_str()))?;
+        check_node(&self.kind, &self.args)?;
         out.push(Value::new(&format!("{at}{KIND}"), &self.kind));
         for a in &self.args {
             out.push(Value::new(&format!("{at}{ARG}{}", a.path), &a.text));
@@ -76,15 +80,17 @@ impl ConditionSpec {
 
     /// The description the pairs below `prefix` say; pairs of other names are not looked at (they are the other
     /// arguments of the command). `None` = no pair below `prefix`: no condition was given.
-    /// The pairs may come in any order: the parts are placed by their number; the arguments of a node keep the order
-    /// the pairs came in (they are read by name).
+    /// The pairs may come in any order: the parts are placed by their number. The arguments of a node keep the order
+    /// the pairs came in, and that order carries NO meaning: an argument is read by its name, table rows promise no
+    /// order, and two descriptions that differ only in the order of a node's arguments say the same.
     ///
     /// # Errors
     /// `bad-arguments`, the whole description is refused: a name below the prefix that is none of `kind`,
     /// `arg.<name>`, `<n>.…`; the same name twice; a node without a kind or with an empty kind; an empty argument
     /// name or one that starts with `about.` (a stored condition never says what it is asked about); parts that do
     /// not count 1, 2, 3 … without a gap (`01` and `+1` are no numbers here); deeper than [`SPEC_DEPTH_MAX`], more
-    /// nodes than [`SPEC_NODES_MAX`], more arguments on a node than [`SPEC_ARGS_MAX`].
+    /// nodes than [`SPEC_NODES_MAX`], more arguments on a node than [`SPEC_ARGS_MAX`]; a kind, name or text longer
+    /// than [`SPEC_TEXT_MAX`].
     pub fn from_args(prefix: &str, args: &[Value]) -> Result<Option<Self>, Refusal> {
         let at = at(prefix);
         let mut below: Vec<(&str, &str)> = Vec::new();
@@ -120,12 +126,16 @@ fn bad(detail: &str) -> Refusal {
 
 /// The rules of ONE node, the same for writing and reading.
 #[allow(clippy::result_large_err)]
-fn check_node<'a>(kind: &str, names: impl Iterator<Item = &'a str>) -> Result<(), Refusal> {
+fn check_node(kind: &str, args: &[Value]) -> Result<(), Refusal> {
     if kind.trim().is_empty() {
         return Err(bad("a condition node has a kind"));
     }
+    let long = |text: &str| text.len() > SPEC_TEXT_MAX;
+    if long(kind) || args.iter().any(|a| long(&a.path) || long(&a.text)) {
+        return Err(bad("the condition is too deep or too large"));
+    }
     let mut seen: Vec<&str> = Vec::new();
-    for name in names {
+    for name in args.iter().map(|a| a.path.as_str()) {
         if name.is_empty() || name.starts_with(ABOUT) || seen.contains(&name) {
             return Err(bad(
                 "a condition argument has a name, once, and never says about.…",
@@ -170,7 +180,7 @@ fn read(pairs: &[(&str, &str)], depth: usize, nodes: &mut usize) -> Result<Condi
         }
     }
     kind.unwrap_or_default().clone_into(&mut spec.kind);
-    check_node(&spec.kind, spec.args.iter().map(|a| a.path.as_str()))?;
+    check_node(&spec.kind, &spec.args)?;
     for (i, (n, below)) in parts.iter().enumerate() {
         if *n != i + 1 {
             return Err(bad(
