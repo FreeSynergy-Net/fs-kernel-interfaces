@@ -32,7 +32,10 @@ impl OnSignal {
         command.what.record = Some(signal.node.clone());
         command.what.args.clone_from(&signal.values);
         if !signal.other.is_empty() {
-            command.what.args.push(Value::new(field::OTHER, &signal.other));
+            command
+                .what
+                .args
+                .push(Value::new(field::OTHER, &signal.other));
         }
         Some(command)
     }

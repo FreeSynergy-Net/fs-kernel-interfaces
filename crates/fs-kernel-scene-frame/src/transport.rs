@@ -45,7 +45,11 @@ impl TransportOffer {
     /// An offer that does not depend on the GPU.
     #[must_use]
     pub fn new(name: &str, reach: Reach) -> Self {
-        Self { id: TransportId::new(name), reach, device: None }
+        Self {
+            id: TransportId::new(name),
+            reach,
+            device: None,
+        }
     }
 
     /// The same offer, bound to one GPU.

@@ -33,21 +33,46 @@ fn scene_node(object: &Node, seen: &mut BTreeSet<String>) -> Option<Node> {
     if !object.id.is_empty() && !seen.insert(object.id.clone()) {
         return None;
     }
-    let given = |path: &str| object.values.iter().find(|v| v.path == path).map(|v| v.text.as_str());
+    let given = |path: &str| {
+        object
+            .values
+            .iter()
+            .find(|v| v.path == path)
+            .map(|v| v.text.as_str())
+    };
 
-    let mut node = Node::new(scene_kind(given(field::KIND), given(field::MODEL)), &object.id);
+    let mut node = Node::new(
+        scene_kind(given(field::KIND), given(field::MODEL)),
+        &object.id,
+    );
     node.role.clone_from(&object.role);
     node.more.clone_from(&object.more);
-    node.values = object.values.iter().filter(|v| v.path.starts_with(field::PREFIX) && v.path != field::OF).cloned().collect();
+    node.values = object
+        .values
+        .iter()
+        .filter(|v| v.path.starts_with(field::PREFIX) && v.path != field::OF)
+        .cloned()
+        .collect();
     node.values.push(Value::new(field::OF, &object.kind));
     if given(field::KIND).is_none() && given(field::LABEL).is_none() {
-        node.values.push(Value::new(field::LABEL, given("name").unwrap_or(&object.kind)));
+        node.values.push(Value::new(
+            field::LABEL,
+            given("name").unwrap_or(&object.kind),
+        ));
     }
-    node.children = object.children.iter().filter_map(|child| scene_node(child, seen)).collect();
+    node.children = object
+        .children
+        .iter()
+        .filter_map(|child| scene_node(child, seen))
+        .collect();
     Some(node)
 }
 
 /// The scene kind of an object: what the module says it is, else a model if it names one, else the neutral marker.
 fn scene_kind<'a>(said: Option<&'a str>, model: Option<&str>) -> &'a str {
-    said.unwrap_or(if model.is_some() { kind::MODEL } else { kind::MARKER })
+    said.unwrap_or(if model.is_some() {
+        kind::MODEL
+    } else {
+        kind::MARKER
+    })
 }

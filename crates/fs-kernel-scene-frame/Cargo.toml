@@ -1,5 +1,5 @@
 [package]
-name = "fs-scene-frame"
+name = "fs-kernel-scene-frame"
 description = "The contract `scene-frame` of FreeSynergy: how the picture of a 3D engine reaches the host that owns the window (frame source, frame sink, transports as objects), without any toolkit or GPU type"
 version.workspace = true
 edition.workspace = true
@@ -11,4 +11,4 @@ publish = ["freesynergy"]
 
 # Only the object model (`Keyed`, `Registry`: the ONE registry type). Neither wgpu nor Bevy nor Blinc may appear in this contract.
 [dependencies]
-fs-interfaces = { path = "../fs-interfaces", version = "0.5.2", registry = "freesynergy" }
+fs-interfaces = { path = "../fs-interfaces", version = "0.5.3", registry = "freesynergy" }
