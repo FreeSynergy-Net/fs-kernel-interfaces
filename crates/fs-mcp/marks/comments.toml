@@ -2,15 +2,15 @@
 # A method or union member without an entry counts as `unknown` and is listed by the tests.
 
 [Comments]
-add = "add"
+create = "add"
 capabilities = "read"
 delete = "destructive"
-edit = "change"
+update = "change"
 list = "read"
 subscribe = "read"
 supportReport = "read"
 
 [format]
 "Comment.body" = "comment text (plain text); a specialist or display format, not a secret field; it can still hold what a person wrote"
-"Comments.add.body" = "comment text (plain text); a specialist or display format, not a secret field; it can still hold what a person wrote"
-"Comments.edit.body" = "comment text (plain text); a specialist or display format, not a secret field; it can still hold what a person wrote"
+"Comments.create.body" = "comment text (plain text); a specialist or display format, not a secret field; it can still hold what a person wrote"
+"Comments.update.body" = "comment text (plain text); a specialist or display format, not a secret field; it can still hold what a person wrote"

@@ -240,7 +240,7 @@ pub mod comment {
             ::capnp::word(250, 110, 111, 168, 88, 127, 241, 238),
             ::capnp::word(3, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(19, 8, 0, 0, 163, 9, 0, 0),
+            ::capnp::word(21, 15, 0, 0, 5, 17, 0, 0),
             ::capnp::word(21, 0, 0, 0, 186, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -542,7 +542,7 @@ pub mod comment_page {
             ::capnp::word(250, 110, 111, 168, 88, 127, 241, 238),
             ::capnp::word(2, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(5, 10, 0, 0, 69, 10, 0, 0),
+            ::capnp::word(103, 17, 0, 0, 167, 17, 0, 0),
             ::capnp::word(21, 0, 0, 0, 218, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -623,10 +623,10 @@ pub mod comments {
     pub type SupportReportResults<> = ::capnp::capability::Results<crate::comments_capnp::comments::support_report_results::Owned>;
     pub type ListParams<> = ::capnp::capability::Params<crate::comments_capnp::comments::list_params::Owned>;
     pub type ListResults<> = ::capnp::capability::Results<crate::comments_capnp::comments::list_results::Owned>;
-    pub type AddParams<> = ::capnp::capability::Params<crate::comments_capnp::comments::add_params::Owned>;
-    pub type AddResults<> = ::capnp::capability::Results<crate::comments_capnp::comments::add_results::Owned>;
-    pub type EditParams<> = ::capnp::capability::Params<crate::comments_capnp::comments::edit_params::Owned>;
-    pub type EditResults<> = ::capnp::capability::Results<crate::comments_capnp::comments::edit_results::Owned>;
+    pub type CreateParams<> = ::capnp::capability::Params<crate::comments_capnp::comments::create_params::Owned>;
+    pub type CreateResults<> = ::capnp::capability::Results<crate::comments_capnp::comments::create_results::Owned>;
+    pub type UpdateParams<> = ::capnp::capability::Params<crate::comments_capnp::comments::update_params::Owned>;
+    pub type UpdateResults<> = ::capnp::capability::Results<crate::comments_capnp::comments::update_results::Owned>;
     pub type DeleteParams<> = ::capnp::capability::Params<crate::comments_capnp::comments::delete_params::Owned>;
     pub type DeleteResults<> = ::capnp::capability::Results<crate::comments_capnp::comments::delete_results::Owned>;
     pub type SubscribeParams<> = ::capnp::capability::Params<crate::comments_capnp::comments::subscribe_params::Owned>;
@@ -689,10 +689,10 @@ pub mod comments {
         pub fn list_request(&self) -> ::capnp::capability::Request<crate::comments_capnp::comments::list_params::Owned,crate::comments_capnp::comments::list_results::Owned> {
             self.client.new_call(_private::TYPE_ID, 2, ::core::option::Option::None)
         }
-        pub fn add_request(&self) -> ::capnp::capability::Request<crate::comments_capnp::comments::add_params::Owned,crate::comments_capnp::comments::add_results::Owned> {
+        pub fn create_request(&self) -> ::capnp::capability::Request<crate::comments_capnp::comments::create_params::Owned,crate::comments_capnp::comments::create_results::Owned> {
             self.client.new_call(_private::TYPE_ID, 3, ::core::option::Option::None)
         }
-        pub fn edit_request(&self) -> ::capnp::capability::Request<crate::comments_capnp::comments::edit_params::Owned,crate::comments_capnp::comments::edit_results::Owned> {
+        pub fn update_request(&self) -> ::capnp::capability::Request<crate::comments_capnp::comments::update_params::Owned,crate::comments_capnp::comments::update_results::Owned> {
             self.client.new_call(_private::TYPE_ID, 4, ::core::option::Option::None)
         }
         pub fn delete_request(&self) -> ::capnp::capability::Request<crate::comments_capnp::comments::delete_params::Owned,crate::comments_capnp::comments::delete_results::Owned> {
@@ -706,8 +706,8 @@ pub mod comments {
         fn capabilities(self: ::capnp::capability::Rc<Self>, _: CapabilitiesParams<>, _: CapabilitiesResults<>) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static { ::core::future::ready(Err(::capnp::Error::unimplemented("method comments::Server::capabilities not implemented".to_string()))) }
         fn support_report(self: ::capnp::capability::Rc<Self>, _: SupportReportParams<>, _: SupportReportResults<>) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static { ::core::future::ready(Err(::capnp::Error::unimplemented("method comments::Server::support_report not implemented".to_string()))) }
         fn list(self: ::capnp::capability::Rc<Self>, _: ListParams<>, _: ListResults<>) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static { ::core::future::ready(Err(::capnp::Error::unimplemented("method comments::Server::list not implemented".to_string()))) }
-        fn add(self: ::capnp::capability::Rc<Self>, _: AddParams<>, _: AddResults<>) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static { ::core::future::ready(Err(::capnp::Error::unimplemented("method comments::Server::add not implemented".to_string()))) }
-        fn edit(self: ::capnp::capability::Rc<Self>, _: EditParams<>, _: EditResults<>) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static { ::core::future::ready(Err(::capnp::Error::unimplemented("method comments::Server::edit not implemented".to_string()))) }
+        fn create(self: ::capnp::capability::Rc<Self>, _: CreateParams<>, _: CreateResults<>) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static { ::core::future::ready(Err(::capnp::Error::unimplemented("method comments::Server::create not implemented".to_string()))) }
+        fn update(self: ::capnp::capability::Rc<Self>, _: UpdateParams<>, _: UpdateResults<>) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static { ::core::future::ready(Err(::capnp::Error::unimplemented("method comments::Server::update not implemented".to_string()))) }
         fn delete(self: ::capnp::capability::Rc<Self>, _: DeleteParams<>, _: DeleteResults<>) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static { ::core::future::ready(Err(::capnp::Error::unimplemented("method comments::Server::delete not implemented".to_string()))) }
         fn subscribe(self: ::capnp::capability::Rc<Self>, _: SubscribeParams<>, _: SubscribeResults<>) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static { ::core::future::ready(Err(::capnp::Error::unimplemented("method comments::Server::subscribe not implemented".to_string()))) }
     }
@@ -742,8 +742,8 @@ pub mod comments {
                 0 => ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::from_future(<_T as Server>::capabilities(this, ::capnp::private::capability::internal_get_typed_params(params), ::capnp::private::capability::internal_get_typed_results(results))), false),
                 1 => ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::from_future(<_T as Server>::support_report(this, ::capnp::private::capability::internal_get_typed_params(params), ::capnp::private::capability::internal_get_typed_results(results))), false),
                 2 => ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::from_future(<_T as Server>::list(this, ::capnp::private::capability::internal_get_typed_params(params), ::capnp::private::capability::internal_get_typed_results(results))), false),
-                3 => ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::from_future(<_T as Server>::add(this, ::capnp::private::capability::internal_get_typed_params(params), ::capnp::private::capability::internal_get_typed_results(results))), false),
-                4 => ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::from_future(<_T as Server>::edit(this, ::capnp::private::capability::internal_get_typed_params(params), ::capnp::private::capability::internal_get_typed_results(results))), false),
+                3 => ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::from_future(<_T as Server>::create(this, ::capnp::private::capability::internal_get_typed_params(params), ::capnp::private::capability::internal_get_typed_results(results))), false),
+                4 => ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::from_future(<_T as Server>::update(this, ::capnp::private::capability::internal_get_typed_params(params), ::capnp::private::capability::internal_get_typed_results(results))), false),
                 5 => ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::from_future(<_T as Server>::delete(this, ::capnp::private::capability::internal_get_typed_params(params), ::capnp::private::capability::internal_get_typed_results(results))), false),
                 6 => ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::from_future(<_T as Server>::subscribe(this, ::capnp::private::capability::internal_get_typed_params(params), ::capnp::private::capability::internal_get_typed_results(results))), false),
                 _ => { ::capnp::capability::DispatchCallResult::new(::capnp::capability::Promise::err(::capnp::Error::unimplemented("Method not implemented.".to_string())), false) }
@@ -1979,7 +1979,7 @@ pub mod comments {
         }
     }
 
-    pub mod add_params {
+    pub mod create_params {
         #[derive(Copy, Clone)]
         pub struct Owned(());
         impl ::capnp::introspect::Introspect for Owned { fn introspect() -> ::capnp::introspect::Type { ::capnp::introspect::TypeVariant::Struct(::capnp::introspect::RawBrandedStructSchema { generic: &_private::RAW_SCHEMA, field_types: _private::get_field_types, annotation_types: _private::get_annotation_types, type_id: ::core::any::TypeId::of::<Owned>() }).into() } }
@@ -2185,7 +2185,7 @@ pub mod comments {
                 ::capnp::word(3, 0, 7, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-                ::capnp::word(21, 0, 0, 0, 26, 1, 0, 0),
+                ::capnp::word(21, 0, 0, 0, 50, 1, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(29, 0, 0, 0, 175, 0, 0, 0),
@@ -2194,8 +2194,8 @@ pub mod comments {
                 ::capnp::word(99, 111, 109, 109, 101, 110, 116, 115),
                 ::capnp::word(46, 99, 97, 112, 110, 112, 58, 67),
                 ::capnp::word(111, 109, 109, 101, 110, 116, 115, 46),
-                ::capnp::word(97, 100, 100, 36, 80, 97, 114, 97),
-                ::capnp::word(109, 115, 0, 0, 0, 0, 0, 0),
+                ::capnp::word(99, 114, 101, 97, 116, 101, 36, 80),
+                ::capnp::word(97, 114, 97, 109, 115, 0, 0, 0),
                 ::capnp::word(12, 0, 0, 0, 3, 0, 4, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 1, 0, 0, 0, 0, 0),
@@ -2269,7 +2269,7 @@ pub mod comments {
         }
     }
 
-    pub mod add_results {
+    pub mod create_results {
         #[derive(Copy, Clone)]
         pub struct Owned(());
         impl ::capnp::introspect::Introspect for Owned { fn introspect() -> ::capnp::introspect::Type { ::capnp::introspect::TypeVariant::Struct(::capnp::introspect::RawBrandedStructSchema { generic: &_private::RAW_SCHEMA, field_types: _private::get_field_types, annotation_types: _private::get_annotation_types, type_id: ::core::any::TypeId::of::<Owned>() }).into() } }
@@ -2430,7 +2430,7 @@ pub mod comments {
                 ::capnp::word(1, 0, 7, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-                ::capnp::word(21, 0, 0, 0, 34, 1, 0, 0),
+                ::capnp::word(21, 0, 0, 0, 58, 1, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(29, 0, 0, 0, 63, 0, 0, 0),
@@ -2439,8 +2439,8 @@ pub mod comments {
                 ::capnp::word(99, 111, 109, 109, 101, 110, 116, 115),
                 ::capnp::word(46, 99, 97, 112, 110, 112, 58, 67),
                 ::capnp::word(111, 109, 109, 101, 110, 116, 115, 46),
-                ::capnp::word(97, 100, 100, 36, 82, 101, 115, 117),
-                ::capnp::word(108, 116, 115, 0, 0, 0, 0, 0),
+                ::capnp::word(99, 114, 101, 97, 116, 101, 36, 82),
+                ::capnp::word(101, 115, 117, 108, 116, 115, 0, 0),
                 ::capnp::word(4, 0, 0, 0, 3, 0, 4, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 1, 0, 0, 0, 0, 0),
@@ -2481,7 +2481,7 @@ pub mod comments {
         }
     }
 
-    pub mod edit_params {
+    pub mod update_params {
         #[derive(Copy, Clone)]
         pub struct Owned(());
         impl ::capnp::introspect::Introspect for Owned { fn introspect() -> ::capnp::introspect::Type { ::capnp::introspect::TypeVariant::Struct(::capnp::introspect::RawBrandedStructSchema { generic: &_private::RAW_SCHEMA, field_types: _private::get_field_types, annotation_types: _private::get_annotation_types, type_id: ::core::any::TypeId::of::<Owned>() }).into() } }
@@ -2678,7 +2678,7 @@ pub mod comments {
                 ::capnp::word(2, 0, 7, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-                ::capnp::word(21, 0, 0, 0, 34, 1, 0, 0),
+                ::capnp::word(21, 0, 0, 0, 50, 1, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(29, 0, 0, 0, 175, 0, 0, 0),
@@ -2687,8 +2687,8 @@ pub mod comments {
                 ::capnp::word(99, 111, 109, 109, 101, 110, 116, 115),
                 ::capnp::word(46, 99, 97, 112, 110, 112, 58, 67),
                 ::capnp::word(111, 109, 109, 101, 110, 116, 115, 46),
-                ::capnp::word(101, 100, 105, 116, 36, 80, 97, 114),
-                ::capnp::word(97, 109, 115, 0, 0, 0, 0, 0),
+                ::capnp::word(117, 112, 100, 97, 116, 101, 36, 80),
+                ::capnp::word(97, 114, 97, 109, 115, 0, 0, 0),
                 ::capnp::word(12, 0, 0, 0, 3, 0, 4, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 1, 0, 0, 0, 0, 0),
@@ -2762,7 +2762,7 @@ pub mod comments {
         }
     }
 
-    pub mod edit_results {
+    pub mod update_results {
         #[derive(Copy, Clone)]
         pub struct Owned(());
         impl ::capnp::introspect::Introspect for Owned { fn introspect() -> ::capnp::introspect::Type { ::capnp::introspect::TypeVariant::Struct(::capnp::introspect::RawBrandedStructSchema { generic: &_private::RAW_SCHEMA, field_types: _private::get_field_types, annotation_types: _private::get_annotation_types, type_id: ::core::any::TypeId::of::<Owned>() }).into() } }
@@ -2923,7 +2923,7 @@ pub mod comments {
                 ::capnp::word(1, 0, 7, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-                ::capnp::word(21, 0, 0, 0, 42, 1, 0, 0),
+                ::capnp::word(21, 0, 0, 0, 58, 1, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(29, 0, 0, 0, 63, 0, 0, 0),
@@ -2932,8 +2932,8 @@ pub mod comments {
                 ::capnp::word(99, 111, 109, 109, 101, 110, 116, 115),
                 ::capnp::word(46, 99, 97, 112, 110, 112, 58, 67),
                 ::capnp::word(111, 109, 109, 101, 110, 116, 115, 46),
-                ::capnp::word(101, 100, 105, 116, 36, 82, 101, 115),
-                ::capnp::word(117, 108, 116, 115, 0, 0, 0, 0),
+                ::capnp::word(117, 112, 100, 97, 116, 101, 36, 82),
+                ::capnp::word(101, 115, 117, 108, 116, 115, 0, 0),
                 ::capnp::word(4, 0, 0, 0, 3, 0, 4, 0),
                 ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
                 ::capnp::word(0, 0, 1, 0, 0, 0, 0, 0),

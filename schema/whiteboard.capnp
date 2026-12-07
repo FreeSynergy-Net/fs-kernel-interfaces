@@ -116,7 +116,7 @@ enum ConnectorEnd { source @0; target @1; }
 enum Align { left @0; centerX @1; right @2; top @3; centerY @4; bottom @5; distributeX @6; distributeY @7; }
 
 # root capability; other ids are named at the methods. Not in this contract yet: sync, board.sync,
-# board.share, presence.*, library.*, template.*, comment.add; each is reported unsupported.
+# board.share, presence.*, library.*, template.*, comment.create; each is reported unsupported.
 interface Whiteboard {
   capabilities  @0 () -> (capabilities :CapabilityList);
   supportReport @1 () -> (report :SupportReport);                 # provider rule (ADR 0045)
