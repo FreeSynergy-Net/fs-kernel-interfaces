@@ -9,8 +9,7 @@ use std::task::{Context, Poll, Waker};
 
 use fs_interfaces::module::{Applied, Page, PageQuery};
 use fs_interfaces::object::{
-    Command, Disclosure, Dispatch, Keyed, Link, Node, Object, ObjectRef, Registry, Reply, Router,
-    TreeAsk,
+    Command, Disclosure, Dispatch, Keyed, Link, Node, Object, ObjectRef, Reply, Router, TreeAsk,
 };
 
 /// The futures of this contract never wait in these tests: one poll must finish them.
@@ -69,24 +68,24 @@ impl Dispatch for Fake {
 }
 
 impl Link for Fake {
-    fn serves(&self, kind: &str) -> bool {
-        kind == self.kind
+    fn kinds(&self) -> Vec<String> {
+        vec![self.kind.to_owned()]
     }
 }
 
 fn router(links: &[(&'static str, &'static str)]) -> (Router, Seen) {
     let seen = Seen::default();
-    let mut registry: Registry<dyn Link> = Registry::new();
+    let mut router = Router::new();
     for (key, kind) in links {
-        registry
-            .register(Box::new(Fake {
+        router
+            .add(Box::new(Fake {
                 key,
                 kind,
                 seen: seen.clone(),
             }))
             .unwrap();
     }
-    (Router::new(registry), seen)
+    (router, seen)
 }
 
 #[test]
@@ -129,25 +128,31 @@ fn router_refuses_an_unknown_kind_on_every_way() {
 }
 
 #[test]
-fn router_refuses_a_kind_two_links_claim_and_reaches_neither() {
+fn a_later_link_can_neither_take_a_kind_over_nor_take_it_down() {
     let (mut bus, seen) = router(&[("people", "Person")]);
-    // A link loaded later, with a key that sorts first, claims the same kind.
-    bus.links_mut()
-        .register(Box::new(Fake {
-            key: "a-later",
+    // A link loaded later, with a key that sorts first, claims the same kind: it is refused as a whole.
+    let later = |key| {
+        Box::new(Fake {
+            key,
             kind: "Person",
             seen: seen.clone(),
-        }))
-        .unwrap();
-    let no = now(bus.send(Command::new("Person", "Update", "person.update"))).unwrap_err();
-    assert_eq!((no.kind.as_str(), no.status), ("ambiguous-kind", 409));
+        })
+    };
+    let no = bus
+        .add(later("a-later"))
+        .expect_err("the second claim is refused");
     assert_eq!(
-        now(bus.page("Person", PageQuery::default()))
-            .unwrap_err()
-            .status,
-        409
+        (no.kind.as_str(), no.status, no.detail.as_str()),
+        ("ambiguous-kind", 409, "Person")
     );
-    assert!(seen.borrow().is_empty());
+    // The same key again is refused too, whatever it claims.
+    assert_eq!(
+        bus.add(later("people")).err().map(|no| no.status),
+        Some(409)
+    );
+    // The first link still serves the kind.
+    now(bus.send(Command::new("Person", "Update", "person.update"))).unwrap();
+    assert_eq!(*seen.borrow(), ["people send Person Update person.update "]);
 }
 
 #[test]

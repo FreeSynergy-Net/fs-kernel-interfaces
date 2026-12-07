@@ -62,8 +62,10 @@ impl Command {
     }
 
     /// The command with its sender. ONLY the receiving end of a link calls this, with the context of the connection.
+    /// Honest limit: Rust cannot restrict a `pub` function to one other crate, so a gate checks the call sites (only the crates
+    /// that hold a connection, e.g. `fs-rpc`; tests excepted). The name says what the caller claims by calling it.
     #[must_use]
-    pub fn stamped(self, who: Context, at: Utc) -> Stamped {
+    pub fn stamped_by_connection(self, who: Context, at: Utc) -> Stamped {
         Stamped {
             who,
             at,
@@ -74,13 +76,31 @@ impl Command {
 
 /// Pattern: Command (received) - the complete AS2 activity: what, by whom, when. Handlers get only this.
 /// `who` is from the connection (see [`Context`]); the rules were asked BEFORE a handler sees it.
+/// Read only: the fields are private, so a stamp is never changed after it was made (a holder of a `Stamped`, or of a clone,
+/// cannot write another sender into it).
 #[derive(Clone, Debug)]
-#[non_exhaustive]
 pub struct Stamped {
+    who: Context,
+    at: Utc,
+    command: Command,
+}
+
+impl Stamped {
     /// The proven sender.
-    pub who: Context,
+    #[must_use]
+    pub fn who(&self) -> &Context {
+        &self.who
+    }
+
     /// The time the command counts for ("now" of the module, or the event's own time at an import).
-    pub at: Utc,
+    #[must_use]
+    pub fn at(&self) -> Utc {
+        self.at
+    }
+
     /// What was asked.
-    pub command: Command,
+    #[must_use]
+    pub fn command(&self) -> &Command {
+        &self.command
+    }
 }

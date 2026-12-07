@@ -5,6 +5,7 @@
 //! composition root registers (fixed at build time where the platform demands it, e.g. everything in one process on iOS).
 //! Rule: the link mode never changes the meaning. Both kinds of link end in `fs_rpc::Guarded`, so rights, record and report are equal.
 
+use std::collections::BTreeMap;
 use std::future::Future;
 use std::pin::Pin;
 
@@ -28,45 +29,58 @@ pub trait Dispatch {
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node>;
 }
 
-/// Pattern: Proxy (one registered link) - a [`Dispatch`] that says which kinds it serves. Its key is the provider (`AppStream` id).
+/// Pattern: Proxy (one registered link) - a [`Dispatch`] that names the kinds it serves. Its key is the provider (`AppStream` id).
 /// Implementations live in `fs-rpc`: one that calls `Guarded<M>` directly (linked) and one that speaks `FormSource` (socket).
 ///
 /// Security rule for the linked one: it is given its context by the composition root, ONCE, and that context is the proven owner of
 /// the process. Whatever fronts an AI or another unproven sender (MCP, an import, a bot seat) never shares that link: it gets a link
 /// of its own whose context is `Actor::Bot`. "Same process" is never a proof of "same person".
 pub trait Link: Dispatch + Keyed {
-    /// Whether this link serves objects of `kind`.
-    fn serves(&self, kind: &str) -> bool;
+    /// The kinds this link serves. Asked ONCE, when the link is added to a [`Router`]; a later change of the answer has no effect.
+    fn kinds(&self) -> Vec<String>;
 }
 
-/// Pattern: Front Controller - the one [`Dispatch`] a program holds; it finds the link of the kind. Exactly one link per kind:
-/// if two links say they serve a kind, the router refuses the kind (`ambiguous-kind` 409) instead of picking one, so a link that
-/// was loaded later can never take over a kind silently.
+/// Pattern: Front Controller - the one [`Dispatch`] a program holds; it finds the link of the kind. Exactly one link per kind, fixed
+/// when the link is added: a link that claims a kind another link already serves is refused as a whole ([`Router::add`]), so a link
+/// loaded later can neither take a kind over nor take it down, and the conflict shows at the start, not at the first command.
 #[derive(Debug, Default)]
 pub struct Router {
     links: Registry<dyn Link>,
+    by_kind: BTreeMap<String, String>,
 }
 
 impl Router {
-    /// A router over `links`.
+    /// A router without links.
     #[must_use]
-    pub fn new(links: Registry<dyn Link>) -> Self {
-        Self { links }
+    pub fn new() -> Self {
+        Self::default()
     }
 
-    /// The links (to add one that was loaded later).
-    pub fn links_mut(&mut self) -> &mut Registry<dyn Link> {
-        &mut self.links
+    /// Add a link for the kinds it names.
+    ///
+    /// # Errors
+    /// `ambiguous-kind` 409: one of its kinds is served already (the detail names it); `link-refused` 409: its key is empty or
+    /// taken. Nothing changed in either case.
+    #[allow(clippy::result_large_err)]
+    pub fn add(&mut self, link: Box<dyn Link>) -> Result<&mut Self, Refusal> {
+        let (key, kinds) = (link.key().to_owned(), link.kinds());
+        if let Some(taken) = kinds.iter().find(|k| self.by_kind.contains_key(*k)) {
+            return Err(Refusal::of("ambiguous-kind", 409, taken));
+        }
+        self.links
+            .register(link)
+            .map_err(|no| Refusal::of("link-refused", 409, no.code()))?;
+        self.by_kind
+            .extend(kinds.into_iter().map(|kind| (kind, key.clone())));
+        Ok(self)
     }
 
     #[allow(clippy::result_large_err)]
     fn link(&self, kind: &str) -> Result<&dyn Link, Refusal> {
-        let mut serving = self.links.iter().filter(|l| l.serves(kind));
-        match (serving.next(), serving.next()) {
-            (Some(link), None) => Ok(link),
-            (None, _) => Err(Refusal::of("unknown-kind", 404, kind)),
-            (Some(_), Some(_)) => Err(Refusal::of("ambiguous-kind", 409, kind)),
-        }
+        self.by_kind
+            .get(kind)
+            .and_then(|key| self.links.get(key))
+            .ok_or_else(|| Refusal::of("unknown-kind", 404, kind))
     }
 
     /// The answer of the link of `kind` to `ask`, or the refusal as an answer.

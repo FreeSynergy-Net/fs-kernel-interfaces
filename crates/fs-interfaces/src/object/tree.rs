@@ -10,6 +10,8 @@ use crate::module::{HiddenField, Refusal, Value};
 use super::{Disclosure, Keyed};
 
 /// Pattern: Composite - one object in the view, with the fields that are given and its children.
+/// A record the asker may not see at all is simply ABSENT: it is no node, it is not counted, and `more` never tells that it exists.
+/// `hidden` is only for fields of a record that is shown.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Node {

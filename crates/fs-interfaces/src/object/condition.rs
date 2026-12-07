@@ -10,9 +10,9 @@ use std::pin::Pin;
 
 use fs_types::Utc;
 
-use crate::module::{Refusal, Value};
+use crate::module::Refusal;
 
-use super::{Dispatch, Keyed, Registry};
+use super::Dispatch;
 
 /// The three answers. The logic over them stands ONLY here (`and`, `or`, `not`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -63,15 +63,61 @@ pub trait Condition {
     fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a>;
 }
 
-/// AND: every part. With no part it is `Yes` (as in logic); a maker therefore REFUSES a description without parts, so an empty
-/// list can never open a gate by accident.
-pub struct All(pub Vec<Box<dyn Condition>>);
+/// AND: every part. Built only by [`All::of`], which refuses an empty list: in logic an AND over nothing is `Yes`, and a gate must
+/// never open because its list of conditions was empty.
+pub struct All(Vec<Box<dyn Condition>>);
 
-/// OR: at least one part. With no part it is `No`.
-pub struct Any(pub Vec<Box<dyn Condition>>);
+/// OR: at least one part. Built only by [`Any::of`] (no empty list, the same rule for all three).
+pub struct Any(Vec<Box<dyn Condition>>);
 
-/// XOR: exactly one part. Two `Yes` are `No` even while other parts are still open. With no part it is `No`.
-pub struct One(pub Vec<Box<dyn Condition>>);
+/// XOR: exactly one part. Two `Yes` are `No` even while other parts are still open. Built only by [`One::of`] (no empty list).
+pub struct One(Vec<Box<dyn Condition>>);
+
+/// The parts of a combinator: at least one.
+#[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+fn some(parts: Vec<Box<dyn Condition>>) -> Result<Vec<Box<dyn Condition>>, Refusal> {
+    if parts.is_empty() {
+        return Err(Refusal::of(
+            "bad-arguments",
+            400,
+            "a condition needs at least one part",
+        ));
+    }
+    Ok(parts)
+}
+
+impl All {
+    /// Every one of `parts`.
+    ///
+    /// # Errors
+    /// `bad-arguments`: `parts` is empty.
+    #[allow(clippy::result_large_err)]
+    pub fn of(parts: Vec<Box<dyn Condition>>) -> Result<Self, Refusal> {
+        some(parts).map(Self)
+    }
+}
+
+impl Any {
+    /// At least one of `parts`.
+    ///
+    /// # Errors
+    /// `bad-arguments`: `parts` is empty.
+    #[allow(clippy::result_large_err)]
+    pub fn of(parts: Vec<Box<dyn Condition>>) -> Result<Self, Refusal> {
+        some(parts).map(Self)
+    }
+}
+
+impl One {
+    /// Exactly one of `parts`.
+    ///
+    /// # Errors
+    /// `bad-arguments`: `parts` is empty.
+    #[allow(clippy::result_large_err)]
+    pub fn of(parts: Vec<Box<dyn Condition>>) -> Result<Self, Refusal> {
+        some(parts).map(Self)
+    }
+}
 
 /// NOT.
 pub struct Not(pub Box<dyn Condition>);
@@ -132,31 +178,4 @@ impl Condition for Not {
     fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a> {
         Box::pin(async move { self.0.fulfilled(bus, at).await.not() })
     }
-}
-
-/// Pattern: Value Object - a condition as data (workflows and effects are descriptions, not programs): a kind, its arguments, its parts.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct ConditionSpec {
-    /// The key of the maker (`all`, `any`, `one`, `not`, `tally.passed`, `work.complete` ...).
-    pub kind: String,
-    /// Arguments of a leaf, by name.
-    pub args: Vec<Value>,
-    /// The parts of a combinator.
-    pub parts: Vec<ConditionSpec>,
-}
-
-/// Pattern: Factory Method in a Registry - builds the condition object of ONE kind from its description. A module adds its leaves by
-/// registering makers; the combinators are makers like any other.
-pub trait ConditionMaker: Keyed {
-    /// The object for `spec`; `makers` builds the parts.
-    ///
-    /// # Errors
-    /// `bad-arguments`: the description does not fit this kind; `unknown-kind`: a part names a kind nobody registered.
-    #[allow(clippy::result_large_err)]
-    fn make(
-        &self,
-        spec: &ConditionSpec,
-        makers: &Registry<dyn ConditionMaker>,
-    ) -> Result<Box<dyn Condition>, Refusal>;
 }

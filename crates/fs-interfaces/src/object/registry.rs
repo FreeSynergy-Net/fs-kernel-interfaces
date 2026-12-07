@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 /// Pattern: Registry (entry side) - every variant names itself; the key is its only identity in the registry.
-/// Spelling: lower-case words with dots (`person.update`, `all`, `document`), a version as `name@x.y.z` where one is needed.
+/// Spelling: lower case, digits and `.`, `-`, `_` (`person.update`, `all`, `linux-gnu`); a version as `name@x.y.z` where one is needed.
 pub trait Keyed {
     /// The key of this variant. The same on every call.
     fn key(&self) -> &str;

@@ -1,4 +1,5 @@
 //! The object model base contract (`fs_interfaces::object`): the registry and the three-valued conditions.
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
 use std::cell::Cell;
 use std::future::Future;
@@ -125,37 +126,27 @@ fn leaves(answers: &[Answer]) -> (Vec<Box<dyn Condition>>, Rc<Cell<u32>>) {
 }
 
 fn ask(condition: &dyn Condition) -> Answer {
-    let bus = Router::default();
+    let bus = Router::new();
     now(condition.fulfilled(&bus, Utc::from_millis(0)))
 }
 
 #[test]
 fn all_is_and_and_stops_at_the_first_no() {
-    for (parts, want) in [
-        (vec![Y, Y], Y),
-        (vec![Y, O], O),
-        (vec![O, N], N),
-        (vec![], Y),
-    ] {
-        assert_eq!(ask(&All(leaves(&parts).0)), want, "{parts:?}");
+    for (parts, want) in [(vec![Y, Y], Y), (vec![Y, O], O), (vec![O, N], N)] {
+        assert_eq!(ask(&All::of(leaves(&parts).0).unwrap()), want, "{parts:?}");
     }
     let (parts, asked) = leaves(&[N, Y, Y]);
-    assert_eq!(ask(&All(parts)), N);
+    assert_eq!(ask(&All::of(parts).unwrap()), N);
     assert_eq!(asked.get(), 1);
 }
 
 #[test]
 fn any_is_or_and_stops_at_the_first_yes() {
-    for (parts, want) in [
-        (vec![N, N], N),
-        (vec![N, O], O),
-        (vec![O, Y], Y),
-        (vec![], N),
-    ] {
-        assert_eq!(ask(&Any(leaves(&parts).0)), want, "{parts:?}");
+    for (parts, want) in [(vec![N, N], N), (vec![N, O], O), (vec![O, Y], Y)] {
+        assert_eq!(ask(&Any::of(leaves(&parts).0).unwrap()), want, "{parts:?}");
     }
     let (parts, asked) = leaves(&[Y, N, N]);
-    assert_eq!(ask(&Any(parts)), Y);
+    assert_eq!(ask(&Any::of(parts).unwrap()), Y);
     assert_eq!(asked.get(), 1);
 }
 
@@ -170,10 +161,18 @@ fn one_is_exactly_one() {
         (vec![N, O], O),
         (vec![Y, Y, O], N),
         (vec![O, Y, Y], N),
-        (vec![], N),
     ] {
-        assert_eq!(ask(&One(leaves(&parts).0)), want, "{parts:?}");
+        assert_eq!(ask(&One::of(leaves(&parts).0).unwrap()), want, "{parts:?}");
     }
+}
+
+#[test]
+fn a_combinator_without_parts_cannot_be_built() {
+    // In logic an AND over nothing is true; a gate must never open because its list was empty.
+    let all = All::of(Vec::new()).err().expect("an empty All is refused");
+    assert_eq!((all.kind.as_str(), all.status), ("bad-arguments", 400));
+    assert!(Any::of(Vec::new()).is_err());
+    assert!(One::of(Vec::new()).is_err());
 }
 
 #[test]

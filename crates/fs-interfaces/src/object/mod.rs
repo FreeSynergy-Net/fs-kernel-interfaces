@@ -12,6 +12,7 @@
 
 mod command;
 mod condition;
+mod condition_spec;
 mod disclosure;
 mod dispatch;
 mod handler;
@@ -22,9 +23,8 @@ mod trail;
 mod tree;
 
 pub use self::command::{Command, Stamped};
-pub use self::condition::{
-    All, Answer, Any, Condition, ConditionMaker, ConditionSpec, Not, One, Verdict,
-};
+pub use self::condition::{All, Answer, Any, Condition, Not, One, Verdict};
+pub use self::condition_spec::{ConditionMaker, ConditionSpec};
 pub use self::disclosure::Disclosure;
 pub use self::dispatch::{Dispatch, Link, Reply, Router};
 pub use self::handler::{Handler, Handlers};
