@@ -1,3 +1,5 @@
+//! Pattern: Factory Method - one named constructor per refusal of a stage.
+//!
 //! The three refusals of a stage, so every engine adapter and every proxy answers alike.
 
 use fs_interfaces::module::Refusal;

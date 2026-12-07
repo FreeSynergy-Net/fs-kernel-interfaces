@@ -1,3 +1,5 @@
+//! Pattern: Observer (polled) - a fact the simulation reports, as a value.
+//!
 //! What the engine reports.
 
 use fs_interfaces::module::Value;

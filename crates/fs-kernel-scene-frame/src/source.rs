@@ -1,3 +1,5 @@
+//! Pattern: Bridge (implementation side) - the engine that draws the picture.
+//!
 //! The engine side.
 
 use crate::{BufferIndex, FrameError, FrameReady, FrameSpec, SwapSet, Tick, TransportOffer};

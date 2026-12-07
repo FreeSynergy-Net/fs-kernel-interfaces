@@ -1,3 +1,5 @@
+//! Pattern: Value Object - raw input and time as plain data.
+//!
 //! What the host sends to the engine with every step: time and raw input.
 //!
 //! The host owns window and input. Meaningful actions ("move pawn e2 to e4", "open the menu") are commands to modules and never

@@ -1,3 +1,5 @@
+//! Pattern: Test Double (Fake) - working stand-ins for both sides of the Bridge, without a GPU.
+//!
 //! A source and a sink without any GPU, for tests and for developing one side before the other exists.
 //!
 //! Transport `fake-memory`: the buffers are byte vectors both fakes hold ([`FakeMemory`]); the ticket carries only `stride`.

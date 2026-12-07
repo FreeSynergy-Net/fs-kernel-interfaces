@@ -1,3 +1,5 @@
+//! Pattern: Strategy (in a Registry) - one object per way a picture travels.
+//!
 //! One way a picture travels from the engine to the host.
 
 use fs_interfaces::object::Keyed;

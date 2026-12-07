@@ -1,3 +1,5 @@
+//! Pattern: Value Object - a place on the picture.
+//!
 //! Where on the picture a node sits, so the host can draw text there.
 
 /// The place of one labelled node on the picture of the same step.
