@@ -18,6 +18,12 @@ const JSON: &str = r#"{ "commands": [
   { "capability": "event.list", "object": "Event", "activity": "View", "reads": "list" }
 ] }"#;
 
+fn bot() -> fs_interfaces::module::Context {
+    let mut who = cx("p");
+    who.actor = Actor::Bot;
+    who
+}
+
 fn read(text: &str) -> Vec<fs_module::DeclaredCommand> {
     read_commands(text, |_| CommandKind::default()).expect("reads")
 }
@@ -37,7 +43,7 @@ fn the_reader_fills_object_activity_human_only_reads_and_field() {
         ["event.create", "event.list", "event.purge"]
     );
     assert_eq!(
-        d.admit("event.purge", Actor::Bot)
+        d.admit("event.purge", &bot())
             .expect_err("people only")
             .detail,
         "human-only"
@@ -111,7 +117,7 @@ fn the_fake_declares_exactly_its_commands() {
             .handled_by(offered.iter().map(String::as_str))
             .is_ok()
     );
-    assert!(core.declared().admit("card.nope", Actor::Person).is_err());
+    assert!(core.declared().admit("card.nope", &cx("p")).is_err());
 }
 
 #[tokio::test(flavor = "current_thread")]
