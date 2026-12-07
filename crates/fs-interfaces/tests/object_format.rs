@@ -1,11 +1,11 @@
 //! `object::Format`: the rules every format keeps (`run_format`), against a small format of lines and against
-//! formats that break one rule each.
+//! formats that break one rule each - among them one that tries to delete.
 #![cfg(feature = "conformance")]
 
 use std::io::{Read, Write};
 
 use fs_interfaces::object::{
-    Command, Format, FormatProblem, Keyed, LeftOut, Node, ReadLimits, Reading, Written, run_format,
+    Format, FormatProblem, Keyed, LeftOut, Made, Node, ReadLimits, Reading, Written, run_format,
 };
 use fs_kernel_formats::{FormatSpec, KindKey, MediaType, Openness};
 
@@ -15,15 +15,22 @@ enum Flaw {
     None,
     /// Reads anything, also what is not its format.
     Gullible,
-    /// Makes commands for another kind than the one asked.
-    Stray,
-    /// Works past the bound of commands.
+    /// Works past the bound of things it was told.
     Unbounded,
     /// Fills a kind it did not declare.
     Greedy,
+    /// Asks for a delete.
+    Deleter,
+    /// Asks to add a member.
+    Recruiter,
+    /// Uses a word the kind does not declare for import.
+    Inventive,
+    /// Adds to a place the reading never made.
+    Dangling,
 }
 
-/// One note per line; the first line must be `#notes`. Reads only (a closed format in this test).
+/// One note per line, a line starting with `-` is a block added to the note before it; the first line must be
+/// `#notes`. Reads only.
 struct Lines {
     spec: FormatSpec,
     flaw: Flaw,
@@ -37,6 +44,15 @@ impl Lines {
         spec.open = Openness::Reference;
         spec.open_reason.push_str("defined by this test");
         Self { spec, flaw }
+    }
+
+    fn word(&self) -> &'static str {
+        match self.flaw {
+            Flaw::Deleter => "delete",
+            Flaw::Recruiter => "member.add",
+            Flaw::Inventive => "archive",
+            _ => "block.append",
+        }
     }
 }
 
@@ -62,19 +78,14 @@ impl Format for Lines {
         }
         let mut text = String::new();
         bytes
-            .take(limits.bytes)
             .read_to_string(&mut text)
             .map_err(|e| FormatProblem::Io(e.to_string()))?;
         let mut lines = text.lines();
         if lines.next() != Some("#notes") && self.flaw != Flaw::Gullible && !text.is_empty() {
             return Err(FormatProblem::NotThisFormat);
         }
-        let kind = if self.flaw == Flaw::Stray {
-            "task"
-        } else {
-            into.as_str()
-        };
         let mut reading = Reading::default();
+        let mut note = None;
         for line in lines {
             if line.starts_with('!') {
                 reading
@@ -82,13 +93,23 @@ impl Format for Lines {
                     .push(LeftOut::new(line, "a mark this model does not know"));
                 continue;
             }
-            if reading.commands.len() >= limits.commands && self.flaw != Flaw::Unbounded {
+            if reading.made.len() >= limits.made && self.flaw != Flaw::Unbounded {
                 return Err(FormatProblem::TooLarge);
             }
-            let key = format!("{kind}.create");
-            reading
-                .commands
-                .push(Command::new(kind, "Create", &key).arg("title", line));
+            let place = u32::try_from(reading.made.len()).unwrap_or(u32::MAX);
+            if let (Some(block), Some(onto)) = (line.strip_prefix('-'), note) {
+                let onto = if self.flaw == Flaw::Dangling {
+                    99
+                } else {
+                    onto
+                };
+                reading
+                    .made
+                    .push(Made::added(place, self.word(), onto).with("text", block));
+            } else {
+                note = Some(place);
+                reading.made.push(Made::record(place).with("title", line));
+            }
         }
         Ok(reading)
     }
@@ -98,18 +119,19 @@ impl Format for Lines {
     }
 }
 
-const SAMPLE: &[u8] = b"#notes\nbuy bread\n!secret mark\ncall Ada\n";
+const SAMPLE: &[u8] = b"#notes\nbuy bread\n-rye\n!secret mark\ncall Ada\n";
 const GARBAGE: &[u8] = b"\x00\x01 not notes at all\n";
+const ALLOWED: [&str; 2] = ["create", "block.append"];
 
 fn failures(flaw: Flaw) -> Vec<String> {
-    run_format(&Lines::new(flaw), SAMPLE, GARBAGE).failures
+    run_format(&Lines::new(flaw), SAMPLE, GARBAGE, &ALLOWED).failures
 }
 
 #[test]
 fn an_honest_format_keeps_every_rule() {
-    let report = run_format(&Lines::new(Flaw::None), SAMPLE, GARBAGE);
+    let report = run_format(&Lines::new(Flaw::None), SAMPLE, GARBAGE, &ALLOWED);
     assert_eq!(report.failures, Vec::<String>::new());
-    assert_eq!(report.checked, 11);
+    assert_eq!(report.checked, 10);
 }
 
 #[test]
@@ -118,7 +140,7 @@ fn what_cannot_be_carried_is_listed_not_dropped() {
     let reading = Lines::new(Flaw::None)
         .read(&mut &*SAMPLE, &kind, ReadLimits::new(u64::MAX, usize::MAX))
         .unwrap();
-    assert_eq!(reading.commands.len(), 2);
+    assert_eq!(reading.made.len(), 3);
     assert_eq!(
         reading.left_out,
         [LeftOut::new(
@@ -126,36 +148,51 @@ fn what_cannot_be_carried_is_listed_not_dropped() {
             "a mark this model does not know"
         )]
     );
-    assert_eq!(reading.commands[0].what.command, "note.create");
+    assert_eq!(
+        reading.made[1],
+        Made::added(1, "block.append", 0).with("text", "rye")
+    );
     assert_eq!(FormatProblem::TooLarge.code(), "format-too-large");
 }
 
 #[test]
-fn each_broken_rule_turns_the_suite_red() {
+fn a_format_that_asks_to_take_away_or_to_touch_members_turns_the_suite_red() {
+    assert_eq!(
+        failures(Flaw::Deleter),
+        ["the reading only adds, and only to itself: [WordNeverImported(\"delete\")]"]
+    );
+    assert_eq!(
+        failures(Flaw::Recruiter),
+        ["the reading only adds, and only to itself: [WordNeverImported(\"member.add\")]"]
+    );
+    assert_eq!(
+        failures(Flaw::Inventive),
+        ["the reading only adds, and only to itself: [WordNotAllowed(\"archive\")]"]
+    );
+    assert_eq!(
+        failures(Flaw::Dangling),
+        ["the reading only adds, and only to itself: [OntoUnknown(99)]"]
+    );
+}
+
+#[test]
+fn each_other_broken_rule_turns_the_suite_red() {
     assert_eq!(
         failures(Flaw::Gullible),
         ["garbage is refused, never read as something"]
     );
     assert_eq!(
-        failures(Flaw::Stray),
-        ["every command is for the kind that was asked"]
-    );
-    assert_eq!(
         failures(Flaw::Unbounded),
-        ["with a bound of zero commands the reading stops as too large"]
+        ["told a bound of zero things the format stops as too large"]
     );
     assert_eq!(
         failures(Flaw::Greedy),
         ["a kind that is not declared is not offered"]
     );
-}
-
-#[test]
-fn a_declaration_with_a_fault_or_another_key_is_red() {
     let mut odd = Lines::new(Flaw::None);
     odd.spec.open_reason.clear();
     assert_eq!(
-        run_format(&odd, SAMPLE, GARBAGE).failures,
+        run_format(&odd, SAMPLE, GARBAGE, &ALLOWED).failures,
         ["the declaration has no fault"]
     );
 }

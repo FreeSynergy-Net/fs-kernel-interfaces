@@ -1,0 +1,110 @@
+//! Pattern: Template method – the fixed rules every [`Format`] keeps, run by each format package against its own
+//! object. Test equipment: only with the cargo feature `conformance`.
+
+use fs_kernel_formats::KindKey;
+
+use super::{Format, FormatProblem, Node, ReadLimits};
+
+/// What a run of [`run_format`] found.
+#[derive(Debug, Default)]
+pub struct FormatReport {
+    /// Rules that failed.
+    pub failures: Vec<String>,
+    /// How many checks ran.
+    pub checked: usize,
+}
+
+impl FormatReport {
+    fn check(&mut self, holds: bool, rule: &str) {
+        self.checked += 1;
+        if !holds {
+            self.failures.push(rule.to_owned());
+        }
+    }
+}
+
+/// The rules of every [`Format`]. `sample` is a real file of the format that makes at least one thing for the first
+/// kind of the declaration; `garbage` is bytes that are not the format; `allowed` are the import words of that kind
+/// (`create` and the adding words it declares for import).
+///
+/// Rules: the key is the media type of the declaration and the declaration has no fault; a kind that is not declared
+/// is not offered (read); a format that does not write does not write, one that does not read does not read; the
+/// reading of the sample breaks no rule of a reading ([`Reading::breaches`](super::Reading::breaches): only allowed
+/// words, nothing that takes away or touches members, every place once, `onto` only earlier places); the same bytes
+/// give the same reading; told a bound of zero things the format stops as too large; from an empty reader nothing is
+/// made; garbage is refused, never read as something.
+#[must_use]
+pub fn run_format(
+    format: &dyn Format,
+    sample: &[u8],
+    garbage: &[u8],
+    allowed: &[&str],
+) -> FormatReport {
+    let mut report = FormatReport::default();
+    let spec = format.spec();
+    let wide = ReadLimits::new(u64::MAX, usize::MAX);
+    report.check(
+        format.key() == spec.media_type.as_str(),
+        "the key is the media type of the declaration",
+    );
+    report.check(spec.faults().is_empty(), "the declaration has no fault");
+    if let Some(undeclared) = KindKey::new("conformance.not-a-kind") {
+        report.check(
+            format.read(&mut &*sample, &undeclared, wide) == Err(FormatProblem::NotOffered),
+            "a kind that is not declared is not offered",
+        );
+    }
+    let mut sink = Vec::new();
+    let any_tree = Node::new(spec.shapes.first().map_or("", KindKey::as_str), "");
+    if !spec.writes {
+        report.check(
+            format.write(&any_tree, &mut sink) == Err(FormatProblem::NotOffered) && sink.is_empty(),
+            "a format that does not write writes nothing",
+        );
+    }
+    let Some(kind) = spec.shapes.first() else {
+        return report;
+    };
+    if !spec.reads {
+        report.check(
+            format.read(&mut &*sample, kind, wide) == Err(FormatProblem::NotOffered),
+            "a format that does not read reads nothing",
+        );
+        return report;
+    }
+    let first = format.read(&mut &*sample, kind, wide);
+    report.check(
+        first.as_ref().is_ok_and(|r| !r.made.is_empty()),
+        "the sample makes at least one thing",
+    );
+    if let Ok(reading) = &first {
+        let breaches = reading.breaches(allowed, wide);
+        report.check(
+            breaches.is_empty(),
+            &format!("the reading only adds, and only to itself: {breaches:?}"),
+        );
+    }
+    report.check(
+        first == format.read(&mut &*sample, kind, wide),
+        "the same bytes give the same reading",
+    );
+    report.check(
+        format.read(&mut &*sample, kind, ReadLimits::new(u64::MAX, 0))
+            == Err(FormatProblem::TooLarge),
+        "told a bound of zero things the format stops as too large",
+    );
+    report.check(
+        format
+            .read(&mut std::io::empty(), kind, wide)
+            .map_or(true, |r| r.made.is_empty()),
+        "from an empty reader nothing is made",
+    );
+    report.check(
+        matches!(
+            format.read(&mut &*garbage, kind, wide),
+            Err(FormatProblem::NotThisFormat | FormatProblem::Broken(_))
+        ),
+        "garbage is refused, never read as something",
+    );
+    report
+}
