@@ -1,3 +1,5 @@
+//! Pattern: Value Object - every failure of the border is a value the host can show.
+//!
 //! What can go wrong at the border.
 
 use std::fmt;

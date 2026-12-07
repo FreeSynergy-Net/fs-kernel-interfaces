@@ -1,3 +1,5 @@
+//! Pattern: Bridge (abstraction side) - the host that shows the picture.
+//!
 //! The host side.
 
 use crate::{BufferIndex, FrameError, FrameReady, SwapSet, TransportOffer};

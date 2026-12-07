@@ -1,3 +1,5 @@
+//! Pattern: Data Transfer Object - what crosses the border to find a buffer; deviation: not `Clone`, because it owns operating system handles.
+//!
 //! How the host finds the buffers the engine draws into.
 
 use crate::{FrameSpec, TransportId};
