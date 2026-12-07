@@ -56,13 +56,15 @@ impl SourceRule for Rule {
 /// Never: the rule keys are fixed here and distinct.
 #[must_use]
 pub fn source_rules() -> Registry<dyn SourceRule> {
-    let rules: [Rule; 6] = [
+    let rules: [Rule; 8] = [
         Rule("not-open-before-open", not_open_before_open),
         Rule("no-common-transport", nothing_in_common),
         Rule("numbers-rise", numbers_rise),
         Rule("no-free-buffer", buffers_run_out),
         Rule("release-frees", release_frees),
         Rule("reopen-releases-all", reopen_releases_all),
+        Rule("zero-size-refused", zero_size_refused),
+        Rule("huge-size-refused", huge_size_refused),
     ];
     let mut all: Registry<dyn SourceRule> = Registry::new();
     for rule in rules {
@@ -183,4 +185,36 @@ fn reopen_releases_all(
     frame(source)
         .map(|_| ())
         .map_err(|e| format!("after reopening, frame gave {e}"))
+}
+
+/// `open` with this size must answer [`FrameError::Unsupported`] (not panic, not allocate).
+fn size_refused(
+    source: &mut dyn FrameSource,
+    accepted: &[TransportOffer],
+    width: u32,
+    height: u32,
+) -> Result<(), String> {
+    let asked = FrameSpec {
+        size: FrameSize { width, height },
+        ..spec()
+    };
+    match source.open(&asked, accepted) {
+        Err(FrameError::Unsupported { .. }) => Ok(()),
+        other => Err(format!("open with {width}x{height} gave {other:?}")),
+    }
+}
+
+fn zero_size_refused(
+    source: &mut dyn FrameSource,
+    accepted: &[TransportOffer],
+) -> Result<(), String> {
+    size_refused(source, accepted, 0, 32)?;
+    size_refused(source, accepted, 64, 0)
+}
+
+fn huge_size_refused(
+    source: &mut dyn FrameSource,
+    accepted: &[TransportOffer],
+) -> Result<(), String> {
+    size_refused(source, accepted, u32::MAX, u32::MAX)
 }
