@@ -9,4 +9,4 @@ permissions:
 
 jobs:
   platform:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_platform-check.yml@ba34ccf9e28d8ab091d4168fb69b0109552778b4
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_platform-check.yml@a5d87d1dbc9227df6df5617e85fa2ce584a925b4
