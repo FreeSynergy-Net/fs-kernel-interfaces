@@ -33,7 +33,10 @@ impl BufferTicket {
     /// Add a named number.
     #[must_use]
     pub fn with(mut self, name: &str, value: u64) -> Self {
-        self.fields.push(TicketField { name: name.to_owned(), value });
+        self.fields.push(TicketField {
+            name: name.to_owned(),
+            value,
+        });
         self
     }
 

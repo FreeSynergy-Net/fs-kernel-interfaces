@@ -18,6 +18,7 @@ Latest tag: `v0.4.1` (0.2.0 and 0.3.0 were never tagged). The latest version is 
 - Every generated file is checked to be identical to what the official Cap'n Proto compiler produces.
 - Draft contracts for signing and checking files (`fs-kernel-signing`) and for software catalogs and whether a source may be believed (`fs-kernel-catalogs`), both on one small registry type (`fs-kernel-registry`). Nothing here implements signing or a catalog yet.
 - `fs-mcp`: a first stage that lists, from the contracts, the tools an AI could be offered, with risk classes. It has no server and runs nothing.
+- On `main`, not released yet: two draft contracts for 3D. `fs-kernel-scene-frame` says how the picture of a 3D engine reaches the program window; `fs-kernel-scene-stage` says how module objects become a 3D scene and how what happens there becomes a command. No engine implements them yet.
 
 ## What is not there yet
 
@@ -32,7 +33,7 @@ Interfaces is the common language of the programs. FreeSynergy is a family of pr
 
 ## For developers
 
-- Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-capnpc)), `fs-mcp`, `fs-kernel-registry` (the one registry type), `fs-kernel-signing` and `fs-kernel-catalogs` (draft contracts).
+- Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-capnpc)), `fs-mcp`, `fs-kernel-registry` (the one registry type), `fs-kernel-signing` and `fs-kernel-catalogs` (draft contracts), and the 3D contracts `fs-kernel-scene-frame` and `fs-kernel-scene-stage` (traits and values only, no schema).
 - Each schema in `schema/` starts with a header naming status, owner and consumers. Never renumber or remove a field; only append.
 - Use it from the registry `freesynergy`: `fs-interfaces = { version = "0.5", registry = "freesynergy" }` (0.4.0 and 0.4.1 are tagged).
 - After a schema change: `cargo run -p regenerate` and `cargo test -p fs-interfaces`. No C++ toolchain needed.
