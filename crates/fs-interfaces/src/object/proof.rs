@@ -10,7 +10,7 @@
 //! everywhere), a proof for anything but seeing ([`PROVABLE`]), proofs for a run (a run id is local to one process;
 //! version 1 refuses every run seat), the table that issues and redeems (it lives ONCE in `fs_rpc::Guarded`).
 //!
-//! The rules the table keeps, stated here because every provider must behave the same ([`conformance`](crate::conformance)):
+//! The rules the table keeps, stated here because every provider must behave the same (checked by `object::proof_kit`, feature `conformance`):
 //! 1. `prove` passes the normal door of the owner (profile, budget, rules) like the function it proves; an object the asker
 //!    may not see answers exactly like an unknown one.
 //! 2. A proof lives seconds and is redeemed ONCE. It is used up only by a redeem that comes from its audience, after the
