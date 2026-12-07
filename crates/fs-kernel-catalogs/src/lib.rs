@@ -27,4 +27,4 @@ pub use exchange::Exchange;
 pub use kind::CatalogKind;
 pub use query::{Listing, Page, Query};
 pub use source::{Source, SourceId};
-pub use trust::{Fetched, SourceTrust, TrustRefusal, Vouched};
+pub use trust::{Claims, Fetched, Seen, SourceTrust, TrustRefusal, Vouched};
