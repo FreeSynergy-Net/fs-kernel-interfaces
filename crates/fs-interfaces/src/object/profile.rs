@@ -4,6 +4,7 @@
 //! what a profile is FOR is a subject object (`settings`, `tests`, `run`, `trust`). A new use is a new subject, a new stage is a new
 //! profile as data. Deviation: no profile type here - a stored profile is read as a [`Node`] like every other object.
 //! Whatever runs under a profile never picks or changes its own profile: the receiving end of the link stamps it from the connection.
+//! A subject may bring profiles of its own ([`ProfileSubject::shipped`]); they are read-only and are never shadowed.
 
 use crate::module::{Actor, Context, Refusal};
 
@@ -63,6 +64,21 @@ pub trait ProfileSubject: Keyed + Send + Sync {
     /// `bad-arguments`: a field is missing or does not fit; `forbidden`: it would widen a hard limit (a profile only narrows).
     #[allow(clippy::result_large_err)]
     fn check(&self, profile: &Node) -> Result<(), Refusal>;
+
+    /// The profiles this subject brings itself: the ones of its standard file (`tests`: the nextest profiles) or of its package
+    /// (`run`: `sealed`, `session`; `trust`: the shipped levels). One [`Node`] per profile, kind `Profile`, id = the name.
+    /// The default brings none.
+    ///
+    /// They are READ-ONLY: the store shows them beside the stored ones and refuses every write under one of their names
+    /// (a person copies one under a new name to change it), so a stored profile never stands in front of a shipped one.
+    /// The store does not copy them into its own records - the subject stays the one place they come from.
+    ///
+    /// # Errors
+    /// `unavailable`: the place they come from cannot be read. The store then offers NONE of this subject's shipped
+    /// profiles and says so; it never falls back to a stored profile of the same name.
+    fn shipped(&self) -> Reply<'_, Vec<Node>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
 }
 
 /// Pattern: Port (read side of a Repository) - where the receiving end of the link reads the permit of a run's profile.

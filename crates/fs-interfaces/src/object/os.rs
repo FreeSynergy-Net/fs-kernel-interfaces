@@ -14,12 +14,26 @@
 //!   none): the module sends it when a later step of an update fails. It is the way back of the SAME run, sent under
 //!   the sender of the install it undoes (the model's `revert`), never by a machine on its own.
 //!
+//! The record of these three commands is the package name; the argument names are the same for every backend
+//! ([`ARG_VERSION`], [`ARG_DIGEST`], [`ARG_SOURCE`]). An argument given twice is refused. `package.restore` refuses every
+//! other argument (absent `version` takes files away, so a misspelling is never read as "none") and goes back only to
+//! what the backend itself replaced at its last switch for this package: any other version, or "none" after an update,
+//! is refused - the way back is no door for a downgrade.
+//!
 //! Name and version in a command are the ones of the vouched description that named this hash; the module that sends
 //! the command takes all three from the same description (the proof binds the bytes, not the name).
 
 use crate::module::{Applied, Value};
 
 use super::{Keyed, Reply, Stamped};
+
+/// Argument of `package.install`, `package.update` and `package.restore`: the version, as `software::Version` writes it.
+/// In `package.restore` it is the version that was active before; absent = there was none.
+pub const ARG_VERSION: &str = "version";
+/// Argument of `package.install` and `package.update`: the SHA-256 of the checked file, the name it waits under in the stage.
+pub const ARG_DIGEST: &str = "digest";
+/// Argument of `package.install` and `package.update` (optional): where the file came from, kept in the list of files.
+pub const ARG_SOURCE: &str = "source";
 
 /// Pattern: Value Object - what the machine is; read once at start.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

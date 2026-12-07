@@ -1,0 +1,153 @@
+//! The object model base contract (`fs_interfaces::object`): where profiles come from besides the store
+//! (`ProfileSubject::shipped`), what a stored condition is asked about (`ConditionSpec::about`), and the argument
+//! names of the package commands.
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+
+use std::future::Future;
+use std::pin::pin;
+use std::task::{Context, Poll, Waker};
+
+use fs_interfaces::module::{Refusal, Value};
+use fs_interfaces::object::{
+    ABOUT, ARG_DIGEST, ARG_SOURCE, ARG_VERSION, ConditionSpec, Keyed, Node, ProfileSubject, Reply,
+};
+
+/// The futures of this contract never wait in these tests: one poll must finish them.
+fn now<F: Future>(future: F) -> F::Output {
+    let mut future = pin!(future);
+    match future
+        .as_mut()
+        .poll(&mut Context::from_waker(Waker::noop()))
+    {
+        Poll::Ready(out) => out,
+        Poll::Pending => panic!("a test future waited"),
+    }
+}
+
+fn leaf(kind: &str, args: &[(&str, &str)]) -> ConditionSpec {
+    let mut spec = ConditionSpec::default();
+    spec.kind = kind.into();
+    spec.args = args.iter().map(|(p, t)| Value::new(p, t)).collect();
+    spec
+}
+
+fn all(parts: Vec<ConditionSpec>) -> ConditionSpec {
+    let mut spec = ConditionSpec::default();
+    spec.kind = "all".into();
+    spec.parts = parts;
+    spec
+}
+
+fn kind_of(refused: Result<ConditionSpec, Refusal>) -> String {
+    refused.expect_err("refused").kind
+}
+
+// ---- ProfileSubject::shipped ----
+
+struct Plain;
+impl Keyed for Plain {
+    fn key(&self) -> &'static str {
+        "settings"
+    }
+}
+impl ProfileSubject for Plain {
+    fn check(&self, _profile: &Node) -> Result<(), Refusal> {
+        Ok(())
+    }
+}
+
+struct Run;
+impl Keyed for Run {
+    fn key(&self) -> &'static str {
+        "run"
+    }
+}
+impl ProfileSubject for Run {
+    fn check(&self, _profile: &Node) -> Result<(), Refusal> {
+        Ok(())
+    }
+    fn shipped(&self) -> Reply<'_, Vec<Node>> {
+        Box::pin(async {
+            Ok(vec![
+                Node::new("Profile", "sealed"),
+                Node::new("Profile", "session"),
+            ])
+        })
+    }
+}
+
+#[test]
+fn a_subject_brings_no_profiles_unless_it_says_so() {
+    assert_eq!(now(Plain.shipped()).expect("read").len(), 0);
+}
+
+#[test]
+fn a_subject_brings_its_own_profiles_by_name() {
+    let subject: &dyn ProfileSubject = &Run;
+    let shipped = now(subject.shipped()).expect("read");
+    let names: Vec<&str> = shipped.iter().map(|n| n.id.as_str()).collect();
+    assert_eq!(names, ["sealed", "session"]);
+    assert!(shipped.iter().all(|n| n.kind == "Profile"));
+}
+
+// ---- ConditionSpec::about ----
+
+#[test]
+fn every_leaf_learns_what_it_is_asked_about_and_a_combinator_hands_it_down() {
+    let stored = all(vec![
+        leaf("giver.in_group", &[("group", "ours")]),
+        all(vec![leaf("result.attested", &[])]),
+    ]);
+    let giver = Value::new("about.giver", "urn:uuid:1");
+    let asked = stored.about(std::slice::from_ref(&giver)).expect("bound");
+
+    assert!(asked.args.is_empty(), "a combinator keeps no fact itself");
+    assert_eq!(
+        asked.parts[0].args,
+        [Value::new("group", "ours"), giver.clone()]
+    );
+    assert_eq!(asked.parts[1].parts[0].args, [giver]);
+    assert!(!stored.is_bound(), "the stored description is unchanged");
+    assert!(asked.is_bound());
+}
+
+#[test]
+fn a_stored_condition_that_fixes_what_it_is_asked_about_is_refused() {
+    let about_alice = all(vec![leaf("giver.in_group", &[("about.giver", "alice")])]);
+    assert!(about_alice.is_bound());
+    let bob = [Value::new("about.giver", "bob")];
+    assert_eq!(kind_of(about_alice.about(&bob)), "bad-arguments");
+    // also with no facts at all, and also when asked a second time
+    assert_eq!(kind_of(about_alice.about(&[])), "bad-arguments");
+    let once = leaf("run.sealed", &[])
+        .about(&[Value::new("about.run", "r1")])
+        .expect("bound");
+    assert_eq!(
+        kind_of(once.about(&[Value::new("about.run", "r2")])),
+        "bad-arguments"
+    );
+}
+
+#[test]
+fn a_fact_has_the_prefix_a_name_and_comes_once() {
+    let stored = leaf("run.sealed", &[]);
+    for facts in [
+        vec![Value::new("run", "r1")],
+        vec![Value::new(ABOUT, "r1")],
+        vec![Value::new("About.run", "r1")],
+        vec![Value::new("about.run", "r1"), Value::new("about.run", "r2")],
+    ] {
+        assert_eq!(kind_of(stored.about(&facts)), "bad-arguments", "{facts:?}");
+    }
+    assert_eq!(stored.about(&[]).expect("nothing to add"), stored);
+}
+
+// ---- package commands ----
+
+#[test]
+fn the_argument_names_of_the_package_commands_are_fixed() {
+    assert_eq!(
+        [ARG_VERSION, ARG_DIGEST, ARG_SOURCE],
+        ["version", "digest", "source"]
+    );
+}
