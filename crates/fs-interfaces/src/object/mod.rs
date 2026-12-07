@@ -10,6 +10,7 @@
 //! What is deliberately NOT here: the kind descriptions (`fs_types::TypeRegistry`, name -> fields and commands), the store
 //! (`fs-objects`), the runtime (`fs-rpc`), drawing (components). This crate stays free of tokio and fs-rpc: futures are boxed and local.
 
+mod asked;
 mod budget;
 mod command;
 mod condition;
@@ -25,6 +26,7 @@ mod registry;
 mod trail;
 mod tree;
 
+pub use self::asked::{Asked, Cleared};
 pub use self::budget::{AI_TASKS, Budget, DEPTH, SECONDS, STEPS, Used};
 pub use self::command::{Command, Stamped};
 pub use self::condition::{All, Answer, Any, Condition, Not, One, Verdict};
@@ -35,7 +37,7 @@ pub use self::handler::{Handler, Handlers};
 pub use self::os::{Host, OsBackend};
 pub use self::parent::{Object, ObjectRef};
 pub use self::permit::Permit;
-pub use self::profile::{Permits, ProfileRef, ProfileSubject};
+pub use self::profile::{Permits, ProfileRef, ProfileSubject, refuse_profile_write};
 pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};

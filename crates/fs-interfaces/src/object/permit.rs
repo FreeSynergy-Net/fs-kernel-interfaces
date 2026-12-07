@@ -9,9 +9,11 @@ use std::collections::BTreeSet;
 
 use crate::module::Refusal;
 
-use super::{Budget, ConditionSpec, ProfileRef, Stamped, Used};
+use super::asked::outside;
+use super::{Asked, Budget, ConditionSpec, Stamped, Used};
 
-/// The command keys no permit can list: no run edits profiles (they are `human only`).
+/// The command keys no permit can list. Second line only: the rule itself sits on the target
+/// ([`refuse_profile_write`](super::refuse_profile_write)), because a profile is also reachable by generic write commands.
 const PROFILE_COMMANDS: &str = "profile.";
 
 /// Pattern: Value Object - the command keys a run may send, the conditions that must hold, and its limits.
@@ -97,33 +99,22 @@ impl Permit {
     }
 
     /// The part of the check that needs no reading: is `sent` listed, and is `used` inside the budget?
-    /// Gives the conditions the caller must still ask; each must answer `Yes` (`Open` counts as `No`: fail closed).
-    /// `profile` is only for the text of the refusal.
+    /// The answer is an [`Asked`], NOT the go-ahead: the caller asks its conditions and gets the go-ahead from
+    /// [`Asked::answered`]. The name of the profile is read from the stamp, never handed in.
     ///
     /// # Errors
-    /// `forbidden` 403: the command is outside the permit, or the budget is used up.
+    /// `forbidden` 403: the stamp carries no profile, the command is outside the permit, or the budget is used up.
     #[allow(clippy::result_large_err)]
-    pub fn check(
-        &self,
-        profile: &ProfileRef,
-        sent: &Stamped,
-        used: &Used,
-    ) -> Result<&[ConditionSpec], Refusal> {
+    pub fn check(&self, sent: &Stamped, used: &Used) -> Result<Asked<'_>, Refusal> {
+        let Some(profile) = sent.profile() else {
+            return Err(Refusal::of("forbidden", 403, "outside profile: no profile"));
+        };
         if !self.lists(&sent.command().what.command) {
             return Err(outside(profile, "command"));
         }
         if !self.budget.covers(used) {
             return Err(outside(profile, "budget"));
         }
-        Ok(&self.conditions)
+        Ok(Asked::new(profile.clone(), &self.conditions))
     }
-}
-
-/// The refusal "outside profile `<name>`", with the part that refused.
-fn outside(profile: &ProfileRef, part: &str) -> Refusal {
-    Refusal::of(
-        "forbidden",
-        403,
-        &format!("outside profile `{}`: {part}", profile.name()),
-    )
 }

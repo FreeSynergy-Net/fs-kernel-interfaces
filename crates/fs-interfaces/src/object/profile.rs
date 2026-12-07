@@ -5,9 +5,9 @@
 //! profile as data. Deviation: no profile type here - a stored profile is read as a [`Node`] like every other object.
 //! Whatever runs under a profile never picks or changes its own profile: the receiving end of the link stamps it from the connection.
 
-use crate::module::Refusal;
+use crate::module::{Actor, Refusal};
 
-use super::{Keyed, Node, Permit, Reply};
+use super::{Keyed, Node, Permit, Reply, Stamped};
 
 /// Pattern: Value Object - the name of a stored profile. Never empty.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -35,8 +35,26 @@ impl ProfileRef {
     }
 }
 
+/// The rule on the TARGET: no run and no bot writes a profile, by whatever command (`profile.update`, a generic `value.set`,
+/// an import, a restore, a revert). The store of the kind `Profile` calls this for EVERY write before it changes anything.
+///
+/// # Errors
+/// `forbidden` 403: the stamp carries a profile (the sender is a run), or the sender is not a person.
+#[allow(clippy::result_large_err)]
+pub fn refuse_profile_write(sent: &Stamped) -> Result<(), Refusal> {
+    if sent.profile().is_some() || sent.who().actor != Actor::Person {
+        return Err(Refusal::of(
+            "forbidden",
+            403,
+            "a profile is changed by a person only, never by a run",
+        ));
+    }
+    Ok(())
+}
+
 /// Pattern: Strategy in a Registry - what a profile is for ([`Keyed::key`]: `settings`, `tests`, `run`, `trust`).
 /// The store asks the subject BEFORE it keeps a profile; a profile no subject accepts is not stored.
+/// Before that, for every write of the kind `Profile`, the store asks [`refuse_profile_write`]: the subject never sees a write of a run.
 pub trait ProfileSubject: Keyed + Send + Sync {
     /// Whether `profile` (the tree of the stored object) is a valid profile of this subject.
     ///
@@ -49,6 +67,7 @@ pub trait ProfileSubject: Keyed + Send + Sync {
 /// Pattern: Port (read side of a Repository) - where the receiving end of the link reads the permit of a run's profile.
 /// The subject `run` stands behind it. A profile that is unknown or cannot be read is a refusal, never [`Permit::empty`] by
 /// silence and never "no profile": the caller refuses the command.
+/// What it reads is safe from the run it limits: the store behind it refuses every write that [`refuse_profile_write`] refuses.
 pub trait Permits {
     /// The permit of `profile`.
     fn permit<'a>(&'a self, profile: &'a ProfileRef) -> Reply<'a, Permit>;

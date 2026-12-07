@@ -4,19 +4,20 @@
 
 use fs_interfaces::module::{Actor, Caller, Context, Refusal};
 use fs_interfaces::object::{
-    Budget, Command, ConditionSpec, DEPTH, Permit, ProfileRef, STEPS, Stamped, Used,
+    Answer, Asked, Budget, Command, ConditionSpec, DEPTH, Permit, ProfileRef, STEPS, Stamped, Used,
+    refuse_profile_write,
 };
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
 
-fn bot() -> Context {
+fn seat(actor: Actor) -> Context {
     let caller = Caller::Connection {
         system_id: "1000".into(),
         system_name: None,
     };
     Context::from_connection(
         caller,
-        Actor::Bot,
+        actor,
         person("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01"),
     )
 }
@@ -26,7 +27,11 @@ fn sealed() -> ProfileRef {
 }
 
 fn sent(key: &str) -> Stamped {
-    Command::new("Capture", "Read", key).stamped_by_run(bot(), Utc::from_millis(0), sealed())
+    Command::new("Capture", "Read", key).stamped_by_run(
+        seat(Actor::Bot),
+        Utc::from_millis(0),
+        sealed(),
+    )
 }
 
 fn spec(kind: &str) -> ConditionSpec {
@@ -50,35 +55,108 @@ fn used(steps: u64) -> Used {
     used
 }
 
-fn detail(result: Result<&[ConditionSpec], Refusal>) -> String {
+fn detail<T: std::fmt::Debug>(result: Result<T, Refusal>) -> String {
     result.expect_err("refused").detail
+}
+
+fn ask<'a>(permit: &'a Permit, key: &str, steps: u64) -> Asked<'a> {
+    permit
+        .check(&sent(key), &used(steps))
+        .expect("listed and inside the budget")
 }
 
 #[test]
 fn the_empty_permit_allows_nothing() {
     let nothing = Permit::empty();
-    let refused = nothing.check(&sealed(), &sent("capture.read"), &Used::default());
+    let refused = nothing.check(&sent("capture.read"), &Used::default());
     assert_eq!(detail(refused), "outside profile `sealed`: command");
 }
 
 #[test]
 fn a_listed_command_inside_the_budget_gives_the_conditions_to_ask() {
     let permit = permit(&["capture.read"], &["run.sealed"], 3);
-    let ask = permit.check(&sealed(), &sent("capture.read"), &used(3));
-    assert_eq!(ask.expect("allowed"), [spec("run.sealed")]);
+    let asked = ask(&permit, "capture.read", 3);
+    assert_eq!(asked.conditions(), [spec("run.sealed")]);
+    let cleared = asked.answered(&[Answer::Yes]).expect("cleared");
+    assert_eq!(cleared.profile(), &sealed());
+}
+
+#[test]
+fn a_condition_without_a_yes_is_refused() {
+    let permit = permit(&["capture.read"], &["run.sealed", "power.on_mains"], 3);
+    let answers: [&[Answer]; 5] = [
+        &[],
+        &[Answer::Yes],
+        &[Answer::Yes, Answer::Open],
+        &[Answer::No, Answer::Yes],
+        &[Answer::Yes, Answer::Yes, Answer::Yes],
+    ];
+    for given in answers {
+        let refused = ask(&permit, "capture.read", 1).answered(given);
+        assert_eq!(detail(refused), "outside profile `sealed`: condition");
+    }
+}
+
+#[test]
+fn a_permit_without_conditions_is_cleared_through_the_same_call() {
+    let permit = permit(&["capture.read"], &[], 3);
+    assert!(ask(&permit, "capture.read", 1).answered(&[]).is_ok());
+    assert!(
+        ask(&permit, "capture.read", 1)
+            .answered(&[Answer::Yes])
+            .is_err()
+    );
+}
+
+#[test]
+fn a_stamp_without_a_profile_is_refused_by_every_permit() {
+    let permit = permit(&["capture.read"], &[], 3);
+    let plain = Command::new("Capture", "Read", "capture.read")
+        .stamped_by_connection(seat(Actor::Bot), Utc::from_millis(0));
+    assert_eq!(
+        detail(permit.check(&plain, &used(1))),
+        "outside profile: no profile"
+    );
+}
+
+/// A fake store of the kind `Profile`: every write, by whatever command, passes the rule on the target first.
+fn fake_profile_store_write(sent: &Stamped) -> Result<(), Refusal> {
+    refuse_profile_write(sent)
+}
+
+#[test]
+fn no_run_and_no_bot_writes_a_profile_by_whatever_command() {
+    let at = Utc::from_millis(0);
+    for key in [
+        "profile.update",
+        "value.set",
+        "object.import",
+        "object.restore",
+        "history.revert",
+    ] {
+        let write = || Command::new("Profile", "Update", key).on("urn:uuid:p1");
+        let run_of_a_person = write().stamped_by_run(seat(Actor::Person), at, sealed());
+        let run_of_a_bot = write().stamped_by_run(seat(Actor::Bot), at, sealed());
+        let bot = write().stamped_by_connection(seat(Actor::Bot), at);
+        let person = write().stamped_by_connection(seat(Actor::Person), at);
+        assert!(fake_profile_store_write(&run_of_a_person).is_err(), "{key}");
+        assert!(fake_profile_store_write(&run_of_a_bot).is_err(), "{key}");
+        assert!(fake_profile_store_write(&bot).is_err(), "{key}");
+        assert!(fake_profile_store_write(&person).is_ok(), "{key}");
+    }
 }
 
 #[test]
 fn a_command_that_is_not_listed_is_refused() {
     let permit = permit(&["capture.read"], &[], 3);
-    let refused = permit.check(&sealed(), &sent("capture.menu.open"), &used(1));
+    let refused = permit.check(&sent("capture.menu.open"), &used(1));
     assert_eq!(detail(refused), "outside profile `sealed`: command");
 }
 
 #[test]
 fn a_used_up_budget_is_refused() {
     let permit = permit(&["capture.read"], &[], 3);
-    let refused = permit.check(&sealed(), &sent("capture.read"), &used(4));
+    let refused = permit.check(&sent("capture.read"), &used(4));
     assert_eq!(detail(refused), "outside profile `sealed`: budget");
 }
 
@@ -87,7 +165,7 @@ fn a_counter_the_budget_does_not_list_has_the_limit_zero() {
     let permit = permit(&["capture.read"], &[], 3);
     let mut used = Used::default();
     used.count(DEPTH, 1);
-    let refused = permit.check(&sealed(), &sent("capture.read"), &used);
+    let refused = permit.check(&sent("capture.read"), &used);
     assert_eq!(detail(refused), "outside profile `sealed`: budget");
 }
 
@@ -111,9 +189,8 @@ fn meet_never_gives_more_than_either_side() {
     assert!(!child.lists("task.claim"));
     assert!(!child.lists("capture.menu.open"));
     assert_eq!(child.budget().limit(STEPS), 5);
-    let ask = child.check(&sealed(), &sent("capture.read"), &used(5));
     assert_eq!(
-        ask.expect("allowed"),
+        ask(&child, "capture.read", 5).conditions(),
         [spec("run.sealed"), spec("power.on_mains")]
     );
     assert_eq!(asked.meet(&own).budget(), child.budget());
@@ -135,7 +212,7 @@ fn a_budget_meets_only_on_counters_both_list() {
 fn the_stamp_carries_the_profile_of_the_run_and_none_without_a_run() {
     assert_eq!(sent("capture.read").profile(), Some(&sealed()));
     let plain = Command::new("Capture", "Read", "capture.read")
-        .stamped_by_connection(bot(), Utc::from_millis(0));
+        .stamped_by_connection(seat(Actor::Bot), Utc::from_millis(0));
     assert_eq!(plain.profile(), None);
     assert!(ProfileRef::named("").is_err());
 }
