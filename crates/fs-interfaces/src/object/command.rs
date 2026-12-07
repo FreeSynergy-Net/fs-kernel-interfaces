@@ -9,7 +9,7 @@ use fs_types::Utc;
 
 use crate::module::{Context, Invocation, Value};
 
-use super::Trail;
+use super::{ProfileRef, Trail};
 
 /// Pattern: Command - what is asked, of which kind of object, as which AS2 activity, under which workflows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -69,6 +69,20 @@ impl Command {
         Stamped {
             who,
             at,
+            profile: None,
+            command: self,
+        }
+    }
+
+    /// The command of a RUN (a workflow run, a capture run, an AI or a machine doing a task), with its sender and the profile
+    /// of the run. ONLY the receiving end of a link calls this, like [`Command::stamped_by_connection`] and under the same gate:
+    /// the profile is what the connection was started with, never what the caller or the trail says.
+    #[must_use]
+    pub fn stamped_by_run(self, who: Context, at: Utc, profile: ProfileRef) -> Stamped {
+        Stamped {
+            who,
+            at,
+            profile: Some(profile),
             command: self,
         }
     }
@@ -82,6 +96,7 @@ impl Command {
 pub struct Stamped {
     who: Context,
     at: Utc,
+    profile: Option<ProfileRef>,
     command: Command,
 }
 
@@ -96,6 +111,13 @@ impl Stamped {
     #[must_use]
     pub fn at(&self) -> Utc {
         self.at
+    }
+
+    /// The profile of the run this command belongs to; `None` = no run (a person working in their own program).
+    /// A bot without a profile is NOT free: the receiving end gives it the empty permit.
+    #[must_use]
+    pub fn profile(&self) -> Option<&ProfileRef> {
+        self.profile.as_ref()
     }
 
     /// What was asked.

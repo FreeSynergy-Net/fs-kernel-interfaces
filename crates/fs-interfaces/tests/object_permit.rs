@@ -1,0 +1,141 @@
+//! The object model base contract (`fs_interfaces::object`): permit, budget and the profile on the stamp. Needs feature `fake`.
+#![cfg(feature = "fake")]
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+
+use fs_interfaces::module::{Actor, Caller, Context, Refusal};
+use fs_interfaces::object::{
+    Budget, Command, ConditionSpec, DEPTH, Permit, ProfileRef, STEPS, Stamped, Used,
+};
+use fs_interfaces::owner::fake::person;
+use fs_types::Utc;
+
+fn bot() -> Context {
+    let caller = Caller::Connection {
+        system_id: "1000".into(),
+        system_name: None,
+    };
+    Context::from_connection(
+        caller,
+        Actor::Bot,
+        person("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01"),
+    )
+}
+
+fn sealed() -> ProfileRef {
+    ProfileRef::named("sealed").expect("a name")
+}
+
+fn sent(key: &str) -> Stamped {
+    Command::new("Capture", "Read", key).stamped_by_run(bot(), Utc::from_millis(0), sealed())
+}
+
+fn spec(kind: &str) -> ConditionSpec {
+    let mut spec = ConditionSpec::default();
+    spec.kind = kind.into();
+    spec
+}
+
+fn permit(keys: &[&str], conditions: &[&str], steps: u64) -> Permit {
+    Permit::of(
+        keys.iter().copied(),
+        conditions.iter().map(|kind| spec(kind)).collect(),
+        Budget::of([(STEPS, steps)]),
+    )
+    .expect("plain keys")
+}
+
+fn used(steps: u64) -> Used {
+    let mut used = Used::default();
+    used.count(STEPS, steps);
+    used
+}
+
+fn detail(result: Result<&[ConditionSpec], Refusal>) -> String {
+    result.expect_err("refused").detail
+}
+
+#[test]
+fn the_empty_permit_allows_nothing() {
+    let nothing = Permit::empty();
+    let refused = nothing.check(&sealed(), &sent("capture.read"), &Used::default());
+    assert_eq!(detail(refused), "outside profile `sealed`: command");
+}
+
+#[test]
+fn a_listed_command_inside_the_budget_gives_the_conditions_to_ask() {
+    let permit = permit(&["capture.read"], &["run.sealed"], 3);
+    let ask = permit.check(&sealed(), &sent("capture.read"), &used(3));
+    assert_eq!(ask.expect("allowed"), [spec("run.sealed")]);
+}
+
+#[test]
+fn a_command_that_is_not_listed_is_refused() {
+    let permit = permit(&["capture.read"], &[], 3);
+    let refused = permit.check(&sealed(), &sent("capture.menu.open"), &used(1));
+    assert_eq!(detail(refused), "outside profile `sealed`: command");
+}
+
+#[test]
+fn a_used_up_budget_is_refused() {
+    let permit = permit(&["capture.read"], &[], 3);
+    let refused = permit.check(&sealed(), &sent("capture.read"), &used(4));
+    assert_eq!(detail(refused), "outside profile `sealed`: budget");
+}
+
+#[test]
+fn a_counter_the_budget_does_not_list_has_the_limit_zero() {
+    let permit = permit(&["capture.read"], &[], 3);
+    let mut used = Used::default();
+    used.count(DEPTH, 1);
+    let refused = permit.check(&sealed(), &sent("capture.read"), &used);
+    assert_eq!(detail(refused), "outside profile `sealed`: budget");
+}
+
+#[test]
+fn a_permit_never_lists_wildcards_or_profile_commands() {
+    for key in ["capture.*", "profile.update", ""] {
+        assert!(Permit::of([key], Vec::new(), Budget::default()).is_err());
+    }
+}
+
+#[test]
+fn meet_never_gives_more_than_either_side() {
+    let own = permit(&["capture.read", "task.claim"], &["run.sealed"], 10);
+    let asked = permit(
+        &["capture.read", "capture.menu.open"],
+        &["power.on_mains"],
+        5,
+    );
+    let child = own.meet(&asked);
+    assert!(child.lists("capture.read"));
+    assert!(!child.lists("task.claim"));
+    assert!(!child.lists("capture.menu.open"));
+    assert_eq!(child.budget().limit(STEPS), 5);
+    let ask = child.check(&sealed(), &sent("capture.read"), &used(5));
+    assert_eq!(
+        ask.expect("allowed"),
+        [spec("run.sealed"), spec("power.on_mains")]
+    );
+    assert_eq!(asked.meet(&own).budget(), child.budget());
+    assert_eq!(own.meet(&Permit::empty()), {
+        let mut none = Permit::empty().meet(&own);
+        none = none.meet(&Permit::empty());
+        none
+    });
+}
+
+#[test]
+fn a_budget_meets_only_on_counters_both_list() {
+    let both = Budget::of([(STEPS, 9), (DEPTH, 2)]).meet(&Budget::of([(STEPS, 4)]));
+    assert_eq!(both.limit(STEPS), 4);
+    assert_eq!(both.limit(DEPTH), 0);
+}
+
+#[test]
+fn the_stamp_carries_the_profile_of_the_run_and_none_without_a_run() {
+    assert_eq!(sent("capture.read").profile(), Some(&sealed()));
+    let plain = Command::new("Capture", "Read", "capture.read")
+        .stamped_by_connection(bot(), Utc::from_millis(0));
+    assert_eq!(plain.profile(), None);
+    assert!(ProfileRef::named("").is_err());
+}
