@@ -11,7 +11,8 @@ use fs_kernel_signing::Digest;
 use crate::Source;
 use crate::registry::Keyed;
 
-/// What a catalog file says about itself, read by its kind's format BEFORE it is believed.
+/// What a catalog file says about itself, read by its kind's format BEFORE it is believed. The reader of these two
+/// values ([`Exchange::claims`](crate::Exchange::claims)) is the only code that touches unvouched bytes; it is small and bounded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Claims {
     /// The serial written into the file; counts up with every publish.

@@ -23,7 +23,7 @@ mod trust;
 pub use catalog::{Catalog, CatalogError};
 pub use delta::Delta;
 pub use entry::{Entry, EntryId};
-pub use exchange::Exchange;
+pub use exchange::{Exchange, Reading, Skipped};
 pub use kind::CatalogKind;
 pub use query::{Listing, Page, Query};
 pub use source::{Source, SourceId};

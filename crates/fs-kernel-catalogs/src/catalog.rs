@@ -1,6 +1,6 @@
 //! Pattern: Repository – a collection of descriptions with six verbs, the same for every kind of catalog.
 
-use crate::{Delta, Exchange, Listing, Page, Query, Source};
+use crate::{Delta, Exchange, Listing, Page, Query, Skipped, Source, Vouched};
 
 /// Why a catalog operation failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -42,11 +42,17 @@ pub trait Catalog: Send + Sync {
     /// [`CatalogError::KindMismatch`] for a catalog of another kind.
     fn compare(&self, other: &dyn Catalog) -> Result<Delta, CatalogError>;
 
-    /// IMPORT: takes the entries of one file in; returns what that changed. Importing the same file twice changes nothing.
+    /// IMPORT: takes the entries of one file in; returns what that changed and what was left out. Importing the same
+    /// file twice changes nothing. Like [`Exchange::read`] it asks for the proof that the bytes were believed.
     ///
     /// # Errors
     /// [`CatalogError::Format`] when the bytes are not the format.
-    fn import(&mut self, format: &dyn Exchange, bytes: &[u8]) -> Result<Delta, CatalogError>;
+    fn import(
+        &mut self,
+        format: &dyn Exchange,
+        bytes: &[u8],
+        vouched: &Vouched,
+    ) -> Result<(Delta, Vec<Skipped>), CatalogError>;
 
     /// EXPORT: all entries as one file of the format.
     ///
