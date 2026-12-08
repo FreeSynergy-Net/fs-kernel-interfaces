@@ -53,7 +53,7 @@ pub mod rows {
     /// Nothing is booked at a proposal that is not open.
     pub const CLOSED: RuleId = RuleId::new("quantity.closed");
 }
-use rows::*;
+use rows::{BOOKS, CLOSED, IDEMPOTENT, MISMATCH, RELEASE, SUM, TOO_MUCH, UNBOOKED};
 
 /// The key of one row: rows never share a booking.
 fn key(row: &str, position: u16) -> Result<Key, Not> {

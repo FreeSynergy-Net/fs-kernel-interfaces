@@ -186,7 +186,8 @@ impl ColumnSource for Listed {
             let mut all = ask.stored.to_vec();
             self.asked.set(self.asked.get() + 1);
             if self.fault == Fault::SharedId {
-                all[1].id = all[0].id.clone();
+                let first = all[0].id.clone();
+                all[1].id.clone_from(&first);
             }
             if self.fault == Fault::Wavers && self.asked.get() % 2 == 1 {
                 all.reverse();

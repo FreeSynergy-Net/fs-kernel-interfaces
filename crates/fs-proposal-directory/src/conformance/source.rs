@@ -64,7 +64,10 @@ pub mod rows {
     /// A draft is deleted against its current revision only.
     pub const DELETE: RuleId = RuleId::new("proposals.delete-draft");
 }
-use rows::*;
+use rows::{
+    DELETE, FOREIGN, HIDDEN, LIMIT, NAMED, NARROWS, NEW_DRAFT, READS, SEARCH_HIDES, STALE,
+    STALE_STATE, UNSUPPORTED,
+};
 
 pub(super) fn offers(f: &dyn SourceFixture, capability: &str) -> bool {
     f.source()
