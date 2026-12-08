@@ -69,7 +69,7 @@ fn what_is_no_name_is_refused() {
     assert_eq!(ProgramName::parse(""), Err(TypeProblem::Empty));
     assert_eq!(
         ProgramName::of_installed("fs-"),
-        Err(TypeProblem::Character)
+        Err(TypeProblem::Empty)
     );
     for bad in ["Calendars", "-a", "a-", "a--b", "a.b", "a/b", "..", "a b"] {
         assert_eq!(
