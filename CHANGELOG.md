@@ -2,6 +2,13 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.6.1
+
+- `fs-interfaces`, appended (people: visible AI mark and phone; written with AI help, Claude Sonnet 5.5): the forms `rows@1.1.0` and `single-record@1.3.0` have the optional channel `mark` (0..1), the key of a kind of actor (`forms::MarkKey`, `<package>.<name>`, today only `core.ai`; `forms::MARK_CHANNEL`). For display only, it grants no right. The basic `Phone` fills a `text` channel (`Art::Text.allowed_basics`). Needs `fs-types` 0.1.3 or newer; the generated command code of `fs-mcp` was regenerated and now names its two basic types `local-date-time` and `object-id`.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt: `rows@1.1.0` und `single-record@1.3.0` haben den optionalen Kanal `mark` (0..1), den Schluessel einer Akteur-Art (`forms::MarkKey`, heute nur `core.ai`); nur zur Anzeige, er gibt kein Recht. Der Grundtyp `Phone` fuellt einen `text`-Kanal.
+- `fs-module`, appended (written with AI help, Claude Sonnet 5.5): the kit ships the value check `mark` (rule 22): a fixture names its mark field and the kit refuses any value that is no key.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-module`, angehaengt: das kit bringt die Wertpruefung `mark` (Regel 22) mit: es lehnt jeden Wert ab, der kein Schluessel ist.
+
 ## 0.6.0
 
 - `fs-agreement-directory`, BREAKING (rules in their objects; behaviour unchanged; written with AI help, Claude Sonnet 5.5): the free functions are methods now: `apply` -> `Agreement::apply`, `check_hold_window` -> `Agreement::check_hold_window`, `is_protected` -> `Position::is_protected`, `needs_lock` -> `Position::needs_lock`, `holder_of` -> `Position::holder`. `may_fulfil` stays (its rights are objects already).

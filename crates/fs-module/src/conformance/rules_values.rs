@@ -1,4 +1,4 @@
-//! Rule 22 of `module_v1`: values in the form of the standard (`description`, `color`, `estimated`, `column-limit`, `priority`, `state`, `time-zone`, `assignee`, and the module's own).
+//! Rule 22 of `module_v1`: values in the form of the standard (`description`, `color`, `estimated`, `column-limit`, `priority`, `state`, `time-zone`, `assignee`, `mark`, and the module's own).
 //!
 //! Pattern: Template Method (a fixed rule; the fixture says which field of which form carries which value, the check is a [`super::value_checks::ValueCheck`]).
 

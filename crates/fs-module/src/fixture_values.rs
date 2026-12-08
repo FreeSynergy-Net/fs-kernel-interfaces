@@ -150,7 +150,7 @@ impl LaneCase {
 /// One field with a value of a standard: the form, the path of the field and the word of its check ([`crate::ValueCheck`]).
 /// Shipped words, each with its standard (JSCalendar = RFC 8984): `description` (4.2.2), `color` (4.2.11), `estimated`
 /// (`estimatedDuration`, 5.2.3), `column-limit` (no standard), `priority` (4.4.1), `state` (`progress`, 5.2.5), `time-zone`
-/// (`timeZone`, 4.7.1), `assignee` (an IRI, RFC 3987; the only one that repeats at one card).
+/// (`timeZone`, 4.7.1), `assignee` (an IRI, RFC 3987; the only one that repeats at one card), `mark` (no standard: a key of a kind of actor).
 ///
 /// Pattern: Parameter Object - build it with [`ValueField::new`].
 #[derive(Clone, Debug)]
