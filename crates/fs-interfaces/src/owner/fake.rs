@@ -6,7 +6,7 @@ use fs_types::{BasicValue, PersonArt, PersonRef};
 
 use super::{LocalOwner, OwnerProblem};
 
-/// A source that always answers the same owner.
+/// A source that always answers the same owner. Closed: it wraps exactly that value.
 #[derive(Clone, Debug)]
 pub struct FixedOwner(pub PersonRef);
 
@@ -16,7 +16,7 @@ impl LocalOwner for FixedOwner {
     }
 }
 
-/// A source that always answers the same problem.
+/// A source that always answers the same problem. Closed: it wraps exactly that value.
 #[derive(Clone, Debug)]
 pub struct NoOwner(pub OwnerProblem);
 

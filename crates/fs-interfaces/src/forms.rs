@@ -17,4 +17,4 @@ pub use catalog::{
 };
 pub use error::{ErrorKind, ParseError};
 pub use parse::parse;
-pub use types::{Art, Channel, Count, Form, Relation, Status, Version, parse_version};
+pub use types::{Art, Channel, Count, Form, Relation, Status, Version, Write, parse_version};

@@ -78,6 +78,8 @@ impl Art {
 
 /// How many fields a module maps onto a channel: from `min` to `max` (`None` = no upper limit). Written `1`, `0..1`, `0..4`, `0..n`
 /// or `1..n` in `forms.txt`; a `?` (not decided) is refused by the reader. A required channel has `min >= 1`.
+///
+/// A closed pair (fewest, most): it does not grow.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Count {
     /// Fewest fields.
@@ -113,6 +115,7 @@ pub struct Channel {
 }
 
 /// One entry of the `writes` column: a channel of the form the command writes. `required` (`!`) = the gesture must deliver it.
+#[non_exhaustive]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Write {
     /// The channel name (not a command channel).

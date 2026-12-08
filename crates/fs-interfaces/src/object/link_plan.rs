@@ -51,6 +51,8 @@ pub const PLAN_WAYS_MAX: usize = 8;
 /// [`PROCESS`], a later one). `T` is what the caller holds afterwards (`dyn Link`, a frame source).
 ///
 /// A build registers exactly the ways it can do; a new way is a new object and a new word, this file stays untouched.
+///
+/// Local on purpose (no `Send + Sync`): it answers with the local [`Reply`] and may hold what lives in the caller's `LocalSet`.
 pub trait Way<T: ?Sized>: Keyed {
     /// Reach `part` in this way. The answer comes later ([`Reply`]): the way `process` starts a service and connects,
     /// and what fails there is known at the start, not at the first command.

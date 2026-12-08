@@ -11,6 +11,8 @@ use super::{Keyed, Registry, Reply, Stamped};
 
 /// Pattern: Command (handler) - runs ONE command key ([`Keyed::key`] = the contract key, `person.update`).
 /// It never checks rights (the wrapper asked the rules before) and never reads a sender from the arguments.
+///
+/// Local on purpose (no `Send + Sync`): it answers with the local [`Reply`] in the module's `LocalSet`.
 pub trait Handler<S: ?Sized>: Keyed {
     /// Run the command on `state`.
     fn run<'a>(&'a self, state: &'a S, sent: &'a Stamped) -> Reply<'a, Applied>;
