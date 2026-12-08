@@ -27,6 +27,9 @@ mod format_rules;
 mod handler;
 mod link_plan;
 mod os;
+mod os_presence;
+#[cfg(feature = "conformance")]
+mod os_state_rules;
 mod parent;
 mod permit;
 mod profile;
@@ -60,6 +63,9 @@ pub use self::link_plan::{
     Way,
 };
 pub use self::os::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend};
+pub use self::os_presence::{PACKAGE_STATE, Presence, SystemVersion};
+#[cfg(feature = "conformance")]
+pub use self::os_state_rules::{StateCase, check_package_state, check_state_unaskable};
 pub use self::parent::{Object, ObjectRef};
 pub use self::permit::Permit;
 pub use self::profile::{

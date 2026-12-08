@@ -58,6 +58,12 @@
 //! whose platform cannot replace the files of a running program still refuses at the switch, the question does not
 //! replace that.
 //!
+//! "What is there?" is ONE question too: `package.state` (record = the package name, no argument; changes nothing),
+//! answered in the text of the reply by [`Presence`](super::Presence): `absent`, `present <version>` or `unknown`. A
+//! module sends it before a first install, which only `absent` allows, and before an update, which only a `present`
+//! version older than the new one allows; it asks again under the lock of the package right before the change. A
+//! backend that does not serve the key counts as `unknown`.
+//!
 //! The version in a command ([`ARG_VERSION`]) is the text of `software::Release` of the contract `catalogs`: the
 //! version as its publisher wrote it (`1.4.2`, `26.11_6`). A backend only COMPARES it, exactly - with what the file
 //! says about itself and with its way-back fact. It never orders two versions, never reads meaning into the text and

@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `fs-interfaces`, appended (package state of the OS contract; written with AI help, Claude Sonnet 5.5): command key `package.state`, value `object::Presence` (`Absent` / `Present` / `Unknown`), conformance rows PS1-PS5 (`check_package_state`, `check_state_unaskable`, feature `conformance`).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt (Paketzustand im OS-Vertrag): Befehlsschluessel `package.state`, Wert `object::Presence` (`Absent` / `Present` / `Unknown`), Pruefzeilen PS1-PS5.
+
 ## 0.6.0
 
 - `fs-agreement-directory`, BREAKING (rules in their objects; behaviour unchanged; written with AI help, Claude Sonnet 5.5): the free functions are methods now: `apply` -> `Agreement::apply`, `check_hold_window` -> `Agreement::check_hold_window`, `is_protected` -> `Position::is_protected`, `needs_lock` -> `Position::needs_lock`, `holder_of` -> `Position::holder`. `may_fulfil` stays (its rights are objects already).
