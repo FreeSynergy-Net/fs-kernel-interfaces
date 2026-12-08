@@ -1,4 +1,4 @@
-//! Plain values of the module contract (mirror `schema/formsource.capnp`; the wire conversion comes with the stage 3 landing).
+//! Plain values of the module contract (mirror `schema/formsource.capnp`; the receiving end converts the wire).
 //!
 //! Pattern: Value Object - data without behaviour, equal values are equal. Deviation: the structs are `#[non_exhaustive]` (fields
 //! may be appended later), so code outside this crate builds them with `Default` plus assignment or a constructor, not a literal.

@@ -155,7 +155,7 @@ impl Stamped {
     /// A bot without a profile is NOT free: the receiving end gives it the empty permit.
     #[must_use]
     pub fn profile(&self) -> Option<&ProfileRef> {
-        self.who.run.as_ref()
+        self.who.run()
     }
 
     /// What was asked.

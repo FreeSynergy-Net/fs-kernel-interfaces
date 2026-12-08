@@ -11,8 +11,9 @@ use crate::object::{COMBINATORS, ConditionSpec};
 
 impl PageQuery {
     /// Whether this query may go to the module: `filters` are the filter leaf kinds declared for [`PageQuery::form`]
-    /// (empty = the form cannot be filtered). A query without a `where` always may. It checks the declaration only: the
-    /// arguments of a leaf, the number of parts of a combinator and the maximum size are the module's.
+    /// (empty = the form cannot be filtered). A query without a `where` always may. It checks the declaration only: a wrong
+    /// argument of a leaf or number of parts of a combinator is refused by the makers when the description is built
+    /// ([`ConditionMaker`](crate::object::ConditionMaker)), and the size is bounded by the reader of the wire and the makers.
     ///
     /// # Errors
     /// `unsupported` (501): a `where` for a form without `filters`. `bad-arguments` (400): a leaf kind that is not

@@ -40,7 +40,7 @@ impl RightsRules for OwnerOnly {
         }
         let owners = self.owners.lock().expect("owners");
         match ask.record.and_then(|r| owners.get(r)) {
-            Some(owner) if *owner == ask.who.person => Verdict::Allow,
+            Some(owner) if owner == ask.who.person() => Verdict::Allow,
             Some(_) => Verdict::deny("not-owner"),
             None => Verdict::deny("unknown-record"),
         }
@@ -166,7 +166,7 @@ impl ModuleCore for OwnerOnlyModule {
                     .owners
                     .lock()
                     .expect("owners")
-                    .insert(id.clone(), cx.person.clone());
+                    .insert(id.clone(), cx.person().clone());
                 id
             }
             SET => command.record.clone().ok_or_else(|| Refusal {
