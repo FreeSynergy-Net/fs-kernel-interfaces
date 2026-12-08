@@ -70,6 +70,8 @@ pub use example::{EXAMPLE_LOCAL_MEMBERS, Example, example};
 pub use example_data::{EXAMPLE_MARK, ROLE_TEMPLATES, RoleTemplate};
 pub use fake::{DECISIONS, EmptyGroups, FakeGroups, START_MS};
 pub use fake_mirror::FakeMirror;
+/// What kind of actor a view is: the trait the views of this crate implement.
+pub use fs_actor_kinds::{ActorKindKey, HasActorKind};
 pub use ids::{group_ref, id_of_reference, object_id, object_number, person, reference_of};
 pub use people::FakePeople;
 pub use sample::{Sample, sample};

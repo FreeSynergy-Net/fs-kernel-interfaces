@@ -7,6 +7,7 @@
 
 // Locked trait, hash dbbc4b8d8c1c93bc6eb343eb87c121d99ad9eba3857eed24764d9a842219947a: the folder is copied byte for
 // byte and never edited; any change is a new version `person_directory_v2`.
+mod actor_kind;
 pub mod person_directory_v1;
 
 pub mod composite;
@@ -20,4 +21,6 @@ pub use fake::{
     Entry, FakeDirectory, FakeFixture, SAMPLE_NAMES, Status, sample, sample_address, sample_card,
     sample_name, sample_ref,
 };
+/// What kind of actor a view is: the trait the views of this crate implement.
+pub use fs_actor_kinds::{ActorKindKey, HasActorKind};
 pub use person_directory_v1::*;

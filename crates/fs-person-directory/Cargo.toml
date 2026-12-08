@@ -10,6 +10,8 @@ publish = ["freesynergy"]
 rust-version.workspace = true
 
 [dependencies]
+# `HasActorKind`: what kind of actor a view is (a leaf; nothing of this crate goes into it).
+fs-actor-kinds = { path = "../fs-actor-kinds", version = "0.6.3", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 async-trait = "0.1"
 

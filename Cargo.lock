@@ -572,6 +572,7 @@ name = "fs-group-directory"
 version = "0.6.12"
 dependencies = [
  "async-trait",
+ "fs-actor-kinds",
  "fs-person-directory",
  "fs-types",
  "tokio",
@@ -704,6 +705,7 @@ name = "fs-person-directory"
 version = "0.6.12"
 dependencies = [
  "async-trait",
+ "fs-actor-kinds",
  "fs-types",
  "tokio",
 ]

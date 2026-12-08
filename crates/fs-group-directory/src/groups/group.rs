@@ -2,6 +2,8 @@
 //!
 //! Pattern: Value Object (Gruppe, Entwurf, Änderung, Abfrage).
 
+use fs_actor_kinds::{ActorKindKey, HasActorKind};
+
 use super::NestingMode;
 use super::shared::{ObjectId, PersonRef, Reference, Revision, Utc};
 
@@ -122,4 +124,17 @@ pub struct GroupPatch {
 pub struct Deleted {
     pub id: ObjectId,
     pub restorable_until: Utc,
+}
+
+/// Eine Gruppe ist mindestens `core.group`; die feine Art (Rechtsform) steht noch nicht in diesen Werten.
+impl HasActorKind for Group {
+    fn actor_kind(&self) -> ActorKindKey {
+        ActorKindKey::group()
+    }
+}
+
+impl HasActorKind for GroupSummary {
+    fn actor_kind(&self) -> ActorKindKey {
+        ActorKindKey::group()
+    }
 }

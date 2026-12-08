@@ -3,6 +3,7 @@
 //! Pattern: Adapter - as `fs_interfaces::object::typed_names`: checked names in and out, the text fields stay until
 //! contract 0.7.0.
 
+use fs_interfaces::module::{Audience, HasAudience};
 use fs_types::TypeProblem;
 use fs_types::contract_name::{CheckedName, CommandKey, KindKey, KindName};
 
@@ -77,5 +78,11 @@ impl UnsaidField {
     /// [`UnsaidField::command`] is no [`CommandKey`].
     pub fn command_key(&self) -> Result<CommandKey, TypeProblem> {
         CommandKey::parse(&self.command)
+    }
+}
+
+impl HasAudience for DeclaredCommand {
+    fn audience(&self) -> Audience {
+        Audience::from_human_only(self.human_only)
     }
 }
