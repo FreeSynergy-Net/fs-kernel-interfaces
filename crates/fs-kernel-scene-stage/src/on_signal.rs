@@ -3,7 +3,7 @@
 //! Which signal becomes which command: data of a form description, not code.
 
 use fs_interfaces::module::Value;
-use fs_interfaces::object::Command;
+use fs_interfaces::object::{CheckedName, Command, KindName};
 
 use crate::Signal;
 use crate::vocabulary::field;
@@ -30,7 +30,9 @@ impl OnSignal {
         if signal.key != self.signal || signal.of != self.of {
             return None;
         }
-        let mut command = Command::new(&self.of, &self.activity, &self.command);
+        // `of` is stored data: this is its edge. A word that is no kind name names no object, so the line is not about it.
+        let kind = KindName::parse(&self.of).ok()?;
+        let mut command = Command::new(kind, &self.activity, &self.command);
         command.what.record = Some(signal.node.clone());
         command.what.args.clone_from(&signal.values);
         if !signal.other.is_empty() {

@@ -4,6 +4,7 @@
 //! [`Declaration`] here, once, at the start; it never fills a [`CommandFacts`] by hand, so the file stays the one source.
 
 use fs_interfaces::module::{CommandFacts, Declaration, Refusal};
+use fs_interfaces::object::{CheckedName, KindName};
 
 use crate::declared::DeclaredCommand;
 
@@ -19,7 +20,7 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
         .map(|c| {
             let object = said(&c.key, "object", c.object.as_deref())?;
             let activity = said(&c.key, "activity", c.activity.as_deref())?;
-            let mut facts = CommandFacts::new(&c.key, object, activity);
+            let mut facts = CommandFacts::new(&c.key, KindName::at_edge(object)?, activity);
             if c.human_only {
                 facts = facts.for_people_only();
             }

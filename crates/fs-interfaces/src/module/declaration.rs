@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Context, Refusal, Sees};
 use crate::function_sets::FunctionSets;
-use crate::object::PROOFS_MAX;
+use crate::object::{KindName, PROOFS_MAX};
 
 /// The function set whose words a command may BE (`reads`): the wrapper answers exactly these through its read door.
 pub const READ_SET: &str = "records.read";
@@ -29,7 +29,7 @@ pub struct CommandFacts {
     /// The contract key.
     pub key: String,
     /// The kind of object it is for (the name of its type description).
-    pub kind: String,
+    pub kind: KindName,
     /// The AS2 activity type.
     pub activity: String,
     /// Only a person may send it; a bot is refused whatever its rights say.
@@ -48,10 +48,10 @@ pub struct CommandFacts {
 impl CommandFacts {
     /// The command `key` for an object of `kind`, as AS2 `activity`; a bot may send it, it reaches `apply`.
     #[must_use]
-    pub fn new(key: &str, kind: &str, activity: &str) -> Self {
+    pub fn new(key: &str, kind: KindName, activity: &str) -> Self {
         Self {
             key: key.into(),
-            kind: kind.into(),
+            kind,
             activity: activity.into(),
             human_only: false,
             reads: None,
@@ -134,13 +134,9 @@ impl Declaration {
         let read_words = sets.get(READ_SET).map(|s| s.functions.as_slice());
         let mut by_key = BTreeMap::new();
         for facts in commands {
-            let empty = [
-                ("key", &facts.key),
-                ("kind", &facts.kind),
-                ("activity", &facts.activity),
-            ]
-            .into_iter()
-            .find(|(_, text)| text.trim().is_empty());
+            let empty = [("key", &facts.key), ("activity", &facts.activity)]
+                .into_iter()
+                .find(|(_, text)| text.trim().is_empty());
             if let Some((what, _)) = empty {
                 return Err(incomplete(&facts.key, &format!("has an empty {what}")));
             }

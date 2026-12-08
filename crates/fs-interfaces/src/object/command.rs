@@ -9,15 +9,15 @@ use fs_types::Utc;
 
 use crate::module::{Context, Invocation, Refusal, Value};
 
-use super::{PROOFS_MAX, ProfileRef, Proof, Proven, Trail, not_shown};
+use super::{KindName, PROOFS_MAX, ProfileRef, Proof, Proven, Trail, not_shown};
 
 /// Pattern: Command - what is asked, of which kind of object, as which AS2 activity, under which workflows.
 /// No `==`: it carries proofs, and a proof is never compared.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct Command {
     /// The kind of object it is for: the name of its `fs_types::TypeDescription` (`Person`). The link routes by it.
-    pub kind: String,
+    pub kind: KindName,
     /// The AS2 activity type (`Create`, `Update`, `Delete`, `Add`, `Move` ...), from the declaration of the command.
     pub activity: String,
     /// Command key, record, arguments, expectation and step: the existing wire form (`FormSource.invokeIf`).
@@ -33,9 +33,9 @@ pub struct Command {
 impl Command {
     /// The command `key` (`person.update`) for an object of `kind`, as AS2 `activity`. No record, no arguments yet.
     #[must_use]
-    pub fn new(kind: &str, activity: &str, key: &str) -> Self {
+    pub fn new(kind: KindName, activity: &str, key: &str) -> Self {
         Self {
-            kind: kind.into(),
+            kind,
             activity: activity.into(),
             what: Invocation {
                 command: key.into(),

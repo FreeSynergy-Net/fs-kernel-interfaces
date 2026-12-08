@@ -65,14 +65,14 @@ pub(super) fn bot<'a>(probe: &'a mut Probe<'_>) -> Pending<'a, ()> {
 pub(super) fn another_record<'a>(probe: &'a mut Probe<'_>) -> Pending<'a, ()> {
     Box::pin(mismatch(probe, |probe, proof| {
         let scene = probe.world.scene();
-        probe.expecting(proof, &scene.kind, &scene.other_seen, "get")
+        probe.expecting(proof, scene.kind.clone(), &scene.other_seen, "get")
     }))
 }
 
 pub(super) fn another_kind<'a>(probe: &'a mut Probe<'_>) -> Pending<'a, ()> {
     Box::pin(mismatch(probe, |probe, proof| {
         let scene = probe.world.scene();
-        probe.expecting(proof, &scene.other_kind, &scene.seen, "get")
+        probe.expecting(proof, scene.other_kind.clone(), &scene.seen, "get")
     }))
 }
 
@@ -80,7 +80,7 @@ pub(super) fn another_kind<'a>(probe: &'a mut Probe<'_>) -> Pending<'a, ()> {
 pub(super) fn another_word<'a>(probe: &'a mut Probe<'_>) -> Pending<'a, ()> {
     Box::pin(mismatch(probe, |probe, proof| {
         let scene = probe.world.scene();
-        probe.expecting(proof, &scene.kind, &scene.seen, "delete")
+        probe.expecting(proof, scene.kind.clone(), &scene.seen, "delete")
     }))
 }
 

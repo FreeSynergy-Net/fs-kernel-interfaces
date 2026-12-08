@@ -1,7 +1,7 @@
 //! Pattern: Template Method - the fixed list of rows, their run and the small steps every row is written with.
 
 use crate::module::{Actor, Refusal};
-use crate::object::{Proof, ProofAsk, Redeem, Sight, not_shown};
+use crate::object::{KindName, Proof, ProofAsk, Redeem, Sight, not_shown};
 
 use super::fixture::{LinkMode, Pending, ProofFixture, ProofSeat, ProofWorld, SocketSide};
 use super::report::{NO_SOCKET, ProofFailure, ProofReport, ProofSkip};
@@ -84,7 +84,7 @@ impl<'w> Probe<'w> {
 
     /// The sight of [`ProofScene::seen`](super::ProofScene::seen), or of another record of the kind.
     pub(super) fn sight(&self, record: &str) -> Sight {
-        Sight::unchecked(&self.world.scene().kind, record, "get")
+        Sight::unchecked(self.world.scene().kind.clone(), record, "get")
     }
 
     pub(super) fn seen(&self) -> Sight {
@@ -111,7 +111,13 @@ impl<'w> Probe<'w> {
     }
 
     /// The honest redeem of `proof`, but expecting this object and word (a hostile redeemer: nothing is checked).
-    pub(super) fn expecting(&self, proof: &Proof, kind: &str, record: &str, word: &str) -> Redeem {
+    pub(super) fn expecting(
+        &self,
+        proof: &Proof,
+        kind: KindName,
+        record: &str,
+        word: &str,
+    ) -> Redeem {
         let person = self.world.scene().person.clone();
         let sight = Sight::unchecked(kind, record, word);
         Redeem::new(proof.clone(), sight, Actor::Person, person)

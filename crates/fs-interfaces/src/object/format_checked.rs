@@ -59,7 +59,11 @@ impl ImportStep<'_> {
     /// sent.
     #[must_use]
     pub fn command(&self, record_of: impl FnOnce(u32) -> Option<String>) -> Option<Command> {
-        let mut command = Command::new(&self.facts.kind, &self.facts.activity, &self.facts.key);
+        let mut command = Command::new(
+            self.facts.kind.clone(),
+            &self.facts.activity,
+            &self.facts.key,
+        );
         if let Some(onto) = self.made.onto {
             command = command.on(&record_of(onto)?);
         }

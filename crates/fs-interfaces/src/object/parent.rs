@@ -6,7 +6,7 @@
 
 use crate::module::Applied;
 
-use super::{Command, Dispatch, Node, Reply, TreeAsk};
+use super::{Command, Dispatch, KindName, Node, Reply, TreeAsk};
 
 /// Pattern: Layer Supertype - what every object is: an identity and a kind. Everything else is a command or a tree.
 pub trait Object {
@@ -14,11 +14,11 @@ pub trait Object {
     fn id(&self) -> &str;
 
     /// The kind: the name of its `fs_types::TypeDescription` (`Person`, `Group`, `Task`).
-    fn kind(&self) -> &str;
+    fn kind(&self) -> &KindName;
 
     /// A command of this object's kind on this object: `activity` is the AS2 type, `key` the contract key.
     fn command(&self, activity: &str, key: &str) -> Command {
-        Command::new(self.kind(), activity, key).on(self.id())
+        Command::new(self.kind().clone(), activity, key).on(self.id())
     }
 
     /// Execute `command` on this object (kind and record are set from the object, whatever the caller wrote).
@@ -39,16 +39,16 @@ pub trait Object {
 /// Pattern: Value Object - an object known only by reference (from a page, a tree, another module). It is a full [`Object`].
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ObjectRef {
-    kind: String,
+    kind: KindName,
     id: String,
 }
 
 impl ObjectRef {
     /// The object `id` of `kind`.
     #[must_use]
-    pub fn new(kind: &str, id: &str) -> Self {
+    pub fn new(kind: KindName, id: &str) -> Self {
         Self {
-            kind: kind.into(),
+            kind,
             id: id.into(),
         }
     }
@@ -59,7 +59,7 @@ impl Object for ObjectRef {
         &self.id
     }
 
-    fn kind(&self) -> &str {
+    fn kind(&self) -> &KindName {
         &self.kind
     }
 }

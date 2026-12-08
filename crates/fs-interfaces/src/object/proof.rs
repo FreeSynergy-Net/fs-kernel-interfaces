@@ -44,7 +44,7 @@ use fs_types::PersonRef;
 
 use crate::module::{Actor, Refusal};
 
-use super::Proof;
+use super::{KindName, Proof};
 
 /// The one word of every refusal around a proof (status 403). It says nothing about why.
 pub const NOT_SHOWN: &str = "not-shown";
@@ -78,7 +78,7 @@ pub fn not_shown() -> Refusal {
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct Sight {
-    kind: String,
+    kind: KindName,
     record: String,
     word: String,
 }
@@ -86,7 +86,7 @@ pub struct Sight {
 impl Sight {
     /// The kind of the object.
     #[must_use]
-    pub fn kind(&self) -> &str {
+    pub fn kind(&self) -> &KindName {
         &self.kind
     }
 
@@ -105,9 +105,9 @@ impl Sight {
     /// Without the checks of [`Sight::new`]: only for the conformance kit, which plays a hostile redeemer and must ask
     /// an owner about a word `new` refuses. Never public.
     #[cfg(feature = "conformance")]
-    pub(crate) fn unchecked(kind: &str, record: &str, word: &str) -> Self {
+    pub(crate) fn unchecked(kind: KindName, record: &str, word: &str) -> Self {
         Self {
-            kind: kind.to_owned(),
+            kind,
             record: record.to_owned(),
             word: word.to_owned(),
         }
@@ -116,21 +116,17 @@ impl Sight {
     /// A sight of `record` of `kind` for `word`.
     ///
     /// # Errors
-    /// `unprovable-word` 400: `word` is not one of [`PROVABLE`]; `bad-arguments` 400: an empty kind or record.
+    /// `unprovable-word` 400: `word` is not one of [`PROVABLE`]; `bad-arguments` 400: an empty record.
     #[allow(clippy::result_large_err)]
-    pub fn new(kind: &str, record: &str, word: &str) -> Result<Self, Refusal> {
+    pub fn new(kind: KindName, record: &str, word: &str) -> Result<Self, Refusal> {
         if !PROVABLE.contains(&word) {
             return Err(Refusal::of("unprovable-word", 400, word));
         }
-        if kind.is_empty() || record.is_empty() {
-            return Err(Refusal::of(
-                "bad-arguments",
-                400,
-                "kind and record are needed",
-            ));
+        if record.is_empty() {
+            return Err(Refusal::of("bad-arguments", 400, "a record is needed"));
         }
         Ok(Self {
-            kind: kind.to_owned(),
+            kind,
             record: record.to_owned(),
             word: word.to_owned(),
         })

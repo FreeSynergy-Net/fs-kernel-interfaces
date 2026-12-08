@@ -11,7 +11,10 @@ use std::pin::Pin;
 
 use crate::module::{Applied, Page, PageQuery, Refusal};
 
-use super::{Command, Keyed, Node, Proof, ProofAsk, Redeem, Registry, Sight, TreeAsk, not_shown};
+use super::{
+    CheckedName, Command, Keyed, KindName, Node, Proof, ProofAsk, Redeem, Registry, Sight, TreeAsk,
+    not_shown,
+};
 
 /// The answer of a link: a boxed local future (not `Send`: modules run in a `LocalSet`), refusals as values.
 pub type Reply<'a, T> = Pin<Box<dyn Future<Output = Result<T, Refusal>> + 'a>>;
@@ -23,7 +26,7 @@ pub trait Dispatch {
     fn send(&self, command: Command) -> Reply<'_, Applied>;
 
     /// Read one page of records of `kind` (queries live in the module of the kind, never in an object).
-    fn page<'a>(&'a self, kind: &'a str, query: PageQuery) -> Reply<'a, Page>;
+    fn page<'a>(&'a self, kind: &'a KindName, query: PageQuery) -> Reply<'a, Page>;
 
     /// Read a tree: a view of the graph from a chosen root.
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node>;
@@ -51,7 +54,7 @@ pub trait Dispatch {
 /// of its own whose context is `Actor::Bot`. "Same process" is never a proof of "same person".
 pub trait Link: Dispatch + Keyed {
     /// The kinds this link serves. Asked ONCE, when the link is added to a [`Router`]; a later change of the answer has no effect.
-    fn kinds(&self) -> Vec<String>;
+    fn kinds(&self) -> Vec<KindName>;
 }
 
 /// Pattern: Front Controller - the one [`Dispatch`] a program holds; it finds the link of the kind. Exactly one link per kind, fixed
@@ -60,7 +63,7 @@ pub trait Link: Dispatch + Keyed {
 #[derive(Debug, Default)]
 pub struct Router {
     links: Registry<dyn Link>,
-    by_kind: BTreeMap<String, String>,
+    by_kind: BTreeMap<KindName, String>,
 }
 
 impl Router {
@@ -79,7 +82,7 @@ impl Router {
     pub fn add(&mut self, link: Box<dyn Link>) -> Result<&mut Self, Refusal> {
         let kinds = link.kinds();
         if let Some(taken) = kinds.iter().find(|k| self.by_kind.contains_key(*k)) {
-            return Err(Refusal::of("ambiguous-kind", 409, taken));
+            return Err(Refusal::of("ambiguous-kind", 409, taken.as_str()));
         }
         let key = self
             .links
@@ -91,17 +94,17 @@ impl Router {
     }
 
     #[allow(clippy::result_large_err)]
-    fn link(&self, kind: &str) -> Result<&dyn Link, Refusal> {
+    fn link(&self, kind: &KindName) -> Result<&dyn Link, Refusal> {
         self.by_kind
             .get(kind)
             .and_then(|key| self.links.get(key))
-            .ok_or_else(|| Refusal::of("unknown-kind", 404, kind))
+            .ok_or_else(|| Refusal::of("unknown-kind", 404, kind.as_str()))
     }
 
     /// The answer of the link of `kind` to `ask`, or the refusal as an answer.
     fn via<'a, T: 'a>(
         &'a self,
-        kind: &str,
+        kind: &KindName,
         ask: impl FnOnce(&'a dyn Link) -> Reply<'a, T>,
     ) -> Reply<'a, T> {
         match self.link(kind) {
@@ -116,7 +119,7 @@ impl Dispatch for Router {
         self.via(&command.kind.clone(), |link| link.send(command))
     }
 
-    fn page<'a>(&'a self, kind: &'a str, query: PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, kind: &'a KindName, query: PageQuery) -> Reply<'a, Page> {
         self.via(kind, |link| link.page(kind, query))
     }
 
@@ -125,7 +128,7 @@ impl Dispatch for Router {
     }
 
     fn prove(&self, ask: ProofAsk) -> Reply<'_, Proof> {
-        let kind = ask.sight().kind().to_owned();
+        let kind = ask.sight().kind().clone();
         self.via(&kind, |link| link.prove(ask))
     }
 

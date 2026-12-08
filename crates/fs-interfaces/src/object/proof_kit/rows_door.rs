@@ -4,6 +4,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use crate::module::{Actor, Applied, Page, PageQuery};
+use crate::object::{CheckedName, KindName};
 use crate::object::{
     Command, Dispatch, Keyed, Link, Node, Proof, ProofAsk, Redeem, Reply, Sight, TreeAsk, not_shown,
 };
@@ -14,7 +15,7 @@ use super::fixture::{Pending, ProofSeat};
 /// Pattern: Test Spy - a module that does not own the kind: it counts the redeems that reach it and says yes to all.
 struct Stranger {
     key: String,
-    kind: String,
+    kind: KindName,
     asked: Rc<Cell<usize>>,
 }
 
@@ -29,12 +30,12 @@ impl Dispatch for Stranger {
         Box::pin(async { Ok(Applied::default()) })
     }
 
-    fn page<'a>(&'a self, _kind: &'a str, _query: PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, _kind: &'a KindName, _query: PageQuery) -> Reply<'a, Page> {
         Box::pin(async { Ok(Page::default()) })
     }
 
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node> {
-        Box::pin(async move { Ok(Node::new(&ask.kind, &ask.root)) })
+        Box::pin(async move { Ok(Node::new(ask.kind.as_str(), &ask.root)) })
     }
 
     fn prove(&self, _ask: ProofAsk) -> Reply<'_, Proof> {
@@ -48,7 +49,7 @@ impl Dispatch for Stranger {
 }
 
 impl Link for Stranger {
-    fn kinds(&self) -> Vec<String> {
+    fn kinds(&self) -> Vec<KindName> {
         vec![self.kind.clone()]
     }
 }
@@ -85,7 +86,7 @@ pub(super) fn foreign_provider<'a>(probe: &'a mut Probe<'_>) -> Pending<'a, ()> 
         );
         probe.check(asked.get() == 0, "the other provider was never asked");
         let scene = probe.world.scene();
-        let theirs = probe.expecting(&forged, &scene.other_kind, &scene.seen, "get");
+        let theirs = probe.expecting(&forged, scene.other_kind.clone(), &scene.seen, "get");
         let _ = route.redeem(theirs).await;
         probe.check(asked.get() == 1, "control: for ITS kind it is asked");
     })

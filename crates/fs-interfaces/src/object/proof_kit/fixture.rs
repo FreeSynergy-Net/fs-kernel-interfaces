@@ -7,7 +7,7 @@ use std::time::Duration;
 use fs_types::PersonRef;
 
 use crate::module::{Actor, Refusal};
-use crate::object::{Command, Dispatch, LINKED, Link, PROCESS, Reply, Sight};
+use crate::object::{Command, Dispatch, KindName, LINKED, Link, PROCESS, Reply, Sight};
 
 /// After this much time a proof is dead: our reading of "a proof lives seconds" (rule 2).
 pub const OLD: Duration = Duration::from_secs(60);
@@ -61,7 +61,7 @@ pub enum ProofSeat {
 #[derive(Clone, Debug)]
 pub struct ProofScene {
     /// The kind the owner serves.
-    pub kind: String,
+    pub kind: KindName,
     /// A record of it that both asking persons see.
     pub seen: String,
     /// Another record they see.
@@ -71,7 +71,7 @@ pub struct ProofScene {
     /// An id that names no record.
     pub unknown: String,
     /// A kind the owner does not serve (the kit puts a stranger on it).
-    pub other_kind: String,
+    pub other_kind: KindName,
     /// The provider key the proofs are meant for.
     pub audience: String,
     /// The provider key of another module.

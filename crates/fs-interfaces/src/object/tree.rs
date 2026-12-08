@@ -7,7 +7,7 @@
 
 use crate::module::{HiddenField, RecordView, Refusal, Value};
 
-use super::{Disclosure, Keyed};
+use super::{Disclosure, Keyed, KindName};
 
 /// Pattern: Composite - one object in the view, with the fields that are given and its children.
 /// A record the asker may not see at all is simply ABSENT: it is no node, it is not counted, and `more` never tells that it exists.
@@ -75,11 +75,11 @@ impl Node {
 /// Who answers: the generic door of a module (`fs_rpc::Guarded`), once, from the module's `page` and the relation
 /// `= parent <channel>` of the asked form - never the module itself. A form without that relation has trees of depth 0.
 /// A flat set of records is no tree: ask `page` and use [`Node::of_record`] and [`Node::grouping`].
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct TreeAsk {
     /// The kind of the root.
-    pub kind: String,
+    pub kind: KindName,
     /// The identity of the root.
     pub root: String,
     /// The form the tree is for (`name@x.y.z`); it names the channels and by them the fields that are asked.
@@ -95,14 +95,16 @@ pub struct TreeAsk {
 }
 
 impl TreeAsk {
-    /// A tree for `form`, `depth` levels deep, asking for `asked`.
+    /// A tree of a root of `kind` for `form`, `depth` levels deep, asking for `asked`.
     #[must_use]
-    pub fn new(form: &str, depth: u32, asked: Disclosure) -> Self {
+    pub fn new(kind: KindName, form: &str, depth: u32, asked: Disclosure) -> Self {
         Self {
+            kind,
+            root: String::new(),
             form: form.into(),
             depth,
             asked,
-            ..Self::default()
+            after: String::new(),
         }
     }
 }
