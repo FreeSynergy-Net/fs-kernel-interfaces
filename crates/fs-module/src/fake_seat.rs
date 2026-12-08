@@ -1,12 +1,15 @@
 //! The seat of a connection of the fake: a person (the default) or a bot, and the commands only a person may send.
 //!
 //! Pattern: Fake Object (see `fake`; this file only holds the seat so each file stays small). Deviation: the fake knows
-//! exactly two seats and only asks them at `revert`; who may SEND a people-only command is the wrapper's question
-//! (`Declaration::admit`), which a `FakeSource` does not have.
+//! exactly two seats and only asks the bot's at `revert`, where the wire plays the wrapper (`Guarded`) and asks
+//! `admit_revert` over the same module; who may SEND a people-only command is not asked here. The context of the bot
+//! comes from the test: a fake makes none.
+
+use fs_interfaces::module::{Context, admit_revert};
 
 use crate::fake::{FakeRefusal, FakeSource, Mode, refuse};
 use crate::fake_core::FakeCore;
-use crate::fake_core_ids::uuid_number;
+use crate::fake_core_ids::{uuid_number, uuid_text};
 
 impl FakeSource {
     /// The same fake with `command` for people only: a bot connection cannot take back a change it made.
@@ -16,23 +19,27 @@ impl FakeSource {
         self
     }
 
-    /// Another connection to the SAME module that is a bot's (same cards and log, own `introduce`).
+    /// Another connection to the SAME module that is a bot's (same cards and log, own `introduce`); `seat` is what
+    /// the module is told about it at `revert` (its actor is the bot).
     #[must_use]
-    pub fn bot_connection(&self) -> Self {
+    pub fn bot_connection(&self, seat: Context) -> Self {
         let mut bot = self.connection();
-        bot.bot = true;
+        bot.bot = Some(Box::new(seat));
         bot
     }
 
-    /// The refusal for a bot that asks to take back `change`, if a people-only command made it.
-    pub(crate) fn refused_as_bot(&self, change: u128) -> Option<FakeRefusal> {
-        let people_only = self
-            .sh
-            .command_of(change)
-            .is_some_and(|command| self.sh.is_people_only(&command));
-        let refused =
-            self.mode == Mode::BotNeverReverts || (people_only && self.mode != Mode::BotReverts);
-        (self.bot && refused).then(|| refuse("forbidden", 403, "human-only"))
+    /// The refusal for a bot that asks to take back `change`, as the wrapper would give it: `admit_revert` over the
+    /// same module. Two modes break the rule on purpose.
+    pub(crate) async fn refused_revert(&self, change: u128) -> Option<FakeRefusal> {
+        let seat = self.bot.as_ref()?;
+        match self.mode {
+            Mode::BotReverts => None,
+            Mode::BotNeverReverts => Some(refuse("forbidden", 403, "human-only")),
+            _ => admit_revert(&self.as_core(), seat, &uuid_text(change))
+                .await
+                .err()
+                .map(|no| refuse(&no.kind, no.status, &no.detail)),
+        }
     }
 }
 

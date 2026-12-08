@@ -8,7 +8,7 @@ use std::task::{Context as TaskCx, Poll, Waker};
 
 use fs_interfaces::module::{
     Actor, Ask, Caller, ChangeKind, ChangeRef, Claimed, Conflict, Context, FieldClash, HiddenField,
-    HiddenReason, ModuleCore, ModuleRead, Origin, Refusal, StepRef, Verdict,
+    HiddenReason, ModuleCore, ModuleRead, Origin, Refusal, StepRef, Verdict, admit_revert,
 };
 use fs_interfaces::object::Command;
 use fs_interfaces::owner::fake::person;
@@ -71,9 +71,8 @@ fn non_owner_is_denied_owner_is_allowed() {
     let applied = run(module.apply(&sent)).expect("create");
     assert_eq!(applied.record, "note-1");
     assert_eq!(module.applied(), 1);
-    let gone = run(module.revert(&alice, "a-1", StepRef::default(), at))
-        .expect_err("the fake keeps no log");
-    assert_eq!(gone.kind, "not-revertible");
+    let gone = run(admit_revert(&module, &alice, "a-1")).expect_err("the fake keeps no log");
+    assert_eq!(gone.kind, "unknown-change");
     assert_eq!(
         module.rules().may(&Ask::new(&bob, SET, Some("note-1"), at)),
         Verdict::deny("not-owner")

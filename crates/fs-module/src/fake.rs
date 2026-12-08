@@ -54,8 +54,8 @@ pub struct FakeSource {
     pub(crate) level: u32,
     pub(crate) blob: bool,
     pub(crate) boards: usize,
-    /// This connection is a bot's (see `fake_seat`).
-    pub(crate) bot: bool,
+    /// `Some` = this connection is a bot's (see `fake_seat`).
+    pub(crate) bot: Option<Box<fs_interfaces::module::Context>>,
 }
 
 impl FakeSource {
@@ -69,7 +69,7 @@ impl FakeSource {
             level: crate::fake_l2::OWN_LEVEL,
             blob: false,
             boards: 1,
-            bot: false,
+            bot: None,
         }
     }
 
@@ -90,7 +90,7 @@ impl FakeSource {
             level: self.level,
             blob: self.blob,
             boards: self.boards,
-            bot: false,
+            bot: None,
         }
     }
 

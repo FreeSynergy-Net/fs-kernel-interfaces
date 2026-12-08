@@ -5,8 +5,8 @@
 
 mod common;
 
-use common::{at, bot_cx, call, cx, sent};
-use fs_interfaces::module::{ModuleCore, StepRef, admit_revert};
+use common::{bot_cx, call, cx, sent};
+use fs_interfaces::module::{ModuleCore, admit_revert};
 use fs_module::{FakeCore, Mode};
 
 async fn refused_to_everyone(made_by: Option<&str>, refusal: (&str, u16)) {
@@ -42,13 +42,8 @@ async fn a_change_of_a_command_no_longer_declared_is_taken_back_by_nobody() {
 #[tokio::test(flavor = "current_thread")]
 async fn a_change_nobody_made_stays_unknown() {
     let core = FakeCore::new(Mode::Strict);
-    let no = core
-        .revert(
-            &cx("net.example.prog"),
-            "00000000-0000-7000-8000-000000000000",
-            StepRef::new("run-un", "s"),
-            at(),
-        )
+    let who = cx("net.example.prog");
+    let no = admit_revert(&core, &who, "00000000-0000-7000-8000-000000000000")
         .await
         .unwrap_err();
     assert_eq!((no.kind.as_str(), no.status), ("unknown-change", 404));

@@ -5,7 +5,7 @@ mod common;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use common::{FORM, at, call, cx, page_query, sent, with_step};
+use common::{FORM, call, cx, page_query, sent, take_back, with_step};
 use fs_interfaces::module::{ChangeKind, ChangesQuery, ModuleCore, ModuleRead, StepRef};
 use fs_module::{FakeCore, Mode};
 
@@ -82,8 +82,7 @@ async fn revert_makes_a_new_undo_change_and_a_second_revert_is_refused() {
         .await
         .unwrap();
     let id = done.change.unwrap().activity;
-    let undo = core
-        .revert(&c, &id, StepRef::new("u", "1"), at())
+    let undo = take_back(&core, &c, &id, StepRef::new("u", "1"))
         .await
         .unwrap();
     let ch = undo.change.unwrap();
@@ -101,16 +100,14 @@ async fn revert_makes_a_new_undo_change_and_a_second_revert_is_refused() {
             .clone()
     };
     assert_eq!(col(&page.records[0]), "todo");
-    let again = core
-        .revert(&c, &id, StepRef::new("u", "2"), at())
+    let again = take_back(&core, &c, &id, StepRef::new("u", "2"))
         .await
         .unwrap_err();
     assert_eq!(
         again.status, 409,
         "the record changed after the change: conflict"
     );
-    let unknown = core
-        .revert(&c, "not-a-uuid", StepRef::default(), at())
+    let unknown = take_back(&core, &c, "not-a-uuid", StepRef::default())
         .await
         .unwrap_err();
     assert_eq!(
@@ -165,15 +162,14 @@ async fn feed_hears_every_new_change_once_a_replay_is_silent() {
     let mv = || with_step(call("card.move", "c1", &[("column", "done")]), "r", "s1");
     let first = core.apply(&sent(&c, mv())).await.unwrap();
     core.apply(&sent(&c, mv())).await.unwrap();
-    let undo = core
-        .revert(
-            &c,
-            &first.change.as_ref().unwrap().activity,
-            StepRef::new("u", "1"),
-            at(),
-        )
-        .await
-        .unwrap();
+    let undo = take_back(
+        &core,
+        &c,
+        &first.change.as_ref().unwrap().activity,
+        StepRef::new("u", "1"),
+    )
+    .await
+    .unwrap();
     let heard = heard.borrow();
     assert_eq!(heard.len(), 2, "the replay is not a new change");
     assert_eq!(heard[1], undo.change.unwrap().activity);

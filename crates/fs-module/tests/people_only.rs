@@ -8,7 +8,7 @@ mod common;
 
 use std::rc::Rc;
 
-use common::cx;
+use common::{bot_cx, cx};
 use fs_module::conformance::{Report, run_conformance};
 use fs_module::{FakeFixture, FakeSource, Mode, PeopleOnlyCase, Sample};
 use tokio::task::LocalSet;
@@ -38,7 +38,7 @@ async fn run_case(mode: Mode, declared: bool, open: &str, lookup: Lookup) -> Rep
     } else {
         person
     };
-    let bot = capnp_rpc::new_client(person.bot_connection());
+    let bot = capnp_rpc::new_client(person.bot_connection(bot_cx("net.example.prog")));
     let module = match lookup {
         Lookup::Own => person.as_core().closed_to("stranger"),
         Lookup::OfAnotherModule => FakeSource::new(mode).as_core().closed_to("stranger"),

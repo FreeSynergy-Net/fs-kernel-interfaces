@@ -175,7 +175,7 @@ impl form_source::Server for FakeSource {
         let id = fake_l2_wire::uuid_of(p.get_change()?);
         let step = p.get_step()?;
         let (run, key) = (step.get_run()?.to_str()?, step.get_step()?.to_str()?);
-        let entry = if let Some(no) = self.refused_as_bot(id) {
+        let entry = if let Some(no) = self.refused_revert(id).await {
             Outcome::Refused(no)
         } else if let Some(done) = self.sh.replay(self.mode, true, run, key) {
             Outcome::Done(done)

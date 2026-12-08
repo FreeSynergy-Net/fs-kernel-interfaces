@@ -9,8 +9,8 @@
 use std::sync::Mutex;
 
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, Follow, ModuleCore,
-    ModuleRead, Page, PageQuery, RecordView, RightsRules, StepRef, Value,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
+    Follow, ModuleCore, ModuleRead, Page, PageQuery, RecordView, RightsRules, StepRef, Value,
 };
 use fs_interfaces::object::Stamped;
 use fs_types::Utc;
@@ -254,12 +254,11 @@ impl ModuleCore for FakeCore {
 
     async fn revert(
         &self,
-        cx: &Context,
-        change: &str,
+        cleared: ClearedRevert<'_>,
         step: StepRef,
         _at: Utc,
     ) -> Result<Applied, fs_interfaces::module::Refusal> {
-        let Some(id) = uuid_number(change) else {
+        let Some(id) = uuid_number(cleared.change()) else {
             return Err(refusal(&crate::fake::refuse(
                 "unknown-change",
                 404,
@@ -273,7 +272,9 @@ impl ModuleCore for FakeCore {
         {
             Outcome::Done(done)
         } else {
-            self.src.sh.revert(id, &who_of(cx), (&step.run, &step.step))
+            self.src
+                .sh
+                .revert(id, &who_of(cleared.cx()), (&step.run, &step.step))
         };
         outcome(out)
     }

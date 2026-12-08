@@ -17,8 +17,8 @@
 use fs_types::Utc;
 
 use super::{
-    Applied, Blob, ChangePage, ChangeRef, ChangesQuery, Context, Declaration, Follow, Page,
-    PageQuery, Refusal, RightsRules, StepRef,
+    Applied, Blob, ChangePage, ChangeRef, ChangesQuery, ClearedRevert, Context, Declaration,
+    Follow, Page, PageQuery, Refusal, RightsRules, StepRef,
 };
 use crate::object::{ConditionMaker, Registry, Stamped};
 
@@ -162,20 +162,21 @@ pub trait ModuleCore: ModuleRead {
     /// [`Refusal`]: bad arguments, conflict (`expect` no longer true).
     async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal>;
 
-    /// Take a change back (the whole unit). `at` is the instant the rules were asked for.
+    /// Take a change back (the whole unit). WHICH change and for WHOM stand in `cleared`, and nowhere else:
+    /// [`ClearedRevert::change`](super::ClearedRevert::change), [`ClearedRevert::cx`](super::ClearedRevert::cx). The
+    /// only way to a [`ClearedRevert`](super::ClearedRevert) is [`admit_revert`](super::admit_revert). `at` is the instant the rules were asked for.
     ///
     /// No [`Stamped`] here: a stamp is made from a DECLARED command, and `revert` names a change, not a command.
     /// The wrapper asks the rules under its own key [`REVERT_COMMAND`](super::REVERT_COMMAND) and then
     /// [`admit_revert`](super::admit_revert), which finds the command with [`command_of`](ModuleCore::command_of) and
     /// asks the declaration. So the module asks nothing about the sender here: who may take back a command for people
-    /// only is decided ONCE, before this call.
+    /// only is decided ONCE, before this call. A delegating module hands `cleared` on.
     ///
     /// # Errors
     /// [`Refusal`]: `unknown-change` 404, `not-revertible`, `conflict`, `gone`.
     async fn revert(
         &self,
-        cx: &Context,
-        change: &str,
+        cleared: ClearedRevert<'_>,
         step: StepRef,
         at: Utc,
     ) -> Result<Applied, Refusal>;

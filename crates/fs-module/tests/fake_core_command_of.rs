@@ -6,7 +6,7 @@
 
 mod common;
 
-use common::{at, bot_cx, call, cx, sent};
+use common::{bot_cx, call, cx, sent, take_back};
 use fs_interfaces::module::{
     Applied, ChangeKind, Context, ModuleCore, Refusal, StepRef, admit_revert,
 };
@@ -15,16 +15,14 @@ use fs_module::{FakeCore, Mode};
 
 const NEVER: &str = "00000000-0000-7000-8000-000000000000";
 
-/// What the wrapper does for `revert`.
+/// `take_back` with a step of this run.
 async fn through_the_door(
     core: &FakeCore,
     who: &Context,
     change: &str,
     step: &str,
 ) -> Result<Applied, Refusal> {
-    admit_revert(core, who, change).await?;
-    core.revert(who, change, StepRef::new("run-po", step), at())
-        .await
+    take_back(core, who, change, StepRef::new("run-po", step)).await
 }
 
 async fn moved(core: &FakeCore, who: &Context) -> String {

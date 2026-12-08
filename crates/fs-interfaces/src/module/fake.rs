@@ -12,9 +12,9 @@ use std::sync::{Arc, Mutex};
 use fs_types::{PersonRef, Utc};
 
 use super::{
-    Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, CommandFacts, Context, Declaration,
-    HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal, RightsRules,
-    StepRef, Value, Verdict,
+    Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, CommandFacts, Context,
+    Declaration, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal,
+    RightsRules, StepRef, Value, Verdict,
 };
 use crate::object::Stamped;
 
@@ -191,8 +191,7 @@ impl ModuleCore for OwnerOnlyModule {
 
     async fn revert(
         &self,
-        _cx: &Context,
-        _change: &str,
+        _cleared: ClearedRevert<'_>,
         _step: StepRef,
         _at: Utc,
     ) -> Result<Applied, Refusal> {

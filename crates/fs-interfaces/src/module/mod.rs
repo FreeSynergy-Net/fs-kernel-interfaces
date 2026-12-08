@@ -39,7 +39,7 @@ pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX, READ_SET};
 pub use self::follow::Follow;
 pub use self::origin::Origin;
 pub use self::provider_kind::{ProviderKind, SAMPLE_PROVIDER};
-pub use self::revert::admit_revert;
+pub use self::revert::{ClearedRevert, admit_revert};
 pub use self::rules::{Ask, HiddenReason, RightsRules, Verdict};
 pub use self::sees::Sees;
 pub use self::values::{

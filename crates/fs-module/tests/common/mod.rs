@@ -2,7 +2,8 @@
 #![allow(dead_code)]
 
 use fs_interfaces::module::{
-    Actor, Caller, Claimed, Context, Invocation, PageQuery, StepRef, Value,
+    Actor, Applied, Caller, Claimed, Context, Invocation, ModuleCore, PageQuery, Refusal, StepRef,
+    Value, admit_revert,
 };
 use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::person;
@@ -102,4 +103,16 @@ pub fn sent(cx: &Context, call: Invocation) -> Stamped {
     let mut command = Command::new("Card", "Update", &call.command);
     command.what = call;
     command.stamped_by_connection(cx.clone(), at())
+}
+
+/// What the wrapper does for `revert`: first the question, then the change with the go-ahead.
+#[allow(clippy::result_large_err)] // `Refusal` is the error type of the contract
+pub async fn take_back(
+    core: &fs_module::FakeCore,
+    who: &Context,
+    change: &str,
+    step: StepRef,
+) -> Result<Applied, Refusal> {
+    let cleared = admit_revert(core, who, change).await?;
+    core.revert(cleared, step, at()).await
 }
