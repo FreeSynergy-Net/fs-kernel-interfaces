@@ -6,6 +6,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 - `fs-module`, appended (value kinds, package CV-2; written with AI help, Claude Sonnet 5.5): `DeclaredKind::value_kind()` gives `object` as `fs_types::ValueKindName` (a method, no new field); new kit row `check_kind_objects(kinds, &dyn ValueKinds)` (`object-name-bad`, `object-undescribed`): a declared object has a shipped type description. Opt-in: no suite runs it, so an existing module stays as it is until its own test calls it. Needs `fs-types` 0.1.5.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-module`, angehaengt (Wertarten, Paket CV-2): `DeclaredKind::value_kind()` und die neue Pruefzeile `check_kind_objects`: ein erklaertes Objekt hat eine mitgelieferte Typbeschreibung. Kein Lauf ruft sie von selbst; ein vorhandenes module bleibt, wie es ist, bis sein eigener Test sie ruft.
+- `fs-interfaces`, appended (reference fields by name, package RN-3; written with AI help, Claude Sonnet 5.5): the values a reference is asked with and answered in, beside `module::Named`: `module::TargetType`, `module::RecordId`, `module::Candidate`, `module::CandidatePage`, `module::Rest`, `module::AbsentReason`. Values only, nothing reads or draws.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt (Verweisfelder beim Namen, Paket RN-3): die Werte, mit denen nach einem Verweis gefragt und geantwortet wird, neben `module::Named`. Nur Werte, nichts liest oder zeichnet.
 
 ## 0.6.1
 
