@@ -3,6 +3,7 @@
 //! Pattern: Test Spy (`Owner` writes down what reached it). The table that issues and redeems lives in fs-rpc and is
 //! tested there; here only what the contract itself decides.
 
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{CheckedName, KindName, ObjectRef};
 use std::cell::RefCell;
 use std::future::Future;
@@ -17,6 +18,10 @@ use fs_interfaces::object::{
     Reply, Router, Sight, TreeAsk,
 };
 use fs_interfaces::owner::fake::sample;
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -185,7 +190,7 @@ fn a_proof_is_bounded_plain_text_and_never_printed() {
     assert_eq!(proof.expose(), "s3cret-t0ken");
     let shown = format!(
         "{proof:?} {:?}",
-        Command::new(kn("Note"), "Create", "comment.create").proving("context", proof.clone())
+        Command::new(kn("Note"), "Create", &ck("comment.create")).proving("context", proof.clone())
     );
     assert!(!shown.contains("s3cret"), "{shown}");
 }

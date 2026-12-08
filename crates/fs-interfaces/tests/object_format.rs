@@ -2,6 +2,7 @@
 //! formats that break one rule each - among them one that tries to delete.
 #![cfg(feature = "conformance")]
 
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{CheckedName, KindName};
 use std::io::{Read, Write};
 
@@ -10,6 +11,10 @@ use fs_interfaces::object::{
     Format, FormatProblem, Keyed, LeftOut, Made, Node, ReadLimits, Reading, Written, run_format,
 };
 use fs_kernel_formats::{FormatSpec, KindKey, MediaType, Openness};
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -47,7 +52,7 @@ impl Lines {
     fn new(flaw: Flaw) -> Self {
         let mut spec = FormatSpec::new(MediaType::new("text/x-test-notes").expect("a media type"));
         spec.reads = true;
-        spec.shapes.push(KindKey::new("note").expect("a kind"));
+        spec.shapes.push(KindKey::parse("note").expect("a kind"));
         spec.open = Openness::Reference;
         spec.open_reason.push_str("defined by this test");
         Self { spec, flaw }
@@ -131,9 +136,9 @@ const GARBAGE: &[u8] = b"\x00\x01 not notes at all\n";
 /// The module of notes: what a file may ask for.
 fn notes() -> Declaration {
     Declaration::of(vec![
-        CommandFacts::new("note.create", kn("Note"), "Create").for_import(),
-        CommandFacts::new("note.block.append", kn("Note"), "Add").for_import(),
-        CommandFacts::new("note.archive", kn("Note"), "Update"),
+        CommandFacts::new(ck("note.create"), kn("Note"), "Create").for_import(),
+        CommandFacts::new(ck("note.block.append"), kn("Note"), "Add").for_import(),
+        CommandFacts::new(ck("note.archive"), kn("Note"), "Update"),
     ])
     .expect("a declaration")
 }
@@ -151,7 +156,7 @@ fn an_honest_format_keeps_every_rule() {
 
 #[test]
 fn what_cannot_be_carried_is_listed_not_dropped() {
-    let kind = KindKey::new("note").unwrap();
+    let kind = KindKey::parse("note").unwrap();
     let reading = Lines::new(Flaw::None)
         .read(&mut &*SAMPLE, &kind, ReadLimits::new(u64::MAX, usize::MAX))
         .unwrap();

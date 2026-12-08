@@ -99,7 +99,10 @@ fn d5_a_command_without_object_or_activity_fails_the_whole_declaration() {
 fn the_fake_declares_exactly_its_commands() {
     let core = FakeCore::new(Mode::Strict);
     let declared: Vec<&str> = core.declared().keys().collect();
-    let mut offered: Vec<String> = FakeSource::commands().into_iter().map(|c| c.key).collect();
+    let mut offered: Vec<String> = FakeSource::commands()
+        .into_iter()
+        .map(|c| c.key.to_string())
+        .collect();
     offered.sort();
     assert_eq!(declared, offered);
     let mv = core.declared().get("card.move").expect("declared");

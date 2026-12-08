@@ -3,12 +3,17 @@
 //!
 //! Pattern: none (test).
 
+use fs_interfaces::object::KindKey;
 use fs_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 
 use fs_interfaces::function_sets::FunctionSets;
 use fs_module::{DeclaredKind, check_kind_names, check_sets, read_kinds};
 use fs_types::{BasicType, FieldDescription};
+
+fn kk(text: &str) -> KindKey {
+    KindKey::parse(text).expect("a kind key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -21,7 +26,7 @@ fn one(more: &str) -> String {
 
 /// A kind `person` in `records`, of the type `Person`, named by `field`.
 fn kind(field: &str) -> DeclaredKind {
-    DeclaredKind::new("person")
+    DeclaredKind::new(kk("person"))
         .with_set("records", 1)
         .for_object(kn("Person"))
         .named_by(field)
@@ -83,7 +88,7 @@ fn names_or_object_of_another_type_refuses_the_file() {
 #[test]
 fn rule_23_does_not_look_at_names_or_object() {
     let sets = FunctionSets::shipped();
-    let bare = DeclaredKind::new("person").with_set("records", 1);
+    let bare = DeclaredKind::new(kk("person")).with_set("records", 1);
     let said = bare.clone().for_object(kn("Person")).named_by("title");
     let without = check_sets(&[bare], &[], &sets);
     assert_ne!(without, []);
@@ -92,7 +97,7 @@ fn rule_23_does_not_look_at_names_or_object() {
 
 #[test]
 fn the_builders_set_their_field_and_keep_the_rest() {
-    let before = DeclaredKind::new("person")
+    let before = DeclaredKind::new(kk("person"))
         .with_set("records", 1)
         .without("search", "r");
     let after = before.clone().named_by("title").for_object(kn("Person"));
@@ -108,7 +113,7 @@ fn the_builders_set_their_field_and_keep_the_rest() {
 
 #[test]
 fn a_kind_without_names_is_green_and_nothing_is_asked() {
-    let silent = DeclaredKind::new("person");
+    let silent = DeclaredKind::new(kk("person"));
     let found = check_kind_names(&[silent], |_, _| panic!("asked"));
     assert_eq!(found, []);
 }
@@ -148,7 +153,7 @@ fn a_repeating_text_field_does_not_say_which_value_is_the_name() {
 #[test]
 fn the_type_is_asked_by_object_never_by_kind_and_each_kind_has_its_own_fault() {
     let asked = RefCell::new(Vec::new());
-    let group = DeclaredKind::new("group")
+    let group = DeclaredKind::new(kk("group"))
         .with_set("records", 1)
         .for_object(kn("Group"))
         .named_by("label");
@@ -163,7 +168,7 @@ fn the_type_is_asked_by_object_never_by_kind_and_each_kind_has_its_own_fault() {
 
 #[test]
 fn names_without_a_type_is_red_and_nothing_is_asked() {
-    let none = DeclaredKind::new("person")
+    let none = DeclaredKind::new(kk("person"))
         .with_set("records", 1)
         .named_by("title");
     let found = check_kind_names(&[none], |_, _| panic!("asked"));
@@ -174,7 +179,7 @@ fn names_without_a_type_is_red_and_nothing_is_asked() {
 #[test]
 fn records_read_may_be_joined_directly_or_through_a_set_that_includes_it() {
     for set in ["records.read", "records", "records.trash"] {
-        let k = DeclaredKind::new("person")
+        let k = DeclaredKind::new(kk("person"))
             .with_set(set, 1)
             .for_object(kn("Person"))
             .named_by("title");
@@ -184,7 +189,7 @@ fn records_read_may_be_joined_directly_or_through_a_set_that_includes_it() {
 
 #[test]
 fn a_name_nobody_can_read_is_red() {
-    let bare = DeclaredKind::new("person")
+    let bare = DeclaredKind::new(kk("person"))
         .for_object(kn("Person"))
         .named_by("title");
     // `values` has a `get` of its own, but it is not the read of records.
@@ -202,7 +207,7 @@ fn a_name_nobody_can_read_is_red() {
 
 #[test]
 fn an_unreadable_name_does_not_hide_the_other_fault() {
-    let k = DeclaredKind::new("person")
+    let k = DeclaredKind::new(kk("person"))
         .for_object(kn("Person"))
         .named_by("mail");
     assert_eq!(
@@ -212,7 +217,7 @@ fn an_unreadable_name_does_not_hide_the_other_fault() {
             "names-field-not-text: person.mail"
         ]
     );
-    let untyped = DeclaredKind::new("person").named_by("title");
+    let untyped = DeclaredKind::new(kk("person")).named_by("title");
     assert_eq!(
         codes(&[untyped]),
         [

@@ -1,6 +1,7 @@
 //! `object::proof`, the conditions of its review: a proof belongs to ONE parameter of a command and is never written
 //! down; the router believes a redeem only when the answer is exactly the sight that was expected.
 
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{CheckedName, KindName, ObjectRef};
 use std::future::Future;
 use std::pin::pin;
@@ -12,6 +13,10 @@ use fs_interfaces::object::{
     Sight, TreeAsk,
 };
 use fs_interfaces::owner::fake::sample;
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -32,7 +37,7 @@ fn now<F: Future>(future: F) -> F::Output {
 #[test]
 fn a_proof_belongs_to_one_parameter_and_is_never_guessed() {
     let (a, b) = (Proof::new("aaa").unwrap(), Proof::new("bbb").unwrap());
-    let command = Command::new(kn("Note"), "Create", "comment.create")
+    let command = Command::new(kn("Note"), "Create", &ck("comment.create"))
         .proving("context", a.clone())
         .proving("other", b.clone());
     assert_eq!(command.proof_for("context").unwrap().expose(), a.expose());
@@ -47,7 +52,7 @@ fn a_proof_belongs_to_one_parameter_and_is_never_guessed() {
         "bad-arguments"
     );
     // too many: every parameter is refused, also one that has exactly one
-    let mut many = Command::new(kn("Note"), "Create", "comment.create").proving("context", a);
+    let mut many = Command::new(kn("Note"), "Create", &ck("comment.create")).proving("context", a);
     for n in 0..PROOFS_MAX {
         many = many.proving(&format!("p{n}"), b.clone());
     }

@@ -3,10 +3,15 @@
 #![cfg(feature = "fake")]
 
 use fs_interfaces::module::{Actor, Caller, Context};
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{Budget, Command, PROFILE_NAME_MAX, Permit, ProfileRef, Stamped, Used};
 use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -23,7 +28,7 @@ fn read(record: Option<&str>, text: &str) -> Stamped {
         Actor::Bot,
         person("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01"),
     );
-    let mut command = Command::new(kn("Capture"), "Read", "capture.read").arg("as", text);
+    let mut command = Command::new(kn("Capture"), "Read", &ck("capture.read")).arg("as", text);
     if let Some(record) = record {
         command = command.on(record);
     }
@@ -34,7 +39,8 @@ fn read(record: Option<&str>, text: &str) -> Stamped {
 /// W-1: the go-ahead is for what was checked, not for every command of the same key.
 #[test]
 fn a_go_ahead_for_one_record_does_not_clear_another() {
-    let permit = Permit::of(["capture.read"], Vec::new(), Budget::default()).expect("plain keys");
+    let permit =
+        Permit::of([ck("capture.read")], Vec::new(), Budget::default()).expect("plain keys");
     let cleared = permit
         .check(&read(Some("a"), "text"), &Used::default())
         .expect("listed")

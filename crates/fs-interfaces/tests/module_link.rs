@@ -3,9 +3,14 @@
 
 use fs_interfaces::module::{Actor, Caller, Connection, ConnectionMark, Context};
 use fs_interfaces::object::Command;
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -37,9 +42,9 @@ fn a_context_without_a_connection_is_the_same_as_nothing() {
 fn every_command_of_one_connection_carries_the_same_mark() {
     let line = Connection::new();
     let cx = seat().over(&line);
-    let first = Command::new(kn("Package"), "Install", "package.install")
+    let first = Command::new(kn("Package"), "Install", &ck("package.install"))
         .stamped_by_connection(cx.clone(), Utc::from_millis(0));
-    let second = Command::new(kn("Package"), "Commit", "package.commit")
+    let second = Command::new(kn("Package"), "Commit", &ck("package.commit"))
         .stamped_by_connection(cx, Utc::from_millis(1));
     assert!(first.who().link().same(second.who().link()));
     assert!(first.who().link().living());

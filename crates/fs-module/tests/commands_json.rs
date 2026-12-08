@@ -1,6 +1,7 @@
 //! `read_commands`: `label` and `"type"` are read; the old format (neither) stays valid; an unknown art is kept.
 
 use fs_interfaces::forms::Art;
+use fs_interfaces::object::CheckedName;
 use fs_module::{Access, Choice, CommandKind, ParamKind, read_commands};
 
 fn set(_: &str) -> CommandKind {
@@ -18,7 +19,7 @@ fn label_and_param_type_are_read() {
         "help": { "topic": "x" } } ] }"#;
     let c = read_commands(json, set).unwrap();
     assert_eq!(c.len(), 1);
-    assert_eq!(c[0].key, "person.profile.create");
+    assert_eq!(c[0].key.as_str(), "person.profile.create");
     assert_eq!(c[0].label.as_deref(), Some("person.cmd.profile-create"));
     assert_eq!(c[0].kind, CommandKind::Set);
     assert_eq!(c[0].params[0].name, "name");
@@ -152,7 +153,7 @@ fn the_person_commands_carry_real_parameters_and_read_with_their_art() {
     for key in ["person.profile.create", "person.update", "person.delete"] {
         let cmd = c
             .iter()
-            .find(|c| c.key == key)
+            .find(|c| c.key.as_str() == key)
             .unwrap_or_else(|| panic!("{key} missing"));
         assert!(!cmd.params.is_empty(), "{key} has params");
         assert!(cmd.params.iter().all(|p| !p.name.is_empty()));
@@ -164,7 +165,11 @@ fn access_is_read_from_the_real_files_and_delete_is_the_destructive_one() {
     let person = read_commands(include_str!("data/person-commands.json"), set).unwrap();
     let planning = read_commands(include_str!("data/planning-commands.json"), set).unwrap();
     let access = |list: &[fs_module::DeclaredCommand], key: &str| {
-        list.iter().find(|c| c.key == key).unwrap().access.clone()
+        list.iter()
+            .find(|c| c.key.as_str() == key)
+            .unwrap()
+            .access
+            .clone()
     };
     assert_eq!(access(&person, "person.delete"), Some(Access::Delete));
     assert_eq!(access(&person, "person.update"), Some(Access::Write));
@@ -187,7 +192,10 @@ fn access_revert_one_of_and_the_param_words_are_read() {
       { "capability": "x.future", "access": "teleport" } ] }"#;
     let c = read_commands(json, set).unwrap();
     assert_eq!(c[0].access, Some(Access::Delete));
-    assert_eq!(c[0].revert.as_deref(), Some("task.restore"));
+    assert_eq!(
+        c[0].revert.as_ref().map(CheckedName::as_str),
+        Some("task.restore")
+    );
     assert_eq!(c[0].one_of.len(), 0);
     assert_eq!(c[1].access, Some(Access::Write));
     assert_eq!(c[1].revert, None);

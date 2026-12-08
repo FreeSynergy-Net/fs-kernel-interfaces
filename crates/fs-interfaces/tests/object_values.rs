@@ -1,8 +1,13 @@
 //! The object model base contract (`fs_interfaces::object`): the values - trail, disclosure, command.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::object::{Command, Disclosure, Frame, Trail};
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -69,7 +74,7 @@ fn disclosure_default_gives_nothing() {
 #[test]
 fn command_builder_fills_the_wire_form() {
     let trail = Trail::default().enter(Frame::new("w", "1"), 4).unwrap();
-    let command = Command::new(kn("Person"), "Update", "person.update")
+    let command = Command::new(kn("Person"), "Update", &ck("person.update"))
         .on("p1")
         .arg("name", "Ada")
         .under(trail.clone());

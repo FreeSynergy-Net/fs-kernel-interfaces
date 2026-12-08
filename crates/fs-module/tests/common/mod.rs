@@ -5,12 +5,17 @@ use fs_interfaces::module::{
     Actor, Applied, Caller, Claimed, Context, Invocation, ModuleCore, PageQuery, Refusal, StepRef,
     Value, admit_revert,
 };
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::person;
 use fs_module::conformance::run_conformance;
 use fs_module::{FakeFixture, FakeSource, Mode};
 use fs_types::Utc;
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -106,7 +111,7 @@ pub fn at() -> Utc {
 /// What the wrapper hands the core: `call` stamped with the context of the connection. The test stands where the wrapper stands.
 /// Kind and activity are fixed here (`Card`, `Update`): the fake acts by the command key alone.
 pub fn sent(cx: &Context, call: Invocation) -> Stamped {
-    let mut command = Command::new(kn("Card"), "Update", &call.command);
+    let mut command = Command::new(kn("Card"), "Update", &ck(&call.command));
     command.what = call;
     command.stamped_by_connection(cx.clone(), at())
 }

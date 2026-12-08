@@ -3,6 +3,7 @@
 mod common;
 
 use common::media;
+use fs_kernel_formats::CheckedName;
 use fs_kernel_formats::{
     Address, Declared, Ending, Finding, FormatSpec, HEAD_LIMIT, HostPattern, KindKey, MediaType,
     Openness, Sample, ServiceSpec, SpecFault,
@@ -82,7 +83,7 @@ fn an_unclear_word_is_closed_and_a_declaration_names_its_own_faults() {
     );
     assert_eq!(spec.faults(), [SpecFault::NoDirection, SpecFault::NoShape]);
     spec.reads = true;
-    spec.shapes.push(KindKey::new("note.document").unwrap());
+    spec.shapes.push(KindKey::parse("note.document").unwrap());
     spec.open = Openness::Specification;
     assert_eq!(spec.faults(), [SpecFault::OpenWithoutReason]);
     spec.open_reason
@@ -94,7 +95,7 @@ fn an_unclear_word_is_closed_and_a_declaration_names_its_own_faults() {
     );
     assert_eq!(SpecFault::NoShape.code(), "format-spec-no-shape");
     for bad in ["", "Note", "1note", "note document", &"n".repeat(65)] {
-        assert_eq!(KindKey::new(bad), None, "{bad:?}");
+        assert!(KindKey::parse(bad).is_err(), "{bad:?}");
     }
 }
 

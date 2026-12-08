@@ -3,6 +3,7 @@
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
 use fs_interfaces::module::{Actor, Caller, Context, Refusal};
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{
     Answer, Asked, Budget, Command, ConditionSpec, DEPTH, Permit, ProfileRef, STEPS, Stamped, Used,
     refuse_profile_write,
@@ -10,6 +11,10 @@ use fs_interfaces::object::{
 use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -33,7 +38,7 @@ fn sealed() -> ProfileRef {
 }
 
 fn sent(key: &str) -> Stamped {
-    Command::new(kn("Capture"), "Read", key).stamped_by_run(
+    Command::new(kn("Capture"), "Read", &ck(key)).stamped_by_run(
         seat(Actor::Bot),
         Utc::from_millis(0),
         sealed(),
@@ -48,7 +53,7 @@ fn spec(kind: &str) -> ConditionSpec {
 
 fn permit(keys: &[&str], conditions: &[&str], steps: u64) -> Permit {
     Permit::of(
-        keys.iter().copied(),
+        keys.iter().map(|key| ck(key)),
         conditions.iter().map(|kind| spec(kind)).collect(),
         Budget::of([(STEPS, steps)]),
     )
@@ -89,13 +94,13 @@ fn a_listed_command_inside_the_budget_gives_the_conditions_to_ask() {
     assert!(cleared.is_for(&sent("capture.read")));
     assert!(!cleared.is_for(&sent("capture.menu.open")));
     let other = ProfileRef::named("session").expect("a name");
-    let elsewhere = Command::new(kn("Capture"), "Read", "capture.read").stamped_by_run(
+    let elsewhere = Command::new(kn("Capture"), "Read", &ck("capture.read")).stamped_by_run(
         seat(Actor::Bot),
         Utc::from_millis(0),
         other,
     );
     assert!(!cleared.is_for(&elsewhere));
-    let no_run = Command::new(kn("Capture"), "Read", "capture.read")
+    let no_run = Command::new(kn("Capture"), "Read", &ck("capture.read"))
         .stamped_by_connection(seat(Actor::Bot), Utc::from_millis(0));
     assert!(!cleared.is_for(&no_run));
 }
@@ -130,7 +135,7 @@ fn a_permit_without_conditions_is_cleared_through_the_same_call() {
 #[test]
 fn a_stamp_without_a_profile_is_refused_by_every_permit() {
     let permit = permit(&["capture.read"], &[], 3);
-    let plain = Command::new(kn("Capture"), "Read", "capture.read")
+    let plain = Command::new(kn("Capture"), "Read", &ck("capture.read"))
         .stamped_by_connection(seat(Actor::Bot), Utc::from_millis(0));
     assert_eq!(
         detail(permit.check(&plain, &used(1))),
@@ -153,7 +158,7 @@ fn no_run_and_no_bot_writes_a_profile_by_whatever_command() {
         "object.restore",
         "history.revert",
     ] {
-        let write = || Command::new(kn("Profile"), "Update", key).on("urn:uuid:p1");
+        let write = || Command::new(kn("Profile"), "Update", &ck(key)).on("urn:uuid:p1");
         let run_of_a_person = write().stamped_by_run(seat(Actor::Person), at, sealed());
         let run_of_a_bot = write().stamped_by_run(seat(Actor::Bot), at, sealed());
         let bot = write().stamped_by_connection(seat(Actor::Bot), at);
@@ -190,9 +195,10 @@ fn a_counter_the_budget_does_not_list_has_the_limit_zero() {
 
 #[test]
 fn a_permit_never_lists_wildcards_or_profile_commands() {
-    for key in ["capture.*", "profile.update", ""] {
-        assert!(Permit::of([key], Vec::new(), Budget::default()).is_err());
+    for key in ["capture.*", "*", ""] {
+        assert!(CommandKey::parse(key).is_err(), "{key}");
     }
+    assert!(Permit::of([ck("profile.update")], Vec::new(), Budget::default()).is_err());
 }
 
 #[test]
@@ -230,13 +236,13 @@ fn a_budget_meets_only_on_counters_both_list() {
 #[test]
 fn the_stamp_carries_the_profile_of_the_run_and_none_without_a_run() {
     assert_eq!(sent("capture.read").profile(), Some(&sealed()));
-    let plain = Command::new(kn("Capture"), "Read", "capture.read")
+    let plain = Command::new(kn("Capture"), "Read", &ck("capture.read"))
         .stamped_by_connection(seat(Actor::Bot), Utc::from_millis(0));
     assert_eq!(plain.profile(), None);
     assert!(ProfileRef::named("").is_err());
     let seat_of_a_run = seat(Actor::Bot).in_run(sealed());
     assert_eq!(seat_of_a_run.run(), Some(&sealed()));
-    let from_the_seat = Command::new(kn("Capture"), "Read", "capture.read")
+    let from_the_seat = Command::new(kn("Capture"), "Read", &ck("capture.read"))
         .stamped_by_connection(seat_of_a_run, Utc::from_millis(0));
     assert_eq!(from_the_seat.profile(), Some(&sealed()));
     assert!(refuse_profile_write(&seat(Actor::Person).in_run(sealed())).is_err());

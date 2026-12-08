@@ -2,6 +2,7 @@
 //!
 //! Pattern: none (test).
 
+use fs_interfaces::object::CheckedName;
 use fs_module::{CommandKind, ParamSource, read_commands};
 
 fn set(_: &str) -> CommandKind {
@@ -12,7 +13,7 @@ fn set(_: &str) -> CommandKind {
 fn source_is_read_from_the_catalog_and_missing_is_none() {
     let c = read_commands(include_str!("data/planning-commands.json"), set).unwrap();
     let find = |k: &str, n: &str| {
-        let cmd = c.iter().find(|c| c.key == k).unwrap();
+        let cmd = c.iter().find(|c| c.key.as_str() == k).unwrap();
         cmd.params
             .iter()
             .find(|p| p.name == n)

@@ -152,6 +152,9 @@ impl FakeSource {
     }
 
     /// The commands the fake declares.
+    ///
+    /// # Panics
+    /// Never: the keys are constants of the form of a command key.
     #[must_use]
     pub fn commands() -> Vec<DeclaredCommand> {
         let p = |n: &str, r: bool| Param {
@@ -194,6 +197,9 @@ impl FakeSource {
 
     /// The kind of the fake and the function sets it joined: `card` moves (`ordering`) and is a record (`records`), with
     /// what the fake does not offer declared away - offer or declare away, rule 23.
+    ///
+    /// # Panics
+    /// Never: the key is a constant of the form of a kind key.
     #[must_use]
     pub fn kinds() -> Vec<DeclaredKind> {
         let key = KindKey::parse("card").expect("the kind of the fake has the form of a kind key");

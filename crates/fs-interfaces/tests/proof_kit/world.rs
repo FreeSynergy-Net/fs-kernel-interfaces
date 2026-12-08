@@ -1,5 +1,6 @@
 //! The fixture of the fake: what fs-rpc writes for its real table.
 
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -13,6 +14,10 @@ use fs_interfaces::object::{
 use fs_types::PersonRef;
 
 use super::fake::{AUDIENCE, BYSTANDER, CAP, Flaw, Seat, Table, asker, other};
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -197,7 +202,7 @@ impl ProofWorld for World {
     }
 
     fn recorded_command(&self) -> Command {
-        Command::new(kn("Note"), "Create", "comment.create").arg("context", "t1")
+        Command::new(kn("Note"), "Create", &ck("comment.create")).arg("context", "t1")
     }
 
     fn write_down(&self, command: Command) -> Pending<'_, WrittenDown> {

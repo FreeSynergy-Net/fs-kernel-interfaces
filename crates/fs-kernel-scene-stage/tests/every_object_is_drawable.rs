@@ -1,7 +1,7 @@
 //! The three promises of the renderer: every object is drawable, what is not given is not shown, a graph ends.
 
 use fs_interfaces::module::Value;
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_interfaces::object::{CheckedName, CommandKey, KindName};
 use fs_interfaces::object::{Node, Renderer};
 use fs_kernel_scene_stage::vocabulary::{field, kind, signal};
 use fs_kernel_scene_stage::{OnSignal, Scene3d, Signal};
@@ -52,7 +52,7 @@ fn a_signal_becomes_the_command_of_the_form_line() {
         signal: signal::PICKED.into(),
         of: kn("ChessPiece"),
         activity: "Update".into(),
-        command: "piece.select".into(),
+        command: CommandKey::parse("piece.select").expect("a command key"),
     };
     let picked = Signal {
         key: signal::PICKED.into(),

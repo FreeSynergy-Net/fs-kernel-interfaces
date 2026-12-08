@@ -5,6 +5,7 @@
 use fs_kernel_catalogs::Line;
 use fs_kernel_catalogs::open::{Answer, Asked, Here, RawKind, Reason, Sources, Want, answer};
 use fs_kernel_catalogs::software::{Offer, PackageName};
+use fs_kernel_formats::CheckedName;
 use fs_kernel_formats::{
     Candidate, Evidence, Finding, FormatSpec, HostPattern, KindKey, MediaType, Openness,
     ServiceSpec,
@@ -19,7 +20,7 @@ fn format(media_type: &str, reads: bool, writes: bool, open: Openness) -> Format
     spec.reads = reads;
     spec.writes = writes;
     spec.open = open;
-    spec.shapes = vec![KindKey::new("note.document").unwrap()];
+    spec.shapes = vec![KindKey::parse("note.document").unwrap()];
     spec
 }
 
@@ -270,7 +271,7 @@ fn a_service_answers_by_host_in_the_wanted_direction() {
     let mut service = ServiceSpec::new();
     service.hosts = vec![HostPattern::new("*.example.org").unwrap()];
     service.reads = true;
-    service.shapes = vec![KindKey::new("event").unwrap()];
+    service.shapes = vec![KindKey::parse("event").unwrap()];
     let mut connection = offer("net.fs.connection.example", Vec::new());
     connection.services = vec![service];
     let mut finding = Finding::new();

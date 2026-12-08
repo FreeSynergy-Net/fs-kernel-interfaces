@@ -1,6 +1,7 @@
 //! The object model base contract (`fs_interfaces::object`): the router, a link and the parent trait.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
+use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 use std::future::Future;
@@ -12,6 +13,10 @@ use fs_interfaces::module::{Applied, Page, PageQuery};
 use fs_interfaces::object::{
     Command, Disclosure, Dispatch, Keyed, Link, Node, Object, ObjectRef, Reply, Router, TreeAsk,
 };
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -97,7 +102,7 @@ fn router(links: &[(&'static str, &'static str)]) -> (Router, Seen) {
 #[test]
 fn router_finds_the_link_of_the_kind() {
     let (bus, seen) = router(&[("people", "Person"), ("groups", "Group")]);
-    now(bus.send(Command::new(kn("Group"), "Update", "group.rename").on("g1"))).unwrap();
+    now(bus.send(Command::new(kn("Group"), "Update", &ck("group.rename")).on("g1"))).unwrap();
     now(bus.page(&kn("Person"), PageQuery::default())).unwrap();
     let root = ObjectRef::new(kn("Person"), "p1");
     let ask = TreeAsk::new(&root, "single-record@1.2.0", 2, Disclosure::everything());
@@ -115,7 +120,7 @@ fn router_finds_the_link_of_the_kind() {
 #[test]
 fn router_refuses_an_unknown_kind_on_every_way() {
     let (bus, seen) = router(&[("people", "Person")]);
-    let sent = now(bus.send(Command::new(kn("Task"), "Create", "task.create"))).unwrap_err();
+    let sent = now(bus.send(Command::new(kn("Task"), "Create", &ck("task.create")))).unwrap_err();
     assert_eq!((sent.kind.as_str(), sent.status), ("unknown-kind", 404));
     assert_eq!(
         now(bus.page(&kn("Task"), PageQuery::default()))
@@ -153,7 +158,7 @@ fn a_later_link_can_neither_take_a_kind_over_nor_take_it_down() {
         Some(409)
     );
     // The first link still serves the kind.
-    now(bus.send(Command::new(kn("Person"), "Update", "person.update"))).unwrap();
+    now(bus.send(Command::new(kn("Person"), "Update", &ck("person.update")))).unwrap();
     assert_eq!(*seen.borrow(), ["people send Person Update person.update "]);
 }
 
@@ -200,7 +205,7 @@ fn the_router_reads_the_key_of_a_link_once() {
     bus.add(Box::new(Changing(inner, reads.clone()))).unwrap();
     assert_eq!(reads.get(), 1);
     // Its kinds are not stranded: the command still arrives.
-    now(bus.send(Command::new(kn("Person"), "Update", "person.update"))).unwrap();
+    now(bus.send(Command::new(kn("Person"), "Update", &ck("person.update")))).unwrap();
     assert_eq!(seen.borrow().len(), 1);
 }
 
@@ -211,11 +216,13 @@ fn object_sets_kind_and_record_whatever_the_caller_wrote() {
 
     now(person.execute(
         &bus,
-        person.command("Update", "person.update").arg("name", "Ada"),
+        person
+            .command("Update", &ck("person.update"))
+            .arg("name", "Ada"),
     ))
     .unwrap();
     // A command written for another kind and record still goes to THIS object.
-    let foreign = Command::new(kn("Group"), "Delete", "person.delete").on("g9");
+    let foreign = Command::new(kn("Group"), "Delete", &ck("person.delete")).on("g9");
     now(person.execute(&bus, foreign)).unwrap();
     let group = ObjectRef::new(kn("Group"), "g9");
     let ask = TreeAsk::new(&group, "single-record@1.2.0", 1, Disclosure::default());

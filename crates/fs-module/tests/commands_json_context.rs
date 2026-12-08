@@ -4,6 +4,7 @@
 //!
 //! Pattern: none (test).
 
+use fs_interfaces::object::{CheckedName, CommandKey};
 use fs_module::{CommandKind, read_commands};
 
 fn set(_: &str) -> CommandKind {
@@ -27,7 +28,7 @@ fn context_is_read_kept_and_missing_is_none() {
 #[test]
 fn context_of_the_planning_catalog_round_trips_to_the_same_values() {
     let c = read_commands(include_str!("data/planning-commands.json"), set).unwrap();
-    let create = c.iter().find(|c| c.key == "task.create").unwrap();
+    let create = c.iter().find(|c| c.key.as_str() == "task.create").unwrap();
     let board = create.params.iter().find(|p| p.name == "board").unwrap();
     assert_eq!(board.context.as_deref(), Some("boards"));
     assert!(!board.required);
@@ -41,6 +42,9 @@ fn context_of_the_planning_catalog_round_trips_to_the_same_values() {
     let built = fs_module::Param::new("board").with_context("boards");
     assert_eq!(built.name, board.name);
     assert_eq!(built.context, board.context);
-    let cmd = fs_module::DeclaredCommand::new("task.create", CommandKind::Set);
+    let cmd = fs_module::DeclaredCommand::new(
+        CommandKey::parse("task.create").unwrap(),
+        CommandKind::Set,
+    );
     assert_eq!((cmd.key.as_str(), cmd.kind), ("task.create", create.kind));
 }

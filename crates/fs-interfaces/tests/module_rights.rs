@@ -3,6 +3,7 @@
 
 use fs_interfaces::module::fake::{CREATE, KIND, OwnerOnlyModule, SET};
 use fs_interfaces::object::CheckedName;
+use fs_interfaces::object::CommandKey;
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as TaskCx, Poll, Waker};
@@ -14,6 +15,10 @@ use fs_interfaces::module::{
 use fs_interfaces::object::Command;
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
+
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
 
 fn cx(who: &str) -> Context {
     let caller = Caller::Connection {
@@ -66,7 +71,7 @@ fn non_owner_is_denied_owner_is_allowed() {
         (facts.kind.as_str(), facts.activity.as_str()),
         (KIND, "Create")
     );
-    let sent = Command::new(facts.kind.clone(), &facts.activity, CREATE)
+    let sent = Command::new(facts.kind.clone(), &facts.activity, &ck(CREATE))
         .arg("text", "hello")
         .stamped_by_connection(alice.clone(), at);
     let applied = run(module.apply(&sent)).expect("create");

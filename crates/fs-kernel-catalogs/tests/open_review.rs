@@ -4,6 +4,7 @@
 use fs_kernel_catalogs::Line;
 use fs_kernel_catalogs::open::{Answer, Asked, Here, Sources, Want, answer};
 use fs_kernel_catalogs::software::{Offer, PackageName, Requirement};
+use fs_kernel_formats::CheckedName;
 use fs_kernel_formats::{Candidate, Evidence, Finding, FormatSpec, KindKey, MediaType, Openness};
 
 const MD: &str = "text/markdown";
@@ -17,7 +18,7 @@ fn format(media_type: &str, reads: bool, writes: bool, open: Openness) -> Format
     spec.reads = reads;
     spec.writes = writes;
     spec.open = open;
-    spec.shapes = vec![KindKey::new("note.document").unwrap()];
+    spec.shapes = vec![KindKey::parse("note.document").unwrap()];
     spec
 }
 

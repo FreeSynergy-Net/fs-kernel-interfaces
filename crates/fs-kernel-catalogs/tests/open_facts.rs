@@ -3,6 +3,7 @@
 use fs_kernel_catalogs::open::{FACT_READS, FACT_WRITES, RawKind};
 use fs_kernel_catalogs::software::{Offer, PackageName};
 use fs_kernel_catalogs::{Entry, Line};
+use fs_kernel_formats::CheckedName;
 use fs_kernel_formats::{FormatSpec, KindKey, MediaType, Openness};
 
 const MD: &str = "text/markdown";
@@ -13,7 +14,7 @@ fn format(media_type: &str, reads: bool, writes: bool, open: Openness) -> Format
     spec.reads = reads;
     spec.writes = writes;
     spec.open = open;
-    spec.shapes = vec![KindKey::new("note.document").unwrap()];
+    spec.shapes = vec![KindKey::parse("note.document").unwrap()];
     spec
 }
 

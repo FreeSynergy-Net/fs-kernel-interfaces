@@ -1,18 +1,28 @@
 //! Rule 23, offer or declare away: `check_sets` over what a kind declares, and the reader of `"kinds"`.
 
 use fs_interfaces::function_sets::FunctionSets;
+use fs_interfaces::object::KindKey;
+use fs_interfaces::object::{CheckedName, CommandKey};
 use fs_module::{Access, CommandKind, DeclaredCommand, DeclaredKind, check_sets, read_kinds};
 
+fn ck(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("a command key")
+}
+
+fn kk(text: &str) -> KindKey {
+    KindKey::parse(text).expect("a kind key")
+}
+
 fn command(key: &str, access: &str, revert: Option<&str>) -> DeclaredCommand {
-    let mut c = DeclaredCommand::new(key, CommandKind::Record);
+    let mut c = DeclaredCommand::new(ck(key), CommandKind::Record);
     c.access = Some(Access::from_word(access));
-    c.revert = revert.map(str::to_owned);
+    c.revert = revert.map(ck);
     c
 }
 
 /// A kind `task` in `records`: three writes of its own, the three reads declared away or offered.
 fn base() -> (DeclaredKind, Vec<DeclaredCommand>) {
-    let kind = DeclaredKind::new("task").with_set("records", 1);
+    let kind = DeclaredKind::new(kk("task")).with_set("records", 1);
     let commands = vec![
         command("task.create", "write", None),
         command("task.update", "write", None),
@@ -40,7 +50,7 @@ fn a_kind_that_offers_every_function_keeps_the_rule() {
 #[test]
 fn a_missing_function_is_red_until_it_is_declared_away_with_a_reason() {
     let (kind, mut commands) = base();
-    commands.retain(|c| c.key != "task.search");
+    commands.retain(|c| c.key.as_str() != "task.search");
     assert_eq!(
         codes(std::slice::from_ref(&kind), &commands),
         ["set-function-neither: task.search"]
@@ -74,7 +84,7 @@ fn the_access_of_a_function_is_the_one_of_the_set() {
         codes(std::slice::from_ref(&kind), &commands),
         ["set-function-access: task.delete"]
     );
-    commands[2] = DeclaredCommand::new("task.delete", CommandKind::Record);
+    commands[2] = DeclaredCommand::new(ck("task.delete"), CommandKind::Record);
     assert_eq!(
         codes(&[kind], &commands),
         ["set-function-access: task.delete"]
@@ -84,7 +94,7 @@ fn the_access_of_a_function_is_the_one_of_the_set() {
 #[test]
 fn in_the_trash_delete_names_restore_and_outside_it_need_not() {
     let (_, mut commands) = base();
-    let kind = DeclaredKind::new("task")
+    let kind = DeclaredKind::new(kk("task"))
         .with_set("records", 1)
         .with_set("records.trash", 1);
     commands.push(command("task.restore", "write", Some("task.delete")));
@@ -99,7 +109,7 @@ fn in_the_trash_delete_names_restore_and_outside_it_need_not() {
         Vec::<String>::new()
     );
     // The order in which the sets are named does not matter: the trash is the nearer statement.
-    let turned = DeclaredKind::new("task")
+    let turned = DeclaredKind::new(kk("task"))
         .with_set("records.trash", 1)
         .with_set("records", 1);
     commands[2] = command("task.delete", "delete", None);
@@ -112,10 +122,10 @@ fn in_the_trash_delete_names_restore_and_outside_it_need_not() {
 #[test]
 fn an_unknown_set_or_a_version_the_list_does_not_have_is_red() {
     let (_, commands) = base();
-    let unknown = DeclaredKind::new("task").with_set("flying", 1);
+    let unknown = DeclaredKind::new(kk("task")).with_set("flying", 1);
     assert_eq!(codes(&[unknown], &commands), ["set-unknown: task: flying"]);
     for version in [0, 99] {
-        let kind = DeclaredKind::new("task").with_set("records", version);
+        let kind = DeclaredKind::new(kk("task")).with_set("records", version);
         assert_eq!(
             codes(&[kind], &commands),
             ["set-version-unknown: task: records"]
@@ -144,7 +154,7 @@ fn a_module_without_kinds_declares_nothing_and_the_reader_is_tolerant() {
     let kinds = read_kinds(json).unwrap();
     assert_eq!(
         kinds,
-        [DeclaredKind::new("task")
+        [DeclaredKind::new(kk("task"))
             .with_set("records", 1)
             .without("search", "task.absent.search")]
     );
@@ -165,10 +175,10 @@ fn a_module_without_kinds_declares_nothing_and_the_reader_is_tolerant() {
 fn two_joined_sets_that_state_one_word_without_including_one_another_are_red() {
     let (_, commands) = base();
     for kind in [
-        DeclaredKind::new("task")
+        DeclaredKind::new(kk("task"))
             .with_set("records", 1)
             .with_set("values", 1),
-        DeclaredKind::new("task")
+        DeclaredKind::new(kk("task"))
             .with_set("values", 1)
             .with_set("records", 1),
     ] {
@@ -188,10 +198,10 @@ fn the_trash_wins_over_the_base_also_when_another_family_brings_the_base_first()
     commands.push(command("task.versions", "read", None));
     commands.push(command("task.revert", "write", None));
     for kind in [
-        DeclaredKind::new("task")
+        DeclaredKind::new(kk("task"))
             .with_set("records.versions", 1)
             .with_set("records.trash", 1),
-        DeclaredKind::new("task")
+        DeclaredKind::new(kk("task"))
             .with_set("records.trash", 1)
             .with_set("records.versions", 1),
     ] {
