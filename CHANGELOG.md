@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.6.1
 
 - `fs-interfaces`, appended (package state of the OS contract; written with AI help, Claude Sonnet 5.5): command key `package.state`, value `object::Presence` (`Absent` / `Present` / `Unknown`), conformance rows PS1-PS5 (`check_package_state`, `check_state_unaskable`, feature `conformance`).
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt (Paketzustand im OS-Vertrag): Befehlsschluessel `package.state`, Wert `object::Presence` (`Absent` / `Present` / `Unknown`), Pruefzeilen PS1-PS5.
