@@ -9,6 +9,9 @@ use std::collections::BTreeMap;
 use std::future::Future;
 use std::pin::Pin;
 
+use fs_types::TypeProblem;
+use fs_types::contract_name::{CheckedName, KindName};
+
 use crate::module::{Applied, Page, PageQuery, Refusal};
 
 use super::{Command, Keyed, Node, Proof, ProofAsk, Redeem, Registry, Sight, TreeAsk, not_shown};
@@ -24,6 +27,11 @@ pub trait Dispatch {
 
     /// Read one page of records of `kind` (queries live in the module of the kind, never in an object).
     fn page<'a>(&'a self, kind: &'a str, query: PageQuery) -> Reply<'a, Page>;
+
+    /// [`Dispatch::page`] with the kind as a checked name; new code calls this one.
+    fn page_of<'a>(&'a self, kind: &'a KindName, query: PageQuery) -> Reply<'a, Page> {
+        self.page(kind.as_str(), query)
+    }
 
     /// Read a tree: a view of the graph from a chosen root.
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node>;
@@ -52,6 +60,17 @@ pub trait Dispatch {
 pub trait Link: Dispatch + Keyed {
     /// The kinds this link serves. Asked ONCE, when the link is added to a [`Router`]; a later change of the answer has no effect.
     fn kinds(&self) -> Vec<String>;
+
+    /// [`Link::kinds`] as checked names; new code asks this one.
+    ///
+    /// # Errors
+    /// One of the kinds is no [`KindName`]: none is handed out, a list with a gap would hide the bad one.
+    fn kind_names(&self) -> Result<Vec<KindName>, TypeProblem> {
+        self.kinds()
+            .iter()
+            .map(|kind| KindName::parse(kind))
+            .collect()
+    }
 }
 
 /// Pattern: Front Controller - the one [`Dispatch`] a program holds; it finds the link of the kind. Exactly one link per kind, fixed

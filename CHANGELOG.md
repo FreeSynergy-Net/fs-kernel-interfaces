@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Checked names beside the text fields, appended, nothing changes for existing callers (written with AI help, Claude Sonnet 5.5): `fs-interfaces` re-exports `CheckedName`, `CommandKey`, `KindName`, `KindKey` in `object` and adds `object::AtEdge` (the names and shapes of 0.7.0); `Object::kind_name` / `command_keyed`, `Dispatch::page_of`, `Link::kind_names`, `Command::named` / `kind_name` / `command_key`, `ObjectRef::named`, `TreeAsk::of_kind` / `kind_name`, `Sight::named` / `kind_name`, `Permit::of_keys` / `lists_key`, `CommandFacts::named` / `command_key` / `kind_name`, `Ask::command_key`. `fs-module`: `DeclaredCommand::keyed` / `command_key` / `revert_key` / `object_name`, `DeclaredKind::keyed` / `of_object` / `kind_key` / `object_name`, `UnsaidField::command_key`. `fs-kernel-scene-stage`: `OnSignal::named` / `of_name` / `command_key`. The feature `conformance` of `fs-interfaces` now turns on `fs-types/conformance`. Needs `fs-types` 0.1.6.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): neben den Textfeldern gibt es geprüfte Namens-Objekte; bestehende Aufrufer ändern nichts.
+
 ## 0.6.3
 
 - `fs-kernel-decision`, appended (written with AI help, Claude Sonnet 5.5): `Reasons::one` and `Reasons::join` are public, so a crate outside can build the list; `Ruling<Y, Reasons<N>>::and_keeping`, the collecting AND (two no keep every reason, in order; every other pair answers as `and`); kit row D10 `LAW_KEEPING` (code `reason-dropped`) in `DecisionSuite` and `ReadySuite`. It needs no new sample in a fixture.

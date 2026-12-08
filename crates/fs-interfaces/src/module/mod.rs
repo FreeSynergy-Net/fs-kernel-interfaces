@@ -30,6 +30,7 @@ mod rules;
 mod sees;
 mod served;
 mod target;
+mod typed_names;
 mod values;
 mod words;
 
