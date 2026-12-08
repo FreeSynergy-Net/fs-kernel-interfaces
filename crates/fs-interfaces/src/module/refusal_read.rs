@@ -9,7 +9,6 @@ use crate::object::Keyed;
 
 impl Refusal {
     /// The kind of problem; its [`Keyed::key`] is the word.
-    #[allow(deprecated)] // The readers are the replacement of the old fields.
     #[must_use]
     pub fn kind(&self) -> NamedKind {
         Self::read_kind(&self.kind, self.status).0
@@ -22,6 +21,7 @@ impl Refusal {
     }
 
     /// Whether this is a refusal of `kind`: the same word AND the same status.
+    /// 0.6 producers still send not-revertible 409 / unknown-kind 400; `is()` answers false for them until 0.7.0.
     #[must_use]
     pub fn is(&self, kind: &dyn ProblemKind) -> bool {
         let own = self.kind();
@@ -29,7 +29,6 @@ impl Refusal {
     }
 
     /// A code or short text for people; empty for the words that say nothing.
-    #[allow(deprecated)] // As `kind`.
     #[must_use]
     pub fn detail(&self) -> &str {
         if Self::read_kind(&self.kind, self.status).1 {
@@ -40,7 +39,6 @@ impl Refusal {
     }
 
     /// At `conflict`: the details.
-    #[allow(deprecated)] // As `kind`.
     #[must_use]
     pub fn clash(&self) -> Option<&Conflict> {
         self.conflict
@@ -51,7 +49,6 @@ impl Refusal {
     /// The details of a conflict, to be cut down before they leave (a right to change is not a right to see). Kind,
     /// status and detail stay as they are. It hands out whatever conflict is there, also one put on another kind
     /// through the old fields: cutting down may reach more than [`Refusal::clash`] shows, never less.
-    #[allow(deprecated)] // As `kind`.
     pub fn clash_mut(&mut self) -> Option<&mut Conflict> {
         self.conflict.as_mut()
     }

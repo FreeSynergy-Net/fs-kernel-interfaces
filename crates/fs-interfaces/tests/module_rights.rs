@@ -1,7 +1,4 @@
 //! Stufe 4, part 1: the fake module "only the owner may change" under the rules of the contract (needs feature `fake`).
-
-// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
-#![allow(deprecated)]
 #![cfg(feature = "fake")]
 
 use fs_interfaces::module::fake::{CREATE, KIND, OwnerOnlyModule, SET};

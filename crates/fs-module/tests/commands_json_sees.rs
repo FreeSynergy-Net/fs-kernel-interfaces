@@ -1,8 +1,5 @@
 //! `sees` of a parameter in `commands.json`: the argument names an object of another module the caller must be able to see.
 
-// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
-#![allow(deprecated)]
-
 use fs_module::{CommandKind, read_commands};
 
 fn record(_: &str) -> CommandKind {

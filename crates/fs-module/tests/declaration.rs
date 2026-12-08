@@ -1,9 +1,6 @@
 //! OM-4c: from `commands.json` to the `Declaration` a module hands its wrapper, the fake's own declaration and stamp spy,
 //! and the kit row "say `field`".
 
-// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
-#![allow(deprecated)]
-
 mod common;
 
 use common::{at, call, cx};

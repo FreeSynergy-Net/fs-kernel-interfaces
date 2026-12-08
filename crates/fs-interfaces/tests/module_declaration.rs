@@ -1,8 +1,5 @@
 //! OM-4c: the declaration of a module's commands (`Declaration`), the value the wrapper asks before the rules.
 //! Rows D1 and D2 as far as the value decides them, D5 (an incomplete declaration is refused whole) and D6 (declared = handled).
-
-// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
-#![allow(deprecated)]
 #![cfg(feature = "fake")]
 
 use fs_interfaces::module::{
