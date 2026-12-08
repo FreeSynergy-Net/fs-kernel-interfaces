@@ -31,19 +31,13 @@ pub(crate) fn uuid_number(text: &str) -> Option<u128> {
 
 /// A log entry as a `ChangeRef` (the person is the one the fake says for every connection).
 pub(crate) fn change_ref(e: &Entry) -> ChangeRef {
-    let kind = match e.kind {
-        "Create" => ChangeKind::Create,
-        "Delete" => ChangeKind::Delete,
-        "Undo" => ChangeKind::Undo,
-        _ => ChangeKind::Update,
-    };
     let c = ChangeRef::new(
         &uuid_text(e.id),
         &e.object,
         &e.rev.to_string(),
         &e.before_rev.map(|r| r.to_string()).unwrap_or_default(),
         Origin::new(PERSON, &e.who.program, &e.who.instance, &e.who.device),
-        kind,
+        ChangeKind::of_as2(e.kind),
         Utc::from_millis(e.at),
     );
     if e.undoes == 0 {

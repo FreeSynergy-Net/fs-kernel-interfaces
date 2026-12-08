@@ -32,6 +32,24 @@ impl ChangeKind {
             Self::Undo => "Undo",
         }
     }
+
+    /// The kind an AS2 type name stands for: every other word (an `Add`, a `Move`, ...) is a change of a record,
+    /// so it is `Update`. The names are compared exactly.
+    #[must_use]
+    pub fn of_as2(word: &str) -> Self {
+        match word {
+            "Create" => Self::Create,
+            "Delete" => Self::Delete,
+            "Undo" => Self::Undo,
+            _ => Self::Update,
+        }
+    }
+
+    /// Whether the record had a revision before this change; only a `Create` has none.
+    #[must_use]
+    pub fn has_before(self) -> bool {
+        self != Self::Create
+    }
 }
 
 /// Pattern: Memento (reference) - the module holds the data, the caller only the reference.

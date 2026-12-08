@@ -122,3 +122,15 @@ fn introduce_changes_only_claimed() {
     assert_eq!(b.claimed().program, "settings");
     assert_eq!(a.claimed(), &Claimed::default());
 }
+
+#[test]
+fn the_as2_word_is_read_once_and_only_create_has_no_before() {
+    use ChangeKind::{Create, Delete, Undo, Update};
+    for kind in [Create, Update, Delete, Undo] {
+        assert_eq!(ChangeKind::of_as2(kind.as_str()), kind);
+        assert_eq!(kind.has_before(), kind != Create);
+    }
+    for word in ["Add", "Move", "create", ""] {
+        assert_eq!(ChangeKind::of_as2(word), Update, "{word}");
+    }
+}
