@@ -15,6 +15,7 @@
 //! of [`values`] are plain data that the wrapper and the modules build. The Cap'n Proto conversion is not part of this module: the
 //! receiving end (`fs_rpc`) turns the wire into these values, which mirror `schema/formsource.capnp`.
 
+mod audience;
 mod candidate;
 mod change;
 mod context;
@@ -38,6 +39,7 @@ mod words;
 #[cfg(feature = "fake")]
 pub mod fake;
 
+pub use self::audience::{Admitted, Audience, HasAudience, NotForThisActor};
 pub use self::candidate::{AbsentReason, Candidate, CandidatePage, Rest};
 pub use self::change::{ChangeKind, ChangePage, ChangeRef, ChangesQuery, Conflict, FieldClash};
 pub use self::context::{Actor, Caller, Claimed, Connection, ConnectionMark, Context};
