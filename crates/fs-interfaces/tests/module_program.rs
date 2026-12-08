@@ -67,10 +67,7 @@ fn a_name_is_the_short_form() {
 #[test]
 fn what_is_no_name_is_refused() {
     assert_eq!(ProgramName::parse(""), Err(TypeProblem::Empty));
-    assert_eq!(
-        ProgramName::of_installed("fs-"),
-        Err(TypeProblem::Empty)
-    );
+    assert_eq!(ProgramName::of_installed("fs-"), Err(TypeProblem::Empty));
     for bad in ["Calendars", "-a", "a-", "a--b", "a.b", "a/b", "..", "a b"] {
         assert_eq!(
             ProgramName::parse(bad),
