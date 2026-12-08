@@ -28,6 +28,8 @@ mod decide;
 mod decide_async;
 mod either;
 mod first_says;
+#[cfg(feature = "conformance")]
+pub mod kit;
 mod name_form;
 mod need_key;
 mod needed;

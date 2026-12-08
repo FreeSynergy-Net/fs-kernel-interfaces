@@ -533,6 +533,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-conformance"
+version = "0.1.4"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "9616682b30eb6130b4ec2b7f9046ab521f280adfcae1c02a67fdf4a9afffc5fa"
+dependencies = [
+ "async-trait",
+ "fs-types",
+]
+
+[[package]]
 name = "fs-events"
 version = "0.7.0"
 dependencies = [
@@ -604,6 +614,9 @@ dependencies = [
 name = "fs-kernel-decision"
 version = "0.7.0"
 dependencies = [
+ "async-trait",
+ "fs-conformance",
+ "fs-kernel-decision",
  "fs-kernel-registry",
  "fs-types",
 ]
