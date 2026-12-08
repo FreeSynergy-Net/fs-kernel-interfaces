@@ -21,6 +21,7 @@ mod core;
 mod declaration;
 mod filter;
 mod follow;
+mod origin;
 mod provider_kind;
 mod rules;
 mod sees;
@@ -34,10 +35,10 @@ pub use self::context::{Actor, Caller, Claimed, Connection, Context, Link};
 pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore, ModuleRead};
 pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX, READ_SET};
 pub use self::follow::Follow;
+pub use self::origin::Origin;
 pub use self::provider_kind::{ProviderKind, SAMPLE_PROVIDER};
 pub use self::rules::{Ask, HiddenReason, RightsRules, Verdict};
 pub use self::sees::Sees;
 pub use self::values::{
-    Applied, Blob, HiddenField, Invocation, Origin, Page, PageQuery, RecordView, Refusal, StepRef,
-    Value,
+    Applied, Blob, HiddenField, Invocation, Page, PageQuery, RecordView, Refusal, StepRef, Value,
 };
