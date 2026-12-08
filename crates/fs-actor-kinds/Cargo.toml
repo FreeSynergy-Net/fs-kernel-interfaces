@@ -1,0 +1,27 @@
+[package]
+name = "fs-actor-kinds"
+description = "The contract of actor kinds in FreeSynergy: a kind is an object that extends other kinds and declares only its difference (abilities, home, rules). Traits and value objects only - no kinds, no storage, no resolution"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+# A leaf: person and group contracts will name these types, so nothing of theirs may come in here.
+[dependencies]
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.3", registry = "freesynergy" }
+# The decision standard: `Ruling`, `Answer`, `Why`.
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.3", registry = "freesynergy" }
+# `CheckedName`, `CommandKey`, `Date`, `Text`, `Link`, `Whole`.
+fs-types = { version = "0.1.4", registry = "freesynergy" }
+# The version of the package a state was entered under.
+semver = "1.0.28"
+
+[features]
+# The shared conformance rules of the traits. Test equipment, off by default.
+conformance = []
+
+[dev-dependencies]
+fs-actor-kinds = { path = ".", features = ["conformance"] }
