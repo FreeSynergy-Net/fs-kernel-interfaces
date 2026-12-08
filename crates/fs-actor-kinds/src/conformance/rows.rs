@@ -1,4 +1,6 @@
 //! One broken row and the list that collects them.
+//!
+//! Pattern: Collecting Parameter - every row adds its faults to one list.
 
 /// Pattern: Value Object - one broken row.
 #[derive(Clone, Debug, PartialEq, Eq)]
