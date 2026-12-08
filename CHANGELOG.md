@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.6.2
 
 - `fs-kernel-decision`, new crate, and `fs-interfaces`, appended (decision standard, package DC-1; written with AI help, Claude Sonnet 5.5): `Decide`, `DecideAsync`, the adapter `Ready` (a `Decide` used as a `DecideAsync`), `Ruling` (`Yes`, `No`, `Nothing`, `NotYet`), `Pending`, `Needed`, `NeedKey`, `Why`, `ReasonCode`, `ProblemKind`, `Status`; `NeedKey` and `ReasonCode` are `CheckedName`s, also buildable as constants (`fixed`, as `Status::fixed`); `Needed` names a word (`of`) or a kind of object (`change_of`). `Answer` and its logic moved unchanged into the new crate; `object::Answer` is the same type, re-exported. The crate is re-exported as `fs_interfaces::decision`. Kit and the bridge to `Condition` are not in it.
 - `fs-kernel-decision`, appended (decision standard, package DC-2; written with AI help, Claude Sonnet 5.5): `Ruling::and` / `or` / `not`; the combinators `All`, `Any`, `Both`, `Not`, `Then`, `FirstSays` and the rule with no say `Abstain`, each a `Decide` and a `DecideAsync` (a boxed rule is a rule too); their reasons `Reasons`, `Either` (`Stage`), `Contrary` (kind `condition-held`, 409). A nothing is no say, never a yes: `and` and `or` are the Kleene logic of `Answer` for every pair; only `FirstSays` passes silence on.
