@@ -16,16 +16,19 @@ mod fake_core_ids;
 mod fake_core_out;
 mod fake_fixture;
 mod fake_l2;
+mod fake_l2_seat;
 mod fake_l2_wire;
 mod fake_l2_write;
 mod fake_rows;
 mod fake_rules;
 mod fake_run;
+mod fake_seat;
 mod fake_server;
 mod fake_values;
 mod fixture;
 mod param_field;
 mod param_source;
+mod people_only_case;
 mod sets;
 mod tree_case;
 
@@ -42,5 +45,6 @@ pub use fixture::{
 };
 pub use param_field::{UnsaidField, check_param_fields};
 pub use param_source::ParamSource;
+pub use people_only_case::PeopleOnlyCase;
 pub use sets::{Absent, DeclaredKind, JoinedSet, SetFault, check_sets, read_kinds};
 pub use tree_case::TreeCase;

@@ -48,6 +48,22 @@ impl FakeCore {
         }
     }
 
+    /// The same fake with `command` declared for people only (`human_only`): a bot or a run can neither send it nor take
+    /// a change back that it made.
+    ///
+    /// # Panics
+    /// Never: the commands of the fake stay a complete declaration.
+    #[must_use]
+    pub fn people_only(mut self, command: &str) -> Self {
+        self.src.sh.set_people_only(command);
+        let mut commands = FakeSource::commands();
+        for c in &mut commands {
+            c.human_only = self.src.sh.is_people_only(&c.key);
+        }
+        self.declared = crate::declaration(&commands).expect("the fake declares");
+        self
+    }
+
     /// The stamp of the last `apply`: who, when, kind, activity and trail as the wrapper made them. `None` = nothing came.
     #[must_use]
     pub fn last_sent(&self) -> Option<Stamped> {
@@ -218,14 +234,16 @@ impl ModuleCore for FakeCore {
         let out = if let Some(done) = self.src.sh.replay(mode, false, &step.run, &step.step) {
             Outcome::Done(done)
         } else {
-            self.src.sh.write_if(
+            let out = self.src.sh.write_if(
                 || self.src.effect(&c.command, &record, &args),
                 &record,
                 &args,
                 c.expect.as_deref().unwrap_or_default(),
                 &who,
                 (&step.run, &step.step),
-            )
+            );
+            self.src.sh.note_done(&out, &c.command);
+            out
         };
         outcome(out)
     }
@@ -244,6 +262,10 @@ impl ModuleCore for FakeCore {
                 "no such change",
             )));
         };
+        // the rule of `ModuleCore::revert`: the command that made the change decides who may take it back
+        if let Some(command) = self.src.sh.command_of(id) {
+            self.declared.admit(&command, cx)?;
+        }
         let out = if let Some(done) = self
             .src
             .sh

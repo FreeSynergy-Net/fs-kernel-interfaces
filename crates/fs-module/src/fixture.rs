@@ -97,6 +97,13 @@ pub trait FormSourceFixture {
         None
     }
 
+    /// The part "undo of a people-only command" (level 2): see [`crate::PeopleOnlyCase`]. `None` = rows HR1-HR3 are reported
+    /// as skipped, never as passed. A module that has `revert` AND declares a `human_only` command that changes a record
+    /// must bring it.
+    fn people_only_revert(&self) -> Option<crate::PeopleOnlyCase> {
+        None
+    }
+
     /// The part "tree cursor" (`TreeAsk.after`, level 3): see [`TreeCase`]. `None` = rows TC1-TC6 are reported as skipped.
     fn tree(&self) -> Option<crate::TreeCase> {
         None

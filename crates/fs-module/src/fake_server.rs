@@ -151,14 +151,16 @@ impl form_source::Server for FakeSource {
             Outcome::Done(done)
         } else {
             let who = self.who.borrow().clone();
-            self.sh.write_if(
+            let out = self.sh.write_if(
                 || self.run(command, record, &args),
                 record,
                 &args,
                 p.get_expect()?.to_str()?,
                 &who,
                 (run, key),
-            )
+            );
+            self.sh.note_done(&out, command);
+            out
         };
         self.answer(&mut r, entry).await
     }
@@ -173,7 +175,9 @@ impl form_source::Server for FakeSource {
         let id = fake_l2_wire::uuid_of(p.get_change()?);
         let step = p.get_step()?;
         let (run, key) = (step.get_run()?.to_str()?, step.get_step()?.to_str()?);
-        let entry = if let Some(done) = self.sh.replay(self.mode, true, run, key) {
+        let entry = if let Some(no) = self.refused_as_bot(id) {
+            Outcome::Refused(no)
+        } else if let Some(done) = self.sh.replay(self.mode, true, run, key) {
             Outcome::Done(done)
         } else {
             let who = self.who.borrow().clone();

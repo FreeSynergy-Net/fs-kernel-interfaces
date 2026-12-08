@@ -17,6 +17,7 @@ mod rules_filter;
 mod rules_level2;
 mod rules_limits;
 mod rules_order;
+mod rules_people_only;
 mod rules_read;
 mod rules_rights;
 mod rules_shape;

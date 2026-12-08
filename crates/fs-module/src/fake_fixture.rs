@@ -7,7 +7,7 @@ use fs_interfaces::formsource_capnp::form_source;
 
 use crate::{
     BlobSample, DeclaredCommand, DeclaredForm, FakeSource, FormSourceFixture, LaneCase, Ordered,
-    Sample, ValueField, ValueKind,
+    PeopleOnlyCase, Sample, ValueField, ValueKind,
 };
 
 /// Pattern: Template Method - the fixture of the fake board: its client, the level it says, whether it has an image, how many boards, a second connection.
@@ -19,6 +19,7 @@ pub struct FakeFixture {
     blob: bool,
     boards: usize,
     kinds: Vec<crate::DeclaredKind>,
+    people_only: Option<PeopleOnlyCase>,
 }
 
 impl FakeFixture {
@@ -32,6 +33,7 @@ impl FakeFixture {
             blob: false,
             boards: 1,
             kinds: FakeSource::kinds(),
+            people_only: None,
         }
     }
 
@@ -39,6 +41,14 @@ impl FakeFixture {
     #[must_use]
     pub fn with_second(mut self, second: form_source::Client) -> Self {
         self.second = Some(second);
+        self
+    }
+
+    /// A command of the fake that is for people only, with another seat (rows HR1-HR3); the fixture then declares that
+    /// command `human_only`.
+    #[must_use]
+    pub fn with_people_only(mut self, case: PeopleOnlyCase) -> Self {
+        self.people_only = Some(case);
         self
     }
 
@@ -88,7 +98,17 @@ impl FormSourceFixture for FakeFixture {
         FakeSource::forms()
     }
     fn commands(&self) -> Vec<DeclaredCommand> {
-        FakeSource::commands()
+        let mut commands = FakeSource::commands();
+        for c in &mut commands {
+            c.human_only = self
+                .people_only
+                .as_ref()
+                .is_some_and(|case| case.sample.command == c.key);
+        }
+        commands
+    }
+    fn people_only_revert(&self) -> Option<PeopleOnlyCase> {
+        self.people_only.clone()
     }
     fn kinds(&self) -> Vec<crate::DeclaredKind> {
         self.kinds.clone()

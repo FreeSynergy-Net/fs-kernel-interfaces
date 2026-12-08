@@ -4,7 +4,7 @@
 //! Deviation: the log is a `Vec`; a revision is a counter per record; a change is "unchanged" when it is the last one of its record.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 use fs_interfaces::formsource_capnp::change_sink;
 use fs_interfaces::module::ChangeFeed;
@@ -69,6 +69,9 @@ pub(crate) struct Shared {
     log: RefCell<Log>,
     /// The plain callbacks of `ModuleRead::feed` (next to the capnp sinks in the log): `commit` tells them every new change.
     feeds: RefCell<Vec<ChangeFeed>>,
+    /// Which command made which change, and the commands only a person may send (`fake_l2_seat`).
+    pub(crate) made_by: RefCell<HashMap<u128, String>>,
+    pub(crate) people_only: RefCell<BTreeSet<String>>,
 }
 
 /// A clash field: path, what the record has now, what the caller wanted.
@@ -101,6 +104,8 @@ impl Shared {
             next: RefCell::new(4),
             log: RefCell::new(log),
             feeds: RefCell::default(),
+            made_by: RefCell::default(),
+            people_only: RefCell::default(),
         }
     }
 

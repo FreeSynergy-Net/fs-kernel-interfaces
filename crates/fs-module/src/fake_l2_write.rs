@@ -83,7 +83,7 @@ impl Shared {
             };
         }
         self.put(&e.object, e.before.as_ref());
-        Outcome::Done(self.commit(
+        let undo = self.commit(
             &e.object,
             who,
             "Undo",
@@ -91,6 +91,11 @@ impl Shared {
             (true, step.0, step.1),
             "undone",
             (e.after.clone(), e.before.clone()),
-        ))
+        );
+        // the undo belongs to the same command: taking the undo back is no way around the command's rule
+        if let Some(command) = self.command_of(e.id) {
+            self.note_command(undo.id, &command);
+        }
+        Outcome::Done(undo)
     }
 }

@@ -163,6 +163,12 @@ pub trait ModuleCore: ModuleRead {
     /// the wrapper asks the rules under its own key `change.revert`, and only the module finds in its change record
     /// which command and kind that change was.
     ///
+    /// Therefore the module asks what the wrapper could not: BEFORE it takes anything back it finds the command
+    /// that made the change and asks [`Declaration::admit`](super::Declaration::admit) with that key and `cx`. The undo
+    /// of a command for people only is for a person at their own connection only - not for a bot and not for a run,
+    /// whoever started it - and so is the undo of that undo. A change whose command is no longer declared is not
+    /// taken back (`not-revertible`). The kit rows HR1-HR3 hold this for every module with `revert`.
+    ///
     /// # Errors
     /// [`Refusal`]: `conflict`, `not-revertible`, `gone`.
     async fn revert(

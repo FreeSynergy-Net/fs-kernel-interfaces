@@ -218,3 +218,65 @@ async fn follows_is_in_scope_and_the_empty_scope_hears_the_feed() {
     assert!(core.follows(&c, "", "").unwrap().admits(&change));
     assert!(!core.follows(&c, "", "b1").unwrap().admits(&change));
 }
+
+// OM-4c-R2: the command that made a change decides who may take it back.
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_undo_of_a_people_only_command_is_for_the_person_only() {
+    use fs_interfaces::module::Actor;
+    use fs_interfaces::object::ProfileRef;
+    let core = FakeCore::new(Mode::Strict).people_only("card.move");
+    let person = cx("net.example.prog");
+    let mut bot = person.clone();
+    bot.actor = Actor::Bot;
+    let in_a_run = person.clone().in_run(ProfileRef::named("sealed").unwrap());
+    let moved = core
+        .apply(&sent(
+            &person,
+            call("card.move", "c1", &[("column", "done")]),
+        ))
+        .await
+        .unwrap()
+        .change
+        .unwrap();
+    let step = |s: &str| StepRef::new("run-po", s);
+    for (who, name) in [(&bot, "bot"), (&in_a_run, "run")] {
+        let no = core
+            .revert(who, &moved.activity, step(name), at())
+            .await
+            .unwrap_err();
+        assert_eq!((no.kind.as_str(), no.status), ("forbidden", 403), "{name}");
+    }
+    let undo = core
+        .revert(&person, &moved.activity, step("person"), at())
+        .await
+        .unwrap()
+        .change
+        .unwrap();
+    assert_eq!(undo.kind, ChangeKind::Undo);
+    // the undo belongs to the same command: the bot cannot redo it either
+    let no = core
+        .revert(&bot, &undo.activity, step("redo"), at())
+        .await
+        .unwrap_err();
+    assert_eq!(no.status, 403);
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_bot_takes_back_what_a_bot_may_send() {
+    use fs_interfaces::module::Actor;
+    let core = FakeCore::new(Mode::Strict).people_only("card.delete");
+    let mut bot = cx("net.example.prog");
+    bot.actor = Actor::Bot;
+    let moved = core
+        .apply(&sent(&bot, call("card.move", "c1", &[("column", "done")])))
+        .await
+        .unwrap()
+        .change
+        .unwrap();
+    let undo = core
+        .revert(&bot, &moved.activity, StepRef::new("run-po", "s"), at())
+        .await
+        .unwrap();
+    assert_eq!(undo.change.unwrap().kind, ChangeKind::Undo);
+}

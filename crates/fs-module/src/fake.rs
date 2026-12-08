@@ -29,6 +29,8 @@ pub enum Mode {
     LaxRepeat,
     /// Breaks rule 6 for `watch` and `changes`: an unknown scope is not refused, it is passed through (like the default of `ModuleRead::resolve_scope`).
     LaxScope,
+    /// Breaks the rule "the undo of a people-only command is for people only": a bot connection takes such a change back.
+    BotReverts,
 }
 
 /// The form the fake serves.
@@ -49,6 +51,8 @@ pub struct FakeSource {
     pub(crate) level: u32,
     pub(crate) blob: bool,
     pub(crate) boards: usize,
+    /// This connection is a bot's (see `fake_seat`).
+    pub(crate) bot: bool,
 }
 
 impl FakeSource {
@@ -62,6 +66,7 @@ impl FakeSource {
             level: crate::fake_l2::OWN_LEVEL,
             blob: false,
             boards: 1,
+            bot: false,
         }
     }
 
@@ -82,6 +87,7 @@ impl FakeSource {
             level: self.level,
             blob: self.blob,
             boards: self.boards,
+            bot: false,
         }
     }
 
