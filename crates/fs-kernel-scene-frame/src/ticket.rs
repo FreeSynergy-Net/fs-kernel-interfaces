@@ -58,7 +58,7 @@ impl BufferTicket {
 pub struct SwapSet {
     /// The transport both sides agreed on.
     pub transport: TransportId,
-    /// What was really allocated (the engine may answer with another format or size than asked; the host must read this).
+    /// What was really allocated (the engine may answer with another format, or a size not larger than asked; the host must read this).
     pub spec: FrameSpec,
     /// Two or three buffers; the position is the [`crate::BufferIndex`].
     pub buffers: Vec<BufferTicket>,
