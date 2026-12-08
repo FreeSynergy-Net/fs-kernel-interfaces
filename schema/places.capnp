@@ -39,12 +39,12 @@ interface Places {
   create @1 (geojson :Text) -> (place :Place);                                   # place.create
   update @2 (id :Uuid, geojson :Text) -> (place :Place);                         # place.update
   delete @3 (id :Uuid) -> ();                                                    # place.delete
-  get    @4 (id :Uuid) -> (found :Bool, place :Place);                           # place.read
-  list   @5 (cursor :Cursor) -> (page :PlacePage);                               # place.read
-  within @6 (box :BBox, cursor :Cursor) -> (page :PlacePage);                    # place.find
-  findByName @7 (term :Text, cursor :Cursor) -> (page :PlacePage);               # place.find
-  subscribe  @8 (listener :ChangeListener) -> (subscription :Subscription);      # place.subscribe
-  tiles      @9 () -> (source :TileSource);                                      # tile.read: a program has one socket, this is the way to its tiles
+  get    @4 (id :Uuid) -> (found :Bool, place :Place);                           # place.get
+  list   @5 (cursor :Cursor) -> (page :PlacePage);                               # place.list
+  within @6 (box :BBox, cursor :Cursor) -> (page :PlacePage);                    # no key yet
+  findByName @7 (term :Text, cursor :Cursor) -> (page :PlacePage);               # place.search
+  subscribe  @8 (listener :ChangeListener) -> (subscription :Subscription);      # no key yet
+  tiles      @9 () -> (source :TileSource);                                      # no key yet: a program has one socket, this is the way to its tiles
   # The data types the owner serves (`Location`) and what can be done with them (ADR 0066), for a generated frontend.
   types      @10 () -> (catalog :T.TypeCatalog);
 }
@@ -54,5 +54,5 @@ interface Places {
 interface TileSource {
   supportReport @0 () -> (report :SupportReport);
   id   @1 () -> (id :Text);
-  tile @2 (z :UInt8, x :UInt32, y :UInt32) -> (found :Bool, mvt :Data);          # tile.read: uncompressed MVT
+  tile @2 (z :UInt8, x :UInt32, y :UInt32) -> (found :Bool, mvt :Data);          # no key yet: uncompressed MVT
 }
