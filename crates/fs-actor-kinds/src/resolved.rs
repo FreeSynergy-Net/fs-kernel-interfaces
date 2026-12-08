@@ -117,13 +117,11 @@ impl ResolvedKind {
     }
 
     /// Whether actors of this kind have `ability`: yes only when granted and not also refused (fail closed).
-    #[must_use]
     pub fn has(&self, ability: &AbilityKey) -> Held {
         Held::of(self.granted.contains(ability) && !self.never.contains(ability))
     }
 
     /// Whether an actor of this kind may hold a state on `track`.
-    #[must_use]
     pub fn holds_track(&self, track: &TrackKey) -> Held {
         Held::of(self.tracks.contains(track))
     }

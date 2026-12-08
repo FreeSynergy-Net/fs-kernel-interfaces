@@ -54,7 +54,6 @@ impl ActorFilter {
     }
 
     /// Whether `kind` fits.
-    #[must_use]
     pub fn fits(&self, kind: &ResolvedKind) -> Held {
         Held::of(
             self.all_of.iter().all(|a| kind.has(a).is_yes())
