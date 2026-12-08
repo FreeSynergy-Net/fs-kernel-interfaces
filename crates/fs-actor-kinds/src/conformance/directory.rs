@@ -2,12 +2,15 @@
 //!
 //! Pattern: Template Method.
 
+use std::collections::BTreeSet;
+
 use super::{Fault, Rows};
 use crate::{AbilityKey, ActorFilter, ActorKindKey, Held, KindDirectory};
 
 /// Rows of a [`KindDirectory`] over `known` kinds, one `unknown` kind and one `ability`: `unknown` (no kind, and every
 /// question about it is `Unknown`), `known` (resolves under its own key), `graph-node`, `ancestor-known`, `edge-ends`,
-/// `edge-ancestor` (a parent is among the ancestors of the child).
+/// `edge-ancestor` (a parent is among the ancestors of the child), `ancestor-once`, `top-is-ancestor` and `home-known`
+/// (both for every kind but the top).
 #[must_use]
 pub fn check_directory(
     directory: &dyn KindDirectory,
@@ -31,7 +34,17 @@ pub fn check_directory(
             continue;
         };
         rows.check(kind.key() == key, "known", key);
+        if key != &ActorKindKey::top() {
+            rows.check(
+                kind.ancestors().contains(&ActorKindKey::top()),
+                "top-is-ancestor",
+                key,
+            );
+            rows.check(kind.home().is_some(), "home-known", key);
+        }
+        let mut seen = BTreeSet::new();
         for ancestor in kind.ancestors() {
+            rows.check(seen.insert(ancestor), "ancestor-once", ancestor);
             rows.check(
                 directory.resolve(ancestor).is_some(),
                 "ancestor-known",

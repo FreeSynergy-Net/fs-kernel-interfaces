@@ -6,10 +6,12 @@
 mod directory;
 mod entries;
 mod facts;
+mod merge;
 
 pub use directory::check_directory;
 pub use entries::{check_ability, check_kind, check_rule};
 pub use facts::check_facts;
+pub use merge::check_try_step;
 
 /// Pattern: Value Object - one broken row.
 #[derive(Clone, Debug, PartialEq, Eq)]

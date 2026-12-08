@@ -43,7 +43,7 @@ impl Step {
 
     /// How many members there are once the step is done.
     #[must_use]
-    pub fn leaving_members(mut self, count: MemberCount) -> Self {
+    pub fn with_members_after(mut self, count: MemberCount) -> Self {
         self.members_after = Some(count);
         self
     }

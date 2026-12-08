@@ -19,16 +19,15 @@ pub enum Held {
 }
 
 impl Held {
+    /// Yes or no, for a question about a known kind. Not public: from outside it would lose `Unknown`.
+    pub(crate) fn of(holds: bool) -> Self {
+        if holds { Self::Yes } else { Self::No }
+    }
+
     /// Whether it is a yes. Fail closed: unknown is not.
     #[must_use]
     pub fn is_yes(self) -> bool {
         self == Self::Yes
-    }
-}
-
-impl From<bool> for Held {
-    fn from(holds: bool) -> Self {
-        if holds { Self::Yes } else { Self::No }
     }
 }
 
@@ -57,7 +56,7 @@ impl ActorFilter {
     /// Whether `kind` fits.
     #[must_use]
     pub fn fits(&self, kind: &ResolvedKind) -> Held {
-        Held::from(
+        Held::of(
             self.all_of.iter().all(|a| kind.has(a).is_yes())
                 && !self.none_of.iter().any(|a| kind.has(a).is_yes()),
         )
