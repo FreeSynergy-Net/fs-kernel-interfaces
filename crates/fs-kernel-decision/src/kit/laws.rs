@@ -1,4 +1,4 @@
-//! The laws D6 to D8, replayed over the answers of the implementor's own samples.
+//! The laws D6 to D8 and D10, replayed over the answers of the implementor's own samples.
 //!
 //! Pattern: Strategy - one object per row behind `fs_conformance::Rule`.
 
@@ -8,7 +8,9 @@ use fs_conformance::{Cx, Rule, RuleId, Verdict};
 use super::replay::Replay;
 use super::rows::fail;
 use super::{Fixture, KitCode};
-use crate::{All, Any, Both, Decide, DecideAsync, FirstSays, Needed, Not, Pending, Ruling};
+use crate::{
+    All, Any, Both, Decide, DecideAsync, FirstSays, Needed, Not, Pending, Reasons, Ruling,
+};
 
 /// D6: the tables of the combinators.
 pub const LAW_TABLE: RuleId = RuleId::new("decision.law-table");
@@ -16,6 +18,8 @@ pub const LAW_TABLE: RuleId = RuleId::new("decision.law-table");
 pub const LAW_KLEENE: RuleId = RuleId::new("decision.law-kleene");
 /// D8: silence and empty lists.
 pub const LAW_SILENCE: RuleId = RuleId::new("decision.law-silence");
+/// D10: the collecting AND.
+pub const LAW_KEEPING: RuleId = RuleId::new("decision.law-keeping");
 
 /// Which of the four a ruling is: the place in the tables below.
 #[derive(Clone, Copy, PartialEq)]
@@ -159,6 +163,35 @@ impl<F: Fixture> Rule<F> for Silence {
                 };
                 if Decide::decide(&chain, &()) != *want || chain.decide_async(&()).await != *want {
                     return fail(KitCode::ChainBroken);
+                }
+            }
+        }
+        Verdict::Pass
+    }
+}
+
+pub(super) struct Keeping;
+
+#[async_trait(?Send)]
+impl<F: Fixture> Rule<F> for Keeping {
+    fn id(&self) -> RuleId {
+        LAW_KEEPING
+    }
+
+    async fn check(&self, fixture: &mut F, _: &Cx) -> Verdict {
+        let all = answers(fixture).await;
+        for left in &all {
+            for right in &all {
+                let one = |ruling: &Ruling<F::Yes, F::No>| ruling.clone().map_no(Reasons::one);
+                let kept = one(left).and_keeping(one(right), |first, _| first);
+                let want = match (left, right) {
+                    (Ruling::No(first), Ruling::No(second)) => {
+                        Ruling::No(Reasons::one(first.clone()).join(Reasons::one(second.clone())))
+                    }
+                    _ => one(left).and(one(right), |first, _| first),
+                };
+                if kept != want {
+                    return fail(KitCode::ReasonDropped);
                 }
             }
         }

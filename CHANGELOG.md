@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.6.3
+
+- `fs-kernel-decision`, appended (written with AI help, Claude Sonnet 5.5): `Reasons::one` and `Reasons::join` are public, so a crate outside can build the list; `Ruling<Y, Reasons<N>>::and_keeping`, the collecting AND (two no keep every reason, in order; every other pair answers as `and`); kit row D10 `LAW_KEEPING` (code `reason-dropped`) in `DecisionSuite` and `ReadySuite`. It needs no new sample in a fixture.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-kernel-decision`, angehaengt: `Reasons::one` und `Reasons::join` sind oeffentlich; `and_keeping`, das sammelnde UND (zwei Nein behalten alle Gruende in der Reihenfolge, jedes andere Paar wie `and`); neue Pruefzeile D10 im kit.
+
 ## 0.6.2
 
 - `fs-kernel-decision`, new crate, and `fs-interfaces`, appended (decision standard, package DC-1; written with AI help, Claude Sonnet 5.5): `Decide`, `DecideAsync`, the adapter `Ready` (a `Decide` used as a `DecideAsync`), `Ruling` (`Yes`, `No`, `Nothing`, `NotYet`), `Pending`, `Needed`, `NeedKey`, `Why`, `ReasonCode`, `ProblemKind`, `Status`; `NeedKey` and `ReasonCode` are `CheckedName`s, also buildable as constants (`fixed`, as `Status::fixed`); `Needed` names a word (`of`) or a kind of object (`change_of`). `Answer` and its logic moved unchanged into the new crate; `object::Answer` is the same type, re-exported. The crate is re-exported as `fs_interfaces::decision`. Kit and the bridge to `Condition` are not in it.

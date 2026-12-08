@@ -33,6 +33,8 @@ pub enum KitCode {
     NotYetMissing,
     /// A1: the adapter `Ready` answered otherwise than the rule inside.
     ReadyDiffers,
+    /// D10: the collecting AND lost or reordered a reason, or answered otherwise than `and` where only one side is no.
+    ReasonDropped,
 }
 
 impl ErrorCode for KitCode {
@@ -50,6 +52,7 @@ impl ErrorCode for KitCode {
         Self::EmptyTaken,
         Self::NotYetMissing,
         Self::ReadyDiffers,
+        Self::ReasonDropped,
     ];
 
     fn as_str(self) -> &'static str {
@@ -66,6 +69,7 @@ impl ErrorCode for KitCode {
             Self::EmptyTaken => "empty-taken",
             Self::NotYetMissing => "not-yet-missing",
             Self::ReadyDiffers => "ready-differs",
+            Self::ReasonDropped => "reason-dropped",
         }
     }
 }

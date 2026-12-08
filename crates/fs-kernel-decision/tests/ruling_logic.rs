@@ -1,4 +1,4 @@
-//! `Ruling::and`, `or` and `not` over the 4x4 table of rulings.
+//! `Ruling::and`, `or`, `not` and `and_keeping` over the 4x4 table of rulings.
 
 mod common;
 #[allow(dead_code)] // the counting rules are for the combinators
@@ -6,7 +6,7 @@ mod common;
 mod rules;
 
 use common::Denied;
-use fs_kernel_decision::Ruling;
+use fs_kernel_decision::{Reasons, Ruling};
 use rules::{R, four, waits};
 
 const NO: Denied = Denied("no-rule");
@@ -83,4 +83,28 @@ fn the_projection_agrees_with_kleene_on_every_pair() {
         assert_eq!(left.clone().not().answer(), left.answer().not());
         assert_eq!(left.clone().not().not().answer(), left.answer());
     }
+}
+
+#[test]
+fn and_keeping_joins_two_no_in_order_and_is_and_for_every_other_pair() {
+    let join = |a, b| a * 10 + b;
+    for left in four() {
+        for right in four() {
+            let (l, r) = (
+                left.clone().map_no(Reasons::one),
+                right.clone().map_no(Reasons::one),
+            );
+            let both_no = matches!((&left, &right), (Ruling::No(_), Ruling::No(_)));
+            if !both_no {
+                assert_eq!(l.clone().and_keeping(r.clone(), join), l.and(r, join));
+            }
+        }
+    }
+    let two = |a, b| Reasons::one(Denied(a)).join(Reasons::one(Denied(b)));
+    let left: Ruling<u8, _> = Ruling::No(two("a", "b"));
+    let Ruling::No(kept) = left.and_keeping(Ruling::No(two("c", "d")), join) else {
+        panic!("two no stay a no");
+    };
+    let codes: Vec<&str> = kept.iter().map(|reason| reason.0).collect();
+    assert_eq!(codes, ["a", "b", "c", "d"]);
 }

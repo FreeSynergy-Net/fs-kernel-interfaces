@@ -5,12 +5,12 @@
 use fs_conformance::{Rule, Suite, SuiteId};
 
 use super::Fixture;
-use super::laws::{Kleene, Silence, Table};
+use super::laws::{Keeping, Kleene, Silence, Table};
 use super::ready_row::ReadyAsRule;
 use super::rows::{Deterministic, FailClosed, NotYetReached, Promised, QueryOnly, Reason};
 use crate::{Decide, Ready};
 
-/// The rows D1 to D9, for every rule.
+/// The rows D1 to D10, for every rule.
 #[derive(Clone, Copy, Debug)]
 pub struct DecisionSuite;
 
@@ -30,6 +30,7 @@ impl<F: Fixture> Suite<F> for DecisionSuite {
             Box::new(Kleene),
             Box::new(Silence),
             Box::new(NotYetReached),
+            Box::new(Keeping),
         ]
     }
 }
