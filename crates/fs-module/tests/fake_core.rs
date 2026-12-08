@@ -165,7 +165,7 @@ fn core_follows_by_scope() {
         "c1",
         "2",
         "1",
-        Origin::default(),
+        Origin::new("", "", "", ""),
         ChangeKind::Update,
         Utc::from_millis(0),
     );

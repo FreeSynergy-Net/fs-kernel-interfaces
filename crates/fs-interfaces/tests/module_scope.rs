@@ -36,7 +36,7 @@ fn change(object: &str) -> ChangeRef {
         object,
         "2",
         "1",
-        Origin::default(),
+        Origin::new("", "", "", ""),
         ChangeKind::Update,
         Utc::from_millis(0),
     )

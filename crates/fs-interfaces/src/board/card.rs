@@ -2,7 +2,7 @@
 //!
 //! Pattern: Parameter Object ([`CardAsk`]) + Value Object ([`Card`], [`CardPage`]) + Strategy ([`CardSource`]).
 
-use crate::module::{Context, HiddenField, Value};
+use crate::module::{Context, HiddenField, Refusal, Value};
 use crate::object::{Disclosure, Keyed, ObjectRef, Reply};
 
 use super::Source;
@@ -102,7 +102,37 @@ impl CardPage {
 
 /// Pattern: Strategy (in a Registry) - reads the cards of ONE kind from its owner module; [`Keyed::key`] is the kind exactly as
 /// [`Source::kind`] names it. A card the asker may not see is absent from the page and from every count.
+///
+/// Two questions, apart: [`CardSource::serves`] ("would you serve this source at all?") has no asker and gives no future;
+/// [`CardSource::cards`] reads for one asker. `serves` has no default body, so every source answers it itself:
+///
+/// ```compile_fail,E0046
+/// use fs_interfaces::board::{CardAsk, CardPage, CardSource};
+/// use fs_interfaces::object::{Keyed, Reply};
+/// struct Silent;
+/// impl Keyed for Silent {
+///     fn key(&self) -> &str {
+///         "Task"
+///     }
+/// }
+/// impl CardSource for Silent {
+///     fn cards<'a>(&'a self, _ask: CardAsk<'a>) -> Reply<'a, CardPage> {
+///         Box::pin(async { Ok(CardPage::default()) })
+///     }
+/// }
+/// ```
 pub trait CardSource: Keyed {
+    /// Whether this source serves `source` at all: its kind, its filter and the field `by`. The refusal is the one
+    /// [`CardSource::cards`] gives for the same source, and the answer is the same for everybody.
+    ///
+    /// Pure: no [`Context`], no store handle in the signature, nothing is read. Honest limit: what a source keeps in
+    /// `self` is not hidden from it by the type; an implementation must not touch it here.
+    ///
+    /// # Errors
+    /// The source cannot be served (unknown filter leaf, unknown `by`).
+    #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+    fn serves(&self, source: &Source) -> Result<(), Refusal>;
+
     /// One page of cards.
     fn cards<'a>(&'a self, ask: CardAsk<'a>) -> Reply<'a, CardPage>;
 }
