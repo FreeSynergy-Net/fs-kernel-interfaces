@@ -11,6 +11,8 @@
 //! - without a socket world ([`SocketSide::NoneUntilOe2`]) nothing about a socket, also not that `prove` and `redeem`
 //!   are refused over one: the implementation tests that next to its socket link;
 //! - rule 7 (256 bit, found by hash). "Too old" is read as: dead after [`OLD`].
+//!
+//! Behind the cargo feature `conformance`. It follows the ROWS, not semver: a new row is meant to break every fixture.
 
 mod check;
 mod fixture;

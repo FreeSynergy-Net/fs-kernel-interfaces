@@ -1,5 +1,7 @@
 //! Pattern: Template method – the fixed rules every [`Format`] keeps, run by each format package against its own
 //! object. Test equipment: only with the cargo feature `conformance`.
+//!
+//! It follows the ROWS, not semver: a new row is meant to break every fixture.
 
 use fs_kernel_formats::KindKey;
 

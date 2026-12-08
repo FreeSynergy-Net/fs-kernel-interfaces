@@ -2,6 +2,8 @@
 //!
 //! Pattern: Template method (a fixed list of rules against the object under test). Test equipment: only with the
 //! cargo feature `conformance`.
+//!
+//! It follows the ROWS, not semver: a new row is meant to break every fixture.
 
 use crate::{Evidence, HEAD_LIMIT, MediaType, Sample, Sniffer};
 

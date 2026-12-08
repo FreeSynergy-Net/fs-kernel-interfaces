@@ -7,7 +7,7 @@ use std::time::Duration;
 use fs_types::PersonRef;
 
 use crate::module::{Actor, Refusal};
-use crate::object::{Command, Dispatch, Link, Reply, Sight};
+use crate::object::{Command, Dispatch, LINKED, Link, PROCESS, Reply, Sight};
 
 /// After this much time a proof is dead: our reading of "a proof lives seconds" (rule 2).
 pub const OLD: Duration = Duration::from_secs(60);
@@ -15,13 +15,26 @@ pub const OLD: Duration = Duration::from_secs(60);
 /// A local future that is not a refusal-or-value [`Reply`].
 pub type Pending<'a, T> = Pin<Box<dyn Future<Output = T> + 'a>>;
 
-/// The two link modes of `object::Dispatch`. A closed set: a module is linked in or behind a socket.
+/// The two link modes of `object::Dispatch`. A closed set: a module is linked in or behind a socket. It has no words of
+/// its own: [`LinkMode::way`] gives the way word of the link plan.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LinkMode {
     /// The owner is linked into the process; the composition root stamps the link.
     Linked,
     /// The owner is behind a socket; the peer check says who is there.
     Socket,
+}
+
+impl LinkMode {
+    /// The way word of this mode in a [`LinkPlan`](crate::object::LinkPlan): [`LINKED`] or [`PROCESS`]. The words stand
+    /// once, in the link plan.
+    #[must_use]
+    pub const fn way(self) -> &'static str {
+        match self {
+            Self::Linked => LINKED,
+            Self::Socket => PROCESS,
+        }
+    }
 }
 
 /// Which connection to the owner the kit speaks over. Every seat is its OWN connection; who it is comes from the

@@ -3,6 +3,8 @@
 //!
 //! Pattern: Specification (the search) over Value objects (the markers). The driver that plants and calls is a test of the
 //! program (see `tests/`); this module is only the part that does not depend on a program: the markers and `scan`.
+//!
+//! It follows the ROWS, not semver: a new row is meant to break every fixture.
 
 mod marker;
 mod scan;

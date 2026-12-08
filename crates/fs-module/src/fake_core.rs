@@ -15,13 +15,13 @@ use fs_interfaces::module::{
 use fs_interfaces::object::Stamped;
 use fs_types::Utc;
 
+use crate::declared::CommandKind;
 use crate::fake::{FakeSource, Mode};
 use crate::fake_core_ids::{change_ref, uuid_number};
 use crate::fake_core_out::{outcome, refusal};
 use crate::fake_l2::{Outcome, Who};
 use crate::fake_rows::window;
 use crate::fake_rules::{FakeRules, offered};
-use crate::fixture::CommandKind;
 
 /// Pattern: Fake Object (Test Double) as `ModuleCore`; deviation: it prüft keine Rechte (they are in [`FakeRules`]), it only acts.
 /// The same small board as [`FakeSource`] (same state, same modes), level 2, provider `fake`, without capnp.

@@ -5,7 +5,7 @@
 
 use fs_interfaces::module::{CommandFacts, Declaration, Refusal};
 
-use crate::fixture::DeclaredCommand;
+use crate::declared::DeclaredCommand;
 
 /// The declaration of `commands` (`ModuleRead::declared`).
 ///

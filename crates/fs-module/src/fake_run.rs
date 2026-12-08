@@ -7,8 +7,8 @@ use std::rc::Rc;
 
 use fs_interfaces::common_capnp::blob;
 
+use crate::declared::CommandKind;
 use crate::fake::{FakeSource, LOCKED, Refusal, SET_LOCKED, refuse};
-use crate::fixture::CommandKind;
 
 type Reply = Result<(), capnp::Error>;
 

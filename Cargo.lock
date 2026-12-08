@@ -658,6 +658,7 @@ dependencies = [
  "capnp-rpc",
  "fs-interfaces",
  "fs-jscalendar",
+ "fs-module",
  "fs-types",
  "serde_json",
  "tokio",
