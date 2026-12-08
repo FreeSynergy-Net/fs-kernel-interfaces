@@ -1,0 +1,45 @@
+//! The conformance kit of the decision standard: ONE suite for the trait, run by every implementor.
+//!
+//! An implementor writes a [`Fixture`] (its rule, sample inputs with the ruling it promises for each) and runs
+//! [`DecisionSuite`] with [`run`]; a synchronous rule is given as [`Ready(rule)`](crate::Ready) and runs
+//! [`ReadySuite`]. The rows:
+//!
+//! | row | id | holds when |
+//! |---|---|---|
+//! | D1 | [`DETERMINISTIC`] | the same input gives the same ruling twice |
+//! | D2 | [`PROMISED`] | there is a sample, and every promised ruling holds |
+//! | D3 | [`FAIL_CLOSED`] | the input whose facts cannot be read never gives a yes |
+//! | D4 | [`QUERY_ONLY`] | asking writes nothing |
+//! | D5 | [`REASON`] | every no has a named problem kind with a status of 400 to 499, or 503 |
+//! | D6 | [`LAW_TABLE`] | `All`, `Any`, `Both` and `Not` answer the tables of the standard |
+//! | D7 | [`LAW_KLEENE`] | `and`, `or`, `not` project onto the logic of [`Answer`](crate::Answer) for every pair |
+//! | D8 | [`LAW_SILENCE`] | only `FirstSays` passes silence on; empty lists are refused |
+//! | D9 | [`NOT_YET`] | an input promised as not-yet is answered with a not-yet that names what to wait on |
+//! | A1 | [`READY`] | `Ready(rule)` gives the ruling of `rule` (only [`ReadySuite`]) |
+//!
+//! In the laws a nothing is "no say" and never a yes: without a no, an AND with a silent part is nothing; an OR with a
+//! silent part and no yes is not-yet if a part still waits, else nothing - never no.
+//!
+//! The laws D6 to D8 replay the answers of the implementor's own samples, plus a nothing and a not-yet; a yes or a no
+//! the rule never gives is not in its table (the crate runs them with all four).
+//!
+//! D3, D5 and D9 are listed as skipped when the fixture has no such input; skipped is not passed.
+//!
+//! Pattern: Template Method (the frame of `fs-conformance` runs a fixed list) with one Strategy object per row. It
+//! follows the ROWS, not semver: a new row is meant to break every fixture. Test equipment: feature `kit`.
+
+mod code;
+mod fixture;
+mod laws;
+mod ready_row;
+mod replay;
+mod rows;
+mod suite;
+
+pub use code::KitCode;
+pub use fixture::{Case, Fixture};
+pub use fs_conformance::{Need, Options, Report, RuleId, run};
+pub use laws::{LAW_KLEENE, LAW_SILENCE, LAW_TABLE};
+pub use ready_row::READY;
+pub use rows::{DETERMINISTIC, FAIL_CLOSED, NOT_YET, PROMISED, QUERY_ONLY, REASON};
+pub use suite::{DecisionSuite, ReadySuite};
