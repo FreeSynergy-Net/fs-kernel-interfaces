@@ -36,6 +36,8 @@
 //!
 //! [`provider`] holds the Rust side of the provider rule: [`Unsupported`] and [`Capabilities`].
 //!
+//! [`decision`] is the standard every deciding object extends.
+//!
 //! Pattern: Adapter, the generated modules are the wire form; Null Object, a default method that
 //! answers `Unsupported` is the explicit "not possible".
 
@@ -123,6 +125,8 @@ pub mod board_capnp;
 
 pub mod board;
 pub mod capabilities;
+/// The decision standard (`fs-kernel-decision`): `Decide`, `Ruling` and the objects of an answer.
+pub use fs_kernel_decision as decision;
 pub mod forms;
 pub mod function_sets;
 pub mod module;

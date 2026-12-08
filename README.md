@@ -33,7 +33,7 @@ Interfaces is the common language of the programs. FreeSynergy is a family of pr
 
 ## For developers
 
-- Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-tool-capnpc)), `fs-mcp`, `fs-kernel-registry` (the one registry type), `fs-kernel-signing` and `fs-kernel-catalogs` (draft contracts), and the 3D contracts `fs-kernel-scene-frame` and `fs-kernel-scene-stage` (traits and values only, no schema).
+- Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-tool-capnpc)), `fs-mcp`, `fs-kernel-registry` (the one registry type), `fs-kernel-decision` (the decision standard: `Decide`, `Ruling`), `fs-kernel-signing` and `fs-kernel-catalogs` (draft contracts), and the 3D contracts `fs-kernel-scene-frame` and `fs-kernel-scene-stage` (traits and values only, no schema).
 - Each schema in `schema/` starts with a header naming status, owner and consumers. Never renumber or remove a field; only append.
 - Use it from the registry `freesynergy`: `fs-interfaces = { version = "0.7", registry = "freesynergy" }`.
 - After a schema change: `cargo run -p regenerate` and `cargo test -p fs-interfaces`. No C++ toolchain needed.
