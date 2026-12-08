@@ -72,7 +72,10 @@ fn the_rows_pass_a_good_backend_and_name_a_bad_one() {
     let (absent, there) = (ask(on("nothing")), ask(on("there")));
     let argued = ask(on("there").arg("version", "1.0.0"));
     let case = || StateCase::new(&absent, &there, "1.0.0", &argued);
-    assert!(now(check_package_state(&Backend(true), case())).is_empty());
+    assert_eq!(
+        now(check_package_state(&Backend(true), case())),
+        [] as [&str; 0]
+    );
     assert_eq!(now(check_package_state(&Backend(false), case())).len(), 2);
     assert_eq!(now(check_state_unaskable(&Backend(false), &there)).len(), 1);
 }
