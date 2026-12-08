@@ -18,7 +18,7 @@ impl ProblemKind for Forbidden {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Denied(pub &'static str);
 
 impl Why for Denied {
