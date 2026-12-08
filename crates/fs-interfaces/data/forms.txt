@@ -388,3 +388,32 @@ single-record@1.3.0 | Single record | planned | One record as a whole, as 1.2.0;
 > actions | command | - | 0..n |
 > edit | command | - | 0..1 | content!
 > mark | text | - | 0..1
+
+# offer@1.0.0 (catalog offers, CO-1; read with `fs_kernel_catalogs::software`, which holds the same names once as `OfferField` and has a rule that code and form agree). One software offer as records of one kind, tree by `parent`: the offer; below it its releases, requirements and properties; below a release its artifacts; below an artifact its offered mirrors.
+#   `part` says which of these a record is; every other channel belongs to some parts and has no value on the others. `development` is `yes` or `no`; `signature-kind` and `compare` are `-` for "none" (never left out). A channel that is asked and hidden makes the whole offer unusable for an installer.
+#   repeats: vouched
+offer@1.0.0 | Offer | planned | One software offer as a tree: releases, files, copies, requirements and named facts, with where it comes from
+> items | records | ! | 1
+> parent | reference | - | 0..1
+> part | text | ! | 1
+> name | text | - | 0..1
+> title | text | - | 0..1
+> order | text | - | 0..1
+> source | text | - | 0..1
+> serial | number | - | 0..1
+> catalog | text | - | 0..1
+> vouched | text | - | 0..1
+> version | text | - | 0..1
+> date | text | - | 0..1
+> development | text | - | 0..1
+> target | text | - | 0..1
+> digest | text | - | 0..1
+> size | number | - | 0..1
+> installed-size | number | - | 0..1
+> signature-kind | text | - | 0..1
+> signature-url | text | - | 0..1
+> destination | text | - | 0..1
+> url | text | - | 0..1
+> compare | text | - | 0..1
+> value | text | - | 0..1
+= parent parent

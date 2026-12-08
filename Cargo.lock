@@ -591,6 +591,7 @@ dependencies = [
 name = "fs-kernel-catalogs"
 version = "0.6.1"
 dependencies = [
+ "fs-interfaces",
  "fs-kernel-catalogs",
  "fs-kernel-formats",
  "fs-kernel-registry",

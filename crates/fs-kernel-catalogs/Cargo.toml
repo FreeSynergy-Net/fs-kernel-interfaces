@@ -17,13 +17,17 @@ fs-kernel-signing = { path = "../fs-kernel-signing" }
 fs-kernel-registry = { path = "../fs-kernel-registry" }
 # The leaf of the format contract: what a package declares about formats and services (no parser, no I/O).
 fs-kernel-formats = { path = "../fs-kernel-formats" }
+# Only for the feature `link`: the ONE link standard (`Dispatch`, `Node`) that offers travel over.
+fs-interfaces = { path = "../fs-interfaces", optional = true }
 
 [features]
 # The shared conformance rules. Test equipment (it makes a `Vouched` for a named hash), so off by default.
 conformance = []
+# `ByLink` and the mapping of an offer to the link standard.
+link = ["dep:fs-interfaces"]
 
 [dev-dependencies]
 # The crate itself with the rules, so `cargo test` always runs `tests/conformance.rs`.
-fs-kernel-catalogs = { path = ".", features = ["conformance"] }
+fs-kernel-catalogs = { path = ".", features = ["conformance", "link"] }
 # The test objects measure the bytes for real.
 sha2 = "0.10"
