@@ -39,13 +39,13 @@ impl<'a> Ask<'a> {
 pub trait RightsRules: Send + Sync {
     /// May `ask.who` run `ask.command` on `ask.record` at `ask.at`?
     ///
-    /// Decides from `ask.who.person` (and `actor`/`caller`) and `ask.at` only. It NEVER reads `ask.who.claimed`: what a program
+    /// Decides from `ask.who.person()` (and `actor()`/`caller()`) and `ask.at` only. It NEVER reads `ask.who.claimed()`: what a program
     /// says about itself is history, not a right.
     fn may(&self, ask: &Ask<'_>) -> Verdict;
 
     /// Is the field `field` of `record` hidden from `who`, and why? Required (no default): a default of "nothing hidden"
     /// would be fail-open, so every module must decide, even if the answer is always `None`. Like `may`, it never reads
-    /// `who.claimed`.
+    /// `who.claimed()`.
     fn hidden(&self, who: &Context, record: &str, field: &str) -> Option<HiddenReason>;
 }
 

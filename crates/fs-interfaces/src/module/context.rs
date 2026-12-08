@@ -13,33 +13,36 @@ use crate::object::ProfileRef;
 
 /// Pattern: Context Object - who asks, for ONE connection until it ends.
 ///
-/// Honest limits: `#[non_exhaustive]` only stops a struct literal outside this crate. The fields are `pub` (readable), the
-/// type is `Clone`, and `from_connection` is `pub`, so the type itself does NOT stop a caller from building a context. The
+/// The fields are private: they are read with the functions below and written only by the makers [`Context::from_connection`],
+/// [`Context::over`], [`Context::in_run`] and [`Context::with_claimed`]. Whoever holds a context (or a clone) cannot turn
+/// a bot into a person or take a run off it:
+///
+/// ```compile_fail,E0616
+/// use fs_interfaces::module::{Actor, Context};
+/// fn forge(cx: &mut Context) {
+///     cx.actor = Actor::Person;
+/// }
+/// ```
+///
+/// ```compile_fail,E0616
+/// fn forge(cx: &mut fs_interfaces::module::Context) {
+///     cx.run = None;
+/// }
+/// ```
+///
+/// Honest limits: `from_connection` is `pub`, so the type itself does NOT stop a caller from building a NEW context. The
 /// protection is architecture: modules get a `&Context` only from `fs_rpc::Guarded`, which builds it once per connection in
-/// `bootstrap` from the system's answer; no contract method takes a context from a call argument.
+/// `bootstrap` from the system's answer; no contract method takes a context from a call argument, and the gate `doors`
+/// lists who may call the makers.
 /// A module never keeps a "current user" of its own (Stufe 4 rule, S3 C2).
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct Context {
-    /// How the request came in (the system says who).
-    pub caller: Caller,
-    /// A person or a bot, from the connection.
-    pub actor: Actor,
-    /// The person this connection acts for, from the connection (never from an argument).
-    pub person: PersonRef,
-    /// What the program says about itself (`introduce`); empty until then. Never a right.
-    pub claimed: Claimed,
-    /// The profile of the run this connection belongs to, fixed by whoever made the connection; `None` = no run (a person
-    /// working in their own program). It only ever narrows: a bot without one is NOT free, the receiving end refuses it.
-    ///
-    /// It is a NAME, not a permit. For a run started by a run it is the profile that run ASKED for; what it may do is
-    /// the overlap with every profile above it, and only the receiving end keeps that. A `Context` does not say today
-    /// whether a run stands above this one, so the name may have been chosen by a run. Therefore: a module never
-    /// decides a right by this name, and whatever it reads under this name (its own subject: HOW it works) must be safe
-    /// for any run to choose - it never grants anything. What a run may do comes only from the permit the receiving
-    /// end applied before the module was asked.
-    pub run: Option<ProfileRef>,
-    /// Which living connection this is; read with [`Context::link`].
+    caller: Caller,
+    actor: Actor,
+    person: PersonRef,
+    claimed: Claimed,
+    run: Option<ProfileRef>,
     link: Link,
 }
 
@@ -55,6 +58,44 @@ impl Context {
             run: None,
             link: Link::default(),
         }
+    }
+
+    /// How the request came in (the system says who).
+    #[must_use]
+    pub fn caller(&self) -> &Caller {
+        &self.caller
+    }
+
+    /// A person or a bot, from the connection. For "a person themselves" ask [`Context::in_person`], not this alone.
+    #[must_use]
+    pub fn actor(&self) -> Actor {
+        self.actor
+    }
+
+    /// The person this connection acts for, from the connection (never from an argument).
+    #[must_use]
+    pub fn person(&self) -> &PersonRef {
+        &self.person
+    }
+
+    /// What the program says about itself (`introduce`); empty until then. Never a right.
+    #[must_use]
+    pub fn claimed(&self) -> &Claimed {
+        &self.claimed
+    }
+
+    /// The profile of the run this connection belongs to, fixed by whoever made the connection; `None` = no run (a person
+    /// working in their own program). It only ever narrows: a bot without one is NOT free, the receiving end refuses it.
+    ///
+    /// It is a NAME, not a permit. For a run started by a run it is the profile that run ASKED for; what it may do is
+    /// the overlap with every profile above it, and only the receiving end keeps that. A `Context` does not say today
+    /// whether a run stands above this one, so the name may have been chosen by a run. Therefore: a module never
+    /// decides a right by this name, and whatever it reads under this name (its own subject: HOW it works) must be safe
+    /// for any run to choose - it never grants anything. What a run may do comes only from the permit the receiving
+    /// end applied before the module was asked.
+    #[must_use]
+    pub fn run(&self) -> Option<&ProfileRef> {
+        self.run.as_ref()
     }
 
     /// The same context, tied to the living connection `of`. Only the layer that owns the connection calls this, once,
@@ -87,8 +128,8 @@ impl Context {
 
     /// Whether a person acts here THEMSELVES: the actor is a person AND the connection belongs to no run (a workflow step on a
     /// person's seat carries the person, but nobody typed it). The ONE place of this sentence: a module asks it for what only
-    /// a person in person may do, and never reads [`run`](Self::run) for it. `false` for everything that is not proven a
-    /// person. It says nothing about WHICH person and nothing about whether the connection still lives ([`Context::link`]).
+    /// a person in person may do, and never puts it together from
+    /// [`actor`](Self::actor) and [`run`](Self::run). `false` for everything that is not proven a person. It says nothing about WHICH person and nothing about whether the connection still lives ([`Context::link`]).
     #[must_use]
     pub fn in_person(&self) -> bool {
         self.actor == Actor::Person && self.run.is_none()

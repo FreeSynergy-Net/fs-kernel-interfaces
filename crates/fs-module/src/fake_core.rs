@@ -90,9 +90,9 @@ impl FakeCore {
 
 fn who_of(cx: &Context) -> Who {
     Who {
-        program: cx.claimed.program.clone(),
-        instance: cx.claimed.instance.clone(),
-        device: cx.claimed.device.clone(),
+        program: cx.claimed().program.clone(),
+        instance: cx.claimed().instance.clone(),
+        device: cx.claimed().device.clone(),
     }
 }
 
@@ -168,7 +168,7 @@ impl ModuleRead for FakeCore {
         q: ChangesQuery,
     ) -> Result<ChangePage, fs_interfaces::module::Refusal> {
         let (skip, limit) = window(q.cursor.as_bytes(), q.limit).map_err(|why| refusal(&why))?;
-        let all = self.src.sh.changes(&q.run, &cx.claimed.program);
+        let all = self.src.sh.changes(&q.run, &cx.claimed().program);
         let end = skip.saturating_add(limit).min(all.len());
         let mut page = ChangePage::default();
         page.changes = all

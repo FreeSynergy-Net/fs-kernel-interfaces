@@ -5,15 +5,14 @@
 
 mod common;
 
-use common::{at, call, cx, sent};
-use fs_interfaces::module::{Actor, ModuleCore, StepRef};
+use common::{at, bot_cx, call, cx, sent};
+use fs_interfaces::module::{ModuleCore, StepRef};
 use fs_module::{FakeCore, Mode};
 
 async fn refused_to_everyone(made_by: Option<&str>) {
     let core = FakeCore::new(Mode::Strict).people_only("card.move");
     let person = cx("net.example.prog");
-    let mut bot = person.clone();
-    bot.actor = Actor::Bot;
+    let bot = bot_cx("net.example.prog");
     let moved = core
         .apply(&sent(
             &person,

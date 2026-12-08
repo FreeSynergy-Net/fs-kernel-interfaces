@@ -5,7 +5,7 @@ mod common;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use common::{FORM, at, call, cx, page_query, sent, with_step};
+use common::{FORM, at, bot_cx, call, cx, page_query, sent, with_step};
 use fs_interfaces::module::{ChangeKind, ChangesQuery, ModuleCore, ModuleRead, StepRef};
 use fs_module::{FakeCore, Mode};
 
@@ -223,12 +223,10 @@ async fn follows_is_in_scope_and_the_empty_scope_hears_the_feed() {
 
 #[tokio::test(flavor = "current_thread")]
 async fn the_undo_of_a_people_only_command_is_for_the_person_only() {
-    use fs_interfaces::module::Actor;
     use fs_interfaces::object::ProfileRef;
     let core = FakeCore::new(Mode::Strict).people_only("card.move");
     let person = cx("net.example.prog");
-    let mut bot = person.clone();
-    bot.actor = Actor::Bot;
+    let bot = bot_cx("net.example.prog");
     let in_a_run = person.clone().in_run(ProfileRef::named("sealed").unwrap());
     let moved = core
         .apply(&sent(
@@ -264,10 +262,8 @@ async fn the_undo_of_a_people_only_command_is_for_the_person_only() {
 
 #[tokio::test(flavor = "current_thread")]
 async fn a_bot_takes_back_what_a_bot_may_send() {
-    use fs_interfaces::module::Actor;
     let core = FakeCore::new(Mode::Strict).people_only("card.delete");
-    let mut bot = cx("net.example.prog");
-    bot.actor = Actor::Bot;
+    let bot = bot_cx("net.example.prog");
     let moved = core
         .apply(&sent(&bot, call("card.move", "c1", &[("column", "done")])))
         .await

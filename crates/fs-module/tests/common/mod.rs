@@ -60,6 +60,13 @@ pub fn cx(program: &str) -> Context {
     .with_claimed(Claimed::new(program, "i1", "d1"))
 }
 
+/// The context of `cx` with a bot as actor: a context has no setter, so it is made anew.
+pub fn bot_cx(program: &str) -> Context {
+    let who = cx(program);
+    Context::from_connection(who.caller().clone(), Actor::Bot, who.person().clone())
+        .with_claimed(who.claimed().clone())
+}
+
 pub fn call(command: &str, record: &str, args: &[(&str, &str)]) -> Invocation {
     let mut c = Invocation::default();
     c.command = command.into();

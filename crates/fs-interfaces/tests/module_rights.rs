@@ -117,7 +117,9 @@ fn constructors_build_the_values_from_outside() {
 fn introduce_changes_only_claimed() {
     let a = cx("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01");
     let b = a.clone().with_claimed(Claimed::new("settings", "w1", ""));
-    assert_eq!(a.person, b.person);
-    assert_eq!(b.claimed.program, "settings");
-    assert_eq!(a.claimed, Claimed::default());
+    assert_eq!(a.person(), b.person());
+    assert_eq!((b.actor(), b.caller()), (a.actor(), a.caller()));
+    assert_eq!(b.run(), None);
+    assert_eq!(b.claimed().program, "settings");
+    assert_eq!(a.claimed(), &Claimed::default());
 }
