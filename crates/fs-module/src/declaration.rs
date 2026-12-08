@@ -26,6 +26,21 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
             if let Some(word) = &c.reads {
                 facts = facts.reading(word);
             }
+            for param in &c.params {
+                if let Some(kind_in) = &param.sees {
+                    if !c.params.iter().any(|p| p.name == *kind_in) {
+                        return Err(Refusal::of(
+                            "bad-arguments",
+                            400,
+                            &format!(
+                                "command `{}`: `sees` of `{}` names no parameter of the command",
+                                c.key, param.name
+                            ),
+                        ));
+                    }
+                    facts = facts.seeing(&param.name, kind_in);
+                }
+            }
             Ok(facts)
         })
         .collect::<Result<Vec<_>, Refusal>>()?;
