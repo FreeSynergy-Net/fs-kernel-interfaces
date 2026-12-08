@@ -6,8 +6,8 @@ use crate::{Decide, DecideAsync, Deciding, Either, Ruling, Why};
 
 /// Pattern: Composite - AND of two different rules, the first asked first; after its no the second is not asked.
 ///
-/// Yes carries both results, so it needs both rules to say yes: unlike [`All`](crate::All), a side that has no say
-/// leaves no result to carry, and the answer is then nothing (or the other side's no or not-yet).
+/// Yes carries both results. The answers go together as in [`All`](crate::All) ([`Ruling::and`]): without a no, a side
+/// that has no say makes the answer nothing.
 #[derive(Clone, Copy, Debug)]
 pub struct Both<A, B>(pub A, pub B);
 
