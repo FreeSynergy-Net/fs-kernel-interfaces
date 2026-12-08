@@ -173,3 +173,31 @@ fn a_parameter_that_looks_like_a_type_field_must_say_field() {
         Vec::<UnsaidField>::new()
     );
 }
+
+#[test]
+fn import_is_read_and_only_a_flag_will_do() {
+    let command = |import: &str| {
+        format!(
+            r#"{{ "commands": [ {{ "capability": "a.b", "object": "A", "activity": "Create"{import} }} ] }}"#
+        )
+    };
+    for (word, allowed) in [
+        ("", false),
+        (r#", "import": false"#, false),
+        (r#", "import": true"#, true),
+    ] {
+        let declared = declaration(&read(&command(word))).expect("declares");
+        assert_eq!(
+            declared.get("a.b").expect("declared").import,
+            allowed,
+            "{word}"
+        );
+    }
+    for word in [r#""true""#, "1", "null", "[]"] {
+        let text = command(&format!(r#", "import": {word}"#));
+        assert!(
+            read_commands(&text, |_| CommandKind::default()).is_err(),
+            "{word}"
+        );
+    }
+}

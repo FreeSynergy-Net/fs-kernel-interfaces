@@ -1,19 +1,36 @@
-//! The rules of a reading (`Reading::breaches`), the one place a command of an import is spelled (`Made::command`),
-//! and the writer that holds a bound by construction.
+//! The rules of a reading (`Reading::breaches`), the way to its commands (`Reading::checked`), and the writer that
+//! holds a bound by construction.
 
 use std::io::Write;
 
+use fs_interfaces::module::{CommandFacts, Declaration};
 use fs_interfaces::object::{
-    BoundedWriter, Made, NEVER_IMPORTED, ReadLimits, Reading, ReadingBreach,
+    BoundedWriter, LeftOut, Made, NEVER_IMPORTED, ReadLimits, Reading, ReadingBreach,
 };
 use fs_kernel_formats::KindKey;
 
 const WIDE: ReadLimits = ReadLimits::new(u64::MAX, usize::MAX);
 
+fn note() -> KindKey {
+    KindKey::new("note").unwrap()
+}
+
+/// A declaration that allows the words `words` of notes for import.
+fn importing(words: &[&str]) -> Declaration {
+    let facts = words
+        .iter()
+        .map(|word| CommandFacts::new(&format!("note.{word}"), "Note", "Create").for_import());
+    Declaration::of(facts.collect()).unwrap()
+}
+
 fn reading(made: Vec<Made>) -> Reading {
     let mut reading = Reading::default();
     reading.made = made;
     reading
+}
+
+fn breaches(reading: &Reading, words: &[&str]) -> Vec<ReadingBreach> {
+    reading.breaches(&note(), &importing(words), WIDE)
 }
 
 #[test]
@@ -24,12 +41,12 @@ fn a_reading_that_only_adds_to_itself_has_no_breach() {
         Made::record(2),
         Made::added(3, "block.append", 2),
     ]);
-    assert_eq!(good.breaches(&["create", "block.append"], WIDE), []);
-    assert_eq!(Reading::default().breaches(&[], WIDE), []);
+    assert_eq!(breaches(&good, &["create", "block.append"]), []);
+    assert_eq!(breaches(&Reading::default(), &[]), []);
 }
 
 #[test]
-fn words_that_take_away_or_touch_members_are_refused_even_when_a_list_names_them() {
+fn words_that_take_away_or_touch_members_are_refused_even_when_a_module_declares_them() {
     let generous = [
         "create",
         "delete",
@@ -37,6 +54,7 @@ fn words_that_take_away_or_touch_members_are_refused_even_when_a_list_names_them
         "restore",
         "move",
         "member.add",
+        "member.remove",
         "block.delete",
         "card.move",
     ];
@@ -48,68 +66,94 @@ fn words_that_take_away_or_touch_members_are_refused_even_when_a_list_names_them
     ]) {
         let bad = reading(vec![Made::record(0), Made::added(1, word, 0)]);
         assert_eq!(
-            bad.breaches(&generous, WIDE),
+            breaches(&bad, &generous),
             [ReadingBreach::WordNeverImported(word.to_owned())],
             "{word}"
         );
     }
-    // `remove` is not in the fixed list: it is refused because no kind declares it for import.
-    let bad = reading(vec![Made::record(0), Made::added(1, "tag.remove", 0)]);
-    assert_eq!(
-        bad.breaches(&["create"], WIDE),
-        [ReadingBreach::WordNotAllowed("tag.remove".to_owned())]
-    );
+}
+
+#[test]
+fn only_a_word_declared_for_import_of_this_kind_passes() {
+    let declared = Declaration::of(vec![
+        CommandFacts::new("note.create", "Note", "Create").for_import(),
+        CommandFacts::new("note.tag.remove", "Note", "Remove"),
+        CommandFacts::new("card.block.append", "Card", "Add").for_import(),
+    ])
+    .unwrap();
+    // declared without `import`, declared for another kind only, not declared at all
+    for word in ["tag.remove", "block.append", "archive"] {
+        let bad = reading(vec![Made::record(0), Made::added(1, word, 0)]);
+        let refused = [ReadingBreach::WordNotAllowed(word.to_owned())];
+        assert_eq!(bad.breaches(&note(), &declared, WIDE), refused, "{word}");
+        assert_eq!(
+            bad.checked(&note(), &declared, WIDE).unwrap_err(),
+            refused,
+            "one such word refuses the whole reading: {word}"
+        );
+    }
 }
 
 #[test]
 fn a_thing_is_added_only_to_an_earlier_thing_of_the_same_reading() {
+    let words = ["create", "block.append"];
     let later = reading(vec![Made::added(0, "block.append", 1), Made::record(1)]);
-    assert_eq!(
-        later.breaches(&["create", "block.append"], WIDE),
-        [ReadingBreach::OntoUnknown(1)]
-    );
+    assert_eq!(breaches(&later, &words), [ReadingBreach::OntoUnknown(1)]);
     let itself = reading(vec![Made::added(0, "block.append", 0)]);
-    assert_eq!(
-        itself.breaches(&["block.append"], WIDE),
-        [ReadingBreach::OntoUnknown(0)]
-    );
+    assert_eq!(breaches(&itself, &words), [ReadingBreach::OntoUnknown(0)]);
     let twice = reading(vec![Made::record(4), Made::record(4)]);
+    assert_eq!(breaches(&twice, &words), [ReadingBreach::PlaceTwice(4)]);
+    // past the bound nothing else is looked at
+    let many = reading(vec![Made::record(0), Made::record(0)]);
     assert_eq!(
-        twice.breaches(&["create"], WIDE),
-        [ReadingBreach::PlaceTwice(4)]
-    );
-    let many = reading(vec![Made::record(0), Made::record(1)]);
-    assert_eq!(
-        many.breaches(&["create"], ReadLimits::new(u64::MAX, 1)),
+        many.breaches(&note(), &importing(&words), ReadLimits::new(u64::MAX, 1)),
         [ReadingBreach::TooMany]
     );
 }
 
 #[test]
-fn the_command_of_a_made_thing_is_spelled_in_one_place_and_only_the_receiving_end_names_a_record() {
-    let kind = KindKey::new("note").unwrap();
-    let new = Made::record(0)
-        .with("title", "a")
-        .command(&kind, "Create", None);
+fn a_checked_reading_makes_the_commands_the_module_declared() {
+    let declared = Declaration::of(vec![
+        CommandFacts::new("note.create", "Note", "Create").for_import(),
+        CommandFacts::new("note.block.append", "Note", "Add").for_import(),
+    ])
+    .unwrap();
+    let mut proposal = reading(vec![
+        Made::record(0).with("title", "a"),
+        Made::added(1, "block.append", 0),
+    ]);
+    proposal.left_out.push(LeftOut::new("x", "unknown"));
+    let checked = proposal.checked(&note(), &declared, WIDE).unwrap();
+    assert_eq!(checked.left_out(), [LeftOut::new("x", "unknown")]);
+    let steps: Vec<_> = checked.steps().collect();
+    assert_eq!(steps.len(), 2);
+
+    // a new record names no record, whatever the receiving end would answer
+    let new = steps[0].command(|_| Some("urn:uuid:other".into())).unwrap();
     assert_eq!(
         (
             new.kind.as_str(),
+            new.activity.as_str(),
             new.what.command.as_str(),
             &new.what.record
         ),
-        ("note", "note.create", &None)
+        ("Note", "Create", "note.create", &None)
     );
     assert_eq!(new.what.args.len(), 1);
-    let added = Made::added(1, "block.append", 0).command(
-        &kind,
-        "Add",
-        Some("urn:uuid:made-by-the-module"),
+
+    let added = steps[1]
+        .command(|place| (place == 0).then(|| "urn:uuid:made-by-the-module".into()))
+        .unwrap();
+    assert_eq!(
+        (added.kind.as_str(), added.what.command.as_str()),
+        ("Note", "note.block.append")
     );
-    assert_eq!(added.what.command, "note.block.append");
     assert_eq!(
         added.what.record.as_deref(),
         Some("urn:uuid:made-by-the-module")
     );
+    // the module did not make the thing it is added to: not sent, never without a record
+    assert!(steps[1].command(|_| None).is_none());
 }
 
 #[test]

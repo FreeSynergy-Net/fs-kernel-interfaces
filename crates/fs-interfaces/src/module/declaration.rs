@@ -22,7 +22,7 @@ pub const KEY_SHOWN_MAX: usize = 64;
 
 /// Pattern: Value Object - what a wrapper must know about ONE declared command before it lets it through.
 /// From outside the crate: [`CommandFacts::new`], then [`for_people_only`](CommandFacts::for_people_only),
-/// [`reading`](CommandFacts::reading) and [`seeing`](CommandFacts::seeing).
+/// [`reading`](CommandFacts::reading), [`seeing`](CommandFacts::seeing) and [`for_import`](CommandFacts::for_import).
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct CommandFacts {
@@ -40,6 +40,9 @@ pub struct CommandFacts {
     /// The parameters that name an object the caller must be able to see ([`Sees`]). The wrapper redeems the proof of
     /// each one that has a value, as its LAST step before `apply`; a command that is refused earlier uses no proof up.
     pub sees: Vec<Sees>,
+    /// A file that is imported may ask for this command (`import = true`): its word is an import word of the kind
+    /// ([`Reading::checked`](crate::object::Reading::checked)). `false` = never from a file.
+    pub import: bool,
 }
 
 impl CommandFacts {
@@ -53,6 +56,7 @@ impl CommandFacts {
             human_only: false,
             reads: None,
             sees: Vec::new(),
+            import: false,
         }
     }
 
@@ -75,6 +79,13 @@ impl CommandFacts {
     #[must_use]
     pub fn seeing(mut self, param: &str, kind_in: &str) -> Self {
         self.sees.push(Sees::new(param, kind_in));
+        self
+    }
+
+    /// The same command, which an imported file may ask for.
+    #[must_use]
+    pub fn for_import(mut self) -> Self {
+        self.import = true;
         self
     }
 
@@ -113,7 +124,7 @@ impl Declaration {
     ///
     /// # Errors
     /// `bad-arguments`: a key twice, an empty key, kind or activity, a `sees` that cannot be kept (an empty name, a
-    /// parameter that names itself, one parameter twice, a `sees` parameter named as the kind of another, more than [`PROOFS_MAX`], or on a read word), or a read word that is not a function of the
+    /// parameter that names itself, one parameter twice, a `sees` parameter named as the kind of another, more than [`PROOFS_MAX`], or on a read word), a read word declared for import, or a read word that is not a function of the
     /// shipped set [`READ_SET`] (`lst` for `list`: the wrapper would have no read door for it, and the command would
     /// be neither a read nor handled). An incomplete declaration is refused as a whole: the module does not start,
     /// no command is served "as far as declared".
@@ -139,6 +150,12 @@ impl Declaration {
                 return Err(incomplete(
                     &facts.key,
                     &format!("reads with a word that is not in `{READ_SET}`"),
+                ));
+            }
+            if facts.import && facts.reads.is_some() {
+                return Err(incomplete(
+                    &facts.key,
+                    "is a read word and declared for import",
                 ));
             }
             if let Some(fault) = facts.sees_fault() {

@@ -1,4 +1,4 @@
-//! The declarations a module makes in `catalog/commands.json`: commands, parameters, arts, access, and what the wrapper must know (object, activity, human-only, read word).
+//! The declarations a module makes in `catalog/commands.json`: commands, parameters, arts, access, and what the wrapper must know (object, activity, human-only, read word, import).
 //!
 //! Pattern: Value Object – each type is one plain declared fact (`DeclaredCommand`, `Param`, `Choice`, `ParamKind`, `Access`, `CommandKind`); re-exported from the crate root.
 use crate::param_source::ParamSource;
@@ -140,6 +140,8 @@ pub struct DeclaredCommand {
     pub human_only: bool,
     /// The function word of the set `records.read` this command IS (`"reads"`: `get`, `list`, `search`); `None` = it is not a read word.
     pub reads: Option<String>,
+    /// An imported file may ask for this command (`"import"`); `false` when not declared = never from a file. A value that is no JSON flag refuses the file.
+    pub import: bool,
 }
 
 impl DeclaredCommand {

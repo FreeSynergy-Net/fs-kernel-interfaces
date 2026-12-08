@@ -9,7 +9,7 @@
 //! - **touch what is already there** – a [`Made`] has no field for an existing record. The output of a format is the
 //!   attack surface (the commands run with the rights of the person who clicked Import), so it can only ADD: new
 //!   records, and things added to records of the same reading. Words that take away or change membership are refused
-//!   whatever a list says ([`Reading::breaches`]);
+//!   whatever a module declares ([`Reading::checked`]);
 //! - **say who acts** – it is handed no `Context`; the receiving end stamps the commands it builds;
 //! - **reach a file or the network, or work past a bound** – it is handed a reader that ends at the bound and a
 //!   bounded writer ([`BoundedWriter`]), nothing else. It runs as its own process
@@ -113,7 +113,7 @@ pub trait Format: Keyed + Send + Sync {
     /// [`FormatProblem::NotOffered`] when the declaration does not read, or does not fill `into`;
     /// [`FormatProblem::NotThisFormat`] / [`FormatProblem::Broken`] for the bytes; [`FormatProblem::TooLarge`] at a
     /// bound. A single part that cannot be carried is no error: it goes into [`Reading::left_out`]. The result is
-    /// only a proposal: the receiving end checks it ([`Reading::breaches`]) before anything is sent.
+    /// only a proposal: no command comes out of it before it is checked ([`Reading::checked`]).
     fn read(
         &self,
         bytes: &mut dyn Read,

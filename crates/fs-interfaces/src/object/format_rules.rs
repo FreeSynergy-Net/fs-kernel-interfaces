@@ -6,6 +6,7 @@
 use fs_kernel_formats::KindKey;
 
 use super::{Format, FormatProblem, Node, ReadLimits};
+use crate::module::Declaration;
 
 /// What a run of [`run_format`] found.
 #[derive(Debug, Default)]
@@ -27,13 +28,13 @@ impl FormatReport {
 }
 
 /// The rules of every [`Format`]. `sample` is a real file of the format that makes at least one thing for the first
-/// kind of the declaration; `garbage` is bytes that are not the format; `allowed` are the import words of that kind
-/// (`create` and the adding words it declares for import).
+/// kind of the declaration; `garbage` is bytes that are not the format; `declared` is the declaration of the module of
+/// that kind (its import words are the commands declared for import).
 ///
 /// Rules: the key is the media type of the declaration and the declaration has no fault; a kind that is not declared
 /// is not offered (read); a format that does not write does not write, one that does not read does not read; the
-/// reading of the sample breaks no rule of a reading ([`Reading::breaches`](super::Reading::breaches): only allowed
-/// words, nothing that takes away or touches members, every place once, `onto` only earlier places); the same bytes
+/// reading of the sample breaks no rule of a reading ([`Reading::breaches`](super::Reading::breaches): only words declared for import
+/// nothing that takes away or touches members, every place once, `onto` only earlier places); the same bytes
 /// give the same reading; told a bound of zero things the format stops as too large; from an empty reader nothing is
 /// made; garbage is refused, never read as something.
 #[must_use]
@@ -41,7 +42,7 @@ pub fn run_format(
     format: &dyn Format,
     sample: &[u8],
     garbage: &[u8],
-    allowed: &[&str],
+    declared: &Declaration,
 ) -> FormatReport {
     let mut report = FormatReport::default();
     let spec = format.spec();
@@ -81,7 +82,7 @@ pub fn run_format(
         "the sample makes at least one thing",
     );
     if let Ok(reading) = &first {
-        let breaches = reading.breaches(allowed, wide);
+        let breaches = reading.breaches(kind, declared, wide);
         report.check(
             breaches.is_empty(),
             &format!("the reading only adds, and only to itself: {breaches:?}"),

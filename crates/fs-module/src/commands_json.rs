@@ -1,10 +1,10 @@
 //! Reads the commands of a `catalog/commands.json` into [`DeclaredCommand`]s: the key, the optional title `label`, and the
-//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `label` (the field's name), `hint`, `default`, `repeats`, `order`, and per command `question` (the word of the confirm question), `access`, `revert`, `one_of`, and what the wrapper asks: `object`, `activity`, `human_only`, `reads`; per parameter also `sees` and `field`.
+//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `label` (the field's name), `hint`, `default`, `repeats`, `order`, and per command `question` (the word of the confirm question), `access`, `revert`, `one_of`, and what the wrapper asks: `object`, `activity`, `human_only`, `reads`, `import`; per parameter also `sees` and `field`.
 //!
 //! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `call`, ...) is ignored, a
-//! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` is `false` (`human_only` alone closes on an unclear word), an unknown art is
+//! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` or `import` is `false` (`human_only` alone closes on an unclear word), an unknown art is
 //! [`ParamKind::Other`]. MISSING is tolerated; PRESENT with the wrong type (also `null`) REFUSES the file for what a check
-//! hangs on: `params`, `required`, `access`, `object`, `activity`, `reads`, `sees` and `kinds` with its `sets` and `absent`.
+//! hangs on: `params`, `required`, `access`, `object`, `activity`, `reads`, `import`, `sees` and `kinds` with its `sets` and `absent`.
 //! Any other field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` with the right types stays valid.
 
@@ -71,6 +71,7 @@ pub fn read_commands(
                 activity: text_at(c, "activity", key)?,
                 human_only: read_human_only(c),
                 reads: text_at(c, "reads", key)?,
+                import: flag_at(c, "import", key)?,
             })
         })
         .collect()

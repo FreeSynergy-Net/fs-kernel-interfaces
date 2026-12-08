@@ -220,3 +220,17 @@ fn sees_is_kept_as_declared_and_a_fault_refuses_the_declaration() {
         assert_eq!(refused.kind, "bad-arguments", "{what}");
     }
 }
+
+#[test]
+fn import_is_declared_per_command_and_never_for_a_read_word() {
+    let plain = CommandFacts::new("note.create", "Note", "Create");
+    assert!(!plain.import, "missing = not from a file");
+    assert!(plain.for_import().import);
+    let read = CommandFacts::new("note.list", "Note", "View")
+        .reading("list")
+        .for_import();
+    assert_eq!(
+        Declaration::of(vec![read]).unwrap_err().kind,
+        "bad-arguments"
+    );
+}

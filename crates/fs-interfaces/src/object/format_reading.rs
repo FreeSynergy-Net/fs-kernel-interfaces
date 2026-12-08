@@ -1,14 +1,17 @@
 //! What a format hands back from reading a file, and the rules that result must keep before anything is sent.
 //!
-//! Pattern: Value Object ([`Made`], [`Reading`]) + Specification ([`Reading::breaches`]). The output of a format is
+//! Pattern: Value Object ([`Made`], [`Reading`]) + Specification ([`Reading::breaches`]); the way on to commands is a
+//! Typestate ([`Reading::checked`] -> [`CheckedReading`](super::CheckedReading)). The output of a format is
 //! the attack surface: whatever it asks for runs with the rights of the person who clicked Import. So the shape
-//! itself only lets it ADD - a [`Made`] cannot name an existing record - and the receiving end checks the whole
-//! reading before the first command.
+//! itself only lets it ADD - a [`Made`] cannot name an existing record - and only a reading that was checked as a whole
+//! makes commands.
+
+use std::collections::BTreeSet;
 
 use fs_kernel_formats::KindKey;
 
-use super::Command;
-use crate::module::Value;
+use super::CheckedReading;
+use crate::module::{CommandFacts, Declaration, Value};
 
 /// The bounds of one reading, as the host TELLS them to the format so it can stop early with
 /// [`FormatProblem::TooLarge`]. They are not what protects the host: the host hands in a reader that ends at the
@@ -103,27 +106,13 @@ impl Made {
         self.values.push(Value::new(path, text));
         self
     }
-
-    /// The command for it: `<kind>.<word>`, on the record the module made for [`Made::onto`] (the receiving end hands
-    /// in that id; a format never does). The ONE place where the key of an imported command is spelled. The command
-    /// has no sender; the receiving end stamps it.
-    #[must_use]
-    pub fn command(&self, kind: &KindKey, activity: &str, onto_record: Option<&str>) -> Command {
-        let key = format!("{}.{}", kind.as_str(), self.word);
-        let mut command = Command::new(kind.as_str(), activity, &key);
-        if let Some(record) = onto_record {
-            command = command.on(record);
-        }
-        command.what.args.clone_from(&self.values);
-        command
-    }
 }
 
 /// Why a reading is refused as a whole.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ReadingBreach {
-    /// A word that is not in the list of import words of the kind.
+    /// A word whose command `<kind>.<word>` the module does not declare, or does not declare for import.
     WordNotAllowed(String),
     /// A word of [`NEVER_IMPORTED`], or a word about members.
     WordNeverImported(String),
@@ -131,11 +120,12 @@ pub enum ReadingBreach {
     PlaceTwice(u32),
     /// `onto` names a place that this reading did not make BEFORE it.
     OntoUnknown(u32),
-    /// More things than the bound allows.
+    /// More things than the bound allows. Nothing else of such a reading is looked at.
     TooMany,
 }
 
-/// What reading gave: the things to make, in order, and what was left out.
+/// What reading gave: the things to make, in order, and what was left out. Only a proposal: it makes no command
+/// before [`Reading::checked`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Reading {
@@ -146,41 +136,83 @@ pub struct Reading {
 }
 
 impl Reading {
-    /// Every breach of the rules of a reading; empty = it may be sent. The receiving end calls this BEFORE the first
-    /// command and refuses the whole reading on one breach - nothing of a file that tried is applied.
+    /// Every breach of the rules of a reading for the kind `kind`; empty = [`Reading::checked`] takes it.
     ///
-    /// `allowed` are the import words of the kind (from the function-set data: `create` and the adding words the kind
-    /// declares for import). Rules: every word is allowed; no word of [`NEVER_IMPORTED`] and no word about members
-    /// (`member.…`), even when a list names it; every place once; `onto` names an earlier place of this reading; at
-    /// most `limits.made` things.
+    /// The import words are what the module's declaration says: a word is allowed when the command `<kind>.<word>`
+    /// is declared for import ([`CommandFacts::import`]). Further rules: no word of [`NEVER_IMPORTED`] and no word
+    /// about members (`member.…`), even when the module declares it; every place once; `onto` names an earlier place
+    /// of this reading; at most `limits.made` things.
     #[must_use]
-    pub fn breaches(&self, allowed: &[&str], limits: ReadLimits) -> Vec<ReadingBreach> {
-        let mut breaches = Vec::new();
-        let mut seen: Vec<u32> = Vec::new();
+    pub fn breaches(
+        &self,
+        kind: &KindKey,
+        declared: &Declaration,
+        limits: ReadLimits,
+    ) -> Vec<ReadingBreach> {
+        self.weighed(kind, declared, limits)
+            .err()
+            .unwrap_or_default()
+    }
+
+    /// The ONE way from a reading to commands: the whole reading is checked ([`Reading::breaches`]) before the first
+    /// one exists. `kind` is the kind the format was asked to fill, `declared` the declaration of its module.
+    ///
+    /// # Errors
+    /// Every breach; on one breach nothing of the file is applied.
+    pub fn checked(
+        self,
+        kind: &KindKey,
+        declared: &Declaration,
+        limits: ReadLimits,
+    ) -> Result<CheckedReading, Vec<ReadingBreach>> {
+        let facts = self.weighed(kind, declared, limits)?;
+        Ok(CheckedReading::new(
+            self.made.into_iter().zip(facts).collect(),
+            self.left_out,
+        ))
+    }
+
+    /// One pass: the declared facts of every thing, in order, or every breach. The ONE place where the key of an
+    /// imported command is spelled.
+    fn weighed(
+        &self,
+        kind: &KindKey,
+        declared: &Declaration,
+        limits: ReadLimits,
+    ) -> Result<Vec<CommandFacts>, Vec<ReadingBreach>> {
         if self.made.len() > limits.made {
-            breaches.push(ReadingBreach::TooMany);
+            return Err(vec![ReadingBreach::TooMany]);
         }
+        let mut breaches = Vec::new();
+        let mut facts = Vec::new();
+        let mut seen = BTreeSet::new();
         for one in &self.made {
             let word = one.word.as_str();
-            if NEVER_IMPORTED.contains(&word)
-                || word
-                    .split('.')
-                    .any(|part| part == "member" || NEVER_IMPORTED.contains(&part))
+            if word
+                .split('.')
+                .any(|part| part == "member" || NEVER_IMPORTED.contains(&part))
             {
                 breaches.push(ReadingBreach::WordNeverImported(one.word.clone()));
-            } else if !allowed.contains(&word) {
-                breaches.push(ReadingBreach::WordNotAllowed(one.word.clone()));
+            } else {
+                let key = format!("{}.{word}", kind.as_str());
+                match declared.get(&key).filter(|f| f.import) {
+                    Some(found) => facts.push(found.clone()),
+                    None => breaches.push(ReadingBreach::WordNotAllowed(one.word.clone())),
+                }
             }
             if let Some(onto) = one.onto
                 && !seen.contains(&onto)
             {
                 breaches.push(ReadingBreach::OntoUnknown(onto));
             }
-            if seen.contains(&one.place) {
+            if !seen.insert(one.place) {
                 breaches.push(ReadingBreach::PlaceTwice(one.place));
             }
-            seen.push(one.place);
         }
-        breaches
+        if breaches.is_empty() {
+            Ok(facts)
+        } else {
+            Err(breaches)
+        }
     }
 }

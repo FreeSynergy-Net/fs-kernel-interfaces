@@ -20,6 +20,7 @@ mod condition_spec;
 mod disclosure;
 mod dispatch;
 mod format;
+mod format_checked;
 mod format_reading;
 #[cfg(feature = "conformance")]
 mod format_rules;
@@ -47,6 +48,7 @@ pub use self::condition_spec::{ABOUT, ABOUT_KIND, ABOUT_RECORD, ConditionMaker, 
 pub use self::disclosure::Disclosure;
 pub use self::dispatch::{Dispatch, Link, Reply, Router};
 pub use self::format::{BoundedWriter, Format, FormatProblem, Written};
+pub use self::format_checked::{CheckedReading, ImportStep};
 pub use self::format_reading::{LeftOut, Made, NEVER_IMPORTED, ReadLimits, Reading, ReadingBreach};
 #[cfg(feature = "conformance")]
 pub use self::format_rules::{FormatReport, run_format};

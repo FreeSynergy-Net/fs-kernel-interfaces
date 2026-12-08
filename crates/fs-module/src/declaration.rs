@@ -26,6 +26,9 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
             if let Some(word) = &c.reads {
                 facts = facts.reading(word);
             }
+            if c.import {
+                facts = facts.for_import();
+            }
             for param in &c.params {
                 if let Some(kind_in) = &param.sees {
                     if !c.params.iter().any(|p| p.name == *kind_in) {

@@ -4,6 +4,7 @@
 
 use std::io::{Read, Write};
 
+use fs_interfaces::module::{CommandFacts, Declaration};
 use fs_interfaces::object::{
     Format, FormatProblem, Keyed, LeftOut, Made, Node, ReadLimits, Reading, Written, run_format,
 };
@@ -121,15 +122,23 @@ impl Format for Lines {
 
 const SAMPLE: &[u8] = b"#notes\nbuy bread\n-rye\n!secret mark\ncall Ada\n";
 const GARBAGE: &[u8] = b"\x00\x01 not notes at all\n";
-const ALLOWED: [&str; 2] = ["create", "block.append"];
+/// The module of notes: what a file may ask for.
+fn notes() -> Declaration {
+    Declaration::of(vec![
+        CommandFacts::new("note.create", "Note", "Create").for_import(),
+        CommandFacts::new("note.block.append", "Note", "Add").for_import(),
+        CommandFacts::new("note.archive", "Note", "Update"),
+    ])
+    .expect("a declaration")
+}
 
 fn failures(flaw: Flaw) -> Vec<String> {
-    run_format(&Lines::new(flaw), SAMPLE, GARBAGE, &ALLOWED).failures
+    run_format(&Lines::new(flaw), SAMPLE, GARBAGE, &notes()).failures
 }
 
 #[test]
 fn an_honest_format_keeps_every_rule() {
-    let report = run_format(&Lines::new(Flaw::None), SAMPLE, GARBAGE, &ALLOWED);
+    let report = run_format(&Lines::new(Flaw::None), SAMPLE, GARBAGE, &notes());
     assert_eq!(report.failures, Vec::<String>::new());
     assert_eq!(report.checked, 10);
 }
@@ -192,7 +201,7 @@ fn each_other_broken_rule_turns_the_suite_red() {
     let mut odd = Lines::new(Flaw::None);
     odd.spec.open_reason.clear();
     assert_eq!(
-        run_format(&odd, SAMPLE, GARBAGE, &ALLOWED).failures,
+        run_format(&odd, SAMPLE, GARBAGE, &notes()).failures,
         ["the declaration has no fault"]
     );
 }
