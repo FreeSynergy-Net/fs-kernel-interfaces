@@ -131,7 +131,7 @@ impl FakeSource {
     /// The forms the fake declares.
     #[must_use]
     pub fn forms() -> Vec<DeclaredForm> {
-        vec![DeclaredForm::new(
+        let mut cards = DeclaredForm::new(
             FORM,
             [
                 "title",
@@ -147,7 +147,9 @@ impl FakeSource {
                 "time-zone",
                 "assignee",
             ],
-        )]
+        );
+        cards.source_type = fs_interfaces::module::TargetType::parse(CARD);
+        vec![cards]
     }
 
     /// The commands the fake declares.

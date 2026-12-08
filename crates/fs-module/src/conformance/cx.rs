@@ -2,13 +2,15 @@
 //!
 //! Pattern: Test helper (plain functions; a setup that fails is a failure of the rule, never a panic).
 
+use crate::fixture_values::DeclaredForm;
+use fs_interfaces::module::ServedKey;
 use std::cell::RefCell;
 
-use fs_interfaces::common_capnp::condition_spec;
 use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::object::ConditionSpec;
 
 use crate::FormSourceFixture;
+
+pub(crate) use super::cx_page::{page_as, page_of};
 
 /// The failed and the skipped rules of a run; empty `failures` means conformant.
 ///
@@ -103,6 +105,22 @@ impl<'a> Cx<'a> {
         self.report.skipped.push(rule.to_owned());
     }
 
+    /// The forms a caller that names no type reaches: of two types under one form only the first declared (rows T read
+    /// the others).
+    pub(crate) fn forms(&self) -> Vec<DeclaredForm> {
+        let mut seen: Vec<ServedKey> = Vec::new();
+        let mut reached = self.fx.forms();
+        reached.retain(|f| {
+            let Some(key) = served_key(f) else {
+                return true;
+            };
+            let shadowed = seen.iter().any(|k| k.same_form(&key));
+            seen.push(key);
+            !shadowed
+        });
+        reached
+    }
+
     pub(crate) async fn page(
         &self,
         form: &str,
@@ -179,79 +197,6 @@ impl<'a> Cx<'a> {
     }
 }
 
-/// One `page` call on `client`, with or without a `where`.
-pub(crate) async fn page_of(
-    client: &form_source::Client,
-    (form, scope): (&str, &str),
-    cursor: &[u8],
-    limit: u32,
-    filter: Option<&ConditionSpec>,
-) -> capnp::Result<Page> {
-    let mut req = client.page_request();
-    {
-        let mut p = req.get();
-        p.set_form(form);
-        p.set_scope(scope);
-        p.set_limit(limit);
-        p.reborrow().init_cursor().set_opaque(cursor);
-        if let Some(spec) = filter {
-            put_spec(p.init_where(), spec);
-        }
-    }
-    let answer = req.send().promise.await?;
-    let a = answer.get()?;
-    let pg = a.get_page()?;
-    let texts = |l: capnp::text_list::Reader<'_>| {
-        l.iter()
-            .map(|t| Ok(t?.to_string()?))
-            .collect::<capnp::Result<Vec<_>>>()
-    };
-    let mut rows = Vec::new();
-    for r in pg.get_records()? {
-        let values = r
-            .get_values()?
-            .iter()
-            .map(|v| Ok((v.get_path()?.to_string()?, v.get_text()?.to_string()?)))
-            .collect::<capnp::Result<_>>()?;
-        let hidden = r
-            .get_hidden()?
-            .iter()
-            .map(|h| Ok(h.get_path()?.to_string()?))
-            .collect::<capnp::Result<_>>()?;
-        rows.push(Row {
-            id: r.get_id()?.to_string()?,
-            may: texts(r.get_may()?)?,
-            values,
-            hidden,
-        });
-    }
-    Ok(Page {
-        rows,
-        total: pg.get_total(),
-        has_total: pg.get_has_total(),
-        estimate: pg.get_total_estimated(),
-        has_estimate: pg.get_has_estimate(),
-        set_may: texts(pg.get_may()?)?,
-        next: a.get_next()?.get_opaque()?.to_vec(),
-    })
-}
-
-fn put_spec(mut out: condition_spec::Builder<'_>, spec: &ConditionSpec) {
-    out.set_kind(spec.kind.as_str());
-    let mut args = out
-        .reborrow()
-        .init_args(u32::try_from(spec.args.len()).unwrap_or(u32::MAX));
-    for (i, v) in (0u32..).zip(&spec.args) {
-        let mut a = args.reborrow().get(i);
-        a.set_path(v.path.as_str());
-        a.set_text(v.text.as_str());
-    }
-    let mut parts = out.init_parts(u32::try_from(spec.parts.len()).unwrap_or(u32::MAX));
-    for (i, part) in (0u32..).zip(&spec.parts) {
-        put_spec(parts.reborrow().get(i), part);
-    }
-}
-
 /// `word` stands in `text` not as the start of a longer name (`form-source-unknown-form-x` is not `form-source-unknown-form`).
 pub(crate) fn has_word(text: &str, word: &str) -> bool {
     text.match_indices(word).any(|(i, _)| {
@@ -269,7 +214,7 @@ pub(crate) fn refused(a: &Answer, kind: &str, status: u16) -> bool {
 }
 
 pub(crate) async fn first_record(cx: &Cx<'_>) -> Option<String> {
-    let f = cx.fx.forms().into_iter().next()?;
+    let f = cx.forms().into_iter().next()?;
     cx.page(&f.key, &f.scope, &[], 1)
         .await
         .ok()?
@@ -277,4 +222,9 @@ pub(crate) async fn first_record(cx: &Cx<'_>) -> Option<String> {
         .into_iter()
         .next()
         .map(|r| r.id)
+}
+
+/// The served key of a declared form; `None` without a type or with a key that is none (rule 2 reports that).
+pub(crate) fn served_key(form: &DeclaredForm) -> Option<ServedKey> {
+    ServedKey::new(form.source_type.clone()?, &form.key)
 }

@@ -45,9 +45,9 @@ impl Ordered {
     }
 }
 
-/// A declared form: key `name@x.y.z`, the scope to read it with (empty = all) and the field names (dotted paths) its records may carry.
+/// A declared form: key `name@x.y.z`, the type of its source, the scope to read it with (empty = all) and the field names (dotted paths) its records may carry.
 ///
-/// Pattern: Parameter Object - build it with [`DeclaredForm::new`]; `scope` is set by name.
+/// Pattern: Parameter Object - build it with [`DeclaredForm::new`]; `scope` and `source_type` are set by name.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct DeclaredForm {
@@ -57,6 +57,9 @@ pub struct DeclaredForm {
     pub scope: String,
     /// The field names of the module.
     pub fields: Vec<String>,
+    /// The `type` of the entry in `forms.json` (the type of the source); `None` = not told, rows T skip it. Forms are
+    /// listed in the order of the declaration: of two types under one form the first answers a caller that names none.
+    pub source_type: Option<fs_interfaces::module::TargetType>,
 }
 
 impl DeclaredForm {
@@ -67,6 +70,7 @@ impl DeclaredForm {
             key: key.into(),
             scope: String::new(),
             fields: fields.into_iter().map(Into::into).collect(),
+            source_type: None,
         }
     }
 }

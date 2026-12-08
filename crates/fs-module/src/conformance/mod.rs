@@ -13,6 +13,7 @@
 mod css_names;
 mod cx;
 mod cx_level2;
+mod cx_page;
 mod rules_blob;
 mod rules_errors;
 mod rules_filter;
@@ -24,6 +25,7 @@ mod rules_read;
 mod rules_rights;
 mod rules_shape;
 mod rules_tree;
+mod rules_type;
 mod rules_values;
 
 mod run;

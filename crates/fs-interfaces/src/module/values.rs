@@ -99,6 +99,9 @@ pub struct PageQuery {
     pub limit: u32,
     /// The `where` of the wire (level 3); `None` = every record. A module is never handed one: the wrapper applies it (`ModuleRead::filters`).
     pub filter: Option<ConditionSpec>,
+    /// The type of the source that asks (`type` of its entry in `catalog/forms.json`); `None` = not named (the wire field
+    /// is empty) and the form key alone decides, as before. Which entry answers: [`PageQuery::pick`].
+    pub source_type: Option<super::TargetType>,
 }
 
 impl PageQuery {
