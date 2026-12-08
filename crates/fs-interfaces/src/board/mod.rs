@@ -12,3 +12,6 @@ mod column;
 
 pub use self::card::{Card, CardAsk, CardPage, CardSource};
 pub use self::column::{Column, ColumnAsk, ColumnSource, Source};
+
+#[cfg(feature = "conformance")]
+pub mod conformance;

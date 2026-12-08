@@ -8,6 +8,9 @@
 //! a patch (`NotEnough`, `WrongState` below booked quantities), paging beyond what the samples fill, and
 //! serialisation of concurrent bookings.
 
+// Every row is a check of one signature, whether it waits or not.
+#![allow(clippy::unused_async, clippy::needless_pass_by_value)]
+
 mod quantity;
 mod row;
 mod source;

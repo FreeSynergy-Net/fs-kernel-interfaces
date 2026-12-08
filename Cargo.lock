@@ -571,10 +571,12 @@ dependencies = [
 name = "fs-interfaces"
 version = "0.6.2"
 dependencies = [
+ "async-trait",
  "capnp",
  "capnp-compiler",
  "capnpc",
  "capnpc-embedded",
+ "fs-conformance",
  "fs-kernel-decision",
  "fs-kernel-formats",
  "fs-kernel-registry",

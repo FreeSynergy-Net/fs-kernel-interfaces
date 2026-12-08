@@ -22,7 +22,12 @@ fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.6.2", registry
 # The decision standard, a leaf (registry key and fs-types); re-exported as `decision`, `Answer` also as `object::Answer`.
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.2", registry = "freesynergy" }
 
+# The frame of a conformance run; only with the feature `conformance`.
+fs-conformance = { version = "0.1.4", registry = "freesynergy", optional = true }
+async-trait = { version = "0.1", optional = true }
+
 [dev-dependencies]
+fs-conformance = { version = "0.1.4", registry = "freesynergy" }
 # Our own pure-Rust schema compiler (ADR 0040), 0.2.3 from crates.io (enum fallback).
 capnp-compiler = { version = "0.2.3", default-features = false }
 capnpc = "0.27"
@@ -34,9 +39,10 @@ fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.2", regist
 [features]
 # Test sources of the local owner (`owner::fake`: FixedOwner, NoOwner, `check`); not for production.
 fake = []
-# The shared rules of `object::Format` (`run_format`) and of a proof table (`run_proofs`). Test equipment for format
+# The shared rules of `object::Format` (`run_format`), of a proof table (`run_proofs`) and of the board ports
+# (`board::conformance`). Test equipment for format
 # packages and providers, off by default.
-conformance = []
+conformance = ["dep:fs-conformance", "dep:async-trait"]
 
 [[test]]
 name = "owner"
@@ -53,3 +59,7 @@ required-features = ["fake"]
 [[test]]
 name = "object_proof_kit"
 required-features = ["conformance", "fake"]
+
+[[test]]
+name = "board_kit"
+required-features = ["conformance"]
