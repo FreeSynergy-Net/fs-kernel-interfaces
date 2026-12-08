@@ -18,3 +18,13 @@ pub trait Decide<G: ?Sized>: Send + Sync {
     /// The ruling about `given`.
     fn decide(&self, given: &G) -> Ruling<Self::Yes, Self::No>;
 }
+
+/// A boxed rule is the rule: so a combinator takes a list of different rules behind `dyn`.
+impl<G: ?Sized, D: Decide<G> + ?Sized> Decide<G> for Box<D> {
+    type Yes = D::Yes;
+    type No = D::No;
+
+    fn decide(&self, given: &G) -> Ruling<Self::Yes, Self::No> {
+        (**self).decide(given)
+    }
+}
