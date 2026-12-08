@@ -3,7 +3,7 @@
 //! * [`ActorKind`] - one kind; it names its parents and declares only its difference. [`Ability`] - one thing a kind can or
 //!   never can be; [`KindRule`] - one rule of a kind for one command.
 //! * [`ActorFacts`] - what the home module tells a rule about one actor; [`Step`] - what is about to happen.
-//! * [`KindDirectory`] - the resolved graph: [`ResolvedKind`], [`ActorFilter`], [`KindGraph`]; it rules on a change of kind
+//! * [`KindDirectory`] - the resolved graph: [`ResolvedKind`], [`ActorFilter`], [`KindGraph`]; [`KindRulings`] rules on it, also on a change of kind
 //!   ([`KindChange`]).
 //! * [`KindRuling`] - what a rule says, a `Ruling` of the decision standard: yes (with [`Warnings`]) or no (with what is
 //!   [`Lacking`]). Questions about a kind are answered with its `Answer`: `Open` for an unknown kind.
@@ -30,6 +30,7 @@ mod kind;
 mod resolved;
 mod rule;
 mod ruling;
+mod rulings;
 mod standard;
 mod step;
 
@@ -48,5 +49,6 @@ pub use kind::ActorKind;
 pub use resolved::ResolvedKind;
 pub use rule::KindRule;
 pub use ruling::{KindRefused, KindRuling, Lacking, Missing};
+pub use rulings::KindRulings;
 pub use standard::{As2Actor, Home};
 pub use step::Step;

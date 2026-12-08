@@ -8,7 +8,7 @@ use fs_kernel_decision::Answer;
 use fs_types::contract_name::CheckedName;
 
 use super::{Fault, Rows};
-use crate::{AbilityKey, ActorFilter, ActorKindKey, KindDirectory};
+use crate::{AbilityKey, ActorFilter, ActorKindKey, KindDirectory, KindRulings};
 
 /// Rows of a [`KindDirectory`] over `known` kinds, one `unknown` kind and one `ability`: `unknown` (no kind, and every
 /// question about it is `Open`), `known` (resolves under its own key), `graph-node`, `ancestor-known`, `edge-ends`,

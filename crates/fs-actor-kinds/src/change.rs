@@ -33,7 +33,7 @@ impl KindChange {
     }
 }
 
-/// Behind [`KindDirectory::change`]. Everything is asked and every no is kept.
+/// Behind [`KindRulings::change`](crate::KindRulings::change). Everything is asked and every no is kept.
 pub(crate) fn judge<D: KindDirectory + ?Sized>(
     directory: &D,
     actor: &dyn ActorFacts,

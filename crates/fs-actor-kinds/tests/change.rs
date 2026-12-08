@@ -4,7 +4,7 @@ mod common;
 
 use common::{Actor, actor, directory, kind};
 use fs_actor_kinds::{
-    ActorKindKey, KindChange, KindDirectory, KindRefused, Lacking, Missing, StateHeld, StateKey,
+    ActorKindKey, KindChange, KindRefused, KindRulings, Lacking, Missing, StateHeld, StateKey,
     TrackKey,
 };
 use fs_kernel_decision::{Ruling, Why};

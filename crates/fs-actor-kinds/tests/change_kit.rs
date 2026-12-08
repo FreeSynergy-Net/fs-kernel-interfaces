@@ -2,13 +2,11 @@
 
 mod common;
 
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use common::{Directory, ability, actor, directory, kind};
 use fs_actor_kinds::conformance::{check_change, check_directory};
-use fs_actor_kinds::{
-    Ability, AbilityKey, ActorFacts, ActorKindKey, KindChange, KindDirectory, KindGraph, Lacking,
-    ResolvedKind,
-};
-use fs_kernel_decision::Ruling;
+use fs_actor_kinds::{Ability, AbilityKey, ActorKindKey, KindDirectory, KindGraph, ResolvedKind};
 
 #[test]
 fn the_kit_passes_the_sample_directory() {
@@ -33,12 +31,17 @@ fn the_kit_passes_the_sample_directory() {
     }
 }
 
-/// A directory that overrides the change and lets everything through.
-struct Lax(Directory, Directory);
+/// A directory that tells the change another story than it tells afterwards: the first two kinds asked for are two
+/// that may change into each other. No directory can replace the change itself, so this is how a yes goes wrong.
+struct Fickle(Directory, AtomicUsize);
 
-impl KindDirectory for Lax {
+impl KindDirectory for Fickle {
     fn resolve(&self, asked: &ActorKindKey) -> Option<&ResolvedKind> {
-        self.0.resolve(asked)
+        match self.1.fetch_add(1, Ordering::SeqCst) {
+            0 => self.0.resolve(&kind("xx.old")),
+            1 => self.0.resolve(&kind("xx.new")),
+            _ => self.0.resolve(asked),
+        }
     }
 
     fn ability(&self, asked: &AbilityKey) -> Option<&dyn Ability> {
@@ -48,17 +51,13 @@ impl KindDirectory for Lax {
     fn graph(&self) -> KindGraph {
         self.0.graph()
     }
-
-    fn change(&self, _: &dyn ActorFacts, _: &ActorKindKey) -> Ruling<KindChange, Lacking> {
-        self.1.change(&actor("xx.old"), &kind("xx.new"))
-    }
 }
 
 #[test]
-fn the_kit_catches_a_directory_that_lets_through() {
-    let lax = Lax(directory(), directory());
+fn the_kit_catches_a_change_that_lets_through() {
     let broken = |from: &str, to: &str| -> Vec<&'static str> {
-        let faults = check_change(&lax, &actor(from), &kind(to));
+        let fickle = Fickle(directory(), AtomicUsize::new(0));
+        let faults = check_change(&fickle, &actor(from), &kind(to));
         faults.iter().map(|f| f.rule).collect()
     };
     assert_eq!(

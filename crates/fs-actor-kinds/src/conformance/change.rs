@@ -8,11 +8,11 @@ use fs_kernel_decision::{Answer, ReasonCode, Ruling};
 
 use super::{Fault, Rows};
 use crate::{
-    Ability, AbilityKey, ActorFacts, ActorKindKey, Binding, KindDirectory, KindRuling, Lacking,
-    Missing, Step,
+    Ability, AbilityKey, ActorFacts, ActorKindKey, Binding, KindDirectory, KindRuling, KindRulings,
+    Lacking, Missing, Step,
 };
 
-/// Rows of [`KindDirectory::change`] for `actor` becoming `to`: `change-unknown` (an unknown kind is a no),
+/// Rows of [`KindRulings::change`](crate::KindRulings::change) for `actor` becoming `to`: `change-unknown` (an unknown kind is a no),
 /// `change-home` (kinds without one shared home are a no), `fixed-kept` (a fixed or unknown ability that would be given
 /// or taken is a no that names it), `change-collects` (a no keeps all that the leave and enter rules lack),
 /// `change-yes` (a yes only when nothing above refuses and every rule says yes), `change-ends` (a yes lists exactly the

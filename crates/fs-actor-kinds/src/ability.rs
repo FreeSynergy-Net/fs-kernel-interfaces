@@ -8,6 +8,24 @@ use crate::{AbilityKey, TextKey};
 
 /// Pattern: Registry entry - one ability; it says itself whether a change of kind may give or take it.
 /// `Keyed::key` is the text of [`Ability::ability_key`].
+///
+/// Every ability states its [`Binding`]; there is no default, so one that is forgotten does not build:
+///
+/// ```compile_fail,E0046
+/// use fs_actor_kinds::{Ability, AbilityKey, TextKey};
+/// use fs_kernel_registry::Keyed;
+///
+/// struct IsAi(AbilityKey);
+///
+/// impl Keyed for IsAi {
+///     fn key(&self) -> &str { "is-ai" }
+/// }
+///
+/// impl Ability for IsAi {
+///     fn ability_key(&self) -> &AbilityKey { &self.0 }
+///     fn label(&self) -> TextKey { unimplemented!() }
+/// }
+/// ```
 pub trait Ability: Keyed + Send + Sync {
     /// The key of this ability.
     fn ability_key(&self) -> &AbilityKey;
@@ -16,15 +34,13 @@ pub trait Ability: Keyed + Send + Sync {
     fn label(&self) -> TextKey;
 
     /// Whether a change of kind may alter it.
-    fn binding(&self) -> Binding {
-        Binding::Changeable
-    }
+    fn binding(&self) -> Binding;
 }
 
 /// Pattern: Value Object - whether a change of kind may give or take an ability. Closed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Binding {
-    /// A change of kind may give or take it.
+    /// A change of kind may give or take it. Said by the ability itself, never assumed.
     Changeable,
     /// No change of kind ever alters it (what an actor is: human, AI, machine).
     Fixed,

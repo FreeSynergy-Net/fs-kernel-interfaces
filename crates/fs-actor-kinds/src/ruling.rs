@@ -13,6 +13,7 @@ pub type KindRuling = Ruling<Warnings, Lacking>;
 
 /// Both rulings together, THE one place they are combined. Two no keep all that is lacking: `Ruling::and` keeps only
 /// the left reason, so this one pair is joined here; every other pair is the AND of the standard.
+// To be removed, with `Lacking`, once fs-kernel-decision offers a collecting AND (card at C4).
 pub(crate) fn collected(left: KindRuling, right: KindRuling) -> KindRuling {
     match (left, right) {
         (Ruling::No(a), Ruling::No(b)) => Ruling::No(a.joined(b)),
