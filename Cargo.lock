@@ -648,8 +648,12 @@ dependencies = [
 name = "fs-kernel-scene-stage"
 version = "0.6.2"
 dependencies = [
+ "async-trait",
+ "fs-conformance",
  "fs-interfaces",
  "fs-kernel-registry",
+ "fs-kernel-scene-stage",
+ "fs-types",
 ]
 
 [[package]]

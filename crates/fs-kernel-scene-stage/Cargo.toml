@@ -13,3 +13,15 @@ publish = ["freesynergy"]
 # The object model (tree, renderer, command) and the value types; the key trait comes from the registry leaf. No engine, no toolkit, no GPU crate may appear here.
 fs-interfaces = { path = "../fs-interfaces", version = "0.6.2", registry = "freesynergy" }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.2", registry = "freesynergy" }
+# The frame of a conformance run; only with the feature `conformance`.
+fs-conformance = { version = "0.1.4", registry = "freesynergy", optional = true }
+fs-types = { version = "0.1.3", registry = "freesynergy", optional = true }
+async-trait = { version = "0.1", optional = true }
+
+[features]
+# The conformance kit of `Stage` (`conformance`), test equipment: off by default.
+conformance = ["dep:fs-conformance", "dep:fs-types", "dep:async-trait"]
+
+[dev-dependencies]
+fs-conformance = { version = "0.1.4", registry = "freesynergy" }
+fs-kernel-scene-stage = { path = ".", features = ["conformance"] }

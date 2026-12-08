@@ -24,6 +24,9 @@ mod signal;
 mod stage;
 pub mod vocabulary;
 
+#[cfg(feature = "conformance")]
+pub mod conformance;
+
 pub use anchor::Anchor;
 pub use on_signal::OnSignal;
 pub use renderer::Scene3d;
