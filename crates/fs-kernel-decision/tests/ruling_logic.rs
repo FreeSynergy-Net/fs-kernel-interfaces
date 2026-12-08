@@ -21,10 +21,10 @@ fn and_over_the_table() {
         || Ruling::NotYet(waits("a")),
     );
     let table: [[R; 4]; 4] = [
-        [Ruling::Yes(11), n(), Ruling::Yes(1), w()],
+        [Ruling::Yes(11), n(), o(), w()],
         [n(), n(), n(), n()],
-        [Ruling::Yes(1), n(), o(), w()],
-        [w(), n(), w(), w()],
+        [o(), n(), o(), o()],
+        [w(), n(), o(), w()],
     ];
     for (i, left) in four().into_iter().enumerate() {
         for (j, right) in four().into_iter().enumerate() {
@@ -43,8 +43,8 @@ fn or_over_the_table() {
     );
     let table: [[R; 4]; 4] = [
         [y(), y(), y(), y()],
-        [y(), n(), n(), w()],
         [y(), n(), o(), w()],
+        [y(), o(), o(), w()],
         [y(), w(), w(), w()],
     ];
     for (i, left) in four().into_iter().enumerate() {
@@ -66,22 +66,19 @@ fn the_left_side_wins_a_tie_and_two_waits_are_merged() {
     assert_eq!(a.or(b, |x, _| x), merged);
 }
 
-/// Where both sides have a say the projection is the Kleene logic of conditions; a nothing is neutral instead.
+/// The projection is the Kleene logic of conditions, on all sixteen pairs.
 #[test]
-fn the_projection_agrees_with_kleene_where_both_have_a_say() {
+fn the_projection_agrees_with_kleene_on_every_pair() {
     for left in four() {
         for right in four() {
-            let silent = left == Ruling::Nothing || right == Ruling::Nothing;
-            if !silent {
-                assert_eq!(
-                    left.clone().and(right.clone(), |a, _| a).answer(),
-                    left.answer().and(right.answer())
-                );
-                assert_eq!(
-                    left.clone().or(right.clone(), |a, _| a).answer(),
-                    left.answer().or(right.answer())
-                );
-            }
+            assert_eq!(
+                left.clone().and(right.clone(), |a, _| a).answer(),
+                left.answer().and(right.answer())
+            );
+            assert_eq!(
+                left.clone().or(right.clone(), |a, _| a).answer(),
+                left.answer().or(right.answer())
+            );
         }
         assert_eq!(left.clone().not().answer(), left.answer().not());
         assert_eq!(left.clone().not().not().answer(), left.answer());

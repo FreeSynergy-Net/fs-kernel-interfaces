@@ -5,15 +5,15 @@
 use crate::{Contrary, Ruling};
 
 impl<Y, N> Ruling<Y, N> {
-    /// AND. A no wins (the left one first); nothing is neutral; else a not-yet stays, with everything either one waits
-    /// for; two yes give one, their results put together by `join`.
+    /// AND. A no wins (the left one first); else a side with no say makes the whole nothing (waiting for the other one
+    /// cannot make it a yes); else a not-yet stays, with everything either one waits for; two yes give one, their
+    /// results put together by `join`.
     ///
-    /// [`answer`](Ruling::answer) agrees with [`Answer::and`](crate::Answer::and) wherever both sides have a say; a
-    /// nothing has none, so it leaves the other side as it is.
+    /// [`answer`](Ruling::answer) agrees with [`Answer::and`](crate::Answer::and) for every pair.
     pub fn and(self, other: Self, join: impl FnOnce(Y, Y) -> Y) -> Self {
         match (self, other) {
             (Self::No(reason), _) | (_, Self::No(reason)) => Self::No(reason),
-            (Self::Nothing, only) | (only, Self::Nothing) => only,
+            (Self::Nothing, _) | (_, Self::Nothing) => Self::Nothing,
             (Self::NotYet(left), Self::NotYet(right)) => Self::NotYet(left.and(right)),
             (Self::NotYet(pending), Self::Yes(_)) | (Self::Yes(_), Self::NotYet(pending)) => {
                 Self::NotYet(pending)
@@ -22,16 +22,16 @@ impl<Y, N> Ruling<Y, N> {
         }
     }
 
-    /// OR. A yes wins (the left one first); nothing is neutral; else a not-yet stays, with everything either one waits
-    /// for; two no give one, their reasons put together by `join`.
+    /// OR. A yes wins (the left one first); else a not-yet stays, with everything either one waits for (it may still say
+    /// yes); else a side with no say makes the whole nothing; two no give one, their reasons put together by `join`.
+    ///
+    /// [`answer`](Ruling::answer) agrees with [`Answer::or`](crate::Answer::or) for every pair.
     pub fn or(self, other: Self, join: impl FnOnce(N, N) -> N) -> Self {
         match (self, other) {
             (Self::Yes(result), _) | (_, Self::Yes(result)) => Self::Yes(result),
-            (Self::Nothing, only) | (only, Self::Nothing) => only,
             (Self::NotYet(left), Self::NotYet(right)) => Self::NotYet(left.and(right)),
-            (Self::NotYet(pending), Self::No(_)) | (Self::No(_), Self::NotYet(pending)) => {
-                Self::NotYet(pending)
-            }
+            (Self::NotYet(pending), _) | (_, Self::NotYet(pending)) => Self::NotYet(pending),
+            (Self::Nothing, _) | (_, Self::Nothing) => Self::Nothing,
             (Self::No(left), Self::No(right)) => Self::No(join(left, right)),
         }
     }
