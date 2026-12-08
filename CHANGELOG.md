@@ -2,10 +2,13 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## 0.6.4
+## 0.6.5
 
 - `fs-interfaces`, appended (package G-3, contract part; written with AI help, Claude Sonnet 5.5): the calling program in the stamp. New value `module::ProgramName` (with `PROGRAM_NAME_MAX`; the short name, `of_installed` cuts one `fs-`), `Context::of_program` (only the layer that owns the connection; the first value stays), `Context::program` and `Stamped::program`. Absent = no program, which a reader that decides by the program treats as read only. It is not `Claimed::program` and grants nothing by itself. No schema change: the context is built at the receiving end and does not travel. `module::ProgramName` is the ONE rule for the short name of a program; the name types in `fs-starter` and `fs-settings` are to be replaced by it.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt: das rufende Programm im Stempel (`ProgramName`, `Context::of_program`, `Context::program`, `Stamped::program`). Nur die Tuer setzt es; fehlt es, gilt: nur lesen. Es gibt von sich aus kein Recht. Das Schema bleibt gleich.
+
+## 0.6.4
+
 - `fs-interfaces`, appended, schema only (packages TX-4b and TX-CAL; written with AI help, Claude Sonnet 5.5): `layouts.capnp` gets `TextRef` and `LayoutDoc.texts @13` (a text row that names a shared text, with the reason when it changes some of its languages); `formsource.capnp` gets `LangText` and `Value.textMap @2` (all languages of a name the system gave; `text` stays filled for old readers). The Rust value `module::Value` and the forms rules are not part of this step.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt, nur das Schema: `TextRef` und `LayoutDoc.texts`, `LangText` und `Value.textMap`. Alte Leser ignorieren beides.
 
