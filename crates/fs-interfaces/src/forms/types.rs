@@ -67,7 +67,15 @@ impl Art {
     pub fn allowed_basics(self) -> &'static [&'static str] {
         match self {
             Art::Records | Art::Command => &[],
-            Art::Text => &["Text", "Email", "Choice", "Keywords", "Link", "Reference"],
+            Art::Text => &[
+                "Text",
+                "Email",
+                "Phone",
+                "Choice",
+                "Keywords",
+                "Link",
+                "Reference",
+            ],
             Art::Flag => &["Bool"],
             Art::Number => &["Number"],
             Art::Time => &["Date", "DateTime"],

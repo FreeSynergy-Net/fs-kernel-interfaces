@@ -8,6 +8,7 @@
 
 mod catalog;
 mod error;
+mod mark;
 mod parse;
 mod relation;
 mod types;
@@ -16,5 +17,6 @@ pub use catalog::{
     FORM_SOURCE_LEVEL, FORM_SOURCE_MIN_LEVEL, SOURCE, catalog, find, find_key, key, parse_key,
 };
 pub use error::{ErrorKind, ParseError};
+pub use mark::{MARK_CHANNEL, MARK_KEY_MAX, MarkKey};
 pub use parse::parse;
 pub use types::{Art, Channel, Count, Form, Relation, Status, Version, Write, parse_version};

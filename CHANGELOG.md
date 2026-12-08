@@ -6,6 +6,10 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 - `fs-interfaces`, appended (package state of the OS contract; written with AI help, Claude Sonnet 5.5): command key `package.state`, value `object::Presence` (`Absent` / `Present` / `Unknown`), conformance rows PS1-PS5 (`check_package_state`, `check_state_unaskable`, feature `conformance`).
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt (Paketzustand im OS-Vertrag): Befehlsschluessel `package.state`, Wert `object::Presence` (`Absent` / `Present` / `Unknown`), Pruefzeilen PS1-PS5.
+- `fs-interfaces`, appended (people: visible AI mark and phone; written with AI help, Claude Sonnet 5.5): the forms `rows@1.1.0` and `single-record@1.3.0` have the optional channel `mark` (0..1), the key of a kind of actor (`forms::MarkKey`, `<package>.<name>`, today only `core.ai`; `forms::MARK_CHANNEL`). For display only, it grants no right. The basic `Phone` fills a `text` channel (`Art::Text.allowed_basics`). Needs `fs-types` 0.1.3 or newer; the generated command code of `fs-mcp` was regenerated and now names its two basic types `local-date-time` and `object-id`.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt: `rows@1.1.0` und `single-record@1.3.0` haben den optionalen Kanal `mark` (0..1), den Schluessel einer Akteur-Art (`forms::MarkKey`, heute nur `core.ai`); nur zur Anzeige, er gibt kein Recht. Der Grundtyp `Phone` fuellt einen `text`-Kanal.
+- `fs-module`, appended (written with AI help, Claude Sonnet 5.5): the kit ships the value check `mark` (rule 22): a fixture names its mark field and the kit refuses any value that is no key.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-module`, angehaengt: das kit bringt die Wertpruefung `mark` (Regel 22) mit: es lehnt jeden Wert ab, der kein Schluessel ist.
 
 ## 0.6.0
 

@@ -39,7 +39,7 @@ fn the_older_versions_are_untouched_and_findable() {
             .is_none()
     );
     assert!(forms::find_key("single-record@1.2.0").is_some());
-    assert!(forms::find_key("single-record@1.3.0").is_none());
+    assert!(forms::find_key("single-record@1.4.0").is_none());
 }
 
 #[test]
