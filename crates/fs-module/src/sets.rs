@@ -8,6 +8,7 @@
 //! The check says nothing about rights. A set states that a function exists; who may is the module's rules, as before.
 
 use fs_interfaces::function_sets::FunctionSets;
+use fs_interfaces::object::{CheckedName, KindName};
 use serde_json::Value;
 
 use crate::commands_json::{CommandsJsonError, list_at, text_at};
@@ -49,7 +50,7 @@ pub struct DeclaredKind {
     pub names: Option<String>,
     /// The name of the type description of this kind's records (`Person`) - the SAME word as a command's `object` and a
     /// type field's `target` (`kinds[].object`). A reference with that `target` is answered by the owner of this kind.
-    pub object: Option<String>,
+    pub object: Option<KindName>,
 }
 
 impl DeclaredKind {
@@ -80,8 +81,8 @@ impl DeclaredKind {
 
     /// The same kind, whose records are of the type description `object`.
     #[must_use]
-    pub fn for_object(mut self, object: impl Into<String>) -> Self {
-        self.object = Some(object.into());
+    pub fn for_object(mut self, object: KindName) -> Self {
+        self.object = Some(object);
         self
     }
 
@@ -103,7 +104,7 @@ impl DeclaredKind {
 /// # Errors
 /// [`CommandsJsonError`] when the text is no JSON, `kinds`, `sets` or `absent` is no list, an entry has no `kind`, a set no
 /// name or no whole version, an
-/// absent entry no `function`, or `names` or `object` is there and is no text (also `null`).
+/// absent entry no `function`, `names` or `object` is there and is no text (also `null`), or `object` is no kind name.
 pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
     let root: Value =
         serde_json::from_str(text).map_err(|e| CommandsJsonError::Json(e.to_string()))?;
@@ -132,7 +133,10 @@ pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
                 });
             }
             kind.names = text_at(k, "names", &kind.kind)?;
-            kind.object = text_at(k, "object", &kind.kind)?;
+            kind.object = text_at(k, "object", &kind.kind)?
+                .map(|word| KindName::parse(&word))
+                .transpose()
+                .map_err(|_| shape(&format!("{}: `object` is no kind name", kind.kind)))?;
             Ok(kind)
         })
         .collect()

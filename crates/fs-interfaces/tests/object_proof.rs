@@ -3,6 +3,7 @@
 //! Pattern: Test Spy (`Owner` writes down what reached it). The table that issues and redeems lives in fs-rpc and is
 //! tested there; here only what the contract itself decides.
 
+use fs_interfaces::object::{CheckedName, KindName, ObjectRef};
 use std::cell::RefCell;
 use std::future::Future;
 use std::pin::pin;
@@ -16,6 +17,11 @@ use fs_interfaces::object::{
     Reply, Router, Sight, TreeAsk,
 };
 use fs_interfaces::owner::fake::sample;
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 fn now<F: Future>(future: F) -> F::Output {
     let mut future = pin!(future);
@@ -49,12 +55,12 @@ impl Dispatch for Owner {
         Box::pin(async { Ok(Applied::default()) })
     }
 
-    fn page<'a>(&'a self, _kind: &'a str, _query: PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, _kind: &'a KindName, _query: PageQuery) -> Reply<'a, Page> {
         Box::pin(async { Ok(Page::default()) })
     }
 
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node> {
-        Box::pin(async move { Ok(Node::new(&ask.kind, &ask.root)) })
+        Box::pin(async move { Ok(Node::new(ask.kind.as_str(), &ask.root)) })
     }
 
     fn prove(&self, ask: ProofAsk) -> Reply<'_, Proof> {
@@ -85,8 +91,8 @@ impl Dispatch for Owner {
 }
 
 impl Link for Owner {
-    fn kinds(&self) -> Vec<String> {
-        vec![self.kind.to_owned()]
+    fn kinds(&self) -> Vec<KindName> {
+        vec![kn(self.kind)]
     }
 }
 
@@ -98,12 +104,12 @@ impl Dispatch for Plain {
         Box::pin(async { Ok(Applied::default()) })
     }
 
-    fn page<'a>(&'a self, _kind: &'a str, _query: PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, _kind: &'a KindName, _query: PageQuery) -> Reply<'a, Page> {
         Box::pin(async { Ok(Page::default()) })
     }
 
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node> {
-        Box::pin(async move { Ok(Node::new(&ask.kind, &ask.root)) })
+        Box::pin(async move { Ok(Node::new(ask.kind.as_str(), &ask.root)) })
     }
 }
 
@@ -144,7 +150,7 @@ fn the_provable_words_lie_inside_the_read_set_of_the_data() {
 
 #[test]
 fn a_sight_is_only_for_a_read_word_and_names_kind_and_record() {
-    assert!(Sight::new("Task", "t1", "get").is_ok());
+    assert!(Sight::new(&ObjectRef::new(kn("Task"), "t1"), "get").is_ok());
     for word in [
         "list",
         "search",
@@ -156,15 +162,13 @@ fn a_sight_is_only_for_a_read_word_and_names_kind_and_record() {
         "",
         "get ",
     ] {
-        let no = Sight::new("Task", "t1", word).unwrap_err();
+        let no = Sight::new(&ObjectRef::new(kn("Task"), "t1"), word).unwrap_err();
         assert_eq!(no.kind, "unprovable-word", "{word:?}");
     }
     assert_eq!(
-        Sight::new("", "t1", "get").unwrap_err().kind,
-        "bad-arguments"
-    );
-    assert_eq!(
-        Sight::new("Task", "", "get").unwrap_err().kind,
+        Sight::new(&ObjectRef::new(kn("Task"), ""), "get")
+            .unwrap_err()
+            .kind,
         "bad-arguments"
     );
 }
@@ -181,7 +185,7 @@ fn a_proof_is_bounded_plain_text_and_never_printed() {
     assert_eq!(proof.expose(), "s3cret-t0ken");
     let shown = format!(
         "{proof:?} {:?}",
-        Command::new("Note", "Create", "comment.create").proving("context", proof.clone())
+        Command::new(kn("Note"), "Create", "comment.create").proving("context", proof.clone())
     );
     assert!(!shown.contains("s3cret"), "{shown}");
 }
@@ -190,7 +194,7 @@ fn a_proof_is_bounded_plain_text_and_never_printed() {
 fn the_router_asks_the_provider_of_the_kind_and_nobody_else() {
     let seen = Seen::default();
     let bus = bus(&seen);
-    let sight = Sight::new("Task", "t1", "get").unwrap();
+    let sight = Sight::new(&ObjectRef::new(kn("Task"), "t1"), "get").unwrap();
     let proof = now(bus.prove(ProofAsk::new(sight.clone(), "net.fs.comment"))).unwrap();
     // redeemed where the KIND lives, whatever the proof says and whoever issued it
     let redeem = Redeem::new(proof, sight.clone(), Actor::Person, sample());
@@ -212,7 +216,7 @@ fn every_refusal_of_redeem_is_the_one_word() {
     let proof = Proof::new("t0ken").unwrap();
     // a kind nobody serves, and a provider that knows no proofs: the same answer
     for kind in ["Ghost", "Event"] {
-        let sight = Sight::new(kind, "x", "get").unwrap();
+        let sight = Sight::new(&ObjectRef::new(kn(kind), "x"), "get").unwrap();
         let no = now(bus.redeem(Redeem::new(proof.clone(), sight, Actor::Person, sample())));
         let no = no.unwrap_err();
         assert_eq!(
@@ -222,7 +226,7 @@ fn every_refusal_of_redeem_is_the_one_word() {
         );
     }
     // a provider that issues none says so; that tells nothing about an object
-    let sight = Sight::new("Event", "x", "get").unwrap();
+    let sight = Sight::new(&ObjectRef::new(kn("Event"), "x"), "get").unwrap();
     let no = now(bus.prove(ProofAsk::new(sight, "net.fs.comment"))).unwrap_err();
     assert_eq!((no.kind.as_str(), no.status), ("unsupported", 501));
     assert!(seen.borrow().is_empty());

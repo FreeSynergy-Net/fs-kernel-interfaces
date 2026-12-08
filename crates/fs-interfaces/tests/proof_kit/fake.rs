@@ -2,6 +2,7 @@
 //!
 //! Pattern: Fake Object. NOT the real table (fs-rpc `Guarded`): counted proof texts, no random, a clock by hand.
 
+use fs_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -13,6 +14,11 @@ use fs_interfaces::object::{
 };
 use fs_interfaces::owner::fake::person;
 use fs_types::PersonRef;
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 /// What the fake does wrong.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -108,7 +114,7 @@ impl Seat {
         table
             .door
             .extend(["profile", "budget", "rules"].map(String::from));
-        if ask.sight().kind() != "Task" || !["t1", "t2"].contains(&ask.sight().record()) {
+        if ask.sight().kind().as_str() != "Task" || !["t1", "t2"].contains(&ask.sight().record()) {
             if self.flaw == Flaw::TellsUnseen && ask.sight().record() == "secret" {
                 return Err(Refusal::forbidden("not-yours"));
             }
@@ -202,12 +208,12 @@ impl Dispatch for Seat {
         Box::pin(async { Ok(Applied::default()) })
     }
 
-    fn page<'a>(&'a self, _kind: &'a str, _query: PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, _kind: &'a KindName, _query: PageQuery) -> Reply<'a, Page> {
         Box::pin(async { Ok(Page::default()) })
     }
 
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node> {
-        Box::pin(async move { Ok(Node::new(&ask.kind, &ask.root)) })
+        Box::pin(async move { Ok(Node::new(ask.kind.as_str(), &ask.root)) })
     }
 
     fn prove(&self, ask: ProofAsk) -> Reply<'_, Proof> {
@@ -220,7 +226,7 @@ impl Dispatch for Seat {
 }
 
 impl Link for Seat {
-    fn kinds(&self) -> Vec<String> {
-        vec!["Task".to_owned()]
+    fn kinds(&self) -> Vec<KindName> {
+        vec![kn("Task")]
     }
 }

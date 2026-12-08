@@ -2,6 +2,7 @@
 #![cfg(feature = "fake")]
 
 use fs_interfaces::module::fake::{CREATE, KIND, OwnerOnlyModule, SET};
+use fs_interfaces::object::CheckedName;
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as TaskCx, Poll, Waker};
@@ -65,7 +66,7 @@ fn non_owner_is_denied_owner_is_allowed() {
         (facts.kind.as_str(), facts.activity.as_str()),
         (KIND, "Create")
     );
-    let sent = Command::new(&facts.kind, &facts.activity, CREATE)
+    let sent = Command::new(facts.kind.clone(), &facts.activity, CREATE)
         .arg("text", "hello")
         .stamped_by_connection(alice.clone(), at);
     let applied = run(module.apply(&sent)).expect("create");

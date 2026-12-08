@@ -6,7 +6,13 @@ use fs_interfaces::module::{
     Actor, Caller, CommandFacts, Context, Declaration, KEY_SHOWN_MAX, READ_SET,
 };
 use fs_interfaces::object::ProfileRef;
+use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::owner::fake::person;
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 fn cx(actor: Actor) -> Context {
     let caller = Caller::Connection {
@@ -30,9 +36,9 @@ fn bot() -> Context {
 
 fn notes() -> Declaration {
     Declaration::of(vec![
-        CommandFacts::new("note.create", "Note", "Create"),
-        CommandFacts::new("note.purge", "Note", "Delete").for_people_only(),
-        CommandFacts::new("note.list", "Note", "View").reading("list"),
+        CommandFacts::new("note.create", kn("Note"), "Create"),
+        CommandFacts::new("note.purge", kn("Note"), "Delete").for_people_only(),
+        CommandFacts::new("note.list", kn("Note"), "View").reading("list"),
     ])
     .expect("complete")
 }
@@ -120,16 +126,15 @@ fn the_facts_are_what_was_declared_and_the_keys_are_sorted() {
 
 #[test]
 fn d5_an_incomplete_declaration_is_refused_as_a_whole() {
-    let good = || CommandFacts::new("note.create", "Note", "Create");
+    let good = || CommandFacts::new("note.create", kn("Note"), "Create");
     let broken = [
-        CommandFacts::new("", "Note", "Create"),
-        CommandFacts::new("note.set", "", "Update"),
-        CommandFacts::new("note.set", "Note", " "),
-        CommandFacts::new("note.set", "Note", "View").reading(""),
+        CommandFacts::new("", kn("Note"), "Create"),
+        CommandFacts::new("note.set", kn("Note"), " "),
+        CommandFacts::new("note.set", kn("Note"), "View").reading(""),
         // K2: a read word the wrapper has no door for fails at the start, not at the first call.
-        CommandFacts::new("note.set", "Note", "View").reading("lst"),
-        CommandFacts::new("note.set", "Note", "View").reading("List"),
-        CommandFacts::new("note.set", "Note", "View").reading("create"),
+        CommandFacts::new("note.set", kn("Note"), "View").reading("lst"),
+        CommandFacts::new("note.set", kn("Note"), "View").reading("List"),
+        CommandFacts::new("note.set", kn("Note"), "View").reading("create"),
         good(),
     ];
     for bad in broken {
@@ -143,7 +148,7 @@ fn d5_an_incomplete_declaration_is_refused_as_a_whole() {
     assert!(Declaration::of(vec![good()]).is_ok());
     // Every word of the shipped read set is a read word.
     for word in ["get", "list", "search"] {
-        let read = CommandFacts::new("note.read", "Note", "View").reading(word);
+        let read = CommandFacts::new("note.read", kn("Note"), "View").reading(word);
         assert!(Declaration::of(vec![read]).is_ok(), "{word} of {READ_SET}");
     }
     assert_eq!(
@@ -184,8 +189,8 @@ fn d6_declared_and_handled_must_be_the_same_set() {
 /// OE-4a: the `sees` facts are kept as declared, and one that cannot be kept refuses the whole declaration.
 #[test]
 fn sees_is_kept_as_declared_and_a_fault_refuses_the_declaration() {
-    let good =
-        CommandFacts::new("comment.create", "Comment", "Create").seeing("context", "context.kind");
+    let good = CommandFacts::new("comment.create", kn("Comment"), "Create")
+        .seeing("context", "context.kind");
     let declared = Declaration::of(vec![good.clone()]).unwrap();
     let kept = &declared.get("comment.create").unwrap().sees;
     assert_eq!(kept.len(), 1);
@@ -194,7 +199,7 @@ fn sees_is_kept_as_declared_and_a_fault_refuses_the_declaration() {
         ("context", "context.kind")
     );
 
-    let base = || CommandFacts::new("comment.create", "Comment", "Create");
+    let base = || CommandFacts::new("comment.create", kn("Comment"), "Create");
     let many = (0..=fs_interfaces::object::PROOFS_MAX)
         .fold(base(), |facts, n| facts.seeing(&format!("p{n}"), "kind"));
     let faults = [
@@ -223,10 +228,10 @@ fn sees_is_kept_as_declared_and_a_fault_refuses_the_declaration() {
 
 #[test]
 fn import_is_declared_per_command_and_never_for_a_read_word() {
-    let plain = CommandFacts::new("note.create", "Note", "Create");
+    let plain = CommandFacts::new("note.create", kn("Note"), "Create");
     assert!(!plain.import, "missing = not from a file");
     assert!(plain.for_import().import);
-    let read = CommandFacts::new("note.list", "Note", "View")
+    let read = CommandFacts::new("note.list", kn("Note"), "View")
         .reading("list")
         .for_import();
     assert_eq!(

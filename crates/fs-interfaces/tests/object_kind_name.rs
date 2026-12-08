@@ -1,43 +1,34 @@
-//! The case list of `object::KindName` and `object::CheckedName` (0.7.0, #1 package 1). Bodies come with the implementation.
+//! A kind name at the edge of this contract. The form of the name itself is tested where it lives
+//! (`fs_types::contract_name`).
+
+use fs_interfaces::object::{AtEdge, CheckedName, KIND_NAME_MAX, KindName};
 
 #[test]
-#[ignore = "0.7.0 package 1: body"]
-fn kind_name_keeps_a_good_name_as_written() {
-    // `Person`, `Task`, `a`, `scene.mesh`, `A-b_c.1`, 64 bytes: accepted, `as_str` and `Display` give the same bytes.
-    todo!()
+fn at_edge_keeps_a_good_name_as_written() {
+    let longest = "a".repeat(KIND_NAME_MAX);
+    for text in ["Person", "scene.mesh", longest.as_str()] {
+        let name = KindName::at_edge(text).expect("a kind name");
+        assert_eq!(name.as_str(), text);
+    }
 }
 
 #[test]
-#[ignore = "0.7.0 package 1: body"]
-fn kind_name_refuses_what_is_no_name() {
-    // "" -> Empty; 65 bytes -> TooLong; " Person", "Person ", "1a", ".a", "-a", "a b", "a/b", "a\n", "a\0", "Persön" -> Character.
-    todo!()
-}
-
-#[test]
-#[ignore = "0.7.0 package 1: body"]
-fn kind_names_differ_by_case() {
-    // `Person` != `person`; a Router with a link for one answers `unknown-kind` for the other.
-    todo!()
-}
-
-#[test]
-#[ignore = "0.7.0 package 1: body"]
 fn at_edge_refuses_without_repeating_the_text() {
-    // `bad-arguments` 400; the detail does not contain the refused text.
-    todo!()
+    let long = "Q".repeat(KIND_NAME_MAX + 1);
+    for (text, problem) in [
+        ("", "problem.empty"),
+        (long.as_str(), "problem.too-long"),
+        ("sEcret word", "problem.character"),
+    ] {
+        let no = KindName::at_edge(text).expect_err("no kind name");
+        assert_eq!((no.kind.as_str(), no.status), ("bad-arguments", 400));
+        assert_eq!(no.detail, format!("not a name: {problem}"));
+    }
 }
 
+#[cfg(feature = "conformance")]
 #[test]
-#[ignore = "0.7.0 package 1: body"]
-fn kind_name_passes_the_kit_of_checked_names() {
-    // `check_name::<KindName>` is empty (feature `conformance`); a broken double reports each rule of `NameFault`.
-    todo!()
-}
-
-#[test]
-#[ignore = "0.7.0 package 1: body"]
-fn a_declaration_with_a_bad_object_word_is_refused_as_a_whole() {
-    // `fs_module::declaration`: `object` empty or not a kind name -> `bad-arguments`, the command is named.
-    todo!()
+fn the_check_of_checked_names_is_reachable_from_here() {
+    use fs_interfaces::object::check_name;
+    assert_eq!(check_name::<KindName>(&["Person"], &[]), []);
 }

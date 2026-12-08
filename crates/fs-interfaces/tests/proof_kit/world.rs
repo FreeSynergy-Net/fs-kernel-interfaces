@@ -1,5 +1,6 @@
 //! The fixture of the fake: what fs-rpc writes for its real table.
 
+use fs_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -12,6 +13,11 @@ use fs_interfaces::object::{
 use fs_types::PersonRef;
 
 use super::fake::{AUDIENCE, BYSTANDER, CAP, Flaw, Seat, Table, asker, other};
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 pub struct Fake(pub Flaw);
 
@@ -79,12 +85,12 @@ impl World {
             })
             .to_vec();
         let scene = ProofScene {
-            kind: "Task".into(),
+            kind: kn("Task"),
             seen: "t1".into(),
             other_seen: "t2".into(),
             unseen: "secret".into(),
             unknown: "gone".into(),
-            other_kind: "Note".into(),
+            other_kind: kn("Note"),
             audience: AUDIENCE.into(),
             bystander: BYSTANDER.into(),
             person: asker(),
@@ -118,7 +124,7 @@ impl Dispatch for AskAll<'_> {
 
     fn page<'a>(
         &'a self,
-        kind: &'a str,
+        kind: &'a KindName,
         query: fs_interfaces::module::PageQuery,
     ) -> Reply<'a, fs_interfaces::module::Page> {
         self.owner.page(kind, query)
@@ -191,7 +197,7 @@ impl ProofWorld for World {
     }
 
     fn recorded_command(&self) -> Command {
-        Command::new("Note", "Create", "comment.create").arg("context", "t1")
+        Command::new(kn("Note"), "Create", "comment.create").arg("context", "t1")
     }
 
     fn write_down(&self, command: Command) -> Pending<'_, WrittenDown> {

@@ -1,6 +1,7 @@
 //! `object::proof`, the conditions of its review: a proof belongs to ONE parameter of a command and is never written
 //! down; the router believes a redeem only when the answer is exactly the sight that was expected.
 
+use fs_interfaces::object::{CheckedName, KindName, ObjectRef};
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
@@ -11,6 +12,11 @@ use fs_interfaces::object::{
     Sight, TreeAsk,
 };
 use fs_interfaces::owner::fake::sample;
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 fn now<F: Future>(future: F) -> F::Output {
     let mut future = pin!(future);
@@ -26,7 +32,7 @@ fn now<F: Future>(future: F) -> F::Output {
 #[test]
 fn a_proof_belongs_to_one_parameter_and_is_never_guessed() {
     let (a, b) = (Proof::new("aaa").unwrap(), Proof::new("bbb").unwrap());
-    let command = Command::new("Note", "Create", "comment.create")
+    let command = Command::new(kn("Note"), "Create", "comment.create")
         .proving("context", a.clone())
         .proving("other", b.clone());
     assert_eq!(command.proof_for("context").unwrap().expose(), a.expose());
@@ -41,7 +47,7 @@ fn a_proof_belongs_to_one_parameter_and_is_never_guessed() {
         "bad-arguments"
     );
     // too many: every parameter is refused, also one that has exactly one
-    let mut many = Command::new("Note", "Create", "comment.create").proving("context", a);
+    let mut many = Command::new(kn("Note"), "Create", "comment.create").proving("context", a);
     for n in 0..PROOFS_MAX {
         many = many.proving(&format!("p{n}"), b.clone());
     }
@@ -68,23 +74,23 @@ impl Dispatch for Sloppy {
         Box::pin(async { Ok(Applied::default()) })
     }
 
-    fn page<'a>(&'a self, _kind: &'a str, _query: PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, _kind: &'a KindName, _query: PageQuery) -> Reply<'a, Page> {
         Box::pin(async { Ok(Page::default()) })
     }
 
     fn tree(&self, ask: TreeAsk) -> Reply<'_, Node> {
-        Box::pin(async move { Ok(Node::new(&ask.kind, &ask.root)) })
+        Box::pin(async move { Ok(Node::new(ask.kind.as_str(), &ask.root)) })
     }
 
     fn redeem(&self, redeem: Redeem) -> Reply<'_, Sight> {
-        let kind = redeem.expected().kind().to_owned();
-        Box::pin(async move { Sight::new(&kind, "another-record", "get") })
+        let kind = redeem.expected().kind().clone();
+        Box::pin(async move { Sight::new(&ObjectRef::new(kind, "another-record"), "get") })
     }
 }
 
 impl Link for Sloppy {
-    fn kinds(&self) -> Vec<String> {
-        vec!["Card".to_owned()]
+    fn kinds(&self) -> Vec<KindName> {
+        vec![kn("Card")]
     }
 }
 
@@ -92,7 +98,7 @@ impl Link for Sloppy {
 fn the_router_believes_only_the_sight_that_was_expected() {
     let mut bus = Router::new();
     bus.add(Box::new(Sloppy)).unwrap();
-    let expected = Sight::new("Card", "c1", "get").unwrap();
+    let expected = Sight::new(&ObjectRef::new(kn("Card"), "c1"), "get").unwrap();
     let redeem = Redeem::new(
         Proof::new("t0ken").unwrap(),
         expected,

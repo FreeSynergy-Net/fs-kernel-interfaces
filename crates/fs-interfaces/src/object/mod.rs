@@ -11,8 +11,8 @@
 //! (`fs-objects`), the runtime (`fs-rpc`), drawing (components). This crate stays free of tokio and fs-rpc: futures are boxed and local.
 
 mod asked;
+mod at_edge;
 mod budget;
-mod checked_name;
 mod command;
 mod condition;
 mod condition_args;
@@ -26,10 +26,7 @@ mod format_reading;
 #[cfg(feature = "conformance")]
 mod format_rules;
 mod handler;
-mod kind_name;
 mod link_plan;
-#[cfg(feature = "conformance")]
-mod name_rules;
 mod os;
 mod parent;
 mod permit;
@@ -43,8 +40,8 @@ mod trail;
 mod tree;
 
 pub use self::asked::{Asked, Cleared};
+pub use self::at_edge::AtEdge;
 pub use self::budget::{AI_TASKS, Budget, DEPTH, SECONDS, STEPS, Used};
-pub use self::checked_name::CheckedName;
 pub use self::command::{Command, Stamped};
 pub use self::condition::{All, Answer, Answering, Any, Condition, Not, One};
 pub use self::condition_args::{SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX};
@@ -60,13 +57,10 @@ pub use self::format_reading::{LeftOut, Made, NEVER_IMPORTED, ReadLimits, Readin
 #[cfg(feature = "conformance")]
 pub use self::format_rules::{FormatReport, run_format};
 pub use self::handler::{Handler, Handlers};
-pub use self::kind_name::{KIND_NAME_MAX, KindName};
 pub use self::link_plan::{
     EVERY_PART, LINK_KEY, LINKED, LinkPlan, PLAN_PARTS_MAX, PLAN_TEXT_MAX, PLAN_WAYS_MAX, PROCESS,
     Way,
 };
-#[cfg(feature = "conformance")]
-pub use self::name_rules::{NameFault, check_name};
 pub use self::os::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend};
 pub use self::parent::{Object, ObjectRef};
 pub use self::permit::Permit;
@@ -86,3 +80,7 @@ pub use self::proof_secret::{Proof, Proven};
 pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};
+/// The checked names the object model speaks in. They live in `fs_types::contract_name`, where every contract crate can reach them.
+pub use fs_types::contract_name::{CheckedName, KIND_NAME_MAX, KindName};
+#[cfg(feature = "conformance")]
+pub use fs_types::contract_name::{NameFault, check_name};

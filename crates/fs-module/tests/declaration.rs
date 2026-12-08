@@ -5,6 +5,7 @@ mod common;
 
 use common::{at, call, cx};
 use fs_interfaces::module::{ModuleCore, ModuleRead};
+use fs_interfaces::object::CheckedName;
 use fs_interfaces::object::{Command, Frame, Trail};
 use fs_module::{
     CommandKind, FakeCore, FakeSource, Mode, UnsaidField, check_param_fields, declaration,
@@ -119,7 +120,8 @@ async fn d3_d4_the_fake_keeps_the_stamp_it_was_handed() {
     let (core, c) = (FakeCore::new(Mode::Strict), cx("p"));
     assert!(core.last_sent().is_none());
     let facts = core.declared().get("card.move").expect("declared").clone();
-    let mut command = Command::new(&facts.kind, &facts.activity, &facts.key).under(command_trail());
+    let mut command =
+        Command::new(facts.kind.clone(), &facts.activity, &facts.key).under(command_trail());
     command.what = call("card.move", "c1", &[("column", "done")]);
     core.apply(&command.stamped_by_connection(c.clone(), at()))
         .await
@@ -199,5 +201,20 @@ fn import_is_read_and_only_a_flag_will_do() {
             read_commands(&text, |_| CommandKind::default()).is_err(),
             "{word}"
         );
+    }
+}
+
+#[test]
+fn a_declaration_with_a_bad_object_word_is_refused_as_a_whole() {
+    for word in ["", "no kind", "1Event"] {
+        let text = format!(
+            r#"{{ "commands": [
+  {{ "capability": "event.create", "object": "Event", "activity": "Create" }},
+  {{ "capability": "event.move", "object": "{word}", "activity": "Update" }}
+] }}"#
+        );
+        let no = declaration(&read(&text)).expect_err("no kind name");
+        assert_eq!((no.kind.as_str(), no.status), ("bad-arguments", 400));
+        assert_eq!(no.detail, "command `event.move`: `object` is no kind name");
     }
 }

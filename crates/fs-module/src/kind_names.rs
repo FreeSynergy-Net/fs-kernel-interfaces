@@ -5,6 +5,7 @@
 
 use fs_interfaces::function_sets::FunctionSets;
 use fs_interfaces::module::READ_SET;
+use fs_interfaces::object::CheckedName;
 use fs_types::{BasicType, FieldDescription};
 
 use crate::sets::{DeclaredKind, SetFault};
@@ -20,7 +21,7 @@ use crate::sets::{DeclaredKind, SetFault};
 ///
 /// - `names-not-readable`: nobody could answer the name: the kind does not join `records.read` (directly or through a
 ///   set that includes it) or declares `get` absent.
-/// - `names-without-object`: `object` is missing or empty, so the field cannot be looked up and a reference cannot be
+/// - `names-without-object`: `object` is missing, so the field cannot be looked up and a reference cannot be
 ///   routed to the kind. No field code follows.
 /// - `names-field-unknown`: the type has no such field (also an empty word).
 /// - `names-field-not-text`: its basic type is neither `Text` nor `Name`.
@@ -45,7 +46,7 @@ pub fn check_kind_names(
         if !joins_read || kind.absent.iter().any(|a| a.function == "get") {
             fail("names-not-readable", about.clone());
         }
-        let Some(object) = kind.object.as_deref().filter(|o| !o.is_empty()) else {
+        let Some(object) = kind.object.as_ref().map(CheckedName::as_str) else {
             fail("names-without-object", kind.kind.clone());
             continue;
         };

@@ -4,8 +4,14 @@
 
 use fs_interfaces::module::{Actor, Caller, Context};
 use fs_interfaces::object::{Budget, Command, PROFILE_NAME_MAX, Permit, ProfileRef, Stamped, Used};
+use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 fn read(record: Option<&str>, text: &str) -> Stamped {
     let caller = Caller::Connection {
@@ -17,7 +23,7 @@ fn read(record: Option<&str>, text: &str) -> Stamped {
         Actor::Bot,
         person("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01"),
     );
-    let mut command = Command::new("Capture", "Read", "capture.read").arg("as", text);
+    let mut command = Command::new(kn("Capture"), "Read", "capture.read").arg("as", text);
     if let Some(record) = record {
         command = command.on(record);
     }

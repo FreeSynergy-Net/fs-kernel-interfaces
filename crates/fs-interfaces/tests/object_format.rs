@@ -2,6 +2,7 @@
 //! formats that break one rule each - among them one that tries to delete.
 #![cfg(feature = "conformance")]
 
+use fs_interfaces::object::{CheckedName, KindName};
 use std::io::{Read, Write};
 
 use fs_interfaces::module::{CommandFacts, Declaration};
@@ -9,6 +10,11 @@ use fs_interfaces::object::{
     Format, FormatProblem, Keyed, LeftOut, Made, Node, ReadLimits, Reading, Written, run_format,
 };
 use fs_kernel_formats::{FormatSpec, KindKey, MediaType, Openness};
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 /// How a test format departs from the rules.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -125,9 +131,9 @@ const GARBAGE: &[u8] = b"\x00\x01 not notes at all\n";
 /// The module of notes: what a file may ask for.
 fn notes() -> Declaration {
     Declaration::of(vec![
-        CommandFacts::new("note.create", "Note", "Create").for_import(),
-        CommandFacts::new("note.block.append", "Note", "Add").for_import(),
-        CommandFacts::new("note.archive", "Note", "Update"),
+        CommandFacts::new("note.create", kn("Note"), "Create").for_import(),
+        CommandFacts::new("note.block.append", kn("Note"), "Add").for_import(),
+        CommandFacts::new("note.archive", kn("Note"), "Update"),
     ])
     .expect("a declaration")
 }

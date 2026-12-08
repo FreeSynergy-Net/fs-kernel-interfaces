@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `fs-interfaces`, `fs-module`, `fs-kernel-scene-stage`, BREAKING (the kind of an object is a `KindName`, not text; written with AI help, Claude Sonnet 5.5): `object::{CheckedName, KindName, KIND_NAME_MAX}` (re-exports of `fs_types::contract_name`; needs fs-types 0.1.3; with feature `conformance` also `check_name`, `NameFault`) and the new `object::AtEdge` (`at_edge`: a bad name is `bad-arguments`, the text is not repeated). `Object::kind`, `ObjectRef::new`, `Command` and `CommandFacts`, `Dispatch::page`, `Link::kinds`, `Router`, `Sight`, `ProofScene`, `DeclaredKind::object`/`for_object` and `OnSignal::of` take a `KindName`. `TreeAsk::new(root: &ObjectRef, form, depth, asked)` and `Sight::new(of: &ObjectRef, word)`. `Command`, `TreeAsk` and `OnSignal` lose `Default`. A `commands.json` whose `object` is no kind name is refused (`read_kinds`, `declaration`). Generated MCP files follow the two basic types appended in fs-types 0.1.2.
+- For the decision cut (DC-1): `NeedKey` and `ReasonCode` implement `fs_types::contract_name::CheckedName`; no second base.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): BRUCH: die Art eines Objekts ist ein `KindName` statt Text; `object::AtEdge` lehnt einen falschen Namen als `bad-arguments` ab, ohne den Text zu wiederholen; `TreeAsk::new` und `Sight::new` nehmen ein `ObjectRef`; `Command`, `TreeAsk` und `OnSignal` haben kein `Default` mehr; braucht fs-types 0.1.3.
+
 ## 0.6.0
 
 - `fs-agreement-directory`, BREAKING (rules in their objects; behaviour unchanged; written with AI help, Claude Sonnet 5.5): the free functions are methods now: `apply` -> `Agreement::apply`, `check_hold_window` -> `Agreement::check_hold_window`, `is_protected` -> `Position::is_protected`, `needs_lock` -> `Position::needs_lock`, `holder_of` -> `Position::holder`. `may_fulfil` stays (its rights are objects already).

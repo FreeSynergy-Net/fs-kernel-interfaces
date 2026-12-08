@@ -1,6 +1,7 @@
 //! The object model base contract (`fs_interfaces::object`): the router, a link and the parent trait.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
+use fs_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 use std::future::Future;
 use std::pin::pin;
@@ -11,6 +12,11 @@ use fs_interfaces::module::{Applied, Page, PageQuery};
 use fs_interfaces::object::{
     Command, Disclosure, Dispatch, Keyed, Link, Node, Object, ObjectRef, Reply, Router, TreeAsk,
 };
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 /// The futures of this contract never wait in these tests: one poll must finish them.
 fn now<F: Future>(future: F) -> F::Output {
@@ -51,7 +57,7 @@ impl Dispatch for Fake {
         Box::pin(async move { Ok(Applied::default()) })
     }
 
-    fn page<'a>(&'a self, kind: &'a str, _query: PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, kind: &'a KindName, _query: PageQuery) -> Reply<'a, Page> {
         self.seen
             .borrow_mut()
             .push(format!("{} page {kind}", self.key));
@@ -63,13 +69,13 @@ impl Dispatch for Fake {
             "{} tree {} {} {}",
             self.key, ask.kind, ask.root, ask.depth
         ));
-        Box::pin(async move { Ok(Node::new(&ask.kind, &ask.root)) })
+        Box::pin(async move { Ok(Node::new(ask.kind.as_str(), &ask.root)) })
     }
 }
 
 impl Link for Fake {
-    fn kinds(&self) -> Vec<String> {
-        vec![self.kind.to_owned()]
+    fn kinds(&self) -> Vec<KindName> {
+        vec![kn(self.kind)]
     }
 }
 
@@ -91,15 +97,11 @@ fn router(links: &[(&'static str, &'static str)]) -> (Router, Seen) {
 #[test]
 fn router_finds_the_link_of_the_kind() {
     let (bus, seen) = router(&[("people", "Person"), ("groups", "Group")]);
-    now(bus.send(Command::new("Group", "Update", "group.rename").on("g1"))).unwrap();
-    now(bus.page("Person", PageQuery::default())).unwrap();
-    now(bus.tree({
-        let mut ask = TreeAsk::new("single-record@1.2.0", 2, Disclosure::everything());
-        ask.kind = "Person".into();
-        ask.root = "p1".into();
-        ask
-    }))
-    .unwrap();
+    now(bus.send(Command::new(kn("Group"), "Update", "group.rename").on("g1"))).unwrap();
+    now(bus.page(&kn("Person"), PageQuery::default())).unwrap();
+    let root = ObjectRef::new(kn("Person"), "p1");
+    let ask = TreeAsk::new(&root, "single-record@1.2.0", 2, Disclosure::everything());
+    now(bus.tree(ask)).unwrap();
     assert_eq!(
         *seen.borrow(),
         [
@@ -113,16 +115,16 @@ fn router_finds_the_link_of_the_kind() {
 #[test]
 fn router_refuses_an_unknown_kind_on_every_way() {
     let (bus, seen) = router(&[("people", "Person")]);
-    let sent = now(bus.send(Command::new("Task", "Create", "task.create"))).unwrap_err();
+    let sent = now(bus.send(Command::new(kn("Task"), "Create", "task.create"))).unwrap_err();
     assert_eq!((sent.kind.as_str(), sent.status), ("unknown-kind", 404));
     assert_eq!(
-        now(bus.page("Task", PageQuery::default()))
+        now(bus.page(&kn("Task"), PageQuery::default()))
             .unwrap_err()
             .status,
         404
     );
-    let mut ask = TreeAsk::default();
-    ask.kind = "Task".into();
+    let root = ObjectRef::new(kn("Task"), "t1");
+    let ask = TreeAsk::new(&root, "single-record@1.2.0", 0, Disclosure::default());
     assert_eq!(now(bus.tree(ask)).unwrap_err().status, 404);
     assert!(seen.borrow().is_empty());
 }
@@ -151,7 +153,7 @@ fn a_later_link_can_neither_take_a_kind_over_nor_take_it_down() {
         Some(409)
     );
     // The first link still serves the kind.
-    now(bus.send(Command::new("Person", "Update", "person.update"))).unwrap();
+    now(bus.send(Command::new(kn("Person"), "Update", "person.update"))).unwrap();
     assert_eq!(*seen.borrow(), ["people send Person Update person.update "]);
 }
 
@@ -170,7 +172,7 @@ impl Dispatch for Changing {
         self.0.send(command)
     }
 
-    fn page<'a>(&'a self, kind: &'a str, query: PageQuery) -> Reply<'a, Page> {
+    fn page<'a>(&'a self, kind: &'a KindName, query: PageQuery) -> Reply<'a, Page> {
         self.0.page(kind, query)
     }
 
@@ -180,7 +182,7 @@ impl Dispatch for Changing {
 }
 
 impl Link for Changing {
-    fn kinds(&self) -> Vec<String> {
+    fn kinds(&self) -> Vec<KindName> {
         self.0.kinds()
     }
 }
@@ -198,14 +200,14 @@ fn the_router_reads_the_key_of_a_link_once() {
     bus.add(Box::new(Changing(inner, reads.clone()))).unwrap();
     assert_eq!(reads.get(), 1);
     // Its kinds are not stranded: the command still arrives.
-    now(bus.send(Command::new("Person", "Update", "person.update"))).unwrap();
+    now(bus.send(Command::new(kn("Person"), "Update", "person.update"))).unwrap();
     assert_eq!(seen.borrow().len(), 1);
 }
 
 #[test]
 fn object_sets_kind_and_record_whatever_the_caller_wrote() {
     let (bus, seen) = router(&[("people", "Person"), ("groups", "Group")]);
-    let person = ObjectRef::new("Person", "p1");
+    let person = ObjectRef::new(kn("Person"), "p1");
 
     now(person.execute(
         &bus,
@@ -213,11 +215,10 @@ fn object_sets_kind_and_record_whatever_the_caller_wrote() {
     ))
     .unwrap();
     // A command written for another kind and record still goes to THIS object.
-    let foreign = Command::new("Group", "Delete", "person.delete").on("g9");
+    let foreign = Command::new(kn("Group"), "Delete", "person.delete").on("g9");
     now(person.execute(&bus, foreign)).unwrap();
-    let mut ask = TreeAsk::new("single-record@1.2.0", 1, Disclosure::default());
-    ask.kind = "Group".into();
-    ask.root = "g9".into();
+    let group = ObjectRef::new(kn("Group"), "g9");
+    let ask = TreeAsk::new(&group, "single-record@1.2.0", 1, Disclosure::default());
     let tree = now(person.to_tree(&bus, ask)).unwrap();
 
     assert_eq!((tree.kind.as_str(), tree.id.as_str()), ("Person", "p1"));
@@ -229,4 +230,23 @@ fn object_sets_kind_and_record_whatever_the_caller_wrote() {
             "people tree Person p1 1",
         ]
     );
+}
+
+#[test]
+fn the_router_knows_a_kind_by_its_exact_case() {
+    let (bus, seen) = router(&[("people", "Person")]);
+    let no = now(bus.page(&kn("person"), PageQuery::default())).unwrap_err();
+    assert_eq!((no.kind.as_str(), no.status), ("unknown-kind", 404));
+    assert!(seen.borrow().is_empty());
+}
+
+#[test]
+fn a_tree_ask_starts_at_its_root_object() {
+    let root = ObjectRef::new(kn("Task"), "t7");
+    let ask = TreeAsk::new(&root, "single-record@1.2.0", 3, Disclosure::default());
+    assert_eq!(
+        (ask.kind, ask.root.as_str(), ask.after.as_str()),
+        (kn("Task"), "t7", "")
+    );
+    assert_eq!((ask.form.as_str(), ask.depth), ("single-record@1.2.0", 3));
 }

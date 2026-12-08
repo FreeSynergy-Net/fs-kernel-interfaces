@@ -3,11 +3,17 @@
 //!
 //! Pattern: none (test).
 
+use fs_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 
 use fs_interfaces::function_sets::FunctionSets;
 use fs_module::{DeclaredKind, check_kind_names, check_sets, read_kinds};
 use fs_types::{BasicType, FieldDescription};
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 fn one(more: &str) -> String {
     format!(r#"{{ "kinds": [{{ "kind": "person"{more} }}] }}"#)
@@ -17,7 +23,7 @@ fn one(more: &str) -> String {
 fn kind(field: &str) -> DeclaredKind {
     DeclaredKind::new("person")
         .with_set("records", 1)
-        .for_object("Person")
+        .for_object(kn("Person"))
         .named_by(field)
 }
 
@@ -49,12 +55,18 @@ fn codes(kinds: &[DeclaredKind]) -> Vec<String> {
 fn names_and_object_are_read_and_may_be_missing() {
     let read = read_kinds(&one(r#", "names": "title", "object": "Person""#)).unwrap();
     assert_eq!(read[0].names.as_deref(), Some("title"));
-    assert_eq!(read[0].object.as_deref(), Some("Person"));
+    assert_eq!(
+        read[0].object.as_ref().map(CheckedName::as_str),
+        Some("Person")
+    );
     let old = read_kinds(&one("")).unwrap();
     assert_eq!((&old[0].names, &old[0].object), (&None, &None));
     let only_object = read_kinds(&one(r#", "object": "Person""#)).unwrap();
     assert_eq!(only_object[0].names, None);
-    assert_eq!(only_object[0].object.as_deref(), Some("Person"));
+    assert_eq!(
+        only_object[0].object.as_ref().map(CheckedName::as_str),
+        Some("Person")
+    );
 }
 
 #[test]
@@ -72,7 +84,7 @@ fn names_or_object_of_another_type_refuses_the_file() {
 fn rule_23_does_not_look_at_names_or_object() {
     let sets = FunctionSets::shipped();
     let bare = DeclaredKind::new("person").with_set("records", 1);
-    let said = bare.clone().for_object("Person").named_by("title");
+    let said = bare.clone().for_object(kn("Person")).named_by("title");
     let without = check_sets(&[bare], &[], &sets);
     assert_ne!(without, []);
     assert_eq!(check_sets(&[said], &[], &sets), without);
@@ -83,9 +95,12 @@ fn the_builders_set_their_field_and_keep_the_rest() {
     let before = DeclaredKind::new("person")
         .with_set("records", 1)
         .without("search", "r");
-    let after = before.clone().named_by("title").for_object("Person");
+    let after = before.clone().named_by("title").for_object(kn("Person"));
     assert_eq!(after.names.as_deref(), Some("title"));
-    assert_eq!(after.object.as_deref(), Some("Person"));
+    assert_eq!(
+        after.object.as_ref().map(CheckedName::as_str),
+        Some("Person")
+    );
     assert_eq!(after.kind, before.kind);
     assert_eq!(after.sets, before.sets);
     assert_eq!(after.absent, before.absent);
@@ -135,7 +150,7 @@ fn the_type_is_asked_by_object_never_by_kind_and_each_kind_has_its_own_fault() {
     let asked = RefCell::new(Vec::new());
     let group = DeclaredKind::new("group")
         .with_set("records", 1)
-        .for_object("Group")
+        .for_object(kn("Group"))
         .named_by("label");
     let found = check_kind_names(&[kind("nick"), group], |object, field| {
         asked.borrow_mut().push(format!("{object}.{field}"));
@@ -151,11 +166,9 @@ fn names_without_a_type_is_red_and_nothing_is_asked() {
     let none = DeclaredKind::new("person")
         .with_set("records", 1)
         .named_by("title");
-    for k in [none.clone(), none.for_object("")] {
-        let found = check_kind_names(&[k], |_, _| panic!("asked"));
-        assert_eq!(found.len(), 1);
-        assert_eq!(found[0].to_string(), "names-without-object: person");
-    }
+    let found = check_kind_names(&[none], |_, _| panic!("asked"));
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].to_string(), "names-without-object: person");
 }
 
 #[test]
@@ -163,7 +176,7 @@ fn records_read_may_be_joined_directly_or_through_a_set_that_includes_it() {
     for set in ["records.read", "records", "records.trash"] {
         let k = DeclaredKind::new("person")
             .with_set(set, 1)
-            .for_object("Person")
+            .for_object(kn("Person"))
             .named_by("title");
         assert_eq!(codes(&[k]), Vec::<String>::new(), "{set}");
     }
@@ -172,7 +185,7 @@ fn records_read_may_be_joined_directly_or_through_a_set_that_includes_it() {
 #[test]
 fn a_name_nobody_can_read_is_red() {
     let bare = DeclaredKind::new("person")
-        .for_object("Person")
+        .for_object(kn("Person"))
         .named_by("title");
     // `values` has a `get` of its own, but it is not the read of records.
     for k in [
@@ -190,7 +203,7 @@ fn a_name_nobody_can_read_is_red() {
 #[test]
 fn an_unreadable_name_does_not_hide_the_other_fault() {
     let k = DeclaredKind::new("person")
-        .for_object("Person")
+        .for_object(kn("Person"))
         .named_by("mail");
     assert_eq!(
         codes(&[k]),
@@ -207,4 +220,16 @@ fn an_unreadable_name_does_not_hide_the_other_fault() {
             "names-without-object: person"
         ]
     );
+}
+
+#[test]
+fn an_object_that_is_no_kind_name_refuses_the_file_and_is_not_repeated() {
+    for word in ["", "no kind"] {
+        let text = format!(r#"{{ "kinds": [{{ "kind": "person", "object": "{word}" }}] }}"#);
+        let no = read_kinds(&text).expect_err("no kind name").to_string();
+        assert_eq!(
+            no,
+            "commands.json has the wrong shape: person: `object` is no kind name"
+        );
+    }
 }

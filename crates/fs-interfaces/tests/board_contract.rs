@@ -2,6 +2,7 @@
 //!
 //! Pattern: none (test).
 
+use fs_interfaces::object::{CheckedName, KindName};
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as Poll, Poll as State, Waker};
@@ -13,6 +14,11 @@ use fs_interfaces::board_capnp::source;
 use fs_interfaces::module::{Actor, Caller, Context, Refusal};
 use fs_interfaces::object::{Keyed, ObjectRef, Registry, Reply};
 use fs_types::BasicValue;
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 /// A column source that answers with the stored columns.
 struct Stored;
@@ -53,7 +59,7 @@ impl CardSource for NoCards {
 
     fn cards<'a>(&'a self, ask: CardAsk<'a>) -> Reply<'a, CardPage> {
         Box::pin(async move {
-            let one = Card::new(ObjectRef::new(&ask.source.kind, "1"), "");
+            let one = Card::new(ObjectRef::new(kn(&ask.source.kind), "1"), "");
             Ok(CardPage::new(vec![one], ask.cursor))
         })
     }
@@ -102,7 +108,7 @@ fn both_ports_are_found_by_their_key() {
     assert!(task.serves(&sources[0]).is_ok());
     assert!(task.serves(&Source::new("Task", "colour")).is_err());
     let page = now(task.cards(CardAsk::new(&who, &sources[0]))).unwrap();
-    assert_eq!(page.cards[0].object, ObjectRef::new("Task", "1"));
+    assert_eq!(page.cards[0].object, ObjectRef::new(kn("Task"), "1"));
 }
 
 #[test]

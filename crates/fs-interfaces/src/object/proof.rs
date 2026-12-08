@@ -44,7 +44,7 @@ use fs_types::PersonRef;
 
 use crate::module::{Actor, Refusal};
 
-use super::{KindName, Proof};
+use super::{KindName, Object, ObjectRef, Proof};
 
 /// The one word of every refusal around a proof (status 403). It says nothing about why.
 pub const NOT_SHOWN: &str = "not-shown";
@@ -113,21 +113,21 @@ impl Sight {
         }
     }
 
-    /// A sight of `record` of `kind` for `word`.
+    /// A sight of the object `of` for `word`.
     ///
     /// # Errors
     /// `unprovable-word` 400: `word` is not one of [`PROVABLE`]; `bad-arguments` 400: an empty record.
     #[allow(clippy::result_large_err)]
-    pub fn new(kind: KindName, record: &str, word: &str) -> Result<Self, Refusal> {
+    pub fn new(of: &ObjectRef, word: &str) -> Result<Self, Refusal> {
         if !PROVABLE.contains(&word) {
             return Err(Refusal::of("unprovable-word", 400, word));
         }
-        if record.is_empty() {
+        if of.id().is_empty() {
             return Err(Refusal::of("bad-arguments", 400, "a record is needed"));
         }
         Ok(Self {
-            kind,
-            record: record.to_owned(),
+            kind: of.kind().clone(),
+            record: of.id().to_owned(),
             word: word.to_owned(),
         })
     }

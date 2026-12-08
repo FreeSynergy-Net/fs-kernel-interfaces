@@ -1,9 +1,15 @@
 //! The three promises of the renderer: every object is drawable, what is not given is not shown, a graph ends.
 
 use fs_interfaces::module::Value;
+use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::object::{Node, Renderer};
 use fs_kernel_scene_stage::vocabulary::{field, kind, signal};
 use fs_kernel_scene_stage::{OnSignal, Scene3d, Signal};
+
+/// The kind `word`, checked.
+fn kn(word: &str) -> KindName {
+    KindName::parse(word).expect("a kind name")
+}
 
 fn value<'a>(node: &'a Node, path: &str) -> Option<&'a str> {
     node.values
@@ -44,7 +50,7 @@ fn a_given_model_is_shown_and_a_second_visit_is_skipped() {
 fn a_signal_becomes_the_command_of_the_form_line() {
     let line = OnSignal {
         signal: signal::PICKED.into(),
-        of: "ChessPiece".into(),
+        of: kn("ChessPiece"),
         activity: "Update".into(),
         command: "piece.select".into(),
     };
@@ -55,7 +61,7 @@ fn a_signal_becomes_the_command_of_the_form_line() {
         ..Signal::default()
     };
     let command = line.command_for(&picked).expect("matches");
-    assert_eq!(command.kind, "ChessPiece");
+    assert_eq!(command.kind, kn("ChessPiece"));
     assert_eq!(command.what.command, "piece.select");
     assert_eq!(command.what.record.as_deref(), Some("c1"));
     let other = Signal {

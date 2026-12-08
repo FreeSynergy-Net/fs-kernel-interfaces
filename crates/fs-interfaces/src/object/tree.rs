@@ -7,7 +7,7 @@
 
 use crate::module::{HiddenField, RecordView, Refusal, Value};
 
-use super::{Disclosure, Keyed, KindName};
+use super::{Disclosure, Keyed, KindName, Object, ObjectRef};
 
 /// Pattern: Composite - one object in the view, with the fields that are given and its children.
 /// A record the asker may not see at all is simply ABSENT: it is no node, it is not counted, and `more` never tells that it exists.
@@ -17,7 +17,8 @@ use super::{Disclosure, Keyed, KindName};
 pub struct Node {
     /// The identity of the object; empty for a node that is no object (a renderer's own grouping).
     pub id: String,
-    /// The kind of the object (or of the target vocabulary after a renderer).
+    /// The kind of the object (or of the target vocabulary after a renderer). Plain text: nothing is routed by it; to go on
+    /// from a node, parse it at the edge ([`AtEdge`](super::AtEdge)).
     pub kind: String,
     /// How it hangs on its parent (`member`, `child`, `part`, a field name); empty at the root.
     pub role: String,
@@ -95,12 +96,12 @@ pub struct TreeAsk {
 }
 
 impl TreeAsk {
-    /// A tree of a root of `kind` for `form`, `depth` levels deep, asking for `asked`.
+    /// The tree of `root` for `form`, `depth` levels deep, asking for `asked`.
     #[must_use]
-    pub fn new(kind: KindName, form: &str, depth: u32, asked: Disclosure) -> Self {
+    pub fn new(root: &ObjectRef, form: &str, depth: u32, asked: Disclosure) -> Self {
         Self {
-            kind,
-            root: String::new(),
+            kind: root.kind().clone(),
+            root: root.id().to_owned(),
             form: form.into(),
             depth,
             asked,
