@@ -29,6 +29,7 @@ mod revert;
 mod rules;
 mod sees;
 mod served;
+mod source_level;
 mod target;
 mod typed_names;
 mod values;
@@ -50,8 +51,11 @@ pub use self::revert::{ClearedRevert, admit_revert};
 pub use self::rules::{Ask, HiddenReason, RightsRules, Verdict};
 pub use self::sees::Sees;
 pub use self::served::{AnsweredType, ServedKey};
+pub use self::source_level::SourceLevel;
 pub use self::target::{RecordId, TargetType};
 pub use self::values::{
     Applied, Blob, HiddenField, Invocation, Page, PageQuery, RecordView, Refusal, StepRef, Value,
 };
 pub use self::words::{READ_COMMAND, REVERT_COMMAND, START_COMMAND, WATCH_COMMAND};
+/// Who provides: the name object of [`ModuleRead::provider_name`]. It lives in `fs_types::contract_name`.
+pub use fs_types::contract_name::{PROVIDER_NAME_MAX, ProviderName};

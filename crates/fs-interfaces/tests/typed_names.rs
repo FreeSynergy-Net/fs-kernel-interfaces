@@ -1,7 +1,8 @@
 //! The typed face beside the text fields: what goes in as an object comes out as the same object, and a bad text is
 //! an error, never a silent empty.
 
-use fs_interfaces::module::{CommandFacts, Refusal};
+use fs_interfaces::decision::ReasonCode;
+use fs_interfaces::module::{CommandFacts, Refusal, SourceLevel, Verdict};
 use fs_interfaces::object::{
     AtEdge, Budget, CheckedName, Command, CommandKey, KindName, Object, ObjectRef, Permit,
 };
@@ -50,4 +51,26 @@ fn checked_keys_do_not_open_the_permit() {
     assert!(listed.lists_key(&key("person.update")));
     assert!(!listed.lists_key(&key("person.delete")));
     assert!(Permit::of_keys([key("profile.set")], Vec::new(), Budget::default()).is_err());
+}
+
+#[test]
+fn a_no_keeps_its_code_and_a_free_text_no_stays_a_no() {
+    const NOT_THE_OWNER: ReasonCode = ReasonCode::fixed("not-the-owner");
+    let no = Verdict::deny_code(&NOT_THE_OWNER);
+    assert!(!no.is_allowed());
+    assert_eq!(no, Verdict::deny("not-the-owner"));
+    assert_eq!(no.reason_code(), Ok(Some(NOT_THE_OWNER)));
+    let free = Verdict::deny("Go Away");
+    assert!(free.reason_code().is_err());
+    assert!(!free.is_allowed());
+    assert_eq!(Verdict::Allow.reason_code(), Ok(None));
+}
+
+#[test]
+fn a_level_serves_itself_and_everything_below() {
+    let three = SourceLevel::from_wire(3);
+    assert!(three.serves(SourceLevel::from_wire(2)));
+    assert!(three.serves(three));
+    assert!(!three.serves(SourceLevel::from_wire(4)));
+    assert_eq!(three.wire(), 3);
 }
