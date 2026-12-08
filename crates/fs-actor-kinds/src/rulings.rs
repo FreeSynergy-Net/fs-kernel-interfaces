@@ -7,6 +7,7 @@ use fs_kernel_decision::{Answer, Ruling};
 
 use crate::{
     AbilityKey, ActorFacts, ActorFilter, ActorKindKey, KindChange, KindDirectory, Lacking,
+    ResolvedKind,
 };
 
 /// Pattern: Template Method - what is ruled about the kinds of a [`KindDirectory`], alike in every directory. Every
@@ -49,14 +50,12 @@ use crate::{
 pub trait KindRulings: KindDirectory {
     /// Whether actors of `kind` have `ability`; `Open` when the kind is unknown. Only `Yes` lets anything through.
     fn has(&self, kind: &ActorKindKey, ability: &AbilityKey) -> Answer {
-        self.resolve(kind)
-            .map_or(Answer::Open, |known| known.has(ability))
+        known(self, kind).map_or(Answer::Open, |found| found.has(ability))
     }
 
     /// Whether `kind` fits `filter`. An unknown kind fits none, not even the empty one: it is `Open`.
     fn matches(&self, kind: &ActorKindKey, filter: &ActorFilter) -> Answer {
-        self.resolve(kind)
-            .map_or(Answer::Open, |known| filter.fits(known))
+        known(self, kind).map_or(Answer::Open, |found| filter.fits(found))
     }
 
     /// Whether `actor` may become a `to`. No when either kind is unknown, when they do not share one home module, when
@@ -70,3 +69,11 @@ pub trait KindRulings: KindDirectory {
 }
 
 impl<D: KindDirectory + ?Sized> KindRulings for D {}
+
+/// The kind `kind` of `directory`. One that is handed back under another key is not the one asked for: unknown.
+pub(crate) fn known<'a, D: KindDirectory + ?Sized>(
+    directory: &'a D,
+    kind: &ActorKindKey,
+) -> Option<&'a ResolvedKind> {
+    directory.resolve(kind).filter(|found| found.key() == kind)
+}

@@ -138,6 +138,11 @@ impl ResolvedKind {
             .fold(KindRuling::Yes(Warnings::default()), collected)
     }
 
+    /// The abilities never had, for the checks of this crate.
+    pub(crate) fn never(&self) -> impl Iterator<Item = &AbilityKey> {
+        self.never.iter()
+    }
+
     /// The abilities granted, for the checks of this crate.
     pub(crate) fn granted(&self) -> impl Iterator<Item = &AbilityKey> {
         self.granted.iter()
