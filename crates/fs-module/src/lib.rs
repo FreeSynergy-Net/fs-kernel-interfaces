@@ -55,6 +55,8 @@ mod fake_server;
 mod fake_values;
 #[cfg(feature = "conformance")]
 mod fixture;
+#[cfg(feature = "conformance")]
+mod fixture_values;
 mod param_field;
 mod param_source;
 #[cfg(feature = "conformance")]
@@ -79,10 +81,9 @@ pub use fake_fixture::FakeFixture;
 #[cfg(feature = "fake")]
 pub use fake_rules::FakeRules;
 #[cfg(feature = "conformance")]
-pub use fixture::{
-    BlobSample, DeclaredForm, FilterCase, FormSourceFixture, LaneCase, Ordered, Sample, ValueField,
-    Verify,
-};
+pub use fixture::{FilterCase, FormSourceFixture};
+#[cfg(feature = "conformance")]
+pub use fixture_values::{BlobSample, DeclaredForm, LaneCase, Ordered, Sample, ValueField, Verify};
 pub use param_field::{UnsaidField, check_param_fields};
 pub use param_source::ParamSource;
 #[cfg(feature = "conformance")]

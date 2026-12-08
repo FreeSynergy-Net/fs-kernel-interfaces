@@ -9,7 +9,7 @@ use fs_interfaces::formsource_capnp::form_source;
 
 use crate::declared::Access;
 use crate::declared::{CommandKind, DeclaredCommand, Param};
-use crate::fixture::{DeclaredForm, Sample, Verify};
+use crate::fixture_values::{DeclaredForm, Sample, Verify};
 use crate::sets::DeclaredKind;
 
 /// How the fake behaves; every mode but `Strict` breaks one rule on purpose.
