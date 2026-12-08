@@ -129,10 +129,10 @@ set.values | Values | stable | Function set: get, set, reset on a kind that hold
 # open.*: a command group without a schema of its own (like value.*): the two questions of the format directory, served by Scaffold for every program (cut "format directory", F-1c; values in fs-kernel-catalogs `open`). Checked against this list before adding (function-set cut, section 10): no key with the same effect; loading is `package.install`, there is no `open.load`. Level: own (of Scaffold).
 open.ask | Can this be opened | planned | One question for a file, dropped data or an address: it opens (with what), it would open after loading one package, or nobody opens it and why. A read: nothing is loaded
 open.raw | Show raw | planned | What nobody understands, shown as plain text or bytes under the fixed mark "not understood, shown raw"; read only, bounded, nothing in it is interpreted
-# people.get, people.list, people.search: read command keys of the person module (`reads` = get, list, search of the set `records.read`) over its forms of type `Person`. Planned: the wrapper has no read door for them yet.
-people.get | Read a person | planned | Reading one person by id
-people.list | List persons | planned | Listing the persons the asking person may see
-people.search | Search persons | planned | Searching the persons the asking person may see
+# people.get, people.list, people.search: read command keys of the person module (`reads` = get, list, search of the set `records.read`) over its forms of type `Person`.
+people.get | Read a person | stable | Reading one person by id
+people.list | List persons | stable | Listing the persons the asking person may see
+people.search | Search persons | stable | Searching the persons the asking person may see
 # place.create, place.update, place.delete, place.get, place.list, place.search: command keys of the place module (FormSource commands, commands.json of the module, kind `place` joined to the sets `records` and `records.read`, type `Location`); a place is a named place kept once (AS2 Place: name, postal address, `geo:` coordinates, radius, where it was taken from with attribution and licence). `place` is no topic (the topic is `places`). Planned: the module is not served yet.
 place.create | Create a place | planned | Creating a named place of the person with a name and optionally an address, coordinates and a radius; the answer is the id of the new place
 place.update | Change a place | planned | Changing the given fields of a place (name, address, coordinates, radius); the others stay

@@ -175,3 +175,11 @@ fn the_board_commands_are_on_the_list_create_stable_rename_delete_planned() {
         assert!(capabilities::is_well_formed(key), "{key}");
     }
 }
+
+#[test]
+fn the_people_reads_are_on_the_list_as_stable() {
+    for key in ["people.get", "people.list", "people.search"] {
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(!capabilities::is_planned(key), "{key}");
+    }
+}
