@@ -26,7 +26,7 @@ use crate::fixture::CommandKind;
 /// Pattern: Fake Object (Test Double) as `ModuleCore`; deviation: it prüft keine Rechte (they are in [`FakeRules`]), it only acts.
 /// The same small board as [`FakeSource`] (same state, same modes), level 2, provider `fake`, without capnp.
 pub struct FakeCore {
-    src: FakeSource,
+    pub(crate) src: FakeSource,
     rules: FakeRules,
     declared: Declaration,
     sent: Mutex<Option<Stamped>>,
@@ -263,7 +263,15 @@ impl ModuleCore for FakeCore {
             )));
         };
         // the rule of `ModuleCore::revert`: the command that made the change decides who may take it back
+        // (a change without a recorded command is refused by `Shared::revert`)
         if let Some(command) = self.src.sh.command_of(id) {
+            if self.declared.get(&command).is_none() {
+                return Err(refusal(&crate::fake::refuse(
+                    "not-revertible",
+                    422,
+                    "the command is no longer declared",
+                )));
+            }
             self.declared.admit(&command, cx)?;
         }
         let out = if let Some(done) = self

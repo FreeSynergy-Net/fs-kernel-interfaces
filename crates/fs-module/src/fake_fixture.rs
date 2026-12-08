@@ -20,6 +20,7 @@ pub struct FakeFixture {
     boards: usize,
     kinds: Vec<crate::DeclaredKind>,
     people_only: Option<PeopleOnlyCase>,
+    declared_only: Option<String>,
 }
 
 impl FakeFixture {
@@ -34,6 +35,7 @@ impl FakeFixture {
             boards: 1,
             kinds: FakeSource::kinds(),
             people_only: None,
+            declared_only: None,
         }
     }
 
@@ -44,11 +46,18 @@ impl FakeFixture {
         self
     }
 
-    /// A command of the fake that is for people only, with another seat (rows HR1-HR3); the fixture then declares that
+    /// A command of the fake that is for people only, with another seat (rows HR0-HR3); the fixture then declares that
     /// command `human_only`.
     #[must_use]
     pub fn with_people_only(mut self, case: PeopleOnlyCase) -> Self {
         self.people_only = Some(case);
+        self
+    }
+
+    /// The fixture declares `command` `human_only` and brings NO case (counter-proof: row HR1 must fail).
+    #[must_use]
+    pub fn declaring_people_only(mut self, command: &str) -> Self {
+        self.declared_only = Some(command.to_owned());
         self
     }
 
@@ -103,7 +112,8 @@ impl FormSourceFixture for FakeFixture {
             c.human_only = self
                 .people_only
                 .as_ref()
-                .is_some_and(|case| case.sample.command == c.key);
+                .is_some_and(|case| case.sample.command == c.key)
+                || self.declared_only.as_deref() == Some(c.key.as_str());
         }
         commands
     }

@@ -67,6 +67,10 @@ impl Shared {
         let Some(e) = self.find(id) else {
             return Outcome::Refused(refuse("unknown-change", 404, "no such change"));
         };
+        // what is unknown closes: without the command nobody can be asked who may take the change back
+        let Some(command) = self.command_of(e.id) else {
+            return Outcome::Refused(refuse("not-revertible", 422, "no command recorded"));
+        };
         if let Some(last) = self.last_of(&e.object).filter(|l| l.id != e.id) {
             let (now, mine) = (self.image(&e.object), e.before.clone());
             let mut fields = Vec::new();
@@ -93,9 +97,7 @@ impl Shared {
             (e.after.clone(), e.before.clone()),
         );
         // the undo belongs to the same command: taking the undo back is no way around the command's rule
-        if let Some(command) = self.command_of(e.id) {
-            self.note_command(undo.id, &command);
-        }
+        self.note_command(undo.id, &command);
         Outcome::Done(undo)
     }
 }

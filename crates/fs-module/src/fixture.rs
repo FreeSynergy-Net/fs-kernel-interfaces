@@ -97,9 +97,9 @@ pub trait FormSourceFixture {
         None
     }
 
-    /// The part "undo of a people-only command" (level 2): see [`crate::PeopleOnlyCase`]. `None` = rows HR1-HR3 are reported
-    /// as skipped, never as passed. A module that has `revert` AND declares a `human_only` command that changes a record
-    /// must bring it.
+    /// The part "undo of a people-only command" (level 2): see [`crate::PeopleOnlyCase`]. A level 2 module whose
+    /// [`commands`](FormSourceFixture::commands) declare any `human_only` command MUST bring it: `None` then FAILS row
+    /// HR1. Without such a command, `None` = rows HR1-HR3 are reported as skipped, never as passed.
     fn people_only_revert(&self) -> Option<crate::PeopleOnlyCase> {
         None
     }

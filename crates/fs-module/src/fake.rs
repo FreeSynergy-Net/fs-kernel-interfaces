@@ -31,6 +31,8 @@ pub enum Mode {
     LaxScope,
     /// Breaks the rule "the undo of a people-only command is for people only": a bot connection takes such a change back.
     BotReverts,
+    /// A bot connection takes NOTHING back, people-only or not: it looks as if the rule were kept (row HR0 turns red).
+    BotNeverReverts,
 }
 
 /// The form the fake serves.

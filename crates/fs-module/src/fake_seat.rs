@@ -5,6 +5,8 @@
 //! (`Declaration::admit`), which a `FakeSource` does not have.
 
 use crate::fake::{FakeSource, Mode, Refusal, refuse};
+use crate::fake_core::FakeCore;
+use crate::fake_core_ids::uuid_number;
 
 impl FakeSource {
     /// The same fake with `command` for people only: a bot connection cannot take back a change it made.
@@ -28,7 +30,23 @@ impl FakeSource {
             .sh
             .command_of(change)
             .is_some_and(|command| self.sh.is_people_only(&command));
-        (self.bot && people_only && self.mode != Mode::BotReverts)
-            .then(|| refuse("forbidden", 403, "human-only"))
+        let refused =
+            self.mode == Mode::BotNeverReverts || (people_only && self.mode != Mode::BotReverts);
+        (self.bot && refused).then(|| refuse("forbidden", 403, "human-only"))
+    }
+}
+
+impl FakeCore {
+    /// Rewrite what the module's change record says about `change` (the `activity` of a `ChangeRef`): `None` = the
+    /// record names no command any more, `Some` = it names that command (also one that is not declared). For tests of
+    /// "what is unknown is not taken back".
+    pub fn set_made_by(&self, change: &str, command: Option<&str>) {
+        let Some(id) = uuid_number(change) else {
+            return;
+        };
+        match command {
+            Some(command) => self.src.sh.note_command(id, command),
+            None => self.src.sh.forget_command(id),
+        }
     }
 }

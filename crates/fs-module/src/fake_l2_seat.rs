@@ -11,6 +11,11 @@ impl Shared {
         self.made_by.borrow_mut().insert(change, command.to_owned());
     }
 
+    /// The record no longer names a command for `change`.
+    pub(crate) fn forget_command(&self, change: u128) {
+        self.made_by.borrow_mut().remove(&change);
+    }
+
     /// The same for the outcome of a write: only a change that happened has a command.
     pub(crate) fn note_done(&self, out: &Outcome, command: &str) {
         if let Outcome::Done(entry) = out {

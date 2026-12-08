@@ -166,11 +166,15 @@ pub trait ModuleCore: ModuleRead {
     /// Therefore the module asks what the wrapper could not: BEFORE it takes anything back it finds the command
     /// that made the change and asks [`Declaration::admit`](super::Declaration::admit) with that key and `cx`. The undo
     /// of a command for people only is for a person at their own connection only - not for a bot and not for a run,
-    /// whoever started it - and so is the undo of that undo. A change whose command is no longer declared is not
-    /// taken back (`not-revertible`). The kit rows HR1-HR3 hold this for every module with `revert`.
+    /// whoever started it - and so is the undo of that undo.
+    ///
+    /// What is unknown closes: a change whose command the module cannot find, or whose command is no longer declared,
+    /// is taken back by NOBODY, the person included (`not-revertible`). The module asks this before `admit`, which
+    /// would answer `unknown-command` for such a key. The kit rows HR0-HR3 hold the people-only rule for every module
+    /// that declares a command for people only.
     ///
     /// # Errors
-    /// [`Refusal`]: `conflict`, `not-revertible`, `gone`.
+    /// [`Refusal`]: `forbidden` 403 (`human-only`), `not-revertible`, `conflict`, `gone`.
     async fn revert(
         &self,
         cx: &Context,
