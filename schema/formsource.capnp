@@ -20,6 +20,7 @@ struct HiddenField { path @0 :Text; reason @1 :HiddenReason; }
 struct LangText    { lang @0 :Text; text   @1 :Text; }   # lang = BCP 47 as written; the reader parses it into a language
 struct Value       { path @0 :Text; text   @1 :Text;     # dotted field name of the module, value as text
   textMap @2 :List(LangText); }  # appended (TX-CAL): all languages of a name the system gave, never one picked for the caller; empty = `text` is as written (a person's own words, untagged). With a `textMap`, `text` stays filled with the untagged or English value, so an old reader shows what it showed before
+  # textMap is filled only by the service in answers (page records, Node.values, scene values); in invoke/invokeIf/invokeBy args it must be empty - a non-empty textMap is refused `bad-arguments`, never ignored.
 
 # One record as the service shows it to the asking person.
 struct RecordView {
