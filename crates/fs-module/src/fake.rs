@@ -267,6 +267,7 @@ pub(crate) fn refuse(kind: &str, status: u16, detail: &str) -> FakeRefusal {
 
 /// A refusal as a value: the problem kind (`form-source-<kind>`), the HTTP-like status, a short text for people and the detail.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct FakeRefusal {
     /// `form-source-<kind>` (the problem type of the contract).
     pub kind: String,

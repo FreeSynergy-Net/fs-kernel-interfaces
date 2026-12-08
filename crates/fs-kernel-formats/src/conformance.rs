@@ -29,6 +29,7 @@ pub struct General<'a> {
 
 /// What a run found.
 #[derive(Debug, Default)]
+#[non_exhaustive]
 pub struct Report {
     /// Rules that failed.
     pub failures: Vec<String>,

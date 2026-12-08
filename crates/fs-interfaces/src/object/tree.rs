@@ -109,7 +109,9 @@ impl TreeAsk {
 
 /// Pattern: Strategy (in a Registry) - turns an object tree into the tree of ONE target ([`Keyed::key`]: `document`, `draw`,
 /// `scene3d`, `book`, `uml`). Pure: no reading, no rights (the tree already holds only what is given), no drawing.
-pub trait Renderer: Keyed {
+///
+/// `Send + Sync`: pure and without a connection, so one registry may serve every thread.
+pub trait Renderer: Keyed + Send + Sync {
     /// The tree in the vocabulary of the target.
     ///
     /// # Errors

@@ -18,8 +18,10 @@ pub enum Status {
     Planned,
 }
 
-/// A capability: machine key, name for people, status and what it means.
+/// A capability: machine key, name for people, status and what it means. It can grow with a column of the list; read
+/// one with the lookups of this module, nobody outside builds one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Capability {
     /// Lower-case dotted machine key, for example `people.persons`; for a topic it is the schema name.
     pub name: &'static str,

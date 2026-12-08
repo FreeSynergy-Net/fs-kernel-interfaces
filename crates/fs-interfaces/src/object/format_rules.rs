@@ -9,6 +9,7 @@ use super::{Format, FormatProblem, Node, ReadLimits};
 
 /// What a run of [`run_format`] found.
 #[derive(Debug, Default)]
+#[non_exhaustive]
 pub struct FormatReport {
     /// Rules that failed.
     pub failures: Vec<String>,

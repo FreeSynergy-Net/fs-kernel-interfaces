@@ -15,6 +15,8 @@ use crate::module::Refusal;
 use super::Dispatch;
 
 /// The three answers. The logic over them stands ONLY here (`and`, `or`, `not`).
+///
+/// A closed set: a fourth answer would be another logic, so a `match` over it stays complete.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Answer {
     /// Fulfilled.

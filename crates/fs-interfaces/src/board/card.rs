@@ -103,6 +103,8 @@ impl CardPage {
 /// Pattern: Strategy (in a Registry) - reads the cards of ONE kind from its owner module; [`Keyed::key`] is the kind exactly as
 /// [`Source::kind`] names it. A card the asker may not see is absent from the page and from every count.
 ///
+/// Local on purpose (no `Send + Sync`): it answers with the local [`Reply`](crate::object::Reply) in the module's `LocalSet`.
+///
 /// Two questions, apart: [`CardSource::serves`] ("would you serve this source at all?") has no asker and gives no future;
 /// [`CardSource::cards`] reads for one asker. `serves` has no default body, so every source answers it itself:
 ///

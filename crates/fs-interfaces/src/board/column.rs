@@ -88,6 +88,8 @@ impl<'a> ColumnAsk<'a> {
 
 /// Pattern: Strategy (in a Registry) - where the columns of a board come from; [`Keyed::key`] names the source (`list` = the
 /// board's own columns with their values).
+///
+/// Local on purpose (no `Send + Sync`): it answers with the local [`Reply`] in the module's `LocalSet`.
 pub trait ColumnSource: Keyed {
     /// The columns, left to right.
     fn columns<'a>(&'a self, ask: ColumnAsk<'a>) -> Reply<'a, Vec<Column>>;

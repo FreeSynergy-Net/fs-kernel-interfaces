@@ -81,7 +81,9 @@ impl ConditionSpec {
 
 /// Pattern: Factory Method in a Registry - builds the condition object of ONE kind from its description. A module adds its leaves by
 /// registering makers; the combinators are makers like any other.
-pub trait ConditionMaker: Keyed {
+///
+/// `Send + Sync`: a maker is pure by its contract and holds no connection, so one registry may serve every thread.
+pub trait ConditionMaker: Keyed + Send + Sync {
     /// The object for `spec`; `makers` builds the parts.
     ///
     /// `make` cannot tell a description that was asked about something from a stored one that carries an `about.`
