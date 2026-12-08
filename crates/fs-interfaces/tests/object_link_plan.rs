@@ -1,7 +1,4 @@
 //! The object model base contract (`fs_interfaces::object`): the link mode as data (`LinkPlan`, `Way`).
-
-// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
-#![allow(deprecated)]
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
 use std::pin::pin;

@@ -1,8 +1,5 @@
 //! The bounds of the object model (`fs_interfaces::object`): what a go-ahead is for, and the key of a profile. Needs
 //! feature `fake`.
-
-// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
-#![allow(deprecated)]
 #![cfg(feature = "fake")]
 
 use fs_interfaces::module::{Actor, Caller, Context};

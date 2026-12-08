@@ -12,6 +12,7 @@ use crate::{ProblemKind, ReasonCode, Status, Why};
 const HELD: &str = "condition-held";
 
 /// Pattern: Strategy - the kind of problem of a negation: what had not to hold did (`condition-held`, 409).
+#[derive(Debug, Clone, Copy)]
 pub struct ConditionHeld;
 
 impl Keyed for ConditionHeld {

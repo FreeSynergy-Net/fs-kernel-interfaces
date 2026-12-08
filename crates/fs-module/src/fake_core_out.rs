@@ -11,7 +11,6 @@ use crate::fake_core_ids::change_ref;
 use crate::fake_l2::{Entry, Outcome};
 
 /// The refusal of the fake as the value of the module contract (`form-source-` is the problem type, the module says the bare kind).
-#[allow(deprecated)] // The fake hands on what it is told, a broken refusal too (kit modes); the checked ways would mend it.
 pub(crate) fn refusal(why: &FakeRefusal) -> fs_interfaces::module::Refusal {
     let mut r = fs_interfaces::module::Refusal::default();
     why.kind
@@ -33,7 +32,6 @@ fn applied(e: &Entry) -> Applied {
     a
 }
 
-#[allow(deprecated)] // As `refusal`.
 pub(crate) fn outcome(out: Outcome) -> Result<Applied, fs_interfaces::module::Refusal> {
     match out {
         Outcome::Done(e) => Ok(applied(&e)),

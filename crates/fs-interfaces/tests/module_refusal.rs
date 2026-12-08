@@ -215,7 +215,6 @@ fn the_words_that_say_nothing_carry_nothing() {
     ] {
         assert_eq!(parts(&no), left);
         // The old fields hold nothing either: whoever still reads them is not told more.
-        #[allow(deprecated)] // This is the proof about the deprecated fields.
         let kept = (no.detail.is_empty(), no.conflict.is_none());
         assert_eq!(kept, (true, true));
         assert!(no.clash().is_none());
@@ -223,7 +222,6 @@ fn the_words_that_say_nothing_carry_nothing() {
 }
 
 #[test]
-#[allow(deprecated)] // The 0.6 way of building and the old fields are what is held against the readers here.
 fn the_readers_hold_the_rules_for_a_refusal_built_the_old_way() {
     let secret = "store path /x";
     for (old, left) in [

@@ -74,7 +74,6 @@ impl OfferId {
 
 /// What a refusal of the link means. Only the two words the contract names say something about the offer; every
 /// other one (forbidden, unsupported, bad arguments, a word nobody knows) is "no way to the catalog".
-#[allow(deprecated)] // Reads the word as sent: moving to `kind()` would change the answer for a half-filled one; goes with the fields.
 fn refused(no: &Refusal) -> OfferRefusal {
     match no.kind.as_str() {
         REFUSED_UNKNOWN => OfferRefusal::Unknown,

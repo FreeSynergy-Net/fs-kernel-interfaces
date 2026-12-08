@@ -1,8 +1,5 @@
 //! `Invocation::canonical` (the request fingerprint input) and `Refusal::step_reused`.
 
-// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
-#![allow(deprecated)]
-
 use fs_interfaces::module::{Invocation, Refusal, StepRef, Value};
 
 fn base() -> Invocation {

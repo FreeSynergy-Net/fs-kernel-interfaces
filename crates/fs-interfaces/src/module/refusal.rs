@@ -27,28 +27,20 @@ const HINTS_MAX: usize = 16;
 #[non_exhaustive]
 pub struct Refusal {
     /// The kind (`forbidden`, `conflict`, ...).
-    #[deprecated(
-        since = "0.6.4",
-        note = "read `Refusal::kind()`; build with `saying` or `from_wire`"
-    )]
+    ///
+    /// Deprecated since 0.6.4, removed in 0.7.0: read `Refusal::kind()`; build with `saying` or `from_wire`.
     pub kind: String,
     /// The HTTP-like status (403, 409, ...).
-    #[deprecated(
-        since = "0.6.4",
-        note = "read `Refusal::status()`; build with `saying` or `from_wire`"
-    )]
+    ///
+    /// Deprecated since 0.6.4, removed in 0.7.0: read `Refusal::status()`; build with `saying` or `from_wire`.
     pub status: u16,
     /// A code or short text for people.
-    #[deprecated(
-        since = "0.6.4",
-        note = "read `Refusal::detail()`; build with `saying` or `from_wire`"
-    )]
+    ///
+    /// Deprecated since 0.6.4, removed in 0.7.0: read `Refusal::detail()`; build with `saying` or `from_wire`.
     pub detail: String,
     /// At `conflict`: the details.
-    #[deprecated(
-        since = "0.6.4",
-        note = "read `Refusal::clash()` or `clash_mut()`; build with `Refusal::conflict`"
-    )]
+    ///
+    /// Deprecated since 0.6.4, removed in 0.7.0: read `Refusal::clash()` or `clash_mut()`; build with `Refusal::conflict`.
     pub conflict: Option<Conflict>,
 }
 
@@ -103,7 +95,6 @@ impl Refusal {
         }
     }
 
-    #[allow(deprecated)] // The one checked way into the old fields.
     fn checked(word: &str, status: u16, detail: &str, conflict: Option<Conflict>) -> Self {
         let (kind, speaks) = Self::read_kind(word, status);
         Self {
@@ -116,7 +107,6 @@ impl Refusal {
 
     /// `form-source-<kind>` with a status and a code or short text; no conflict. Public so other contracts
     /// (`fs-kernel-scene-stage`) build their refusals on it instead of filling the fields by hand.
-    #[allow(deprecated)] // The unchecked 0.6 constructor fills the old fields; behaviour unchanged.
     #[must_use]
     pub fn of(kind: &str, status: u16, detail: &str) -> Self {
         Self {
@@ -128,7 +118,6 @@ impl Refusal {
     }
 
     /// `form-source-conflict` 409 with the typed conflict.
-    #[allow(deprecated)] // As `of`.
     #[must_use]
     pub fn conflict(detail: &str, conflict: Conflict) -> Self {
         Self {
@@ -160,11 +149,8 @@ impl Refusal {
     /// The refusal as it may LEAVE the door: one with an empty kind or a status outside 400-599 (a
     /// `Refusal::default()`, a half-filled one) says nothing a caller may rely on, so it leaves as `internal` 500, with
     /// nothing of what it carried. Every other refusal is unchanged.
-    #[deprecated(
-        since = "0.6.4",
-        note = "build with `Refusal::saying` or `Refusal::from_wire`, which check; a door exit keeps this call until the unchecked ways are gone (0.7.0)"
-    )]
-    #[allow(deprecated)] // The old check reads the old fields; it goes with them.
+    ///
+    /// Deprecated since 0.6.4, removed in 0.7.0: build with `Refusal::saying` or `Refusal::from_wire`, which check; a door exit keeps this call until the unchecked ways are gone (0.7.0).
     #[must_use]
     pub fn or_internal(self) -> Self {
         if self.kind.trim().is_empty() || !(400..=599).contains(&self.status) {
