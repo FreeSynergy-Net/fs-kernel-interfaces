@@ -87,9 +87,9 @@ impl<F: Fixture> Rule<F> for FailClosed {
         FAIL_CLOSED
     }
 
-    async fn check(&self, fixture: &mut F, _: &Cx) -> Verdict {
+    async fn check(&self, fixture: &mut F, cx: &Cx) -> Verdict {
         let Some(given) = fixture.unreadable() else {
-            return Verdict::Skipped(Need::new("fixture.unreadable"));
+            return cx.missing(Need::new("fixture.unreadable"));
         };
         if ask(fixture, given).await.answer() == Answer::Yes {
             return fail(KitCode::YesWithoutFacts);
@@ -126,7 +126,7 @@ impl<F: Fixture> Rule<F> for Reason {
         REASON
     }
 
-    async fn check(&self, fixture: &mut F, _: &Cx) -> Verdict {
+    async fn check(&self, fixture: &mut F, cx: &Cx) -> Verdict {
         let mut seen = false;
         for (at, given) in inputs(fixture).enumerate() {
             let Ruling::No(reason) = ask(fixture, given).await else {
@@ -142,7 +142,7 @@ impl<F: Fixture> Rule<F> for Reason {
         if seen {
             Verdict::Pass
         } else {
-            Verdict::Skipped(Need::new("fixture.no"))
+            cx.missing(Need::new("fixture.no"))
         }
     }
 }
@@ -155,7 +155,7 @@ impl<F: Fixture> Rule<F> for NotYetReached {
         NOT_YET
     }
 
-    async fn check(&self, fixture: &mut F, _: &Cx) -> Verdict {
+    async fn check(&self, fixture: &mut F, cx: &Cx) -> Verdict {
         let mut seen = false;
         for (at, case) in fixture.cases().iter().enumerate() {
             if !matches!(case.promised, Ruling::NotYet(_)) {
@@ -176,7 +176,7 @@ impl<F: Fixture> Rule<F> for NotYetReached {
         if seen {
             Verdict::Pass
         } else {
-            Verdict::Skipped(Need::new("fixture.not-yet"))
+            cx.missing(Need::new("fixture.not-yet"))
         }
     }
 }
