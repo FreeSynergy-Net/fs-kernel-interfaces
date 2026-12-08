@@ -3,7 +3,7 @@
 //! Pattern: Value Object - data without behaviour, equal values are equal. Deviation: the structs are `#[non_exhaustive]` (fields
 //! may be appended later), so code outside this crate builds them with `Default` plus assignment or a constructor, not a literal.
 
-use super::{ChangeRef, Conflict};
+use super::ChangeRef;
 use crate::object::ConditionSpec;
 
 /// Pattern: Idempotent Receiver - the same non-empty key acts once; both empty = no run.
@@ -198,72 +198,4 @@ pub struct Applied {
     pub text: String,
     /// The change made, if one was recorded.
     pub change: Option<ChangeRef>,
-}
-
-/// Pattern: Result Object - a refusal as a value: `form-source-<kind>` with a status, never a foreign sentence.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct Refusal {
-    /// The kind (`forbidden`, `conflict`, ...).
-    pub kind: String,
-    /// The HTTP-like status (403, 409, ...).
-    pub status: u16,
-    /// A code or short text for people.
-    pub detail: String,
-    /// At `conflict`: the details.
-    pub conflict: Option<Conflict>,
-}
-
-impl Refusal {
-    /// `form-source-<kind>` with a status and a code or short text; no conflict. Public so other contracts
-    /// (`fs-kernel-scene-stage`) build their refusals on it instead of filling the fields by hand.
-    #[must_use]
-    pub fn of(kind: &str, status: u16, detail: &str) -> Self {
-        Self {
-            kind: kind.into(),
-            status,
-            detail: detail.into(),
-            conflict: None,
-        }
-    }
-
-    /// `form-source-conflict` 409 with the typed conflict.
-    #[must_use]
-    pub fn conflict(detail: &str, conflict: Conflict) -> Self {
-        Self {
-            conflict: Some(conflict),
-            ..Self::of("conflict", 409, detail)
-        }
-    }
-
-    /// `form-source-unknown-scope` 404: the module does not know the scope (see
-    /// [`ModuleRead::resolve_scope`](super::ModuleRead::resolve_scope)).
-    #[must_use]
-    pub fn unknown_scope(detail: &str) -> Self {
-        Self::of("unknown-scope", 404, detail)
-    }
-
-    /// `form-source-step-reused` 422: the `step` key was already used for another request (or by another sender); nothing was
-    /// written. Pattern: Idempotent Receiver with request fingerprint; 422 because the payload differs (409 is for "still running").
-    #[must_use]
-    pub fn step_reused(detail: &str) -> Self {
-        Self::of("step-reused", 422, detail)
-    }
-
-    /// `form-source-forbidden` 403 for a rules `Deny`.
-    #[must_use]
-    pub fn forbidden(reason: &str) -> Self {
-        Self::of("forbidden", 403, reason)
-    }
-
-    /// The refusal as it may LEAVE the door: one with an empty kind or a status outside 400-599 (a
-    /// `Refusal::default()`, a half-filled one) says nothing a caller may rely on, so it leaves as `internal` 500, with
-    /// nothing of what it carried. Every other refusal is unchanged.
-    #[must_use]
-    pub fn or_internal(self) -> Self {
-        if self.kind.trim().is_empty() || !(400..=599).contains(&self.status) {
-            return Self::of("internal", 500, "");
-        }
-        self
-    }
 }

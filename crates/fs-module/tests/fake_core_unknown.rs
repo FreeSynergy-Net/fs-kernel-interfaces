@@ -3,6 +3,9 @@
 //!
 //! Pattern: Specification test of `admit_revert`, against the fake.
 
+// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
+#![allow(deprecated)]
+
 mod common;
 
 use common::{bot_cx, call, cx, sent};

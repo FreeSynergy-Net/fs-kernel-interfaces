@@ -3,6 +3,9 @@
 //! Pattern: Test Spy (`Owner` writes down what reached it). The table that issues and redeems lives in fs-rpc and is
 //! tested there; here only what the contract itself decides.
 
+// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
+#![allow(deprecated)]
+
 use std::cell::RefCell;
 use std::future::Future;
 use std::pin::pin;

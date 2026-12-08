@@ -1,5 +1,8 @@
 //! Stufe 4 V1: `resolve_scope`, `ChangeRef.scopes`, `Follow::in_scope`, `Refusal::unknown_scope`, `FeedLoss`/`on_feed_break`, `FieldClash.record`
 //! (appended; the defaults keep the old behaviour). Needs feature `fake`.
+
+// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
+#![allow(deprecated)]
 #![cfg(feature = "fake")]
 #![allow(clippy::unused_async_trait_impl)] // the test module has nothing to await; the trait is async
 

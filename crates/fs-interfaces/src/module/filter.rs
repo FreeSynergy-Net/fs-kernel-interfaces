@@ -56,6 +56,7 @@ fn declared(spec: &ConditionSpec, filters: &[String]) -> bool {
 mod tests {
     use super::*;
     use crate::module::Value;
+    use crate::object::Keyed;
 
     fn spec(kind: &str, parts: Vec<ConditionSpec>) -> ConditionSpec {
         ConditionSpec {
@@ -67,7 +68,9 @@ mod tests {
 
     fn kind_of(q: &PageQuery, filters: &[&str]) -> Option<String> {
         let filters: Vec<String> = filters.iter().map(|f| (*f).to_owned()).collect();
-        q.admit_filter(&filters).err().map(|r| r.kind)
+        q.admit_filter(&filters)
+            .err()
+            .map(|r| r.kind().key().to_owned())
     }
 
     #[test]

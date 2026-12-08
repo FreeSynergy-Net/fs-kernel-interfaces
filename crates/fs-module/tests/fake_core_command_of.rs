@@ -2,6 +2,8 @@
 //!
 //! Pattern: Specification test of the contract (`ModuleCore::command_of`, `admit_revert`), against the fake.
 
+// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
+#![allow(deprecated)]
 #![allow(clippy::result_large_err)] // `Refusal` is the error type of the contract
 
 mod common;

@@ -135,11 +135,7 @@ impl ModuleRead for OwnerOnlyModule {
     }
 
     async fn blob(&self, _cx: &Context, _record: &str, _field: &str) -> Result<Blob, Refusal> {
-        Err(Refusal {
-            kind: "unsupported".into(),
-            status: 501,
-            ..Refusal::default()
-        })
+        Err(Refusal::from_wire("unsupported", 501, "", None))
     }
 
     async fn changes(&self, _cx: &Context, _query: ChangesQuery) -> Result<ChangePage, Refusal> {
@@ -169,17 +165,12 @@ impl ModuleCore for OwnerOnlyModule {
                     .insert(id.clone(), cx.person().clone());
                 id
             }
-            SET => command.record.clone().ok_or_else(|| Refusal {
-                kind: "bad-arguments".into(),
-                status: 400,
-                ..Refusal::default()
-            })?,
+            SET => command
+                .record
+                .clone()
+                .ok_or_else(|| Refusal::from_wire("bad-arguments", 400, "", None))?,
             _ => {
-                return Err(Refusal {
-                    kind: "unknown-command".into(),
-                    status: 404,
-                    ..Refusal::default()
-                });
+                return Err(Refusal::from_wire("unknown-command", 404, "", None));
             }
         };
         self.texts.lock().expect("texts").insert(id.clone(), text);
@@ -195,11 +186,7 @@ impl ModuleCore for OwnerOnlyModule {
         _step: StepRef,
         _at: Utc,
     ) -> Result<Applied, Refusal> {
-        Err(Refusal {
-            kind: "not-revertible".into(),
-            status: 409,
-            ..Refusal::default()
-        })
+        Err(Refusal::from_wire("not-revertible", 409, "", None))
     }
 
     /// The fake writes no change log, so it can name no command.

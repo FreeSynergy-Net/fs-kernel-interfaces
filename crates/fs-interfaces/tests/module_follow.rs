@@ -1,4 +1,7 @@
 //! S4-B1: `ChangesQuery.scope`/`form` and `ModuleRead::follows` (appended; the default keeps the old behaviour). Needs feature `fake`.
+
+// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
+#![allow(deprecated)]
 #![cfg(feature = "fake")]
 
 use fs_interfaces::module::fake::OwnerOnlyModule;

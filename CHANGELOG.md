@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.6.4
+
+- `fs-interfaces` and `fs-kernel-decision`, appended (decision standard, package DC-5a, the additive half; written with AI help, Claude Sonnet 5.5): `module::Refusal::saying` (from a `Why`), `from_wire` (the checked way for text and numbers), `not_yet` (from a `Pending`) and the readers `kind()`, `status()`, `detail()`, `clash()`, `clash_mut()`, `is()`; `module::NamedKind`; `module::kinds` (the kinds of this workspace and their `registry()`); `ConditionHeld` is public. The new ways and the readers say nothing for `not-shown`, `internal`, every 500 and what is half-filled. `Refusal::of`, `conflict`, the fields and what they answer are unchanged.
+- `fs-interfaces`, deprecated: the fields `Refusal::kind`, `status`, `detail`, `conflict` and `Refusal::or_internal` (a door exit keeps calling it until the unchecked ways are gone). `Default` of `Refusal` is deprecated too, in its documentation only: Rust cannot mark a derived impl. All of them go with 0.7.0. A consumer that builds with `-D warnings` and reads the fields has to move to the readers or allow it.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): angehaengt (Paket DC-5a, der ergaenzende Teil): eine Ablehnung aus einem Grund (`Refusal::saying`), von der Leitung (`from_wire`) oder als "noch nicht" (`not_yet`), dazu Leser statt Felder und die Liste der Problemarten (`module::kinds`). Die alten Felder, `or_internal` und `Default` sind veraltet und fallen mit 0.7.0 weg; ihr Verhalten ist unveraendert.
+
 ## 0.6.3
 
 - `fs-kernel-decision`, appended (written with AI help, Claude Sonnet 5.5): `Reasons::one` and `Reasons::join` are public, so a crate outside can build the list; `Ruling<Y, Reasons<N>>::and_keeping`, the collecting AND (two no keep every reason, in order; every other pair answers as `and`); kit row D10 `LAW_KEEPING` (code `reason-dropped`) in `DecisionSuite` and `ReadySuite`. It needs no new sample in a fixture.
