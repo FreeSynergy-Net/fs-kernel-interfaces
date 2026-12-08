@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `fs-interfaces`, appended (place contract, package P1 of the calendar place cut; written with AI help, Claude Opus 5.5): command keys `place.create`, `place.update`, `place.delete`, `place.get`, `place.list`, `place.search` in the capability list, status `planned` (the module place, kind `place`, type `Location`). `places.capnp`: only the head and two comments change - the owner is the module place (no longer fs-maps), the record is the AS2 `Place` and `geojson` is its GeoJSON view; no field or method changes; the regenerated `places_capnp.rs` differs only in the source positions of the nodes (`startByte`/`endByte`), not in the wire.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Opus 5.5): Befehlsschluessel `place.create`, `place.update`, `place.delete`, `place.get`, `place.list`, `place.search` in der capability-Liste, Status `planned`. `places.capnp`: nur Kopf und zwei Kommentare - Eigentuemer ist das module place, nicht mehr fs-maps; kein Feld, keine Methode geaendert.
+
 ## 0.6.3
 
 - `fs-mcp`, test only: the megabyte-of-random-text test of the canary search uses fixed markers and text, so it cannot fail by chance.

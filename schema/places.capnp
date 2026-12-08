@@ -1,9 +1,14 @@
-# fs-maps contract: places — DRAFT 0.1 (2026-11-06)
+# Places contract — DRAFT 0.2 (2026-12-08; 0.1 of 2026-11-06 was the fs-maps draft)
 #
-# STATUS: DRAFT. Owner program: fs-maps. Lives in fs-interfaces (ADR 0045, 0050).
-# Consumers so far: none (0 of 2). Provider: fs-maps-core.
-# A place travels as GeoJSON Feature text (RFC 7946), which stays authoritative. Where map pictures
-# come from is the provider interface `TileSource` below. Evolution rules: only append.
+# STATUS: DRAFT. Owner: the module place (`fs-module-place`, kind `place`, type `Location`; cut
+# CUT-calendar-place-and-date-inputs P1). fs-maps and fs-calendars are consumers, never owners. Lives in fs-interfaces
+# (ADR 0045, 0050). Consumers so far: none (0 of 2).
+# The module serves its records through the common module contract (FormSource, commands `place.*` in its
+# `catalog/commands.json`, type description `Location` in its `catalog/types.bin`); this interface stays the typed view
+# for programs that ask for places directly. The record is an AS2 `Place` (JSCalendar `Location`, RFC 8984 4.2.5, with
+# a JSContact `Address`, RFC 9553, and `geo:` coordinates, RFC 5870); `geojson` is its GeoJSON view (RFC 7946), not a
+# second truth. `within` comes with the area search (M3); `TileSource` is the provider port of fs-lib-tiles (M2), kept
+# here unchanged. Evolution rules: never renumber or remove fields/methods; only append.
 
 @0xd6ef645f4581a37d;
 
@@ -19,7 +24,7 @@ using Subscription = C.Subscription;
 
 struct Place {
   envelope @0 :Envelope;           # AS2 `Place` envelope
-  geojson  @1 :Text;               # GeoJSON Feature (authoritative content)
+  geojson  @1 :Text;               # GeoJSON Feature (RFC 7946): the view of the record, the record is the AS2 `Place`
 }
 
 struct PlacePage { items @0 :List(Place); next @1 :Cursor; }
@@ -40,7 +45,7 @@ interface Places {
   findByName @7 (term :Text, cursor :Cursor) -> (page :PlacePage);               # place.find
   subscribe  @8 (listener :ChangeListener) -> (subscription :Subscription);      # place.subscribe
   tiles      @9 () -> (source :TileSource);                                      # tile.read: a program has one socket, this is the way to its tiles
-  # The data types this program owns (`Place`, `MapLayer`) and what can be done with them (ADR 0066), for a generated frontend.
+  # The data types the owner serves (`Location`) and what can be done with them (ADR 0066), for a generated frontend.
   types      @10 () -> (catalog :T.TypeCatalog);
 }
 
