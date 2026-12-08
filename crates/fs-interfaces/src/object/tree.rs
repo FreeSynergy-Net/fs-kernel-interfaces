@@ -5,7 +5,7 @@
 //! tree in the vocabulary of its target (`kind` = `scene.mesh`, `doc.section` ...); the component of the engine draws that.
 //! Storage stays a graph: a node that was already shown above is given as a reference (`id` set, no children), so a cycle ends.
 
-use crate::module::{HiddenField, Refusal, Value};
+use crate::module::{HiddenField, RecordView, Refusal, Value};
 
 use super::{Disclosure, Keyed};
 
@@ -43,9 +43,38 @@ impl Node {
             ..Self::default()
         }
     }
+
+    /// The node of `record` (a `kind`) exactly as the read door gave it: its id, the values that are given and the
+    /// fields that are hidden. Nothing is added and nothing is asked again, so the rights of the node are the rights
+    /// of the page it came from. `may` (the commands the asker may run) is not part of a view and is left out.
+    #[must_use]
+    pub fn of_record(kind: &str, record: &RecordView) -> Self {
+        Self {
+            id: record.id.clone(),
+            kind: kind.into(),
+            values: record.values.clone(),
+            hidden: record.hidden.clone(),
+            ..Self::default()
+        }
+    }
+
+    /// A node that is no object: the grouping of whoever shows `children` (the records of a page as one picture).
+    /// It has no id and therefore never `more`: going on is the matter of the page the children came from.
+    #[must_use]
+    pub fn grouping(kind: &str, children: Vec<Node>) -> Self {
+        Self {
+            kind: kind.into(),
+            children,
+            ..Self::default()
+        }
+    }
 }
 
 /// Pattern: Parameter Object - which tree is asked.
+///
+/// Who answers: the generic door of a module (`fs_rpc::Guarded`), once, from the module's `page` and the relation
+/// `= parent <channel>` of the asked form - never the module itself. A form without that relation has trees of depth 0.
+/// A flat set of records is no tree: ask `page` and use [`Node::of_record`] and [`Node::grouping`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct TreeAsk {
