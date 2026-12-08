@@ -7,7 +7,7 @@ use std::fmt::Debug;
 use crate::{Contrary, Decide, DecideAsync, Deciding, Ruling};
 
 /// Pattern: Decorator - NOT: yes carries the reason of the rule inside, no says that the rule inside held
-/// ([`Contrary`]); nothing and not-yet stay.
+/// ([`Contrary`]); nothing and not-yet stay. It turns a no into a yes, so a gate never wraps one of its steps in it.
 #[derive(Clone, Copy, Debug)]
 pub struct Not<D>(pub D);
 

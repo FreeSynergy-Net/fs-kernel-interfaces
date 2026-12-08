@@ -8,6 +8,8 @@ use crate::{Decide, DecideAsync, Deciding, Ruling};
 
 /// Pattern: Chain of Responsibility - the first part that does not answer nothing decides, whatever it answers (a
 /// not-yet decides too); the parts after it are not asked. If every part passes, the answer is nothing.
+///
+/// The ONE combinator that passes silence on: it is a fallback, so it never stands between the steps of a gate.
 #[derive(Clone, Debug)]
 pub struct FirstSays<D>(Vec<D>);
 
