@@ -1,0 +1,5 @@
+# Risk marks for scene.capnp (DRAFT, owner fs-scene-runner; stage 1, provisional; they move into the contract as annotations later).
+# A method or union member without an entry counts as `unknown` and is listed by the tests.
+
+[Engine]
+"@interface" = { risk = "excluded", reason = "the wire between a host and its own 3D engine process: it draws what the host sends and reports what happened there; no capability of a person or an agent, and no other client may connect" }
