@@ -12,10 +12,16 @@
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Named {
-    /// The asking person is given the name. Build it with [`Named::shown`].
+    /// The asking person is given the name. Build it with [`Named::shown`]; outside this crate there is no other way:
+    ///
+    /// ```compile_fail,E0639
+    /// let _ = fs_interfaces::module::Named::Shown { name: String::new(), detail: None, asker: false };
+    /// ```
     #[non_exhaustive]
     Shown {
-        /// The value of the field the owner declares as the name of the kind. Never the id.
+        /// The value of the field the owner declares as the name of the kind. Never the id. A `Text` field is shown as is;
+        /// a `Name` field (`JSContact` Name, RFC 9553) as `fs_types::Name::display()` (the full name, else the components
+        /// joined).
         name: String,
         /// A second line that tells records with the same name apart; the owner sends only what the person may see.
         detail: Option<String>,
@@ -32,20 +38,28 @@ impl Named {
     /// A shown name, without a detail line and not the asker's own record.
     #[must_use]
     pub fn shown(name: impl Into<String>) -> Self {
-        let _ = name.into();
-        todo!("RN-1 part 2")
+        Self::Shown {
+            name: name.into(),
+            detail: None,
+            asker: false,
+        }
     }
 
     /// The same answer with a detail line. [`Named::Gone`] and [`Named::NotShown`] stay as they are: they never carry text.
     #[must_use]
-    pub fn with_detail(self, detail: impl Into<String>) -> Self {
-        let _ = detail.into();
-        todo!("RN-1 part 2")
+    pub fn with_detail(mut self, detail: impl Into<String>) -> Self {
+        if let Self::Shown { detail: line, .. } = &mut self {
+            *line = Some(detail.into());
+        }
+        self
     }
 
     /// The same answer, marked as the asking person's own record. [`Named::Gone`] and [`Named::NotShown`] stay as they are.
     #[must_use]
-    pub fn of_asker(self) -> Self {
-        todo!("RN-1 part 2")
+    pub fn of_asker(mut self) -> Self {
+        if let Self::Shown { asker, .. } = &mut self {
+            *asker = true;
+        }
+        self
     }
 }

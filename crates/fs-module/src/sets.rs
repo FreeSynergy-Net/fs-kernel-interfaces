@@ -10,7 +10,7 @@
 use fs_interfaces::function_sets::FunctionSets;
 use serde_json::Value;
 
-use crate::commands_json::{CommandsJsonError, list_at};
+use crate::commands_json::{CommandsJsonError, list_at, text_at};
 use crate::declared::{Access, DeclaredCommand};
 
 /// A set a kind joined, at the version the module was written for.
@@ -47,6 +47,9 @@ pub struct DeclaredKind {
     /// spells it (`kinds[].names`). `None` = a record of this kind can be referred to but shows as unnamed. The owner
     /// says it; nobody guesses a name from another field. Checked by [`crate::check_kind_names`].
     pub names: Option<String>,
+    /// The name of the type description of this kind's records (`Person`) - the SAME word as a command's `object` and a
+    /// type field's `target` (`kinds[].object`). A reference with that `target` is answered by the owner of this kind.
+    pub object: Option<String>,
 }
 
 impl DeclaredKind {
@@ -71,8 +74,15 @@ impl DeclaredKind {
     /// The same kind, whose records are named by the type field `field`.
     #[must_use]
     pub fn named_by(mut self, field: impl Into<String>) -> Self {
-        let _ = (&mut self, field.into());
-        todo!("RN-1 part 2")
+        self.names = Some(field.into());
+        self
+    }
+
+    /// The same kind, whose records are of the type description `object`.
+    #[must_use]
+    pub fn for_object(mut self, object: impl Into<String>) -> Self {
+        self.object = Some(object.into());
+        self
     }
 
     /// The same kind, with `function` declared away for `reason`.
@@ -87,13 +97,13 @@ impl DeclaredKind {
 }
 
 /// Reads `"kinds"` of `commands.json`: `[{ "kind": "task", "sets": [{ "set": "records", "version": 1 }],
-/// "absent": [{ "function": "search", "reason": "task.absent.search" }], "names": "title" }]`. No `kinds` = none (a module
-/// written before the sets). No `names` = `None`. Unknown fields are ignored.
+/// "absent": [{ "function": "search", "reason": "task.absent.search" }], "names": "title", "object": "Task" }]`. No
+/// `kinds` = none (a module written before the sets). No `names` or `object` = `None`. Unknown fields are ignored.
 ///
 /// # Errors
 /// [`CommandsJsonError`] when the text is no JSON, `kinds`, `sets` or `absent` is no list, an entry has no `kind`, a set no
 /// name or no whole version, an
-/// absent entry no `function`, or `names` is there and is no text (also `null`).
+/// absent entry no `function`, or `names` or `object` is there and is no text (also `null`).
 pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
     let root: Value =
         serde_json::from_str(text).map_err(|e| CommandsJsonError::Json(e.to_string()))?;
@@ -121,6 +131,8 @@ pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
                     reason: text_of(a, "reason").unwrap_or_default(),
                 });
             }
+            kind.names = text_at(k, "names", &kind.kind)?;
+            kind.object = text_at(k, "object", &kind.kind)?;
             Ok(kind)
         })
         .collect()

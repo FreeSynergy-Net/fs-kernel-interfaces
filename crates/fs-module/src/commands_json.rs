@@ -4,7 +4,7 @@
 //! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `call`, ...) is ignored, a
 //! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` or `import` is `false` (`human_only` alone closes on an unclear word), an unknown art is
 //! [`ParamKind::Other`]. MISSING is tolerated; PRESENT with the wrong type (also `null`) REFUSES the file for what a check
-//! hangs on: `params`, `required`, `access`, `object`, `activity`, `reads`, `import`, `sees` and `kinds` with its `sets`, `absent` and `names`.
+//! hangs on: `params`, `required`, `access`, `object`, `activity`, `reads`, `import`, `sees` and `kinds` with its `sets`, `absent`, `names` and `object`.
 //! Any other field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` with the right types stays valid.
 

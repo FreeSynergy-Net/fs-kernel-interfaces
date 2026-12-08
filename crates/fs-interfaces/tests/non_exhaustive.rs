@@ -7,6 +7,7 @@
 
 use fs_interfaces::capabilities;
 use fs_interfaces::forms::{Art, Status};
+use fs_interfaces::module::Named;
 
 fn cap(s: capabilities::Status) -> &'static str {
     match s {
@@ -37,9 +38,19 @@ fn art(a: Art) -> &'static str {
     }
 }
 
+fn named(n: &Named) -> &'static str {
+    match n {
+        Named::Shown { .. } => "shown",
+        Named::Gone => "gone",
+        Named::NotShown => "not-shown",
+        _ => "other",
+    }
+}
+
 #[test]
 fn growing_enums_need_a_wildcard_arm() {
     assert_eq!(cap(capabilities::Status::Stable), "stable");
     assert_eq!(form(Status::Planned), "planned");
     assert_eq!(art(Art::Time), "time");
+    assert_eq!(named(&Named::Gone), "gone");
 }
