@@ -18,7 +18,7 @@ capnp = { version = "0.27", optional = true }
 # Same crate as the rest of this workspace; NO fs-rpc here (it depends on fs-interfaces itself: two sources in the lock).
 fs-interfaces = { path = "../fs-interfaces", version = "0.6.5", registry = "freesynergy" }
 capnp-rpc = { version = "0.27", optional = true }
-# Art `time` is read as the shared type `DateTime` (strict RFC 3339); ONE fs-types in the lock (the pin of fs-interfaces is a floor below this one).
+# Art `time` is read as the shared type `DateTime` (strict RFC 3339); ONE fs-types in the lock (the floor of fs-interfaces, 0.1.7, wins).
 # Zone names (rule 22, `time-zone`): the same fs-jscalendar pin as fs-events; no zone parser of our own.
 fs-jscalendar = { version = "0.1", registry = "freesynergy", optional = true }
 # 0.1.5 is the first with `value_kind` (`ValueKindName`, `ValueKinds`).

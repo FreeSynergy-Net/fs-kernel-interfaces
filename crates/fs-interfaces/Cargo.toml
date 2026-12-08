@@ -13,8 +13,8 @@ capnp = "0.27"
 # Versions of forms: SemVer, read directly with the crate (ENTSCHEID-schnitt V-2, no adapter).
 semver = "1.0.28"
 # The basic types (ADR 0093): the generated code points at `::fs_types::types_capnp`. No re-export from here.
-# 0.1.3 is the first with `contract_name::CheckedName`.
-fs-types = { version = "0.1.3", registry = "freesynergy" }
+# 0.1.3 is the first with `contract_name::CheckedName`; 0.1.7 is the floor for `Line` in `module::Value::text_map`.
+fs-types = { version = "0.1.7", registry = "freesynergy" }
 # The one registry type, a leaf (std only); re-exported as `object::registry`.
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.5", registry = "freesynergy" }
 # What a format package declares (media type, direction, shape): a leaf too; the trait `object::Format` returns it.

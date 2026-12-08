@@ -83,3 +83,13 @@ fn an_old_value_has_no_languages() {
     assert_eq!(v.get_text_map().unwrap().len(), 0);
     assert_eq!(v.get_text().unwrap().to_str().unwrap(), "My calendar");
 }
+
+#[test]
+fn the_rust_value_starts_without_a_text_map() {
+    let value = fs_interfaces::module::Value::new("kind", "Holiday");
+    assert_eq!(value.text_map, fs_types::Line::default());
+    assert_eq!(
+        value.text_map,
+        fs_interfaces::module::Value::default().text_map
+    );
+}

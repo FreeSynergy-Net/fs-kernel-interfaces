@@ -35,6 +35,11 @@ pub struct Value {
     pub path: String,
     /// The value as text.
     pub text: String,
+    /// All languages of a name the system gave (`textMap` on the wire, the AS2 `nameMap`); empty = `text` is as written (a
+    /// person's own words). With entries, `text` stays filled with the untagged or English value, which an old reader shows.
+    /// Only a service fills it, in answers: in the arguments of an [`Invocation`] it is empty (the door refuses it,
+    /// `bad-arguments`), so [`Invocation::canonical`] does not read it.
+    pub text_map: fs_types::Line,
 }
 
 impl Value {
@@ -44,6 +49,7 @@ impl Value {
         Self {
             path: path.into(),
             text: text.into(),
+            text_map: fs_types::Line::default(),
         }
     }
 }
