@@ -1,6 +1,8 @@
 //! The object model base contract (`fs_interfaces::object`): the values - trail, disclosure, command.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
+use fs_interfaces::object::Keyed as _;
+
 use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::object::{Command, Disclosure, Frame, Trail};
@@ -26,17 +28,14 @@ fn trail_refuses_the_same_call_and_a_too_deep_one() {
 
     let same = trail.enter(Frame::new("a", "1"), 3).unwrap_err();
     assert_eq!(
-        (same.kind.as_str(), same.status, same.detail.as_str()),
+        (same.kind().key(), same.status().code(), same.detail()),
         ("loop", 508, "same-call")
     );
 
     // The same workflow with another input is recursion, allowed up to the limit.
     let deeper = trail.enter(Frame::new("a", "2"), 3).unwrap();
     let deep = deeper.enter(Frame::new("a", "3"), 3).unwrap_err();
-    assert_eq!(
-        (deep.kind.as_str(), deep.detail.as_str()),
-        ("loop", "too-deep")
-    );
+    assert_eq!((deep.kind().key(), deep.detail()), ("loop", "too-deep"));
 
     assert!(Trail::default().enter(Frame::new("a", "1"), 0).is_err());
     assert_eq!(Trail::from_frames(trail.frames().to_vec()), trail);

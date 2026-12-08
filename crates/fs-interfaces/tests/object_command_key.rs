@@ -3,6 +3,8 @@
 //!
 //! Pattern: Specification (one case per promise of a signature).
 
+use fs_interfaces::object::Keyed as _;
+
 use fs_interfaces::module::{Actor, Caller, CommandFacts, Context, Declaration, KEY_SHOWN_MAX};
 use fs_interfaces::object::{
     Budget, CheckedName, Command, CommandKey, KindKey, KindName, Made, Object, Permit, ReadLimits,
@@ -76,11 +78,11 @@ fn a_declared_key_is_found_by_the_text_of_a_caller_and_nothing_else_is() {
         assert!(declared.get(text).is_none(), "{text:?}");
         let refused = declared.admit(text, &who).expect_err("not declared");
         assert_eq!(
-            (refused.kind.as_str(), refused.status),
+            (refused.kind().key(), refused.status().code()),
             ("unknown-command", 404),
             "{text:?}"
         );
-        assert!(refused.detail.len() <= KEY_SHOWN_MAX, "{text:?}");
+        assert!(refused.detail().len() <= KEY_SHOWN_MAX, "{text:?}");
         assert!(!permit.lists(text), "{text:?}");
     }
 }
@@ -89,10 +91,14 @@ fn a_declared_key_is_found_by_the_text_of_a_caller_and_nothing_else_is() {
 fn a_declaration_refuses_a_key_twice() {
     let refused = Declaration::of(vec![facts("note.create"), facts("note.create")]).unwrap_err();
     assert_eq!(
-        (refused.kind.as_str(), refused.status),
+        (refused.kind().key(), refused.status().code()),
         ("bad-arguments", 400)
     );
-    assert!(refused.detail.contains("note.create"), "{}", refused.detail);
+    assert!(
+        refused.detail().contains("note.create"),
+        "{}",
+        refused.detail()
+    );
 }
 
 #[test]

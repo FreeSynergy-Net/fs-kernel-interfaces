@@ -67,7 +67,7 @@ fn used(steps: u64) -> Used {
 }
 
 fn detail<T: std::fmt::Debug>(result: Result<T, Refusal>) -> String {
-    result.expect_err("refused").detail
+    result.expect_err("refused").detail().to_owned()
 }
 
 fn ask<'a>(permit: &'a Permit, key: &str, steps: u64) -> Asked<'a> {

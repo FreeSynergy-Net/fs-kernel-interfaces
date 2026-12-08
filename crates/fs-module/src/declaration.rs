@@ -3,6 +3,7 @@
 //! Pattern: Factory Method (one way in) - a module reads its INSTALLED `commands.json` ([`crate::read_commands`]) and makes its
 //! [`Declaration`] here, once, at the start; it never fills a [`CommandFacts`] by hand, so the file stays the one source.
 
+use fs_interfaces::module::kinds;
 use fs_interfaces::module::{CommandFacts, Declaration, Refusal};
 use fs_interfaces::object::{CheckedName, KindName};
 
@@ -21,9 +22,8 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
             let object = said(c.key.as_str(), "object", c.object.as_deref())?;
             let activity = said(c.key.as_str(), "activity", c.activity.as_deref())?;
             let kind = KindName::parse(object).map_err(|_| {
-                Refusal::of(
-                    "bad-arguments",
-                    400,
+                Refusal::saying(
+                    &kinds::BAD_ARGUMENTS,
                     &format!("command `{}`: `object` is no kind name", c.key),
                 )
             })?;
@@ -40,9 +40,8 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
             for param in &c.params {
                 if let Some(kind_in) = &param.sees {
                     if !c.params.iter().any(|p| p.name == *kind_in) {
-                        return Err(Refusal::of(
-                            "bad-arguments",
-                            400,
+                        return Err(Refusal::saying(
+                            &kinds::BAD_ARGUMENTS,
                             &format!(
                                 "command `{}`: `sees` of `{}` names no parameter of the command",
                                 c.key, param.name
@@ -62,9 +61,8 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
 #[allow(clippy::result_large_err)]
 fn said<'a>(key: &str, name: &str, word: Option<&'a str>) -> Result<&'a str, Refusal> {
     word.ok_or_else(|| {
-        Refusal::of(
-            "bad-arguments",
-            400,
+        Refusal::saying(
+            &kinds::BAD_ARGUMENTS,
             &format!("command `{key}` declares no `{name}`"),
         )
     })

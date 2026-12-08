@@ -121,16 +121,20 @@ fn router_finds_the_link_of_the_kind() {
 fn router_refuses_an_unknown_kind_on_every_way() {
     let (bus, seen) = router(&[("people", "Person")]);
     let sent = now(bus.send(Command::new(kn("Task"), "Create", &ck("task.create")))).unwrap_err();
-    assert_eq!((sent.kind.as_str(), sent.status), ("unknown-kind", 404));
+    assert_eq!(
+        (sent.kind().key(), sent.status().code()),
+        ("unknown-kind", 404)
+    );
     assert_eq!(
         now(bus.page(&kn("Task"), PageQuery::default()))
             .unwrap_err()
-            .status,
+            .status()
+            .code(),
         404
     );
     let root = ObjectRef::new(kn("Task"), "t1");
     let ask = TreeAsk::new(&root, "single-record@1.2.0", 0, Disclosure::default());
-    assert_eq!(now(bus.tree(ask)).unwrap_err().status, 404);
+    assert_eq!(now(bus.tree(ask)).unwrap_err().status().code(), 404);
     assert!(seen.borrow().is_empty());
 }
 
@@ -149,12 +153,12 @@ fn a_later_link_can_neither_take_a_kind_over_nor_take_it_down() {
         .add(later("a-later"))
         .expect_err("the second claim is refused");
     assert_eq!(
-        (no.kind.as_str(), no.status, no.detail.as_str()),
+        (no.kind().key(), no.status().code(), no.detail()),
         ("ambiguous-kind", 409, "Person")
     );
     // The same key again is refused too, whatever it claims.
     assert_eq!(
-        bus.add(later("people")).err().map(|no| no.status),
+        bus.add(later("people")).err().map(|no| no.status().code()),
         Some(409)
     );
     // The first link still serves the kind.
@@ -243,7 +247,7 @@ fn object_sets_kind_and_record_whatever_the_caller_wrote() {
 fn the_router_knows_a_kind_by_its_exact_case() {
     let (bus, seen) = router(&[("people", "Person")]);
     let no = now(bus.page(&kn("person"), PageQuery::default())).unwrap_err();
-    assert_eq!((no.kind.as_str(), no.status), ("unknown-kind", 404));
+    assert_eq!((no.kind().key(), no.status().code()), ("unknown-kind", 404));
     assert!(seen.borrow().is_empty());
 }
 

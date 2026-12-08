@@ -44,11 +44,11 @@ fn a_proof_belongs_to_one_parameter_and_is_never_guessed() {
     assert_eq!(command.proof_for("other").unwrap().expose(), b.expose());
     // none for this parameter: not shown - the proof of ANOTHER parameter is not taken
     let none = command.proof_for("body").unwrap_err();
-    assert_eq!((none.kind.as_str(), none.status), (NOT_SHOWN, 403));
+    assert_eq!((none.kind().key(), none.status().code()), (NOT_SHOWN, 403));
     // two for one parameter: refused before any redeem
     let twice = command.clone().proving("context", b.clone());
     assert_eq!(
-        twice.proof_for("context").unwrap_err().kind,
+        twice.proof_for("context").unwrap_err().kind().key(),
         "bad-arguments"
     );
     // too many: every parameter is refused, also one that has exactly one
@@ -56,13 +56,19 @@ fn a_proof_belongs_to_one_parameter_and_is_never_guessed() {
     for n in 0..PROOFS_MAX {
         many = many.proving(&format!("p{n}"), b.clone());
     }
-    assert_eq!(many.proof_for("context").unwrap_err().kind, "bad-arguments");
+    assert_eq!(
+        many.proof_for("context").unwrap_err().kind().key(),
+        "bad-arguments"
+    );
     // exactly the maximum is still taken
     assert_eq!(command.proofs.len(), 2);
     // what is stored or replayed carries none
     let stored = command.without_proofs();
     assert_eq!(stored.proofs.len(), 0);
-    assert_eq!(stored.proof_for("context").unwrap_err().kind, NOT_SHOWN);
+    assert_eq!(
+        stored.proof_for("context").unwrap_err().kind().key(),
+        NOT_SHOWN
+    );
 }
 
 /// A provider with a bug: it answers a sight for another record than was asked.
@@ -112,7 +118,7 @@ fn the_router_believes_only_the_sight_that_was_expected() {
     );
     let no = now(bus.redeem(redeem)).unwrap_err();
     assert_eq!(
-        (no.kind.as_str(), no.status, no.detail.as_str()),
+        (no.kind().key(), no.status().code(), no.detail()),
         (NOT_SHOWN, 403, "")
     );
 }

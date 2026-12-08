@@ -3,6 +3,8 @@
 
 mod common;
 
+use fs_interfaces::object::Keyed as _;
+
 use common::{at, call, cx};
 use fs_interfaces::module::{ModuleCore, ModuleRead};
 use fs_interfaces::object::CheckedName;
@@ -44,7 +46,7 @@ fn the_reader_fills_object_activity_human_only_reads_and_field() {
     assert_eq!(
         d.admit("event.purge", &bot())
             .expect_err("people only")
-            .detail,
+            .detail(),
         "human-only"
     );
     assert_eq!(
@@ -82,11 +84,11 @@ fn d5_a_command_without_object_or_activity_fails_the_whole_declaration() {
             r#"{{ "commands": [ {{ "capability": "event.create", "object": "Event", "activity": "Create" }}, {lacking} ] }}"#
         );
         let r = declaration(&read(&text)).expect_err("incomplete");
-        assert_eq!((r.kind.as_str(), r.status), ("bad-arguments", 400));
+        assert_eq!((r.kind().key(), r.status().code()), ("bad-arguments", 400));
         assert!(
-            r.detail.contains("event.set") && r.detail.contains(name),
+            r.detail().contains("event.set") && r.detail().contains(name),
             "{}",
-            r.detail
+            r.detail()
         );
     }
     // The same key twice is refused by the value itself.
@@ -217,7 +219,13 @@ fn a_declaration_with_a_bad_object_word_is_refused_as_a_whole() {
 ] }}"#
         );
         let no = declaration(&read(&text)).expect_err("no kind name");
-        assert_eq!((no.kind.as_str(), no.status), ("bad-arguments", 400));
-        assert_eq!(no.detail, "command `event.move`: `object` is no kind name");
+        assert_eq!(
+            (no.kind().key(), no.status().code()),
+            ("bad-arguments", 400)
+        );
+        assert_eq!(
+            no.detail(),
+            "command `event.move`: `object` is no kind name"
+        );
     }
 }

@@ -5,6 +5,8 @@
 
 mod common;
 
+use fs_interfaces::object::Keyed as _;
+
 use common::{bot_cx, call, cx, sent};
 use fs_interfaces::module::{ModuleCore, admit_revert};
 use fs_module::{FakeCore, Mode};
@@ -25,7 +27,7 @@ async fn refused_to_everyone(made_by: Option<&str>, refusal: (&str, u16)) {
     core.set_made_by(&moved.activity, made_by);
     for (who, name) in [(&bot, "bot"), (&person, "person")] {
         let no = admit_revert(&core, who, &moved.activity).await.unwrap_err();
-        assert_eq!((no.kind.as_str(), no.status), refusal, "{name}");
+        assert_eq!((no.kind().key(), no.status().code()), refusal, "{name}");
     }
 }
 
@@ -46,5 +48,8 @@ async fn a_change_nobody_made_stays_unknown() {
     let no = admit_revert(&core, &who, "00000000-0000-7000-8000-000000000000")
         .await
         .unwrap_err();
-    assert_eq!((no.kind.as_str(), no.status), ("unknown-change", 404));
+    assert_eq!(
+        (no.kind().key(), no.status().code()),
+        ("unknown-change", 404)
+    );
 }

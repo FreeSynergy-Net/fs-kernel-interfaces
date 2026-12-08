@@ -6,6 +6,7 @@
 //! comes from the test: a fake makes none.
 
 use fs_interfaces::module::{Context, admit_revert};
+use fs_interfaces::object::Keyed;
 
 use crate::fake::{FakeRefusal, FakeSource, Mode, refuse};
 use crate::fake_core::FakeCore;
@@ -38,7 +39,7 @@ impl FakeSource {
             _ => admit_revert(&self.as_core(), seat, &uuid_text(change))
                 .await
                 .err()
-                .map(|no| refuse(&no.kind, no.status, &no.detail)),
+                .map(|no| refuse(no.kind().key(), no.status().code(), no.detail())),
         }
     }
 }

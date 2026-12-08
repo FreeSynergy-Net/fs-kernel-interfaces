@@ -8,6 +8,7 @@
 //! through [`ConditionSpec::about`], and a maker takes only the second. Both stand in this file, so that nothing else
 //! can build a [`Bound`].
 
+use crate::module::kinds;
 use crate::module::{Refusal, Value};
 
 use super::{Condition, Keyed, Registry};
@@ -57,16 +58,14 @@ impl ConditionSpec {
         let named = |f: &Value| f.path.len() > ABOUT.len() && f.path.starts_with(ABOUT);
         let twice = |(i, f): (usize, &Value)| facts[..i].iter().any(|g| g.path == f.path);
         if !facts.iter().all(named) || facts.iter().enumerate().any(twice) {
-            return Err(Refusal::of(
-                "bad-arguments",
-                400,
+            return Err(Refusal::saying(
+                &kinds::BAD_ARGUMENTS,
                 "a fact is named about.<what>, once",
             ));
         }
         if self.is_bound() {
-            return Err(Refusal::of(
-                "bad-arguments",
-                400,
+            return Err(Refusal::saying(
+                &kinds::BAD_ARGUMENTS,
                 "a stored condition never says what it is asked about",
             ));
         }

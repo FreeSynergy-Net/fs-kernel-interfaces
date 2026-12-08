@@ -1,6 +1,8 @@
 //! A kind name at the edge of this contract. The form of the name itself is tested where it lives
 //! (`fs_types::contract_name`).
 
+use fs_interfaces::object::Keyed as _;
+
 use fs_interfaces::object::{AtEdge, CheckedName, KIND_NAME_MAX, KindName};
 
 #[test]
@@ -21,8 +23,11 @@ fn at_edge_refuses_without_repeating_the_text() {
         ("sEcret word", "problem.character"),
     ] {
         let no = KindName::at_edge(text).expect_err("no kind name");
-        assert_eq!((no.kind.as_str(), no.status), ("bad-arguments", 400));
-        assert_eq!(no.detail, format!("not a name: {problem}"));
+        assert_eq!(
+            (no.kind().key(), no.status().code()),
+            ("bad-arguments", 400)
+        );
+        assert_eq!(no.detail(), format!("not a name: {problem}"));
     }
 }
 

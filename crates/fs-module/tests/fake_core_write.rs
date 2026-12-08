@@ -2,6 +2,8 @@
 
 mod common;
 
+use fs_interfaces::object::Keyed as _;
+
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -64,8 +66,8 @@ async fn stale_expect_is_a_conflict_with_the_change_in_between() {
     let mut stale = call("card.move", "c1", &[("column", "todo")]);
     stale.expect = Some("1".into());
     let e = core.apply(&sent(&c, stale)).await.unwrap_err();
-    assert_eq!((e.kind.as_str(), e.status), ("conflict", 409));
-    let conflict = e.conflict.expect("typed conflict");
+    assert_eq!((e.kind().key(), e.status().code()), ("conflict", 409));
+    let conflict = e.clash().cloned().expect("typed conflict");
     assert_eq!(conflict.fields[0].path, "column");
     assert_eq!(conflict.by.object, "c1");
     assert_eq!(
@@ -104,14 +106,15 @@ async fn revert_makes_a_new_undo_change_and_a_second_revert_is_refused() {
         .await
         .unwrap_err();
     assert_eq!(
-        again.status, 409,
+        again.status().code(),
+        409,
         "the record changed after the change: conflict"
     );
     let unknown = take_back(&core, &c, "not-a-uuid", StepRef::default())
         .await
         .unwrap_err();
     assert_eq!(
-        (unknown.kind.as_str(), unknown.status),
+        (unknown.kind().key(), unknown.status().code()),
         ("unknown-change", 404)
     );
 }
@@ -195,7 +198,7 @@ async fn resolve_scope_is_strict_and_lax_scope_passes_through() {
     let strict = FakeCore::new(Mode::Strict);
     assert_eq!(strict.resolve_scope(&c, FORM, "").await.as_deref(), Ok(""));
     let e = strict.resolve_scope(&c, FORM, "x").await.unwrap_err();
-    assert_eq!((e.kind.as_str(), e.status), ("unknown-scope", 404));
+    assert_eq!((e.kind().key(), e.status().code()), ("unknown-scope", 404));
     let lax = FakeCore::new(Mode::LaxScope);
     assert_eq!(lax.resolve_scope(&c, FORM, "x").await.as_deref(), Ok("x"));
 }

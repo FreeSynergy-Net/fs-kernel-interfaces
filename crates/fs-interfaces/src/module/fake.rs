@@ -5,6 +5,7 @@
 
 #![allow(clippy::unused_async_trait_impl, clippy::unnecessary_literal_bound)] // the fake has nothing to await; the trait is async
 
+use crate::module::kinds;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -122,7 +123,10 @@ impl ModuleRead for OwnerOnlyModule {
 
     async fn page(&self, _cx: &Context, query: PageQuery) -> Result<Page, Refusal> {
         if query.filter.is_some() {
-            return Err(Refusal::of("unsupported", 501, "this fake cannot filter"));
+            return Err(Refusal::saying(
+                &kinds::UNSUPPORTED,
+                "this fake cannot filter",
+            ));
         }
         let texts = self.texts.lock().expect("texts");
         let mut records: Vec<RecordView> = texts
@@ -145,11 +149,7 @@ impl ModuleRead for OwnerOnlyModule {
     }
 
     async fn blob(&self, _cx: &Context, _record: &str, _field: &str) -> Result<Blob, Refusal> {
-        Err(Refusal {
-            kind: "unsupported".into(),
-            status: 501,
-            ..Refusal::default()
-        })
+        Err(Refusal::saying(&kinds::UNSUPPORTED, ""))
     }
 
     async fn changes(&self, _cx: &Context, _query: ChangesQuery) -> Result<ChangePage, Refusal> {
@@ -179,17 +179,12 @@ impl ModuleCore for OwnerOnlyModule {
                     .insert(id.clone(), cx.person().clone());
                 id
             }
-            SET => command.record.clone().ok_or_else(|| Refusal {
-                kind: "bad-arguments".into(),
-                status: 400,
-                ..Refusal::default()
-            })?,
+            SET => command
+                .record
+                .clone()
+                .ok_or_else(|| Refusal::saying(&kinds::BAD_ARGUMENTS, ""))?,
             _ => {
-                return Err(Refusal {
-                    kind: "unknown-command".into(),
-                    status: 404,
-                    ..Refusal::default()
-                });
+                return Err(Refusal::saying(&kinds::UNKNOWN_COMMAND, ""));
             }
         };
         self.texts.lock().expect("texts").insert(id.clone(), text);
@@ -205,11 +200,7 @@ impl ModuleCore for OwnerOnlyModule {
         _step: StepRef,
         _at: Utc,
     ) -> Result<Applied, Refusal> {
-        Err(Refusal {
-            kind: "not-revertible".into(),
-            status: 409,
-            ..Refusal::default()
-        })
+        Err(Refusal::saying(&kinds::NOT_REVERTIBLE, ""))
     }
 
     /// The fake writes no change log, so it can name no command.

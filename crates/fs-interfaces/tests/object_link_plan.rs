@@ -1,6 +1,7 @@
 //! The object model base contract (`fs_interfaces::object`): the link mode as data (`LinkPlan`, `Way`).
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
+use fs_interfaces::module::kinds;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
@@ -36,7 +37,7 @@ impl Way<str> for Made {
             if self.1 {
                 Ok(format!("{}:{part}", self.0).into())
             } else {
-                Err(Refusal::of("not-installed", 404, part))
+                Err(Refusal::saying(&kinds::NOT_INSTALLED, part))
             }
         })
     }
@@ -54,8 +55,11 @@ fn build(ways: &[(&'static str, bool)]) -> Registry<dyn Way<str>> {
 
 fn refused(text: &str) -> String {
     let no = LinkPlan::read(text).expect_err("no plan");
-    assert_eq!((no.kind.as_str(), no.status), ("bad-arguments", 400));
-    no.detail
+    assert_eq!(
+        (no.kind().key(), no.status().code()),
+        ("bad-arguments", 400)
+    );
+    no.detail().to_owned()
 }
 
 #[test]
@@ -103,15 +107,12 @@ fn a_build_without_an_accepted_way_refuses_the_part_by_name() {
     let one_process_only = build(&[(LINKED, true)]);
     let no = open(&plan, "store", &one_process_only).expect_err("process is not in the build");
     assert_eq!(
-        (no.kind.as_str(), no.status, no.detail.as_str()),
+        (no.kind().key(), no.status().code(), no.detail()),
         ("no-link-way", 501, "store")
     );
     let no =
         open(&plan, "scene", &build(&[(PROCESS, true)])).expect_err("linked is not in the build");
-    assert_eq!(
-        (no.kind.as_str(), no.detail.as_str()),
-        ("no-link-way", "scene")
-    );
+    assert_eq!((no.kind().key(), no.detail()), ("no-link-way", "scene"));
 }
 
 #[test]
@@ -119,7 +120,10 @@ fn a_way_that_fails_is_the_refusal_and_no_second_way_is_tried() {
     let plan = LinkPlan::read("scene=linked,process").expect("a plan");
     let no = open(&plan, "scene", &build(&[(LINKED, false), (PROCESS, true)]))
         .expect_err("linked is in the build and cannot open the part");
-    assert_eq!((no.kind.as_str(), no.status), ("not-installed", 404));
+    assert_eq!(
+        (no.kind().key(), no.status().code()),
+        ("not-installed", 404)
+    );
 }
 
 #[test]

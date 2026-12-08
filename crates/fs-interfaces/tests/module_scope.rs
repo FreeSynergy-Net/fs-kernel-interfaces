@@ -3,6 +3,8 @@
 #![cfg(feature = "fake")]
 #![allow(clippy::unused_async_trait_impl)] // the test module has nothing to await; the trait is async
 
+use fs_interfaces::object::Keyed as _;
+
 use std::cell::Cell;
 use std::future::Future;
 use std::pin::pin;
@@ -108,8 +110,8 @@ fn default_resolve_scope_knows_no_scope_and_follows_stays_everything() {
     );
     for scope in ["b1", "a name", " "] {
         let r = run(module.resolve_scope(&cx(), "f@1.0.0", scope)).expect_err("no scopes");
-        assert_eq!((r.kind.as_str(), r.status), ("unknown-scope", 404));
-        assert!(!r.detail.contains("b1"), "the scope is not repeated");
+        assert_eq!((r.kind().key(), r.status().code()), ("unknown-scope", 404));
+        assert!(!r.detail().contains("b1"), "the scope is not repeated");
     }
     let f = module.follows(&cx(), "f@1.0.0", "").expect("follows");
     assert!(f.admits(&in_scopes("c1", &["id-todo"])));
@@ -170,7 +172,7 @@ fn override_resolves_a_name_to_the_id_and_refuses_the_unknown() {
     assert_eq!(run(m.resolve_scope(&cx(), "", "")).as_deref(), Ok(""));
     let r = run(m.resolve_scope(&cx(), "", "nowhere")).expect_err("unknown");
     assert_eq!(
-        (r.kind.as_str(), r.status, r.detail.as_str()),
+        (r.kind().key(), r.status().code(), r.detail()),
         ("unknown-scope", 404, "nowhere")
     );
     let f = m.follows(&cx(), "", "id-todo").expect("follows");
@@ -180,8 +182,8 @@ fn override_resolves_a_name_to_the_id_and_refuses_the_unknown() {
 #[test]
 fn unknown_scope_refusal_has_no_conflict() {
     let r = Refusal::unknown_scope("x");
-    assert_eq!((r.kind.as_str(), r.status), ("unknown-scope", 404));
-    assert!(r.conflict.is_none());
+    assert_eq!((r.kind().key(), r.status().code()), ("unknown-scope", 404));
+    assert!(r.clash().cloned().is_none());
 }
 
 #[test]

@@ -6,6 +6,8 @@
 
 mod common;
 
+use fs_interfaces::object::Keyed as _;
+
 use common::{bot_cx, call, cx, sent, take_back};
 use fs_interfaces::module::{
     Applied, ChangeKind, Context, ModuleCore, Refusal, StepRef, admit_revert,
@@ -67,7 +69,7 @@ async fn a_foreign_change_answers_like_one_that_never_was() {
         refusals.push(admit_revert(&core, &stranger, id).await.unwrap_err());
     }
     assert_eq!(
-        (refusals[0].kind.as_str(), refusals[0].status),
+        (refusals[0].kind().key(), refusals[0].status().code()),
         ("unknown-change", 404)
     );
     assert!(refusals.iter().all(|r| *r == refusals[0]), "{refusals:?}");
@@ -84,7 +86,11 @@ async fn the_undo_of_a_people_only_command_is_for_the_person_only() {
         let no = through_the_door(&core, who, &change, name)
             .await
             .unwrap_err();
-        assert_eq!((no.kind.as_str(), no.status), ("forbidden", 403), "{name}");
+        assert_eq!(
+            (no.kind().key(), no.status().code()),
+            ("forbidden", 403),
+            "{name}"
+        );
     }
     let undo = through_the_door(&core, &person, &change, "person")
         .await
@@ -96,7 +102,7 @@ async fn the_undo_of_a_people_only_command_is_for_the_person_only() {
     let no = through_the_door(&core, &bot, &undo.activity, "redo")
         .await
         .unwrap_err();
-    assert_eq!(no.status, 403);
+    assert_eq!(no.status().code(), 403);
 }
 
 #[tokio::test(flavor = "current_thread")]

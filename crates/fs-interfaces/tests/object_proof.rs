@@ -168,12 +168,13 @@ fn a_sight_is_only_for_a_read_word_and_names_kind_and_record() {
         "get ",
     ] {
         let no = Sight::new(&ObjectRef::new(kn("Task"), "t1"), word).unwrap_err();
-        assert_eq!(no.kind, "unprovable-word", "{word:?}");
+        assert_eq!(no.kind().key(), "unprovable-word", "{word:?}");
     }
     assert_eq!(
         Sight::new(&ObjectRef::new(kn("Task"), ""), "get")
             .unwrap_err()
-            .kind,
+            .kind()
+            .key(),
         "bad-arguments"
     );
 }
@@ -225,7 +226,7 @@ fn every_refusal_of_redeem_is_the_one_word() {
         let no = now(bus.redeem(Redeem::new(proof.clone(), sight, Actor::Person, sample())));
         let no = no.unwrap_err();
         assert_eq!(
-            (no.kind.as_str(), no.status, no.detail.as_str()),
+            (no.kind().key(), no.status().code(), no.detail()),
             (NOT_SHOWN, 403, ""),
             "{kind}"
         );
@@ -233,6 +234,6 @@ fn every_refusal_of_redeem_is_the_one_word() {
     // a provider that issues none says so; that tells nothing about an object
     let sight = Sight::new(&ObjectRef::new(kn("Event"), "x"), "get").unwrap();
     let no = now(bus.prove(ProofAsk::new(sight, "net.fs.comment"))).unwrap_err();
-    assert_eq!((no.kind.as_str(), no.status), ("unsupported", 501));
+    assert_eq!((no.kind().key(), no.status().code()), ("unsupported", 501));
     assert!(seen.borrow().is_empty());
 }

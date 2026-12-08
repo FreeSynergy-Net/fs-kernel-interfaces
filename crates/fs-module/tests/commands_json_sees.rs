@@ -1,5 +1,6 @@
 //! `sees` of a parameter in `commands.json`: the argument names an object of another module the caller must be able to see.
 
+use fs_interfaces::object::Keyed as _;
 use fs_module::{CommandKind, read_commands};
 
 fn record(_: &str) -> CommandKind {
@@ -60,10 +61,13 @@ fn the_declaration_carries_sees_and_refuses_one_that_names_no_parameter() {
     let nowhere = said.replace(r#""sees": "context.kind""#, r#""sees": "context.sort""#);
     let refused = fs_module::declaration(&read_commands(&nowhere, record).unwrap());
     assert_eq!(
-        refused.expect_err("names no parameter").kind,
+        refused.expect_err("names no parameter").kind().key(),
         "bad-arguments"
     );
     let itself = said.replace(r#""sees": "context.kind""#, r#""sees": "context""#);
     let refused = fs_module::declaration(&read_commands(&itself, record).unwrap());
-    assert_eq!(refused.expect_err("names itself").kind, "bad-arguments");
+    assert_eq!(
+        refused.expect_err("names itself").kind().key(),
+        "bad-arguments"
+    );
 }

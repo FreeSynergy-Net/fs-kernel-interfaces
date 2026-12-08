@@ -3,6 +3,8 @@
 
 mod common;
 
+use fs_interfaces::object::Keyed as _;
+
 use common::{FORM, call, cx, page_query, sent};
 use fs_interfaces::module::{
     Ask, HiddenReason, ModuleCore, ModuleRead, Refusal, RightsRules, Verdict,
@@ -80,12 +82,15 @@ async fn core_refuses_unknown_command_and_bad_arguments_as_values() {
         .apply(&sent(&c, call("card.nope", "c1", &[])))
         .await
         .unwrap_err();
-    assert_eq!((e.kind.as_str(), e.status), ("unknown-command", 404));
+    assert_eq!(
+        (e.kind().key(), e.status().code()),
+        ("unknown-command", 404)
+    );
     let e = core
         .apply(&sent(&c, call("card.move", "c1", &[])))
         .await
         .unwrap_err();
-    assert_eq!((e.kind.as_str(), e.status), ("bad-arguments", 400));
+    assert_eq!((e.kind().key(), e.status().code()), ("bad-arguments", 400));
 }
 
 // 6-9: reading.
@@ -125,28 +130,49 @@ async fn page_refusals_are_values_with_the_bare_kind() {
     let (core, c) = (FakeCore::new(Mode::Strict), cx("p"));
     let kind = |r: Result<_, Refusal>| r.map(|_: fs_interfaces::module::Page| ()).unwrap_err();
     assert_eq!(
-        kind(core.page(&c, page_query("nope@1.0.0", "", "", 0)).await).kind,
+        kind(core.page(&c, page_query("nope@1.0.0", "", "", 0)).await)
+            .kind()
+            .key(),
         "unknown-form"
     );
     assert_eq!(
-        kind(core.page(&c, page_query(FORM, "x", "", 0)).await).kind,
+        kind(core.page(&c, page_query(FORM, "x", "", 0)).await)
+            .kind()
+            .key(),
         "unknown-scope"
     );
     let bad = kind(core.page(&c, page_query(FORM, "", "garbage", 0)).await);
-    assert_eq!((bad.kind.as_str(), bad.status), ("bad-arguments", 400));
+    assert_eq!(
+        (bad.kind().key(), bad.status().code()),
+        ("bad-arguments", 400)
+    );
 }
 
 #[tokio::test(flavor = "current_thread")]
 async fn blob_is_unsupported_unless_built_with_an_image() {
     let c = cx("p");
     let none = FakeCore::new(Mode::Strict);
-    assert_eq!(none.blob(&c, "c1", "image").await.unwrap_err().status, 501);
+    assert_eq!(
+        none.blob(&c, "c1", "image")
+            .await
+            .unwrap_err()
+            .status()
+            .code(),
+        501
+    );
     let img = FakeCore::new(Mode::Strict).with_blob();
     assert_eq!(
         img.blob(&c, "c1", "image").await.unwrap().bytes,
         fs_module::IMAGE
     );
-    assert_eq!(img.blob(&c, "c2", "image").await.unwrap_err().status, 404);
+    assert_eq!(
+        img.blob(&c, "c2", "image")
+            .await
+            .unwrap_err()
+            .status()
+            .code(),
+        404
+    );
 }
 
 #[tokio::test(flavor = "current_thread")]

@@ -1,6 +1,8 @@
 //! Stufe 4, part 1: the fake module "only the owner may change" under the rules of the contract (needs feature `fake`).
 #![cfg(feature = "fake")]
 
+use fs_interfaces::object::Keyed as _;
+
 use fs_interfaces::module::fake::{CREATE, KIND, OwnerOnlyModule, SET};
 use fs_interfaces::object::CheckedName;
 use fs_interfaces::object::CommandKey;
@@ -78,7 +80,7 @@ fn non_owner_is_denied_owner_is_allowed() {
     assert_eq!(applied.record, "note-1");
     assert_eq!(module.applied(), 1);
     let gone = run(admit_revert(&module, &alice, "a-1")).expect_err("the fake keeps no log");
-    assert_eq!(gone.kind, "unknown-change");
+    assert_eq!(gone.kind().key(), "unknown-change");
     assert_eq!(
         module.rules().may(&Ask::new(&bob, SET, Some("note-1"), at)),
         Verdict::deny("not-owner")
@@ -111,8 +113,8 @@ fn constructors_build_the_values_from_outside() {
     assert_eq!(ChangeKind::Undo.as_str(), "Undo");
     let clash = FieldClash::new("text", "now", "mine");
     let r = Refusal::conflict("note-1", Conflict::new(c, vec![clash]));
-    assert_eq!((r.kind.as_str(), r.status), ("conflict", 409));
-    assert_eq!(r.conflict.expect("typed").fields[0].mine, "mine");
+    assert_eq!((r.kind().key(), r.status().code()), ("conflict", 409));
+    assert_eq!(r.clash().cloned().expect("typed").fields[0].mine, "mine");
     let h = HiddenField::new("secret", HiddenReason::NoRight);
     assert_eq!(h.path, "secret");
     assert_eq!(StepRef::new("run", "s1").step, "s1");
