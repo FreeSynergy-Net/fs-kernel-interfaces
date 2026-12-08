@@ -11,13 +11,15 @@ use crate::object::{COMBINATORS, ConditionSpec};
 
 impl PageQuery {
     /// Whether this query may go to the module: `filters` are the filter leaf kinds declared for [`PageQuery::form`]
-    /// (empty = the form cannot be filtered). A query without a `where` always may. It checks the declaration only: a wrong
+    /// (empty = the form cannot be filtered). A query without a `where` always may. It checks the borders of the contract
+    /// ([`ConditionSpec::within_borders`]) and the declaration: a wrong
     /// argument of a leaf or number of parts of a combinator is refused by the makers when the description is built
-    /// ([`ConditionMaker`](crate::object::ConditionMaker)), and the size is bounded by the reader of the wire and the makers.
+    /// ([`ConditionMaker`](crate::object::ConditionMaker)).
     ///
     /// # Errors
     /// `unsupported` (501): a `where` for a form without `filters`. `bad-arguments` (400): a leaf kind that is not
-    /// declared, a node with parts that is no combinator, or an `about.` argument sent by the caller.
+    /// declared, a node with parts that is no combinator, an `about.` argument sent by the caller, or a description beyond
+    /// the borders.
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
     pub fn admit_filter(&self, filters: &[String]) -> Result<(), Refusal> {
         let Some(spec) = &self.filter else {
@@ -30,7 +32,8 @@ impl PageQuery {
                 "this form cannot be filtered",
             ));
         }
-        if spec.is_bound() || !declared(spec, filters) {
+        // The borders first: the two checks after them walk the whole tree.
+        if !spec.within_borders() || spec.is_bound() || !declared(spec, filters) {
             return Err(Refusal::of(
                 "bad-arguments",
                 400,

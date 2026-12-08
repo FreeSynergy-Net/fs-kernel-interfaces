@@ -10,7 +10,7 @@
 use fs_interfaces::function_sets::FunctionSets;
 use serde_json::Value;
 
-use crate::commands_json::CommandsJsonError;
+use crate::commands_json::{CommandsJsonError, list_at};
 use crate::declared::{Access, DeclaredCommand};
 
 /// A set a kind joined, at the version the module was written for.
@@ -80,14 +80,13 @@ impl DeclaredKind {
 /// the sets). Unknown fields are ignored.
 ///
 /// # Errors
-/// [`CommandsJsonError`] when the text is no JSON, or an entry has no `kind`, a set no name or no whole version, an
+/// [`CommandsJsonError`] when the text is no JSON, `kinds`, `sets` or `absent` is no list, an entry has no `kind`, a set no
+/// name or no whole version, an
 /// absent entry no `function`.
 pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
     let root: Value =
         serde_json::from_str(text).map_err(|e| CommandsJsonError::Json(e.to_string()))?;
-    let Some(list) = root.get("kinds").and_then(Value::as_array) else {
-        return Ok(Vec::new());
-    };
+    let list = list_at(&root, "kinds", "commands.json")?;
     let shape = |what: &str| CommandsJsonError::Shape(what.to_owned());
     let text_of = |v: &Value, key: &str| v.get(key).and_then(Value::as_str).map(str::to_owned);
     list.iter()
@@ -95,12 +94,7 @@ pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
             let mut kind = DeclaredKind::new(
                 text_of(k, "kind").ok_or_else(|| shape("a kind without `kind`"))?,
             );
-            for s in k
-                .get("sets")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-            {
+            for s in list_at(k, "sets", &kind.kind)? {
                 let name = text_of(s, "set").ok_or_else(|| shape("a set without `set`"))?;
                 let version = s
                     .get("version")
@@ -109,12 +103,7 @@ pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
                     .ok_or_else(|| shape("a set without a whole `version`"))?;
                 kind.sets.push(JoinedSet { name, version });
             }
-            for a in k
-                .get("absent")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-            {
+            for a in list_at(k, "absent", &kind.kind)? {
                 kind.absent.push(Absent {
                     function: text_of(a, "function")
                         .ok_or_else(|| shape("an absent entry without `function`"))?,

@@ -17,17 +17,23 @@ pub(crate) async fn unknown_form(cx: &mut Cx<'_>) {
     );
 }
 
-/// Rule 6: unknown scope.
+/// Rule 6: unknown scope. At `page` it is asked of a fixture that says [`strict_scope`](crate::FormSourceFixture::strict_scope)
+/// (a module checks its scope itself there); at `watch` and `changes` of EVERY level 2 service: the default of
+/// `ModuleRead::resolve_scope` refuses, and nothing may pass an unknown scope through.
 pub(crate) async fn unknown_scope(cx: &mut Cx<'_>) {
-    let (true, Some(f)) = (cx.fx.strict_scope(), cx.fx.forms().into_iter().next()) else {
-        return cx.skip("6 unknown scope (the fixture names no strict scope)");
+    let Some(f) = cx.fx.forms().into_iter().next() else {
+        return cx.skip("6 unknown scope (no form to read)");
     };
-    let r = cx.page(&f.key, NOWHERE, &[], 1).await;
-    cx.ensure(
-        cx.names(&r, "unknown-scope"),
-        "6 unknown scope is an exception form-source-unknown-scope",
-    );
-    // `watch` and `changes` exist from level 2 on; there the same refusal is due, before anything is subscribed or read.
+    if cx.fx.strict_scope() {
+        let r = cx.page(&f.key, NOWHERE, &[], 1).await;
+        cx.ensure(
+            cx.names(&r, "unknown-scope"),
+            "6 unknown scope is an exception form-source-unknown-scope",
+        );
+    } else {
+        cx.skip("6 unknown scope at page (the fixture names no strict scope)");
+    }
+    // `watch` and `changes` exist from level 2 on; there the refusal is due before anything is subscribed or read.
     if cx.fx.level().min(FORM_SOURCE_LEVEL) < 2 {
         return cx.skip("6 unknown scope at watch and changes (level 1 has neither)");
     }

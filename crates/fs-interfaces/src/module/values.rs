@@ -75,7 +75,9 @@ impl HiddenField {
 pub struct RecordView {
     /// The record id.
     pub id: String,
-    /// Commands the person may run on it (filled by the wrapper from the rules).
+    /// Commands the person may run on it. The module LISTS what it offers on this record and checks no rights; the
+    /// wrapper only strikes: what the rules deny and what the [`Declaration`](super::Declaration) does not declare.
+    /// The wrapper never adds a key.
     pub may: Vec<String>,
     /// Hidden fields.
     pub hidden: Vec<HiddenField>,
@@ -118,7 +120,7 @@ pub struct Page {
     pub total: Option<u64>,
     /// An estimated total, if no exact one.
     pub estimate: Option<u64>,
-    /// Commands the person may run on the set.
+    /// Commands the person may run on the set; filled like [`RecordView::may`].
     pub may: Vec<String>,
     /// The cursor of the next page; empty = last page.
     pub next: String,
@@ -252,5 +254,16 @@ impl Refusal {
     #[must_use]
     pub fn forbidden(reason: &str) -> Self {
         Self::of("forbidden", 403, reason)
+    }
+
+    /// The refusal as it may LEAVE the door: one with an empty kind or a status outside 400-599 (a
+    /// `Refusal::default()`, a half-filled one) says nothing a caller may rely on, so it leaves as `internal` 500, with
+    /// nothing of what it carried. Every other refusal is unchanged.
+    #[must_use]
+    pub fn or_internal(self) -> Self {
+        if self.kind.trim().is_empty() || !(400..=599).contains(&self.status) {
+            return Self::of("internal", 500, "");
+        }
+        self
     }
 }

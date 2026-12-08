@@ -76,10 +76,6 @@ fn d5_a_command_without_object_or_activity_fails_the_whole_declaration() {
             r#"{ "capability": "event.set", "object": "Event" }"#,
             "activity",
         ),
-        (
-            r#"{ "capability": "event.set", "object": 7, "activity": "Update" }"#,
-            "object",
-        ),
     ] {
         let text = format!(
             r#"{{ "commands": [ {{ "capability": "event.create", "object": "Event", "activity": "Create" }}, {lacking} ] }}"#

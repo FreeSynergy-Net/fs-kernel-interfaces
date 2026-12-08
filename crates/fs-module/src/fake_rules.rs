@@ -2,7 +2,9 @@
 //!
 //! Pattern: Strategy (test variant of `RightsRules`) - the rule itself is `FakeSource::locked`, the same the level 1 server asks.
 
-use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::module::{
+    Ask, Context, HiddenReason, REVERT_COMMAND, RightsRules, Verdict, WATCH_COMMAND,
+};
 
 use crate::declared::CommandKind;
 use crate::fake::FakeSource;
@@ -25,7 +27,7 @@ pub struct FakeRules;
 impl RightsRules for FakeRules {
     fn may(&self, ask: &Ask<'_>) -> Verdict {
         match ask.command {
-            "change.revert" | "change.watch" => Verdict::Allow,
+            REVERT_COMMAND | WATCH_COMMAND => Verdict::Allow,
             c if FakeSource::locked(c, ask.record.unwrap_or_default()) => Verdict::deny("locked"),
             _ => Verdict::Allow,
         }

@@ -47,7 +47,7 @@ pub trait FormSourceFixture {
     /// One valid call per command the suite may run (they change data, in this order).
     fn samples(&self) -> Vec<Sample>;
 
-    /// Whether the service refuses a scope it does not know (`false` = rule skipped).
+    /// Whether `page` refuses a scope it does not know (`false` = that row skipped; `watch` and `changes` are always asked).
     fn strict_scope(&self) -> bool {
         false
     }

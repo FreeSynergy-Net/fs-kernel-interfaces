@@ -3,8 +3,10 @@
 //!
 //! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `call`, ...) is ignored, a
 //! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` is `false` (`human_only` alone closes on an unclear word), an unknown art is
-//! [`ParamKind::Other`]. A field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
-//! `choices` entry without text `value` and `label` is skipped. An old `commands.json` stays valid.
+//! [`ParamKind::Other`]. MISSING is tolerated; PRESENT with the wrong type (also `null`) REFUSES the file for what a check
+//! hangs on: `params`, `required`, `access`, `object`, `activity`, `reads`, `sees` and `kinds` with its `sets` and `absent`.
+//! Any other field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
+//! `choices` entry without text `value` and `label` is skipped. An old `commands.json` with the right types stays valid.
 
 use crate::declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 use crate::param_source::ParamSource;
@@ -34,7 +36,8 @@ impl std::error::Error for CommandsJsonError {}
 /// Reads the `commands` of `text`. `commands.json` does not say on what a command works, so `kind_of(key)` does.
 ///
 /// # Errors
-/// [`CommandsJsonError`] when the text is no JSON, or a command has no `capability` or a parameter no `path`.
+/// [`CommandsJsonError`] when the text is no JSON, a command has no `capability` or a parameter no `path`, or one of the
+/// fields a check hangs on is there with the wrong type.
 pub fn read_commands(
     text: &str,
     kind_of: impl Fn(&str) -> CommandKind,
@@ -51,29 +54,23 @@ pub fn read_commands(
                 .get("capability")
                 .and_then(Value::as_str)
                 .ok_or_else(|| CommandsJsonError::Shape("a command without `capability`".into()))?;
-            let params = match c.get("params").and_then(Value::as_array) {
-                Some(ps) => ps
-                    .iter()
-                    .map(|p| read_param(key, p))
-                    .collect::<Result<_, _>>()?,
-                None => Vec::new(),
-            };
+            let params = list_at(c, "params", key)?
+                .iter()
+                .map(|p| read_param(key, p))
+                .collect::<Result<_, _>>()?;
             Ok(DeclaredCommand {
                 key: key.to_owned(),
                 label: c.get("label").and_then(Value::as_str).map(str::to_owned),
                 kind: kind_of(key),
                 params,
-                access: c
-                    .get("access")
-                    .and_then(Value::as_str)
-                    .map(Access::from_word),
+                access: text_at(c, "access", key)?.map(|word| Access::from_word(&word)),
                 question: text_of(c, "question"),
                 revert: text_of(c, "revert"),
                 one_of: read_one_of(c),
-                object: text_of(c, "object"),
-                activity: text_of(c, "activity"),
+                object: text_at(c, "object", key)?,
+                activity: text_at(c, "activity", key)?,
                 human_only: read_human_only(c),
-                reads: text_of(c, "reads"),
+                reads: text_at(c, "reads", key)?,
             })
         })
         .collect()
@@ -85,7 +82,7 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
     })?;
     Ok(Param {
         name: name.to_owned(),
-        required: p.get("required").and_then(Value::as_bool).unwrap_or(false),
+        required: flag_at(p, "required", command)?,
         kind: p
             .get("type")
             .and_then(Value::as_str)
@@ -104,6 +101,45 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         sees: read_sees(command, name, p)?,
         field: text_of(p, "field"),
     })
+}
+
+/// A text that may be missing; there with another type, the file is refused: read as missing it would drop a check.
+pub(crate) fn text_at(
+    v: &Value,
+    key: &str,
+    about: &str,
+) -> Result<Option<String>, CommandsJsonError> {
+    match v.get(key) {
+        None => Ok(None),
+        Some(Value::String(text)) => Ok(Some(text.clone())),
+        Some(_) => Err(wrong(about, key, "text")),
+    }
+}
+
+/// A flag that is `false` when missing; there with another type, the file is refused.
+fn flag_at(v: &Value, key: &str, about: &str) -> Result<bool, CommandsJsonError> {
+    match v.get(key) {
+        None => Ok(false),
+        Some(Value::Bool(flag)) => Ok(*flag),
+        Some(_) => Err(wrong(about, key, "flag")),
+    }
+}
+
+/// A list that is empty when missing; there with another type, the file is refused.
+pub(crate) fn list_at<'a>(
+    v: &'a Value,
+    key: &str,
+    about: &str,
+) -> Result<&'a [Value], CommandsJsonError> {
+    match v.get(key) {
+        None => Ok(&[]),
+        Some(Value::Array(list)) => Ok(list),
+        Some(_) => Err(wrong(about, key, "list")),
+    }
+}
+
+fn wrong(about: &str, key: &str, what: &str) -> CommandsJsonError {
+    CommandsJsonError::Shape(format!("{about}: `{key}` is no {what}"))
 }
 
 /// `sees`: missing = the parameter names nothing that must be seen; a text = the parameter that carries the kind. Anything else
