@@ -33,7 +33,8 @@ pub trait Fixture {
     /// The samples; at least one.
     fn cases(&self) -> &[Case<Self::Given, Self::Yes, Self::No>];
 
-    /// An input whose facts cannot be read; `None` for a rule that reads nothing beyond its input.
+    /// An input whose facts cannot be read; `None` for a rule that reads nothing beyond its input. `None` fails D3
+    /// unless the run opts out ([`Options::partial`](super::Options::partial) or [`Options::skip`](super::Options::skip)).
     fn unreadable(&self) -> Option<&Self::Given>;
 
     /// How many writes the world behind the rule has seen so far (its bus counts them); a rule with no world: 0.

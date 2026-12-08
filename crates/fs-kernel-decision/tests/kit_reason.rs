@@ -102,7 +102,12 @@ fn a_no_needs_a_named_kind_with_a_status_of_a_refused_ask() {
             promised: Ruling::No(OddNo(at)),
         };
         let mut bench = OddBench(Ready(Refuses(at)), [case]);
-        let report = now(run(&DecisionSuite, &mut bench, &Options::default()));
+        // This rule only refuses and reads nothing: the two rows without an input are left out by name.
+        let options = Options {
+            skip: vec![kit::FAIL_CLOSED, kit::NOT_YET],
+            ..Options::default()
+        };
+        let report = now(run(&DecisionSuite, &mut bench, &options));
         let expected: &[RuleId] = if good { &[] } else { &[kit::REASON] };
         assert_eq!(failed(&report), expected, "kind {at}");
     }
