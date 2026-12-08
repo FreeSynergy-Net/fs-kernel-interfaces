@@ -239,3 +239,23 @@ fn the_stamp_carries_the_profile_of_the_run_and_none_without_a_run() {
     let twice = seat(Actor::Bot).in_run(sealed()).in_run(other);
     assert_eq!(twice.run, Some(sealed()));
 }
+
+/// CX-1: "a person themselves" and "the seat of a run" are asked from the context, in one place.
+#[test]
+fn in_person_is_a_person_without_a_run_and_nothing_else() {
+    let rows = [
+        (seat(Actor::Person), true, false),
+        (seat(Actor::Bot), false, false),
+        (seat(Actor::Person).in_run(sealed()), false, true),
+        (seat(Actor::Bot).in_run(sealed()), false, true),
+    ];
+    for (n, (who, in_person, in_a_run)) in rows.iter().enumerate() {
+        assert_eq!(who.in_person(), *in_person, "row {n}");
+        assert_eq!(who.in_a_run(), *in_a_run, "row {n}");
+        assert_eq!(
+            refuse_profile_write(who).is_ok(),
+            *in_person,
+            "row {n}: a profile is written in person only"
+        );
+    }
+}

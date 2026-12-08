@@ -85,6 +85,22 @@ impl Context {
         self
     }
 
+    /// Whether a person acts here THEMSELVES: the actor is a person AND the connection belongs to no run (a workflow step on a
+    /// person's seat carries the person, but nobody typed it). The ONE place of this sentence: a module asks it for what only
+    /// a person in person may do, and never reads [`run`](Self::run) for it. `false` for everything that is not proven a
+    /// person. It says nothing about WHICH person and nothing about whether the connection still lives ([`Context::link`]).
+    #[must_use]
+    pub fn in_person(&self) -> bool {
+        self.actor == Actor::Person && self.run.is_none()
+    }
+
+    /// Whether this connection is the seat of a run, whoever the actor is. Not a right: what the run may do is the permit
+    /// the receiving end applied before; a module asks this only to tell "a person themselves" from "a run on their seat".
+    #[must_use]
+    pub fn in_a_run(&self) -> bool {
+        self.run.is_some()
+    }
+
     /// The same connection after `introduce`: replaces `claimed` only, no right changes with it.
     #[must_use]
     pub fn with_claimed(mut self, claimed: Claimed) -> Self {
