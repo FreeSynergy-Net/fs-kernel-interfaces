@@ -8,6 +8,7 @@
 //! The check says nothing about rights. A set states that a function exists; who may is the module's rules, as before.
 
 use fs_interfaces::function_sets::FunctionSets;
+use fs_types::{CheckedName, KindName, TypeProblem, ValueKindName};
 use serde_json::Value;
 
 use crate::commands_json::{CommandsJsonError, list_at, text_at};
@@ -83,6 +84,19 @@ impl DeclaredKind {
     pub fn for_object(mut self, object: impl Into<String>) -> Self {
         self.object = Some(object.into());
         self
+    }
+
+    /// The value kind of this kind's records: [`DeclaredKind::object`] as a name object. Always a whole (`Person`),
+    /// never a basic word. `Ok(None)` = the kind declares no `object`. Whether the module ships a type description of
+    /// that name is the kit row [`crate::check_kind_objects`].
+    ///
+    /// # Errors
+    /// `object` is there and cannot name a whole: empty, too long, not `[A-Z][A-Za-z0-9]*` (so also a basic word).
+    pub fn value_kind(&self) -> Result<Option<ValueKindName>, TypeProblem> {
+        self.object
+            .as_deref()
+            .map(|object| ValueKindName::whole(&KindName::parse(object)?))
+            .transpose()
     }
 
     /// The same kind, with `function` declared away for `reason`.

@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.6.2
+
+- `fs-module`, appended (value kinds, package CV-2; written with AI help, Claude Sonnet 5.5): `DeclaredKind::value_kind()` gives `object` as `fs_types::ValueKindName` (a method, no new field); new kit row `check_kind_objects(kinds, &dyn ValueKinds)` (`object-name-bad`, `object-undescribed`): a declared object has a shipped type description. Opt-in: no suite runs it, so an existing module stays as it is until its own test calls it. Needs `fs-types` 0.1.5.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-module`, angehaengt (Wertarten, Paket CV-2): `DeclaredKind::value_kind()` und die neue Pruefzeile `check_kind_objects`: ein erklaertes Objekt hat eine mitgelieferte Typbeschreibung. Kein Lauf ruft sie von selbst; ein vorhandenes module bleibt, wie es ist, bis sein eigener Test sie ruft.
+
 ## 0.6.1
 
 - `fs-interfaces`, appended (package state of the OS contract; written with AI help, Claude Sonnet 5.5): command key `package.state`, value `object::Presence` (`Absent` / `Present` / `Unknown`), conformance rows PS1-PS5 (`check_package_state`, `check_state_unaskable`, feature `conformance`).
