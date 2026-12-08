@@ -16,3 +16,6 @@ pub use key::{KeyRef, SignatureKind};
 pub use signer::{PublicKey, SignError, SignRequest, Signature, Signer};
 pub use stage::{Stage, Staged};
 pub use verifier::{Verified, Verifier, VerifyError, VerifyRequest};
+
+#[cfg(feature = "conformance")]
+pub mod conformance;

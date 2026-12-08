@@ -660,8 +660,11 @@ dependencies = [
 name = "fs-kernel-signing"
 version = "0.6.2"
 dependencies = [
+ "async-trait",
+ "fs-conformance",
  "fs-kernel-registry",
  "fs-kernel-signing",
+ "fs-types",
  "sha2",
 ]
 
