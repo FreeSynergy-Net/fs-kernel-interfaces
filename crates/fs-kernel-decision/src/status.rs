@@ -22,6 +22,18 @@ impl Status {
         Ok(Self(code))
     }
 
+    /// The constant status `code`, for `const` items: there a number outside the range does not compile.
+    ///
+    /// # Panics
+    /// `code` is not in 400 to 599; in a `const` item that is a compile error.
+    #[must_use]
+    pub const fn fixed(code: u16) -> Self {
+        match Self::new(code) {
+            Ok(status) => status,
+            Err(_) => panic!("not a status of a refusal"),
+        }
+    }
+
     /// The number, for the outer edge only (wire, message).
     #[must_use]
     pub const fn code(self) -> u16 {

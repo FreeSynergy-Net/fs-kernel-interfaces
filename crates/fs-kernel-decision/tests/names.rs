@@ -20,6 +20,10 @@ fn rules<N: CheckedName>() {
         (".a", TypeProblem::Character),
         ("a.", TypeProblem::Character),
         ("a..b", TypeProblem::Character),
+        ("a--b", TypeProblem::Character),
+        ("a-", TypeProblem::Character),
+        ("a-.b", TypeProblem::Character),
+        ("a.-b", TypeProblem::Character),
         ("ä", TypeProblem::Character),
     ];
     assert_eq!(check_name::<N>(&good, &bad), []);
@@ -45,4 +49,33 @@ fn a_status_is_400_to_599() {
     for code in [0, 200, 399, 600] {
         assert_eq!(Status::new(code), Err(TypeProblem::OutOfRange));
     }
+}
+
+const CODE: ReasonCode = ReasonCode::fixed("not-the-owner");
+const NEED: NeedKey = NeedKey::fixed("holder.confirm");
+const STATUS: Status = Status::fixed(403);
+
+#[test]
+fn a_constant_is_the_same_value_as_a_parsed_one() {
+    assert_eq!(ReasonCode::parse("not-the-owner"), Ok(CODE));
+    assert_eq!(NeedKey::parse("holder.confirm"), Ok(NEED));
+    assert_eq!(Status::new(403), Ok(STATUS));
+}
+
+#[test]
+#[should_panic(expected = "not a dotted lower-case word")]
+fn a_bad_fixed_code_panics() {
+    let _ = ReasonCode::fixed("No rule.");
+}
+
+#[test]
+#[should_panic(expected = "not a dotted lower-case word")]
+fn a_bad_fixed_key_panics() {
+    let _ = NeedKey::fixed("a-");
+}
+
+#[test]
+#[should_panic(expected = "not a status of a refusal")]
+fn a_bad_fixed_status_panics() {
+    let _ = Status::fixed(200);
 }
