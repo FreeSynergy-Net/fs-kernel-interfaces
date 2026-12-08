@@ -2,7 +2,7 @@
 
 use fs_kernel_decision::{NeedKey, Needed, Pending};
 use fs_types::Utc;
-use fs_types::contract_name::CheckedName;
+use fs_types::contract_name::{CheckedName, KindName};
 
 fn need(word: &str) -> Needed {
     Needed::of(NeedKey::parse(word).expect("a key"))
@@ -45,5 +45,29 @@ fn missing_things_are_a_union_and_the_order_does_not_count() {
 
 #[test]
 fn unreadable_is_a_thing_of_its_own() {
-    assert_eq!(Needed::unreadable().key().as_str(), "unreadable");
+    let key = Needed::unreadable().key().cloned();
+    assert_eq!(key, Some(NeedKey::fixed("unreadable")));
+}
+
+fn change(kind: &str) -> Needed {
+    Needed::change_of(KindName::parse(kind).expect("a kind"))
+}
+
+#[test]
+fn a_thing_is_named_by_a_word_or_by_a_kind() {
+    let kind = change("Membership");
+    assert_eq!(kind.kind().map(CheckedName::as_str), Some("Membership"));
+    assert_eq!(kind.key(), None);
+    let word = need("holder.confirm");
+    assert_eq!(word.key().map(CheckedName::as_str), Some("holder.confirm"));
+    assert_eq!(word.kind(), None);
+}
+
+#[test]
+fn a_kind_never_equals_a_word_or_another_spelling() {
+    assert_ne!(change("membership"), need("membership"));
+    assert_ne!(change("membership"), change("Membership"));
+    let both = Pending::missing(change("Task")).and(Pending::missing(need("task")));
+    assert_eq!(both.clone().and(both.clone()), both);
+    assert_eq!(both.wake().1.len(), 2);
 }
