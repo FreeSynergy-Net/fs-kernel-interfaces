@@ -23,3 +23,13 @@ pub trait DecideAsync<G: ?Sized>: Send + Sync {
     /// The ruling about `given`, once the facts are read.
     fn decide_async<'a>(&'a self, given: &'a G) -> Deciding<'a, Self::Yes, Self::No>;
 }
+
+/// A boxed rule is the rule: so a combinator takes a list of different rules behind `dyn`.
+impl<G: ?Sized, D: DecideAsync<G> + ?Sized> DecideAsync<G> for Box<D> {
+    type Yes = D::Yes;
+    type No = D::No;
+
+    fn decide_async<'a>(&'a self, given: &'a G) -> Deciding<'a, Self::Yes, Self::No> {
+        (**self).decide_async(given)
+    }
+}
