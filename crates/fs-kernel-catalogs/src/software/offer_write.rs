@@ -91,7 +91,7 @@ impl Offered {
         let mut root = Node::new(OFFER_KIND, id.as_str());
         put(&mut root, OfferField::PART, OfferPart::OFFER.as_str());
         put(&mut root, OfferField::NAME, offer.name.as_str());
-        if let Some(title) = offer.title.pick(&[]) {
+        if let Some(title) = offer.title.untagged() {
             put(&mut root, OfferField::TITLE, &title.canonical());
         }
         put(&mut root, OfferField::ORDER, self.order().as_str());

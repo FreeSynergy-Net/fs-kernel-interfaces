@@ -14,6 +14,7 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): Befehlsschluessel `people.get`, `people.list`, `people.search` in der capability-Liste, Status `planned`.
 - `fs-module`, appended (written with AI help, Claude Sonnet 5.5): `DeclaredForm.source_type`, `FormSourceFixture::reads_source_type` (default `false`) and the rows T0-T4 (T4: the echo on every page; no echo from a source that does not read the type). Rows 3, 11 and 19 (reading, rights, hidden fields) also run on every typed entry with its type named when the fixture reads it; saying so without a typed form fails. The other rows read what a caller without a type reaches.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-module`, angehaengt: `DeclaredForm.source_type`, `reads_source_type` und die Pruefzeilen T0-T4; die Zeilen 3, 11 und 19 laufen auch fuer jeden Eintrag mit genanntem Typ.
+- `fs-kernel-catalogs`: `Translated`, `Line` and `Prose` are now the types of `fs-types` 0.1.6 (text objects, TX-1), re-exported at the old paths. `pick` is deprecated; use `show`, which says what it chose. A lookup now widens step by step (RFC 4647: `zh-Hant-TW`, `zh-Hant`, `zh`) instead of jumping to the main language. Written with AI help (Claude Sonnet 5.5, worker).
 
 ## 0.6.2
 
