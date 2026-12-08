@@ -31,7 +31,7 @@ async fn apply_records_one_change_with_origin_from_the_context() {
         (ChangeKind::Create, done.record.as_str(), "")
     );
     assert_eq!(
-        (ch.origin.program.as_str(), ch.origin.instance.as_str()),
+        (ch.origin.program(), ch.origin.instance()),
         ("net.example.prog", "i1")
     );
     assert_eq!(ch.activity.len(), 36, "a UUID as text");

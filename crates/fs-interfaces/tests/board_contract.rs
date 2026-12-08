@@ -10,7 +10,7 @@ use fs_interfaces::board::{
     Card, CardAsk, CardPage, CardSource, Column, ColumnAsk, ColumnSource, Source,
 };
 use fs_interfaces::board_capnp::source;
-use fs_interfaces::module::{Actor, Caller, Context};
+use fs_interfaces::module::{Actor, Caller, Context, Refusal};
 use fs_interfaces::object::{Keyed, ObjectRef, Registry, Reply};
 use fs_types::BasicValue;
 
@@ -43,6 +43,14 @@ impl Keyed for NoCards {
 }
 
 impl CardSource for NoCards {
+    fn serves(&self, source: &Source) -> Result<(), Refusal> {
+        if source.by == "progress" {
+            Ok(())
+        } else {
+            Err(Refusal::forbidden("unknown-by"))
+        }
+    }
+
     fn cards<'a>(&'a self, ask: CardAsk<'a>) -> Reply<'a, CardPage> {
         Box::pin(async move {
             let one = Card::new(ObjectRef::new(&ask.source.kind, "1"), "");
@@ -91,6 +99,8 @@ fn both_ports_are_found_by_their_key() {
     let answered = now(list.columns(ColumnAsk::new(&who, &sources, &all))).unwrap();
     assert_eq!(answered, all);
     let task = cards.get("Task").unwrap();
+    assert!(task.serves(&sources[0]).is_ok());
+    assert!(task.serves(&Source::new("Task", "colour")).is_err());
     let page = now(task.cards(CardAsk::new(&who, &sources[0]))).unwrap();
     assert_eq!(page.cards[0].object, ObjectRef::new("Task", "1"));
 }
