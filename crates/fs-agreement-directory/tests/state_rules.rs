@@ -245,3 +245,20 @@ fn k4_and_k7_are_rules_of_the_draft() {
         "no minimum, nothing to check"
     );
 }
+
+#[test]
+fn a_cancelled_agreement_derives_again_and_a_protected_position_never_falls() {
+    let (a, b) = (person("a"), person("b"));
+    let mut g = agreement(two(&a, &b), &a, &b);
+    g.state = AgreementState::Cancelled;
+    g.apply(&[Change {
+        position: id(1),
+        to: fulfilled(g.positions[0].clone(), &b).state,
+    }]);
+    assert_eq!(g.state, AgreementState::Accepted, "3 is still active");
+
+    // Even when a caller names the fulfilled position as cancelled, what hangs on it stays (R3a).
+    let mut q = two(&a, &b);
+    q[0] = fulfilled(q[0].clone(), &b);
+    assert_eq!(cascade(&q, &[id(1), id(3)]), Vec::<PositionId>::new());
+}
