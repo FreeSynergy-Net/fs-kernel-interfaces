@@ -55,12 +55,12 @@ impl Answer {
 }
 
 /// The answer of a condition: a boxed local future, like [`Reply`](super::Reply) but never an error.
-pub type Verdict<'a> = Pin<Box<dyn Future<Output = Answer> + 'a>>;
+pub type Answering<'a> = Pin<Box<dyn Future<Output = Answer> + 'a>>;
 
 /// Pattern: Specification - is this fulfilled at `at`? A leaf reads what it needs through `bus` (the same in both link modes).
 pub trait Condition {
     /// The answer. Never an error: what cannot be known is [`Answer::Open`].
-    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a>;
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Answering<'a>;
 }
 
 /// AND: every part. Built only by [`All::of`], which refuses an empty list: in logic an AND over nothing is `Yes`, and a gate must
@@ -150,19 +150,19 @@ async fn fold(
 }
 
 impl Condition for All {
-    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a> {
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Answering<'a> {
         Box::pin(fold(&self.0, bus, at, Answer::Yes, Answer::No, Answer::and))
     }
 }
 
 impl Condition for Any {
-    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a> {
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Answering<'a> {
         Box::pin(fold(&self.0, bus, at, Answer::No, Answer::Yes, Answer::or))
     }
 }
 
 impl Condition for One {
-    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a> {
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Answering<'a> {
         Box::pin(async move {
             let (mut yes, mut open) = (0_usize, false);
             for part in &self.0 {
@@ -183,7 +183,7 @@ impl Condition for One {
 }
 
 impl Condition for Not {
-    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Verdict<'a> {
+    fn fulfilled<'a>(&'a self, bus: &'a dyn Dispatch, at: Utc) -> Answering<'a> {
         Box::pin(async move { self.0.fulfilled(bus, at).await.not() })
     }
 }

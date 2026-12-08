@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use fs_interfaces::formsource_capnp::change_sink;
 use fs_interfaces::module::ChangeFeed;
 
-use crate::fake::{FORM, Mode, Refusal};
+use crate::fake::{FORM, FakeRefusal, Mode};
 
 /// The level the fake itself speaks (a plain number; never the constant of the contract).
 pub(crate) const OWN_LEVEL: u32 = 2;
@@ -77,7 +77,7 @@ pub(crate) type Field = (String, String, String);
 /// How a level 2 write ended: the entry (new or replayed), or the refusal.
 pub(crate) enum Outcome {
     Done(Entry),
-    Refused(Refusal),
+    Refused(FakeRefusal),
     Clash {
         by: Option<Entry>,
         fields: Vec<(String, String, String)>,

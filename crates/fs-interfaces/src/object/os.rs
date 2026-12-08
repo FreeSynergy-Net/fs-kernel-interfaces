@@ -29,7 +29,7 @@
 //!   connection both are refused and nothing is noted. The transaction ends with its connection (and with the backend
 //!   object); what was never committed changes nothing. Run and profile follow from the connection. The connection
 //!   is the one of the command's sender (`Stamped::who`, `Context::link`): the backend keeps that mark with the
-//!   transaction, asks `Link::same` for every further note and for the commit, and drops what `Link::living` denies.
+//!   transaction, asks `ConnectionMark::same` for every further note and for the commit, and drops what `ConnectionMark::living` denies.
 //!   It also keeps person and actor of the first note and refuses any other. A sender whose context is tied to no
 //!   connection gets no transaction: both commands are refused. No argument and no method names a connection;
 //! - one package once: a second note for the same record under the same name is refused;

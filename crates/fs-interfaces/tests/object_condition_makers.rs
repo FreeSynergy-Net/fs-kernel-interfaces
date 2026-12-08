@@ -7,15 +7,15 @@ use std::task::{Context, Poll, Waker};
 
 use fs_interfaces::module::{Refusal, Value};
 use fs_interfaces::object::{
-    Answer, COMBINATORS, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed, Registry,
-    Router, SPEC_DEPTH_MAX, SPEC_NODES_MAX, Verdict, register_combinators,
+    Answer, Answering, COMBINATORS, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed,
+    Registry, Router, SPEC_DEPTH_MAX, SPEC_NODES_MAX, register_combinators,
 };
 use fs_types::Utc;
 
 struct Says(Answer);
 
 impl Condition for Says {
-    fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Verdict<'a> {
+    fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Answering<'a> {
         Box::pin(std::future::ready(self.0))
     }
 }

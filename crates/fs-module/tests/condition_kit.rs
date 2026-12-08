@@ -2,7 +2,7 @@
 
 use fs_interfaces::module::{Refusal, Value};
 use fs_interfaces::object::{
-    Answer, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed, Registry, Verdict,
+    Answer, Answering, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed, Registry,
 };
 use fs_module::check_leaf_maker;
 use fs_types::Utc;
@@ -10,7 +10,7 @@ use fs_types::Utc;
 struct Always;
 
 impl Condition for Always {
-    fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Verdict<'a> {
+    fn fulfilled<'a>(&'a self, _bus: &'a dyn Dispatch, _at: Utc) -> Answering<'a> {
         Box::pin(std::future::ready(Answer::Yes))
     }
 }

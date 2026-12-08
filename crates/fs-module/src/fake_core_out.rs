@@ -1,17 +1,17 @@
 //! What the fake did, as the values of the module contract (`Applied`, `Refusal`, the typed conflict).
 //!
-//! Pattern: Adapter (one way) - from the fake's own outcome (`Outcome`, `fake::Refusal`) to the contract values; no logic of its own.
+//! Pattern: Adapter (one way) - from the fake's own outcome (`Outcome`, `fake::FakeRefusal`) to the contract values; no logic of its own.
 
 #![allow(clippy::result_large_err)] // `module::Refusal` is the error type of the contract
 
 use fs_interfaces::module::{Applied, Conflict, FieldClash};
 
-use crate::fake::Refusal;
+use crate::fake::FakeRefusal;
 use crate::fake_core_ids::change_ref;
 use crate::fake_l2::{Entry, Outcome};
 
 /// The refusal of the fake as the value of the module contract (`form-source-` is the problem type, the module says the bare kind).
-pub(crate) fn refusal(why: &Refusal) -> fs_interfaces::module::Refusal {
+pub(crate) fn refusal(why: &FakeRefusal) -> fs_interfaces::module::Refusal {
     let mut r = fs_interfaces::module::Refusal::default();
     why.kind
         .strip_prefix("form-source-")

@@ -2,14 +2,14 @@
 //!
 //! Pattern: Fake Object (see `fake_l2`; this file only holds the two write paths so each file stays small).
 
-use crate::fake::{Refusal, refuse};
+use crate::fake::{FakeRefusal, refuse};
 use crate::fake_l2::{Outcome, Shared, Who};
 
 impl Shared {
     /// `invokeIf`: compare-and-set, then the command of level 1, then the log.
     pub(crate) fn write_if(
         &self,
-        run_command: impl FnOnce() -> Result<(String, &'static str), Refusal>,
+        run_command: impl FnOnce() -> Result<(String, &'static str), FakeRefusal>,
         record: &str,
         args: &[(String, String)],
         expect: &str,

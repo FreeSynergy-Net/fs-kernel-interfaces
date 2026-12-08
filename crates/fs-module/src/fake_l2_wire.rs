@@ -7,7 +7,7 @@ use std::rc::Rc;
 use fs_interfaces::common_capnp::subscription;
 use fs_interfaces::formsource_capnp::{change_ref, conflict, form_source, origin};
 
-use crate::fake::{FakeSource, Refusal, refuse};
+use crate::fake::{FakeRefusal, FakeSource, refuse};
 use crate::fake_l2::{self, Entry, Field, Outcome};
 
 type Reply = Result<(), capnp::Error>;
@@ -119,7 +119,7 @@ pub(crate) trait L2Answer {
     fn done(&mut self, e: &fake_l2::Entry);
     fn refuse(
         &mut self,
-        why: &Refusal,
+        why: &FakeRefusal,
         clash: Option<(Option<fake_l2::Entry>, Vec<fake_l2::Field>)>,
     );
 }
@@ -139,7 +139,7 @@ macro_rules! l2_answer {
             }
             fn refuse(
                 &mut self,
-                why: &Refusal,
+                why: &FakeRefusal,
                 clash: Option<(Option<fake_l2::Entry>, Vec<fake_l2::Field>)>,
             ) {
                 let mut out = self.get();

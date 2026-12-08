@@ -1,7 +1,7 @@
-//! The mark of the connection in a `Context` (`module::Link`): same connection, living connection, nothing else. Needs feature `fake`.
+//! The mark of the connection in a `Context` (`module::ConnectionMark`): same connection, living connection, nothing else. Needs feature `fake`.
 #![cfg(feature = "fake")]
 
-use fs_interfaces::module::{Actor, Caller, Connection, Context, Link};
+use fs_interfaces::module::{Actor, Caller, Connection, ConnectionMark, Context};
 use fs_interfaces::object::Command;
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
@@ -24,7 +24,7 @@ fn a_context_without_a_connection_is_the_same_as_nothing() {
     assert!(!one.link().living());
     assert!(!one.link().same(two.link()));
     assert!(!one.link().same(one.link()), "not even as itself");
-    assert!(!Link::default().same(&Link::default()));
+    assert!(!ConnectionMark::default().same(&ConnectionMark::default()));
 }
 
 #[test]

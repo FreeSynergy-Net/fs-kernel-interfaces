@@ -104,13 +104,13 @@ impl FakeSource {
     /// (kind, status, human text). A host shell turns the refusal into its own problem type; the fake needs no `fs-rpc` for that.
     ///
     /// # Errors
-    /// The [`Refusal`] the service gives for this call.
+    /// The [`FakeRefusal`] the service gives for this call.
     pub fn try_invoke(
         &self,
         command: &str,
         record: &str,
         args: &[(String, String)],
-    ) -> Result<(String, &'static str), Refusal> {
+    ) -> Result<(String, &'static str), FakeRefusal> {
         self.run(command, record, args)
     }
 
@@ -246,7 +246,7 @@ impl FakeSource {
     }
 }
 
-pub(crate) fn refuse(kind: &str, status: u16, detail: &str) -> Refusal {
+pub(crate) fn refuse(kind: &str, status: u16, detail: &str) -> FakeRefusal {
     let title = match kind {
         "unknown-form" => "This form is not known",
         "unknown-scope" => "This scope is not known",
@@ -257,7 +257,7 @@ pub(crate) fn refuse(kind: &str, status: u16, detail: &str) -> Refusal {
         "unsupported" => "This is not supported",
         _ => "The service could not do this",
     };
-    Refusal {
+    FakeRefusal {
         kind: format!("form-source-{kind}"),
         status,
         title: title.to_owned(),
@@ -267,7 +267,7 @@ pub(crate) fn refuse(kind: &str, status: u16, detail: &str) -> Refusal {
 
 /// A refusal as a value: the problem kind (`form-source-<kind>`), the HTTP-like status, a short text for people and the detail.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Refusal {
+pub struct FakeRefusal {
     /// `form-source-<kind>` (the problem type of the contract).
     pub kind: String,
     /// The status of the table in `formsource.capnp`.
@@ -278,7 +278,7 @@ pub struct Refusal {
     pub detail: String,
 }
 
-impl Refusal {
+impl FakeRefusal {
     pub(crate) fn error(&self) -> capnp::Error {
         capnp::Error::failed(format!("{}: {} ({})", self.kind, self.detail, self.status))
     }
