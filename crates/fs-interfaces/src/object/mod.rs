@@ -16,6 +16,7 @@ mod budget;
 mod command;
 mod condition;
 mod condition_args;
+mod condition_ask;
 mod condition_makers;
 mod condition_spec;
 mod disclosure;
@@ -25,7 +26,9 @@ mod format_checked;
 mod format_reading;
 #[cfg(feature = "conformance")]
 mod format_rules;
+mod fulfils;
 mod handler;
+mod judged;
 mod link_plan;
 mod os;
 mod parent;
@@ -45,6 +48,7 @@ pub use self::budget::{AI_TASKS, Budget, DEPTH, SECONDS, STEPS, Used};
 pub use self::command::{Command, Stamped};
 pub use self::condition::{All, Answering, Any, Condition, Not, One};
 pub use self::condition_args::{SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX};
+pub use self::condition_ask::ConditionAsk;
 pub use self::condition_makers::{COMBINATORS, register_combinators};
 pub use self::condition_spec::{
     ABOUT, ABOUT_KIND, ABOUT_RECORD, Bound, ConditionMaker, ConditionSpec, Makers,
@@ -56,7 +60,9 @@ pub use self::format_checked::{CheckedReading, ImportStep};
 pub use self::format_reading::{LeftOut, Made, NEVER_IMPORTED, ReadLimits, Reading, ReadingBreach};
 #[cfg(feature = "conformance")]
 pub use self::format_rules::{FormatReport, run_format};
+pub use self::fulfils::Fulfils;
 pub use self::handler::{Handler, Handlers};
+pub use self::judged::{Fulfilled, Judged, Unfulfilled};
 pub use self::link_plan::{
     EVERY_PART, LINK_KEY, LINKED, LinkPlan, PLAN_PARTS_MAX, PLAN_TEXT_MAX, PLAN_WAYS_MAX, PROCESS,
     Way,
