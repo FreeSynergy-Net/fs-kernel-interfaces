@@ -1,4 +1,4 @@
-//! The duty to lock and the holder rule (`holder_of`, `needs_lock`, `missing_holds`, `apply_holds`).
+//! The duty to lock and the holder rule (`Position::holder`, `Position::needs_lock`, `missing_holds`, `apply_holds`).
 //!
 //! Pattern: none (tests).
 use fs_agreement_directory::agreements_v1::*;
@@ -23,8 +23,8 @@ fn the_provider_holds_but_the_issuer_of_a_voucher_does() {
     let (seller, buyer) = (person("seller"), person("buyer"));
     let ticket = thing(1, &seller, &buyer, "fs:Ticket", Role::Primary);
     let voucher = thing(2, &buyer, &seller, "fs:Voucher", Role::Reciprocal);
-    assert_eq!(holder_of(&ticket).id, seller.id);
-    assert_eq!(holder_of(&voucher).id, seller.id, "receiver = issuer");
+    assert_eq!(ticket.holder().id, seller.id);
+    assert_eq!(voucher.holder().id, seller.id, "receiver = issuer");
 }
 
 #[test]
@@ -42,7 +42,7 @@ fn a_return_needs_no_lock_and_missing_ones_are_per_holder() {
         thing(2, &b, &s, "fs:Voucher", Role::Reciprocal),
         thing(3, &b, &s, "fs:Tool", Role::Return),
     ];
-    assert!(!needs_lock(&ps[2]));
+    assert!(!ps[2].needs_lock());
     let ids = |v: Vec<PositionId>| v.iter().map(|i| i.get()).collect::<Vec<_>>();
     assert_eq!(ids(missing_holds(&ps, None)), [1, 2]);
     assert_eq!(

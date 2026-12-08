@@ -146,11 +146,11 @@ fn the_hold_window_counts_the_senders_locks_only() {
     let mut a = held_ticket(None);
     a.positions[0].commitment.hold_until = Some(Utc::from_millis(600_000));
     assert!(matches!(
-        check_hold_window(&a, Utc::from_millis(0)),
+        a.check_hold_window(Utc::from_millis(0)),
         Err(Error::Conflict(Clash::HoldExpired))
     ));
     a.positions[0].commitment.hold_until = Some(Utc::from_millis(600_001));
-    assert!(check_hold_window(&a, Utc::from_millis(0)).is_ok());
+    assert!(a.check_hold_window(Utc::from_millis(0)).is_ok());
 }
 
 #[test]

@@ -5,7 +5,7 @@
 use super::fixture::ConformanceFixture;
 use crate::agreements_v1::{
     Agreement, AgreementDesk, AgreementDraft, BasicValue, HoldClaim, PersonRef, Position,
-    PositionId, PositionState, Reference, Utc, holder_of, needs_lock,
+    PositionId, PositionState, Reference, Utc,
 };
 use crate::sample::build::{draft, iri};
 use std::future::Future;
@@ -199,10 +199,10 @@ impl<'a> Cx<'a> {
     }
 }
 
-/// The locks of the positions `who` holds (`holder_of`): the ones with a thing of their own, not a Return.
+/// The locks of the positions `who` holds (`Position::holder`): the ones with a thing of their own, not a Return.
 pub(crate) fn holds(ps: &[Position], who: &PersonRef, until: Utc) -> Vec<HoldClaim> {
     ps.iter()
-        .filter(|p| needs_lock(p) && holder_of(p).id == who.id)
+        .filter(|p| p.needs_lock() && p.holder().id == who.id)
         .map(|p| {
             (
                 p.id,

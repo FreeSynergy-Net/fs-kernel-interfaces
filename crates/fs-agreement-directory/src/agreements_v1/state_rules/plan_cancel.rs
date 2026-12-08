@@ -111,7 +111,7 @@ fn listed(all: &[Position], who: &PersonRef, ids: &[PositionId]) -> Result<Vec<P
 /// 11 rule 5: when the agreement becomes `cancelled`, its `Active` voluntary positions fall with it.
 fn voluntary_left(agreement: &Agreement, changes: &[Change]) -> Vec<Change> {
     let mut after = agreement.clone();
-    super::change::apply(&mut after, changes);
+    after.apply(changes);
     if derive_state(&after.positions) != AgreementState::Cancelled {
         return Vec::new();
     }

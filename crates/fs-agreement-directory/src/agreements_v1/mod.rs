@@ -14,7 +14,7 @@
 //! - `Cancelled`/`Fulfilled` of the agreement are derived from the positions (R7), not a transition.
 //! - Objections (per position) change no state; they are stored as AS2 `Flag` and returned by `get`.
 //! - Who acts is a property of the provider, never a parameter.
-//! - The pure state functions (`state_rules/`: `derive_state` R7, `is_protected` R3a, `cascade` R3, `linked` R4,
+//! - The pure state functions (`state_rules/`: `derive_state` R7, `Position::is_protected` R3a, `cascade` R3, `linked` R4,
 //!   `min_unconfirmed_hold_until`, the plans `plan_cancel`/`plan_fulfil`/`plan_object`, rights as objects) are the ONE
 //!   implementation of the fake and of the module.
 //! - Not here: `Terms::check` as an inherent method (the type belongs to another crate: it is the extension

@@ -12,18 +12,20 @@ pub struct Change {
     pub to: PositionState,
 }
 
-/// Apply the changes and derive the state of the agreement again (R7, only after accept). The state of a position
-/// is not part of the revision: the revision stays.
-pub fn apply(agreement: &mut Agreement, changes: &[Change]) {
-    for c in changes {
-        if let Some(p) = agreement.positions.iter_mut().find(|p| p.id == c.position) {
-            p.state = c.to.clone();
+impl Agreement {
+    /// Apply the changes and derive the state of the agreement again (R7, only after accept). The state of a
+    /// position is not part of the revision: the revision stays.
+    pub fn apply(&mut self, changes: &[Change]) {
+        for c in changes {
+            if let Some(p) = self.positions.iter_mut().find(|p| p.id == c.position) {
+                p.state = c.to.clone();
+            }
         }
-    }
-    if matches!(
-        agreement.state,
-        AgreementState::Accepted | AgreementState::Cancelled | AgreementState::Fulfilled
-    ) {
-        agreement.state = derive_state(&agreement.positions);
+        if matches!(
+            self.state,
+            AgreementState::Accepted | AgreementState::Cancelled | AgreementState::Fulfilled
+        ) {
+            self.state = derive_state(&self.positions);
+        }
     }
 }

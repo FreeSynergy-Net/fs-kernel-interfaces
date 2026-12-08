@@ -6,8 +6,8 @@
 
 use crate::agreements_v1::{
     Agreement, AgreementDesk, AgreementDraft, BasicValue, Decision, Error, HoldClaim, Key,
-    LockContext, PersonRef, Position, PositionId, Reference, ReleaseReason, Result, Utc, holder_of,
-    needs_lock, release_decision,
+    LockContext, PersonRef, Position, PositionId, Reference, ReleaseReason, Result, Utc,
+    release_decision,
 };
 use crate::fake::{FakeReservations, LockState};
 use crate::sample::build::iri;
@@ -26,10 +26,10 @@ fn key(offer: &Reference, p: PositionId) -> Key {
     }
 }
 
-/// Positions whose lock `who` holds (`holder_of`; a Return runs under the lock of its source).
+/// Positions whose lock `who` holds (`Position::holder`; a Return runs under the lock of its source).
 fn held_by<'a>(ps: &'a [Position], who: &'a PersonRef) -> impl Iterator<Item = &'a Position> {
     ps.iter()
-        .filter(move |p| needs_lock(p) && holder_of(p).id == who.id)
+        .filter(move |p| p.needs_lock() && p.holder().id == who.id)
 }
 
 impl Holder {

@@ -90,12 +90,12 @@ fn derive_ignores_voluntary_and_needs_one_fulfilled() {
 fn protection_needs_a_fulfilled_target_and_a_protectable_role() {
     let (a, b) = (person("a"), person("b"));
     let mut p = two(&a, &b);
-    assert!(!is_protected(&p[1], &p));
+    assert!(!p[1].is_protected(&p));
     p[0] = fulfilled(p[0].clone(), &b);
-    assert!(is_protected(&p[1], &p));
-    assert!(!is_protected(&p[0], &p), "a primary is never protected");
+    assert!(p[1].is_protected(&p));
+    assert!(!p[0].is_protected(&p), "a primary is never protected");
     assert!(
-        !is_protected(&p[3], &p),
+        !p[3].is_protected(&p),
         "a voluntary position is never protected"
     );
 }
@@ -206,7 +206,7 @@ fn apply_derives_the_state_again_and_keeps_the_revision() {
     let mut g = agreement(two(&a, &b), &a, &b);
     let why = CancelReason::ByParty(MultilineText::parse("x").unwrap());
     let changes = plan_cancel(&g, &a, None, &why).unwrap();
-    apply(&mut g, &changes);
+    g.apply(&changes);
     assert_eq!(g.state, AgreementState::Cancelled);
     assert_eq!(g.revision, Revision(1));
     assert!(

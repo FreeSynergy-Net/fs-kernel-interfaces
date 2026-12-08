@@ -6,7 +6,7 @@
 use super::state::FakeDesk;
 use crate::agreements_v1::{
     Agreement, BasicValue, CancelReason, Error, MultilineText, Objection, OutboxKind, PersonRef,
-    PositionId, Reference, Result, Utc, apply, plan_cancel, plan_fulfil, plan_object,
+    PositionId, Reference, Result, Utc, plan_cancel, plan_fulfil, plan_object,
 };
 
 impl FakeDesk {
@@ -20,7 +20,7 @@ impl FakeDesk {
         let mut g = self.lock();
         let a = g.agreement_by_id_mut(id).ok_or(Error::NotFound)?;
         let changes = plan_cancel(a, &me, positions, reason)?;
-        apply(a, &changes);
+        a.apply(&changes);
         let (offer, done) = (a.offer.clone(), a.clone());
         // R9: step 3 is the transaction (states + outbox), step 4 frees the bookings; a crash in between is cleaned
         // at the next start (draft 2.4).
@@ -45,7 +45,7 @@ impl FakeDesk {
         let mut g = self.lock();
         let a = g.agreement_by_id_mut(id).ok_or(Error::NotFound)?;
         let changes = plan_fulfil(a, &me, positions, evidence)?;
-        apply(a, &changes);
+        a.apply(&changes);
         let (offer, done) = (a.offer.clone(), a.clone());
         if !changes.is_empty() {
             let ids = changes.iter().map(|c| c.position).collect();

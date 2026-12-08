@@ -2,7 +2,6 @@
 //!
 //! Pattern: Specification (pure function; fixed point).
 
-use super::protected::is_protected;
 use crate::agreements_v1::{Position, PositionId, PositionState};
 
 /// The `Active` positions that fall with `cancelled` (plus the positions already `Cancelled`): all those whose
@@ -23,7 +22,7 @@ pub fn cascade(positions: &[Position], cancelled: &[PositionId]) -> Vec<Position
                 && !gone.contains(&p.id)
                 && !p.for_positions.is_empty()
                 && p.for_positions.iter().all(|f| gone.contains(f))
-                && !is_protected(p, positions)
+                && !p.is_protected(positions)
         });
         let Some(p) = next else { return found };
         gone.push(p.id);

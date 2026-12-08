@@ -8,7 +8,7 @@ use super::state::FakeDesk;
 use super::store::Inner;
 use crate::agreements_v1::{
     Agreement, AgreementState, BasicValue, Clash, Denied, Error, HoldClaim, Key, OutboxKind,
-    Problem, Reference, Result, Revision, Utc, apply_holds, check_hold_window, missing_holds,
+    Problem, Reference, Result, Revision, Utc, apply_holds, missing_holds,
 };
 
 impl FakeDesk {
@@ -35,7 +35,7 @@ impl FakeDesk {
         if !missing_holds(&a.positions, None).is_empty() {
             return Err(Error::Invalid(vec![Problem::Field("hold")]));
         }
-        check_hold_window(&a, at)?;
+        a.check_hold_window(at)?;
         g.book(&a, at)?;
         a.state = AgreementState::Accepted;
         a.id = Reference::parse(&format!("{}/agreement", offer.canonical())).ok();

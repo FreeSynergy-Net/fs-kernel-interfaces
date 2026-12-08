@@ -3,7 +3,6 @@
 //! Pattern: Strategy (one case of the end of a lock).
 
 use super::super::cancel_origin::stored_cause;
-use super::super::holder_rule::holder_of;
 use super::decision::{CancelCause, Decision, EndOfLock, LockContext};
 use crate::agreements_v1::{Agreement, Position, PositionState, ReleaseReason};
 
@@ -18,7 +17,7 @@ impl EndOfLock for Cancelled {
         };
         // The stored actor decides; only when the reason does not say (an old `ByParty`, the end of the agreement)
         // the holder's workflow does.
-        let cause = stored_cause(a, p, holder_of(p)).unwrap_or(ctx.cause);
+        let cause = stored_cause(a, p, p.holder()).unwrap_or(ctx.cause);
         let own = cause == CancelCause::Own;
         Some(if own {
             Decision::Release(ReleaseReason::PositionCancelled)

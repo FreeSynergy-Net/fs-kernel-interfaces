@@ -54,14 +54,16 @@ pub fn all_holder_rules() -> Vec<Box<dyn HolderRule>> {
 /// The rules, built once.
 static RULES: LazyLock<Vec<Box<dyn HolderRule>>> = LazyLock::new(all_holder_rules);
 
-/// The holder of the lock of this position: the provider, except for an issued thing (its issuer).
-///
-/// # Panics
-/// Never: the last rule always answers.
-#[must_use]
-pub fn holder_of(pos: &Position) -> &PersonRef {
-    RULES
-        .iter()
-        .find_map(|r| r.holder(pos))
-        .expect("the default rule always answers")
+impl Position {
+    /// The holder of the lock of this position: the provider, except for an issued thing (its issuer).
+    ///
+    /// # Panics
+    /// Never: the last rule always answers.
+    #[must_use]
+    pub fn holder(&self) -> &PersonRef {
+        RULES
+            .iter()
+            .find_map(|r| r.holder(self))
+            .expect("the default rule always answers")
+    }
 }

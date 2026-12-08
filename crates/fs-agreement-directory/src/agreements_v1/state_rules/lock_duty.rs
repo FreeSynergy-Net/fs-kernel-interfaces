@@ -1,17 +1,18 @@
 //! The duty to lock (draft 2.2 step 1, R5): which positions need a lock, who gives it, what is missing. ONE
 //! implementation for the fake, the conformance and the module `agreement`.
 //!
-//! Pattern: Specification (pure functions over the positions, no state, no I/O).
+//! Pattern: Specification (the position and pure functions over the positions, no state, no I/O).
 
-use super::holder_rule::holder_of;
 use crate::agreements_v1::{
     Error, HoldClaim, PersonRef, Position, PositionId, Problem, Result, Role,
 };
 
-/// A position with a thing of its own needs a lock; a Return runs under the lock of its source (R5).
-#[must_use]
-pub fn needs_lock(pos: &Position) -> bool {
-    pos.role != Role::Return && pos.commitment.resource.is_some()
+impl Position {
+    /// A position with a thing of its own needs a lock; a Return runs under the lock of its source (R5).
+    #[must_use]
+    pub fn needs_lock(&self) -> bool {
+        self.role != Role::Return && self.commitment.resource.is_some()
+    }
 }
 
 /// The positions that need a lock and have none yet, in order. With `who`: only the ones `who` holds (the
@@ -20,8 +21,8 @@ pub fn needs_lock(pos: &Position) -> bool {
 pub fn missing_holds(positions: &[Position], who: Option<&PersonRef>) -> Vec<PositionId> {
     positions
         .iter()
-        .filter(|p| needs_lock(p) && p.commitment.hold.is_none())
-        .filter(|p| who.is_none_or(|w| holder_of(p).id == w.id))
+        .filter(|p| p.needs_lock() && p.commitment.hold.is_none())
+        .filter(|p| who.is_none_or(|w| p.holder().id == w.id))
         .map(|p| p.id)
         .collect()
 }
@@ -38,7 +39,7 @@ pub fn apply_holds(
     for (id, reservation, until) in claims {
         let pos = positions
             .iter_mut()
-            .find(|x| x.id == id && needs_lock(x) && holder_of(x).id == who.id)
+            .find(|x| x.id == id && x.needs_lock() && x.holder().id == who.id)
             .ok_or_else(|| Error::Invalid(vec![Problem::Field("holds")]))?;
         pos.commitment.hold = Some(reservation);
         pos.commitment.hold_until = Some(until);

@@ -6,7 +6,7 @@
 use super::state::FakeDesk;
 use super::store::Inner;
 use crate::agreements_v1::{
-    CancelReason, Delivery, Key, OutboxKind, Utc, apply, plan_hold_lost, stale_bookings,
+    CancelReason, Delivery, Key, OutboxKind, Utc, plan_hold_lost, stale_bookings,
 };
 
 impl Inner {
@@ -32,7 +32,7 @@ impl Inner {
             let Some(plan) = plan_hold_lost(&self.agreements[i], now, delivered) else {
                 continue;
             };
-            apply(&mut self.agreements[i], &plan.changes);
+            self.agreements[i].apply(&plan.changes);
             if plan.drop_undelivered {
                 for (o, e) in &mut self.outbox {
                     if *o == offer && e.delivery == Delivery::Queued {
