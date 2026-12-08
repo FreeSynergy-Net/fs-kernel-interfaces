@@ -1,6 +1,9 @@
 //! `object::proof`, the conditions of its review: a proof belongs to ONE parameter of a command and is never written
 //! down; the router believes a redeem only when the answer is exactly the sight that was expected.
 
+// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
+#![allow(deprecated)]
+
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};

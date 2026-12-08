@@ -1,5 +1,8 @@
 //! What the door and the contract both say, in one place: the wrapper's words, the borders of a `where`, empty refusals.
 
+// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
+#![allow(deprecated)]
+
 use fs_interfaces::module::{
     PageQuery, READ_COMMAND, REVERT_COMMAND, Refusal, START_COMMAND, Value, WATCH_COMMAND,
 };

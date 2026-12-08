@@ -1,6 +1,9 @@
 //! `FakeCore` and `FakeRules` (Stufe 4, A1): the fake as a `ModuleCore`, its rights apart from its effect, and the one body shared with `FakeSource`.
 //! One test per case of the decision S4-3, package A1.
 
+// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
+#![allow(deprecated)]
+
 mod common;
 
 use common::{FORM, call, cx, page_query, sent};

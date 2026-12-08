@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `fs-interfaces` and `fs-kernel-decision`, appended (decision standard, package DC-5a, the additive half; written with AI help, Claude Sonnet 5.5): `module::Refusal::saying` (from a `Why`), `from_wire` (the checked way for text and numbers), `not_yet` (from a `Pending`) and the readers `kind()`, `status()`, `detail()`, `clash()`, `clash_mut()`, `is()`; `module::NamedKind`; `module::kinds` (the kinds of this workspace and their `registry()`); `ConditionHeld` is public. The new ways and the readers say nothing for `not-shown`, `internal`, every 500 and what is half-filled. `Refusal::of`, `conflict`, the fields and what they answer are unchanged.
+- `fs-interfaces`, deprecated: the fields `Refusal::kind`, `status`, `detail`, `conflict` and `Refusal::or_internal` (a door exit keeps calling it until the unchecked ways are gone). `Default` of `Refusal` is deprecated too, in its documentation only: Rust cannot mark a derived impl. All of them go with 0.7.0. A consumer that builds with `-D warnings` and reads the fields has to move to the readers or allow it.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): angehaengt (Paket DC-5a, der ergaenzende Teil): eine Ablehnung aus einem Grund (`Refusal::saying`), von der Leitung (`from_wire`) oder als "noch nicht" (`not_yet`), dazu Leser statt Felder und die Liste der Problemarten (`module::kinds`). Die alten Felder, `or_internal` und `Default` sind veraltet und fallen mit 0.7.0 weg; ihr Verhalten ist unveraendert.
+
 ## 0.6.6
 
 - `fs-interfaces`, appended (place contract, package P1 of the calendar place cut; written with AI help, Claude Opus 5.5): command keys `place.create`, `place.update`, `place.delete`, `place.get`, `place.list`, `place.search` in the capability list, status `planned` (the module place, kind `place`, type `Location`). `places.capnp`: only the head and two comments change - the owner is the module place (no longer fs-maps), the record is the AS2 `Place` and `geojson` is its GeoJSON view; no field or method changes; the regenerated `places_capnp.rs` differs only in the source positions of the nodes (`startByte`/`endByte`), not in the wire.

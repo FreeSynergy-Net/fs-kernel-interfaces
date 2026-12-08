@@ -1,5 +1,8 @@
 //! `FakeCore` writing (Stufe 4, A1): the effect without rights, steps, conflict, undo, changes and the feed.
 
+// These tests read the 0.6 fields of `Refusal`, deprecated since 0.6.4: they hold that the fields answer as before.
+#![allow(deprecated)]
+
 mod common;
 
 use std::cell::RefCell;
