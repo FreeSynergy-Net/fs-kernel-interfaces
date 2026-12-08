@@ -23,7 +23,9 @@
 //! The laws D6 to D8 replay the answers of the implementor's own samples, plus a nothing and a not-yet; a yes or a no
 //! the rule never gives is not in its table (the crate runs them with all four).
 //!
-//! D3, D5 and D9 are listed as skipped when the fixture has no such input; skipped is not passed.
+//! D3, D5 and D9 need an input of their kind. A missing one is a failure (`capability-missing`) unless the run is
+//! partial ([`Options::partial`], then listed as skipped, never passed) or names the row in [`Options::skip`]: the
+//! opt-out stands in the implementor's test.
 //!
 //! Pattern: Template Method (the frame of `fs-conformance` runs a fixed list) with one Strategy object per row. It
 //! follows the ROWS, not semver: a new row is meant to break every fixture. Test equipment: feature `kit`.
