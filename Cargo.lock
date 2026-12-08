@@ -564,6 +564,7 @@ dependencies = [
  "capnp-compiler",
  "capnpc",
  "capnpc-embedded",
+ "fs-kernel-decision",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
@@ -597,6 +598,14 @@ dependencies = [
  "fs-kernel-signing",
  "fs-types",
  "sha2",
+]
+
+[[package]]
+name = "fs-kernel-decision"
+version = "0.6.0"
+dependencies = [
+ "fs-kernel-registry",
+ "fs-types",
 ]
 
 [[package]]
