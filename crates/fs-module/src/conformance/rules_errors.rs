@@ -3,6 +3,7 @@
 //! Pattern: Template Method (a fixed list of rules, each one checked against the service of the fixture).
 
 use fs_interfaces::forms::FORM_SOURCE_LEVEL;
+use fs_interfaces::object::CheckedName;
 
 use super::cx::{Cx, NOWHERE, refused};
 use super::cx_level2 as level2;
@@ -72,9 +73,13 @@ pub(crate) async fn bad_arguments(cx: &mut Cx<'_>) {
             CommandKind::Record => page
                 .rows
                 .iter()
-                .find(|r| r.may.contains(&c.key))
+                .find(|r| r.may.iter().any(|m| m == c.key.as_str()))
                 .map(|r| r.id.clone()),
-            CommandKind::Set => page.set_may.contains(&c.key).then(String::new),
+            CommandKind::Set => page
+                .set_may
+                .iter()
+                .any(|m| m == c.key.as_str())
+                .then(String::new),
         };
         let Some(record) = record else {
             cx.skip(&format!(
@@ -84,7 +89,9 @@ pub(crate) async fn bad_arguments(cx: &mut Cx<'_>) {
             continue;
         };
         let record = record.as_str();
-        let r = cx.invoke(&c.key, record, &[("zz-unknown", "x")]).await;
+        let r = cx
+            .invoke(c.key.as_str(), record, &[("zz-unknown", "x")])
+            .await;
         cx.ensure(
             r.as_ref().is_ok_and(|a| refused(a, "bad-arguments", 400)),
             &format!("9 {}: unknown argument is bad-arguments 400", c.key),
@@ -92,7 +99,7 @@ pub(crate) async fn bad_arguments(cx: &mut Cx<'_>) {
         if let Some(p) = c.params.first() {
             let r = cx
                 .invoke(
-                    &c.key,
+                    c.key.as_str(),
                     record,
                     &[(p.name.as_str(), "x"), (p.name.as_str(), "x")],
                 )
@@ -103,7 +110,7 @@ pub(crate) async fn bad_arguments(cx: &mut Cx<'_>) {
             );
         }
         if c.params.iter().any(|p| p.required) {
-            let r = cx.invoke(&c.key, record, &[]).await;
+            let r = cx.invoke(c.key.as_str(), record, &[]).await;
             cx.ensure(
                 r.as_ref().is_ok_and(|a| refused(a, "bad-arguments", 400)),
                 &format!(
@@ -121,7 +128,7 @@ pub(crate) async fn unknown_record(cx: &mut Cx<'_>) {
     let Some(s) = cx.fx.samples().into_iter().find(|s| {
         kinds
             .iter()
-            .any(|c| c.key == s.command && c.kind == CommandKind::Record)
+            .any(|c| c.key.as_str() == s.command && c.kind == CommandKind::Record)
     }) else {
         return cx.skip("10 unknown record (no sample of a record command)");
     };

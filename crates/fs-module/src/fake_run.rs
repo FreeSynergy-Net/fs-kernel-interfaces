@@ -3,6 +3,7 @@
 //! Pattern: Fake Object (see `fake_server`; the rules of level 1 in one place, kept apart from the server trait).
 #![allow(clippy::unused_async_trait_impl)] // the generated server trait is async
 
+use fs_interfaces::object::CheckedName;
 use std::rc::Rc;
 
 use fs_interfaces::common_capnp::blob;
@@ -52,7 +53,7 @@ impl FakeSource {
             .ok_or_else(|| refuse("unknown-command", 404, "no such command"))?;
         let params = Self::commands()
             .into_iter()
-            .find(|c| c.key == command)
+            .find(|c| c.key.as_str() == command)
             .map(|c| c.params)
             .unwrap_or_default();
         for (i, (name, _)) in args.iter().enumerate() {

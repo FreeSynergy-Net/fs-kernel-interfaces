@@ -6,6 +6,7 @@
 #![allow(clippy::unused_async_trait_impl, clippy::unnecessary_literal_bound)] // the fake has nothing to await; the trait is async
 #![allow(clippy::result_large_err)] // `module::Refusal` is the error type of the contract `ModuleCore`
 
+use fs_interfaces::object::CheckedName;
 use std::sync::Mutex;
 
 use fs_interfaces::module::{
@@ -47,7 +48,7 @@ impl FakeCore {
     pub(crate) fn over(src: FakeSource) -> Self {
         let mut commands = FakeSource::commands();
         for c in &mut commands {
-            c.human_only = src.sh.is_people_only(&c.key);
+            c.human_only = src.sh.is_people_only(c.key.as_str());
         }
         Self {
             src,

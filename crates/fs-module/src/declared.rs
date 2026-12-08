@@ -3,6 +3,7 @@
 //! Pattern: Value Object – each type is one plain declared fact (`DeclaredCommand`, `Param`, `Choice`, `ParamKind`, `Access`, `CommandKind`); re-exported from the crate root.
 use crate::param_source::ParamSource;
 use fs_interfaces::forms::Art;
+use fs_interfaces::object::CommandKey;
 
 /// On what a command works.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -124,11 +125,11 @@ pub struct Param {
 /// A declared command by its contract key (`card.move`, not the host id).
 ///
 /// Pattern: Value Object (+ Tolerant Reader in the reader; deviation: `question` holds a message with one variable, `$name`, which the host fills when it asks) – what a module says about one command (key, on what, fields, title, question, access, revert, alternatives). The fields after `params` are optional and only appended; from outside the crate build it with `new(..)` and set the fields (the struct is `#[non_exhaustive]`, so a new field is never a break).
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct DeclaredCommand {
     /// The contract key.
-    pub key: String,
+    pub key: CommandKey,
     /// The word id (MF2, e.g. `person.cmd.profile-create`) of the title for menu and dialog (`"label"` in `commands.json`); `None` when not declared.
     pub label: Option<String>,
     /// Record or set.
@@ -138,7 +139,7 @@ pub struct DeclaredCommand {
     /// What the command does to the data (`"access"` in `commands.json`); `None` when not declared. [`Access::Delete`] is the destructive one for the host.
     pub access: Option<Access>,
     /// The key of the command that takes this one back (`"revert"`, e.g. `task.restore`); `None` = it cannot be taken back, so the host asks before it fires; with a key the host fires and offers "undo".
-    pub revert: Option<String>,
+    pub revert: Option<CommandKey>,
     /// The word id (MF2) of the question the host asks before the command runs (`question`), only used when it asks (`access = delete` without `revert`, or `confirm` of the description). One variable: `$name` = the value that names the record (the host fills it); `None` = the host asks with its own words.
     pub question: Option<String>,
     /// Alternatives among the parameters (`"one_of"`: `[["record","id"]]`): from each inner list at least one name must be given. Those names are then not counted as required one by one. Empty = none.
@@ -157,11 +158,22 @@ pub struct DeclaredCommand {
 
 impl DeclaredCommand {
     /// A command with a key and a kind and nothing else declared.
-    pub fn new(key: impl Into<String>, kind: CommandKind) -> Self {
+    #[must_use]
+    pub fn new(key: CommandKey, kind: CommandKind) -> Self {
         Self {
-            key: key.into(),
+            key,
+            label: None,
             kind,
-            ..Self::default()
+            params: Vec::new(),
+            access: None,
+            revert: None,
+            question: None,
+            one_of: Vec::new(),
+            object: None,
+            activity: None,
+            human_only: false,
+            reads: None,
+            import: false,
         }
     }
 }

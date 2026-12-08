@@ -5,11 +5,13 @@
 //! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` or `import` is `false` (`human_only` alone closes on an unclear word), an unknown art is
 //! [`ParamKind::Other`]. MISSING is tolerated; PRESENT with the wrong type (also `null`) REFUSES the file for what a check
 //! hangs on: `params`, `required`, `access`, `object`, `activity`, `reads`, `import`, `sees` and `kinds` with its `sets`, `absent`, `names` and `object`.
-//! Any other field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
+//! A `capability` that is no [`CommandKey`] REFUSES the file; a `revert` that is none is read as missing (the host then asks
+//! before it fires). Any other field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` with the right types stays valid.
 
 use crate::declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 use crate::param_source::ParamSource;
+use fs_interfaces::object::{CheckedName, CommandKey};
 use serde_json::Value;
 
 /// Why a `commands.json` could not be read.
@@ -36,7 +38,7 @@ impl std::error::Error for CommandsJsonError {}
 /// Reads the `commands` of `text`. `commands.json` does not say on what a command works, so `kind_of(key)` does.
 ///
 /// # Errors
-/// [`CommandsJsonError`] when the text is no JSON, a command has no `capability` or a parameter no `path`, or one of the
+/// [`CommandsJsonError`] when the text is no JSON, a command has no `capability` or one that is no command key, a parameter no `path`, or one of the
 /// fields a check hangs on is there with the wrong type.
 pub fn read_commands(
     text: &str,
@@ -58,14 +60,17 @@ pub fn read_commands(
                 .iter()
                 .map(|p| read_param(key, p))
                 .collect::<Result<_, _>>()?;
+            let checked = CommandKey::parse(key).map_err(|_| {
+                CommandsJsonError::Shape("a `capability` that is no command key".into())
+            })?;
             Ok(DeclaredCommand {
-                key: key.to_owned(),
+                key: checked,
                 label: c.get("label").and_then(Value::as_str).map(str::to_owned),
                 kind: kind_of(key),
                 params,
                 access: text_at(c, "access", key)?.map(|word| Access::from_word(&word)),
                 question: text_of(c, "question"),
-                revert: text_of(c, "revert"),
+                revert: text_of(c, "revert").and_then(|word| CommandKey::parse(&word).ok()),
                 one_of: read_one_of(c),
                 object: text_at(c, "object", key)?,
                 activity: text_at(c, "activity", key)?,

@@ -4,6 +4,8 @@
 
 use std::collections::HashSet;
 
+use fs_interfaces::object::CheckedName;
+
 use super::cx::{Cx, NOWHERE, first_record, refused};
 use crate::{CommandKind, Verify};
 
@@ -22,13 +24,13 @@ pub(crate) async fn may_and_forbidden(cx: &mut Cx<'_>) {
             continue;
         };
         cx.ensure(
-            p.set_may.iter().all(|m| on_set.contains(m)),
+            p.set_may.iter().all(|m| on_set.contains(m.as_str())),
             "11 RecordPage.may lists only set commands",
         );
         cx.ensure(
             p.rows
                 .iter()
-                .all(|r| r.may.iter().all(|m| on_record.contains(m))),
+                .all(|r| r.may.iter().all(|m| on_record.contains(m.as_str()))),
             "11 RecordView.may lists only record commands",
         );
     }
@@ -101,7 +103,7 @@ pub(crate) async fn invoke_valid(cx: &mut Cx<'_>) {
     for s in cx.fx.samples() {
         let rule = |t: &str| format!("7 {}: {t}", s.command);
         cx.ensure(
-            kinds.iter().any(|c| c.key == s.command),
+            kinds.iter().any(|c| c.key.as_str() == s.command),
             &rule("the sample is a declared command"),
         );
         let args: Vec<(&str, &str)> = s

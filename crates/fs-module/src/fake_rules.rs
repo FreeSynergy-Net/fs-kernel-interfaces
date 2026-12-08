@@ -15,7 +15,7 @@ pub(crate) fn offered(kind: CommandKind) -> Vec<String> {
     FakeSource::commands()
         .into_iter()
         .filter(|c| c.kind == kind)
-        .map(|c| c.key)
+        .map(|c| c.key.to_string())
         .collect()
 }
 

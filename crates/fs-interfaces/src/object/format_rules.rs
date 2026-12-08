@@ -3,7 +3,7 @@
 //!
 //! It follows the ROWS, not semver: a new row is meant to break every fixture.
 
-use fs_kernel_formats::KindKey;
+use fs_kernel_formats::{CheckedName, KindKey};
 
 use super::{Format, FormatProblem, Node, ReadLimits};
 use crate::module::Declaration;
@@ -52,7 +52,7 @@ pub fn run_format(
         "the key is the media type of the declaration",
     );
     report.check(spec.faults().is_empty(), "the declaration has no fault");
-    if let Some(undeclared) = KindKey::new("conformance.not-a-kind") {
+    if let Ok(undeclared) = KindKey::parse("conformance.not-a-kind") {
         report.check(
             format.read(&mut &*sample, &undeclared, wide) == Err(FormatProblem::NotOffered),
             "a kind that is not declared is not offered",

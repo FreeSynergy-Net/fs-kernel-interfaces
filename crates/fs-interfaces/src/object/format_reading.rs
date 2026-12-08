@@ -9,6 +9,7 @@
 use std::collections::BTreeSet;
 
 use fs_kernel_formats::KindKey;
+use fs_types::contract_name::{CheckedName, CommandKey};
 
 use super::CheckedReading;
 use crate::module::{CommandFacts, Declaration, Value};
@@ -194,8 +195,11 @@ impl Reading {
             {
                 breaches.push(ReadingBreach::WordNeverImported(one.word.clone()));
             } else {
-                let key = format!("{}.{word}", kind.as_str());
-                match declared.get(&key).filter(|f| f.import) {
+                // A word that makes no key is declared nowhere.
+                let found = CommandKey::of(kind, word)
+                    .ok()
+                    .and_then(|key| declared.get(key.as_str()));
+                match found.filter(|f| f.import) {
                     Some(found) => facts.push(found.clone()),
                     None => breaches.push(ReadingBreach::WordNotAllowed(one.word.clone())),
                 }

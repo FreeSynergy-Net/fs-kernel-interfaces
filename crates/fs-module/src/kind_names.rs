@@ -47,7 +47,7 @@ pub fn check_kind_names(
             fail("names-not-readable", about.clone());
         }
         let Some(object) = kind.object.as_ref().map(CheckedName::as_str) else {
-            fail("names-without-object", kind.kind.clone());
+            fail("names-without-object", kind.kind.to_string());
             continue;
         };
         match field_of(object, field).filter(|_| !field.is_empty()) {

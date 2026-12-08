@@ -16,7 +16,7 @@ use super::{
     Declaration, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal,
     RightsRules, StepRef, Value, Verdict,
 };
-use crate::object::{CheckedName, KindName, Stamped};
+use crate::object::{CheckedName, CommandKey, KindName, Stamped};
 
 type Owners = Arc<Mutex<HashMap<String, PersonRef>>>;
 
@@ -30,6 +30,11 @@ pub const KIND: &str = "Note";
 /// [`KIND`] as the object.
 fn kind() -> KindName {
     KindName::parse(KIND).expect("the kind of the fake has the form of a kind name")
+}
+
+/// [`CREATE`] or [`SET`] as the object.
+fn key(text: &str) -> CommandKey {
+    CommandKey::parse(text).expect("the keys of the fake have the form of a command key")
 }
 
 /// The rules: a create is free, every other command only for the owner of the record.
@@ -73,8 +78,8 @@ impl OwnerOnlyModule {
     #[must_use]
     pub fn new() -> Self {
         let declared = Declaration::of(vec![
-            CommandFacts::new(CREATE, kind(), "Create"),
-            CommandFacts::new(SET, kind(), "Update"),
+            CommandFacts::new(key(CREATE), kind(), "Create"),
+            CommandFacts::new(key(SET), kind(), "Update"),
         ])
         .expect("the declaration of the fake");
         Self {

@@ -27,5 +27,8 @@ pub use fs_kernel_registry as registry;
 
 pub use declared::{Declared, FormatSpec, HostPattern, ServiceSpec, SpecFault};
 pub use find::{Candidate, Evidence, Finding, HEAD_LIMIT, Sample, Sniffer};
-pub use media::{Ending, KindKey, MediaType, Openness};
+/// The shapes of a declaration are keys of kinds. The type lives with the other checked names in `fs-types`; re-exported so an
+/// adapter needs one import.
+pub use fs_types::contract_name::{CheckedName, KindKey};
+pub use media::{Ending, MediaType, Openness};
 pub use probe::{Address, Fetched, Fetcher, NotFetched, Probe};

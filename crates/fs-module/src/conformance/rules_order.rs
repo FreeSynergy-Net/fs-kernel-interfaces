@@ -2,6 +2,8 @@
 //!
 //! Pattern: Template Method (a fixed list of rules, each one checked against the service of the fixture).
 
+use fs_interfaces::object::CheckedName;
+
 use super::cx::{Cx, refused};
 use crate::{CommandKind, Verify};
 
@@ -12,7 +14,7 @@ fn borrowed(args: &[(String, String)]) -> Vec<(&str, &str)> {
 /// Rule 18: twice: a delete again is unknown-record 404; a create again makes another record (level 1 has no step key; `StepRef` comes later).
 pub(crate) async fn twice(cx: &mut Cx<'_>) {
     let kinds = cx.fx.commands();
-    let kind_of = |k: &str| kinds.iter().find(|c| c.key == k).map(|c| c.kind);
+    let kind_of = |k: &str| kinds.iter().find(|c| c.key.as_str() == k).map(|c| c.kind);
     let (mut gone, mut made) = (false, false);
     for s in cx.fx.samples() {
         let args = borrowed(&s.args);
@@ -77,7 +79,11 @@ pub(crate) async fn by_neighbours(cx: &mut Cx<'_>) {
         .find(|f| f.key == o.form)
         .map(|f| f.scope)
         .unwrap_or_default();
-    let declared = cx.fx.commands().into_iter().find(|c| c.key == o.command);
+    let declared = cx
+        .fx
+        .commands()
+        .into_iter()
+        .find(|c| c.key.as_str() == o.command);
     cx.ensure(
         declared.is_some_and(|c| {
             ["after", "before"]

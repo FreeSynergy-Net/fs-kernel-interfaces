@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use fs_interfaces::forms::FORM_SOURCE_LEVEL;
 use fs_interfaces::formsource_capnp::change_sink;
+use fs_interfaces::object::CheckedName;
 
 use super::cx::Cx;
 use super::cx_level2::{self as cx, Change, IfAnswer, is_v7};
@@ -43,7 +44,7 @@ fn pick(cx: &Cx<'_>) -> Option<Sample> {
             && s.makes_record
             && kinds
                 .iter()
-                .any(|c| c.key == s.command && c.kind == CommandKind::Record)
+                .any(|c| c.key.as_str() == s.command && c.kind == CommandKind::Record)
     })
 }
 

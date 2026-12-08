@@ -3,7 +3,7 @@
 //! Which signal becomes which command: data of a form description, not code.
 
 use fs_interfaces::module::Value;
-use fs_interfaces::object::{CheckedName, Command, KindName};
+use fs_interfaces::object::{CheckedName, Command, CommandKey, KindName};
 
 use crate::Signal;
 use crate::vocabulary::field;
@@ -19,8 +19,8 @@ pub struct OnSignal {
     pub of: KindName,
     /// The AS2 activity of the command (`Move`, `Update` ...).
     pub activity: String,
-    /// The command key (`piece.select`).
-    pub command: String,
+    /// The command key (`piece.select`), parsed where the form description is read, like `of`.
+    pub command: CommandKey,
 }
 
 impl OnSignal {

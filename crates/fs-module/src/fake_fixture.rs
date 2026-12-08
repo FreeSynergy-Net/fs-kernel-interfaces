@@ -4,6 +4,7 @@
 //! Used by the own tests and, as the subject of the suite, by `fs-rpc` for `Guarded<FakeCore>` (the client is any `form_source::Client`).
 
 use fs_interfaces::formsource_capnp::form_source;
+use fs_interfaces::object::CheckedName;
 
 use crate::{
     BlobSample, DeclaredCommand, DeclaredForm, FakeSource, FormSourceFixture, LaneCase, Ordered,
@@ -112,7 +113,7 @@ impl FormSourceFixture for FakeFixture {
             c.human_only = self
                 .people_only
                 .as_ref()
-                .is_some_and(|case| case.sample.command == c.key)
+                .is_some_and(|case| case.sample.command == c.key.as_str())
                 || self.declared_only.as_deref() == Some(c.key.as_str());
         }
         commands

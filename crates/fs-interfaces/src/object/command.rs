@@ -9,7 +9,9 @@ use fs_types::Utc;
 
 use crate::module::{Context, Invocation, Refusal, Value};
 
-use super::{KindName, PROOFS_MAX, ProfileRef, Proof, Proven, Trail, not_shown};
+use super::{
+    CheckedName, CommandKey, KindName, PROOFS_MAX, ProfileRef, Proof, Proven, Trail, not_shown,
+};
 
 /// Pattern: Command - what is asked, of which kind of object, as which AS2 activity, under which workflows.
 /// No `==`: it carries proofs, and a proof is never compared.
@@ -33,12 +35,12 @@ pub struct Command {
 impl Command {
     /// The command `key` (`person.update`) for an object of `kind`, as AS2 `activity`. No record, no arguments yet.
     #[must_use]
-    pub fn new(kind: KindName, activity: &str, key: &str) -> Self {
+    pub fn new(kind: KindName, activity: &str, key: &CommandKey) -> Self {
         Self {
             kind,
             activity: activity.into(),
             what: Invocation {
-                command: key.into(),
+                command: key.as_str().into(),
                 ..Invocation::default()
             },
             trail: Trail::default(),

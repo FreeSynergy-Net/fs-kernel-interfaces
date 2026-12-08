@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 use crate::module::Refusal;
 
 use super::asked::outside;
-use super::{Asked, Budget, ConditionSpec, Stamped, Used};
+use super::{Asked, Budget, CheckedName, CommandKey, ConditionSpec, Stamped, Used};
 
 /// The command keys no permit can list. Second line only: the rule itself sits on the target
 /// ([`refuse_profile_write`](super::refuse_profile_write)), because a profile is also reachable by generic write commands.
@@ -20,7 +20,7 @@ const PROFILE_COMMANDS: &str = "profile.";
 /// The `Default` is [`Permit::empty`]: nothing.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Permit {
-    commands: BTreeSet<String>,
+    commands: BTreeSet<CommandKey>,
     conditions: Vec<ConditionSpec>,
     budget: Budget,
 }
@@ -36,21 +36,18 @@ impl Permit {
     /// No conditions = no further condition (the list of commands is the gate, not this list).
     ///
     /// # Errors
-    /// `bad-arguments`: a key is empty, holds a wildcard (`*`), or is a `profile.` command.
+    /// `bad-arguments`: a key is a `profile.` command. (Empty keys and wildcards cannot be a [`CommandKey`]; a stored
+    /// list is parsed where it is read.)
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
-    pub fn of<I, S>(
-        commands: I,
+    pub fn of(
+        commands: impl IntoIterator<Item = CommandKey>,
         conditions: Vec<ConditionSpec>,
         budget: Budget,
-    ) -> Result<Self, Refusal>
-    where
-        I: IntoIterator<Item = S>,
-        S: Into<String>,
-    {
-        let commands: BTreeSet<String> = commands.into_iter().map(Into::into).collect();
+    ) -> Result<Self, Refusal> {
+        let commands: BTreeSet<CommandKey> = commands.into_iter().collect();
         if commands
             .iter()
-            .any(|key| key.is_empty() || key.contains('*') || key.starts_with(PROFILE_COMMANDS))
+            .any(|key| key.as_str().starts_with(PROFILE_COMMANDS))
         {
             return Err(Refusal::of(
                 "bad-arguments",

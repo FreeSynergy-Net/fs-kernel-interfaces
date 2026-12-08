@@ -8,7 +8,7 @@
 //! The check says nothing about rights. A set states that a function exists; who may is the module's rules, as before.
 
 use fs_interfaces::function_sets::FunctionSets;
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_interfaces::object::{CheckedName, CommandKey, KindKey, KindName};
 use serde_json::Value;
 
 use crate::commands_json::{CommandsJsonError, list_at, text_at};
@@ -35,11 +35,11 @@ pub struct Absent {
 }
 
 /// One kind of a module (`task`, `board`) and the function sets it joined.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct DeclaredKind {
     /// The kind: the first part of its command keys (`task` for `task.create`).
-    pub kind: String,
+    pub kind: KindKey,
     /// The sets it joined.
     pub sets: Vec<JoinedSet>,
     /// What it declares away.
@@ -55,10 +55,14 @@ pub struct DeclaredKind {
 
 impl DeclaredKind {
     /// A kind that joined nothing yet.
-    pub fn new(kind: impl Into<String>) -> Self {
+    #[must_use]
+    pub fn new(kind: KindKey) -> Self {
         Self {
-            kind: kind.into(),
-            ..Self::default()
+            kind,
+            sets: Vec::new(),
+            absent: Vec::new(),
+            names: None,
+            object: None,
         }
     }
 
@@ -104,7 +108,8 @@ impl DeclaredKind {
 /// # Errors
 /// [`CommandsJsonError`] when the text is no JSON, `kinds`, `sets` or `absent` is no list, an entry has no `kind`, a set no
 /// name or no whole version, an
-/// absent entry no `function`, `names` or `object` is there and is no text (also `null`), or `object` is no kind name.
+/// absent entry no `function`, `names` or `object` is there and is no text (also `null`), `kind` is no kind key, or
+/// `object` is no kind name. The refusal never repeats a refused text.
 pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
     let root: Value =
         serde_json::from_str(text).map_err(|e| CommandsJsonError::Json(e.to_string()))?;
@@ -113,10 +118,11 @@ pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
     let text_of = |v: &Value, key: &str| v.get(key).and_then(Value::as_str).map(str::to_owned);
     list.iter()
         .map(|k| {
+            let word = text_of(k, "kind").ok_or_else(|| shape("a kind without `kind`"))?;
             let mut kind = DeclaredKind::new(
-                text_of(k, "kind").ok_or_else(|| shape("a kind without `kind`"))?,
+                KindKey::parse(&word).map_err(|_| shape("a `kind` that is no kind key"))?,
             );
-            for s in list_at(k, "sets", &kind.kind)? {
+            for s in list_at(k, "sets", kind.kind.as_str())? {
                 let name = text_of(s, "set").ok_or_else(|| shape("a set without `set`"))?;
                 let version = s
                     .get("version")
@@ -125,15 +131,15 @@ pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
                     .ok_or_else(|| shape("a set without a whole `version`"))?;
                 kind.sets.push(JoinedSet { name, version });
             }
-            for a in list_at(k, "absent", &kind.kind)? {
+            for a in list_at(k, "absent", kind.kind.as_str())? {
                 kind.absent.push(Absent {
                     function: text_of(a, "function")
                         .ok_or_else(|| shape("an absent entry without `function`"))?,
                     reason: text_of(a, "reason").unwrap_or_default(),
                 });
             }
-            kind.names = text_at(k, "names", &kind.kind)?;
-            kind.object = text_at(k, "object", &kind.kind)?
+            kind.names = text_at(k, "names", kind.kind.as_str())?;
+            kind.object = text_at(k, "object", kind.kind.as_str())?
                 .map(|word| KindName::parse(&word))
                 .transpose()
                 .map_err(|_| shape(&format!("{}: `object` is no kind name", kind.kind)))?;
@@ -181,8 +187,12 @@ pub fn check_sets(
     let mut fail = |code: &'static str, about: String| faults.push(SetFault { code, about });
     let words = sets.words();
     for kind in kinds {
+        // What a fault is about; it also names a word that makes no key.
         let key_of = |word: &str| format!("{}.{word}", kind.kind);
-        let command_of = |word: &str| commands.iter().find(|c| c.key == key_of(word));
+        let command_of = |word: &str| {
+            let key = CommandKey::of(&kind.kind, word).ok()?;
+            commands.iter().find(|c| c.key == key)
+        };
         let is_absent = |word: &str| kind.absent.iter().any(|a| a.function == word);
         // The functions of the kind: per word the statement of the set that includes the other sets stating it.
         let mut functions: std::collections::BTreeMap<
@@ -223,8 +233,8 @@ pub fn check_sets(
                         fail("set-function-access", key_of(word));
                     }
                     if let Some(partner) = &function.reverts
-                        && command_of(partner).is_some()
-                        && command.revert.as_deref() != Some(key_of(partner).as_str())
+                        && let Some(back) = command_of(partner)
+                        && command.revert.as_ref() != Some(&back.key)
                     {
                         fail("set-function-revert", key_of(word));
                     }
@@ -238,9 +248,8 @@ pub fn check_sets(
                 fail("set-absent-no-reason", key_of(&absent.function));
             }
         }
-        let prefix = format!("{}.", kind.kind);
         for command in commands {
-            let Some(word) = command.key.strip_prefix(&prefix) else {
+            let Some(word) = command.key.word_of(&kind.kind) else {
                 continue;
             };
             if functions.contains_key(word) {
@@ -249,7 +258,7 @@ pub fn check_sets(
             if let Some(access) = words.get(word)
                 && command.access != Some(Access::from_word(access))
             {
-                fail("set-word-other-access", command.key.clone());
+                fail("set-word-other-access", command.key.to_string());
             }
         }
     }

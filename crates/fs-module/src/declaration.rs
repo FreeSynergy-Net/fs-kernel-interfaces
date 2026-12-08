@@ -12,14 +12,14 @@ use crate::declared::DeclaredCommand;
 ///
 /// # Errors
 /// `bad-arguments`: a command without `object` or without `activity`, an `object` that is no kind name, and everything [`Declaration::of`] refuses (a key
-/// twice, an empty word). The declaration is refused as a whole: the module does not start.
+/// twice, an empty activity). The declaration is refused as a whole: the module does not start.
 #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal> {
     let facts = commands
         .iter()
         .map(|c| {
-            let object = said(&c.key, "object", c.object.as_deref())?;
-            let activity = said(&c.key, "activity", c.activity.as_deref())?;
+            let object = said(c.key.as_str(), "object", c.object.as_deref())?;
+            let activity = said(c.key.as_str(), "activity", c.activity.as_deref())?;
             let kind = KindName::parse(object).map_err(|_| {
                 Refusal::of(
                     "bad-arguments",
@@ -27,7 +27,7 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
                     &format!("command `{}`: `object` is no kind name", c.key),
                 )
             })?;
-            let mut facts = CommandFacts::new(&c.key, kind, activity);
+            let mut facts = CommandFacts::new(c.key.clone(), kind, activity);
             if c.human_only {
                 facts = facts.for_people_only();
             }

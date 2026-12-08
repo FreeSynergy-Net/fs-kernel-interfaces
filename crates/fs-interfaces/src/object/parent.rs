@@ -6,7 +6,7 @@
 
 use crate::module::Applied;
 
-use super::{Command, Dispatch, KindName, Node, Reply, TreeAsk};
+use super::{Command, CommandKey, Dispatch, KindName, Node, Reply, TreeAsk};
 
 /// Pattern: Layer Supertype - what every object is: an identity and a kind. Everything else is a command or a tree.
 pub trait Object {
@@ -17,7 +17,7 @@ pub trait Object {
     fn kind(&self) -> &KindName;
 
     /// A command of this object's kind on this object: `activity` is the AS2 type, `key` the contract key.
-    fn command(&self, activity: &str, key: &str) -> Command {
+    fn command(&self, activity: &str, key: &CommandKey) -> Command {
         Command::new(self.kind().clone(), activity, key).on(self.id())
     }
 

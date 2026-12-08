@@ -81,6 +81,8 @@ pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};
 /// The checked names the object model speaks in. They live in `fs_types::contract_name`, where every contract crate can reach them.
-pub use fs_types::contract_name::{CheckedName, KIND_NAME_MAX, KindName};
+pub use fs_types::contract_name::{
+    COMMAND_KEY_MAX, CheckedName, CommandKey, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName,
+};
 #[cfg(feature = "conformance")]
 pub use fs_types::contract_name::{NameFault, check_name};

@@ -100,29 +100,6 @@ impl Ending {
     }
 }
 
-/// The kind of a module a format fills (`note.document`, `event`): the first part of that kind's command keys.
-/// Lower case, digits, `.`, `-`, `_`, starting with a letter.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct KindKey(String);
-
-impl KindKey {
-    /// Reads a kind key; `None` when it is not of that form or longer than 64 characters.
-    #[must_use]
-    pub fn new(text: &str) -> Option<Self> {
-        let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || "._-".contains(c);
-        let ok = text.len() <= 64
-            && text.chars().next().is_some_and(|c| c.is_ascii_lowercase())
-            && text.chars().all(plain);
-        ok.then(|| Self(text.to_owned()))
-    }
-
-    /// The key as text.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
 /// Whether a format is open, by the rule of the house: open by a free, complete specification that is followed in
 /// practice; open because an open-source reference implementation defines it; else closed. Closed by the three cases
 /// of that rule and read in ONE place ([`Openness::is_open`]).

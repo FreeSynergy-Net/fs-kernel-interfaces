@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Context, Refusal, Sees};
 use crate::function_sets::FunctionSets;
-use crate::object::{KindName, PROOFS_MAX};
+use crate::object::{CheckedName, CommandKey, KindName, PROOFS_MAX};
 
 /// The function set whose words a command may BE (`reads`): the wrapper answers exactly these through its read door.
 pub const READ_SET: &str = "records.read";
@@ -27,7 +27,7 @@ pub const KEY_SHOWN_MAX: usize = 64;
 #[non_exhaustive]
 pub struct CommandFacts {
     /// The contract key.
-    pub key: String,
+    pub key: CommandKey,
     /// The kind of object it is for (the name of its type description).
     pub kind: KindName,
     /// The AS2 activity type.
@@ -48,9 +48,9 @@ pub struct CommandFacts {
 impl CommandFacts {
     /// The command `key` for an object of `kind`, as AS2 `activity`; a bot may send it, it reaches `apply`.
     #[must_use]
-    pub fn new(key: &str, kind: KindName, activity: &str) -> Self {
+    pub fn new(key: CommandKey, kind: KindName, activity: &str) -> Self {
         Self {
-            key: key.into(),
+            key,
             kind,
             activity: activity.into(),
             human_only: false,
@@ -116,14 +116,14 @@ impl CommandFacts {
 /// The empty declaration (`Default`) declares nothing: every command is `unknown-command`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Declaration {
-    commands: BTreeMap<String, CommandFacts>,
+    commands: BTreeMap<CommandKey, CommandFacts>,
 }
 
 impl Declaration {
     /// The declaration of `commands`.
     ///
     /// # Errors
-    /// `bad-arguments`: a key twice, an empty key, kind or activity, a `sees` that cannot be kept (an empty name, a
+    /// `bad-arguments`: a key twice, an empty activity, a `sees` that cannot be kept (an empty name, a
     /// parameter that names itself, one parameter twice, a `sees` parameter named as the kind of another, more than [`PROOFS_MAX`], or on a read word), a read word declared for import, or a read word that is not a function of the
     /// shipped set [`READ_SET`] (`lst` for `list`: the wrapper would have no read door for it, and the command would
     /// be neither a read nor handled). An incomplete declaration is refused as a whole: the module does not start,
@@ -134,32 +134,29 @@ impl Declaration {
         let read_words = sets.get(READ_SET).map(|s| s.functions.as_slice());
         let mut by_key = BTreeMap::new();
         for facts in commands {
-            let empty = [("key", &facts.key), ("activity", &facts.activity)]
-                .into_iter()
-                .find(|(_, text)| text.trim().is_empty());
-            if let Some((what, _)) = empty {
-                return Err(incomplete(&facts.key, &format!("has an empty {what}")));
+            if facts.activity.trim().is_empty() {
+                return Err(incomplete(facts.key.as_str(), "has an empty activity"));
             }
             let known =
                 |word: &String| read_words.is_some_and(|ws| ws.iter().any(|f| f.word == *word));
             if facts.reads.as_ref().is_some_and(|word| !known(word)) {
                 return Err(incomplete(
-                    &facts.key,
+                    facts.key.as_str(),
                     &format!("reads with a word that is not in `{READ_SET}`"),
                 ));
             }
             if facts.import && facts.reads.is_some() {
                 return Err(incomplete(
-                    &facts.key,
+                    facts.key.as_str(),
                     "is a read word and declared for import",
                 ));
             }
             if let Some(fault) = facts.sees_fault() {
-                return Err(incomplete(&facts.key, fault));
+                return Err(incomplete(facts.key.as_str(), fault));
             }
             let key = facts.key.clone();
             if by_key.insert(key.clone(), facts).is_some() {
-                return Err(incomplete(&key, "is declared twice"));
+                return Err(incomplete(key.as_str(), "is declared twice"));
             }
         }
         Ok(Self { commands: by_key })
@@ -173,7 +170,7 @@ impl Declaration {
 
     /// All keys, sorted.
     pub fn keys(&self) -> impl Iterator<Item = &str> {
-        self.commands.keys().map(String::as_str)
+        self.commands.keys().map(CommandKey::as_str)
     }
 
     /// The first two questions of the wrapper, before the profile and the rules are asked: is `key` declared, and

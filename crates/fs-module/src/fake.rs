@@ -6,6 +6,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use fs_interfaces::formsource_capnp::form_source;
+use fs_interfaces::object::{CheckedName, CommandKey, KindKey};
 
 use crate::declared::Access;
 use crate::declared::{CommandKind, DeclaredCommand, Param};
@@ -160,14 +161,15 @@ impl FakeSource {
             ..Param::default()
         };
         // What the wrapper asks (`ModuleRead::declared`): every command is for a `Card` and names its AS2 activity.
-        let c = |key: &str, kind, activity: &str, access, params| DeclaredCommand {
-            key: key.into(),
-            kind,
-            params,
-            access,
-            object: Some(CARD.into()),
-            activity: Some(activity.into()),
-            ..DeclaredCommand::default()
+        let c = |key: &str, kind, activity: &str, access, params| {
+            let key = CommandKey::parse(key)
+                .expect("the keys of the fake have the form of a command key");
+            let mut command = DeclaredCommand::new(key, kind);
+            command.params = params;
+            command.access = access;
+            command.object = Some(CARD.into());
+            command.activity = Some(activity.into());
+            command
         };
         let (write, delete) = (Some(Access::Write), Some(Access::Delete));
         vec![
@@ -194,7 +196,8 @@ impl FakeSource {
     /// what the fake does not offer declared away - offer or declare away, rule 23.
     #[must_use]
     pub fn kinds() -> Vec<DeclaredKind> {
-        let mut card = DeclaredKind::new("card")
+        let key = KindKey::parse("card").expect("the kind of the fake has the form of a kind key");
+        let mut card = DeclaredKind::new(key)
             .with_set("ordering", 1)
             .with_set("records", 1);
         for word in ["update", "get", "list", "search"] {
@@ -236,7 +239,7 @@ impl FakeSource {
     pub(crate) fn kind_of(command: &str) -> Option<CommandKind> {
         Self::commands()
             .iter()
-            .find(|c| c.key == command)
+            .find(|c| c.key.as_str() == command)
             .map(|c| c.kind)
     }
 }

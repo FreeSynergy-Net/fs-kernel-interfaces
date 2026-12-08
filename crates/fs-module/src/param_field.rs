@@ -6,13 +6,14 @@
 //! the parameter that forgot to say it.
 
 use crate::declared::DeclaredCommand;
+use fs_interfaces::object::CommandKey;
 
 /// One parameter that looks like a type field of its command's kind and does not say so.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct UnsaidField {
     /// The command key.
-    pub command: String,
+    pub command: CommandKey,
     /// The parameter.
     pub param: String,
     /// The type field it resembles: what `field` should say.

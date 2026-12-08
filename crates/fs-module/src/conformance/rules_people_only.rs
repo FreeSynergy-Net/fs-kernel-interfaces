@@ -6,6 +6,7 @@
 //! answer of `command_of` itself.
 
 use fs_interfaces::forms::FORM_SOURCE_LEVEL;
+use fs_interfaces::object::CheckedName;
 
 use super::cx::Cx;
 use super::cx_level2::{self as l2, Change, IfAnswer};
@@ -53,7 +54,7 @@ async fn made_by_person(
 ) -> Option<Change> {
     if !commands
         .iter()
-        .any(|c| c.key == s.command && c.human_only == human_only)
+        .any(|c| c.key.as_str() == s.command && c.human_only == human_only)
     {
         return None;
     }
