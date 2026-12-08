@@ -2,8 +2,8 @@
 //!
 //! Which signal becomes which command: data of a form description, not code.
 
-use fs_interfaces::module::Value;
-use fs_interfaces::object::Command;
+use fs_interfaces::module::{Refusal, Value};
+use fs_interfaces::object::{AtEdge, CheckedName, Command, CommandKey, KindName};
 
 use crate::Signal;
 use crate::vocabulary::field;
@@ -40,5 +40,35 @@ impl OnSignal {
                 .push(Value::new(field::OTHER, &signal.other));
         }
         Some(command)
+    }
+
+    /// A line with checked names (the field types of contract 0.7.0).
+    #[must_use]
+    pub fn named(signal: &str, of: &KindName, activity: &str, command: &CommandKey) -> Self {
+        Self {
+            signal: signal.into(),
+            of: of.as_str().into(),
+            activity: activity.into(),
+            command: command.as_str().into(),
+        }
+    }
+
+    /// [`OnSignal::of`], checked. Whoever reads a form description asks it there, so a bad line is refused when it is
+    /// read and not silent forever after.
+    ///
+    /// # Errors
+    /// `bad-arguments` 400: no [`KindName`].
+    #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+    pub fn of_name(&self) -> Result<KindName, Refusal> {
+        KindName::at_edge(&self.of)
+    }
+
+    /// [`OnSignal::command`], checked, like [`OnSignal::of_name`].
+    ///
+    /// # Errors
+    /// `bad-arguments` 400: no [`CommandKey`].
+    #[allow(clippy::result_large_err)]
+    pub fn command_key(&self) -> Result<CommandKey, Refusal> {
+        CommandKey::at_edge(&self.command)
     }
 }

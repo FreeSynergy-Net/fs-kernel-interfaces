@@ -67,6 +67,7 @@ mod people_only_case;
 mod sets;
 #[cfg(feature = "conformance")]
 mod tree_case;
+mod typed_names;
 
 pub use commands_json::{CommandsJsonError, read_commands};
 #[cfg(feature = "conformance")]

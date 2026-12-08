@@ -36,7 +36,7 @@ fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.12", regis
 fake = []
 # The shared rules of `object::Format` (`run_format`) and of a proof table (`run_proofs`). Test equipment for format
 # packages and providers, off by default.
-conformance = []
+conformance = ["fs-types/conformance"]
 
 [[test]]
 name = "owner"

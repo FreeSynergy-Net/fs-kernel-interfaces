@@ -11,6 +11,7 @@
 //! (`fs-objects`), the runtime (`fs-rpc`), drawing (components). This crate stays free of tokio and fs-rpc: futures are boxed and local.
 
 mod asked;
+mod at_edge;
 mod budget;
 mod command;
 mod condition;
@@ -43,8 +44,10 @@ mod proof_secret;
 mod registry;
 mod trail;
 mod tree;
+mod typed_names;
 
 pub use self::asked::{Asked, Cleared};
+pub use self::at_edge::AtEdge;
 pub use self::budget::{AI_TASKS, Budget, DEPTH, SECONDS, STEPS, Used};
 pub use self::command::{Command, Stamped};
 pub use self::condition::{All, Answering, Any, Condition, Not, One};
@@ -92,3 +95,9 @@ pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};
 /// The three answers of a [`Condition`]; the type and its logic live in the decision standard ([`crate::decision`]).
 pub use fs_kernel_decision::Answer;
+/// The checked names the object model speaks in. They live in `fs_types::contract_name`, where every contract crate can reach them.
+pub use fs_types::contract_name::{
+    COMMAND_KEY_MAX, CheckedName, CommandKey, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName,
+};
+#[cfg(feature = "conformance")]
+pub use fs_types::contract_name::{NameFault, check_name};

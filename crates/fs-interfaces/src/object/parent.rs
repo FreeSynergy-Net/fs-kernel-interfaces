@@ -4,6 +4,9 @@
 //! executing a command and giving a tree are written ONCE here and serve every kind. Deviation: no inheritance and no state in the
 //! parent; and it never grows: a new function is a new command object ([`Handler`](super::Handler)) of the module, not a new method here.
 
+use fs_types::TypeProblem;
+use fs_types::contract_name::{CheckedName, CommandKey, KindName};
+
 use crate::module::Applied;
 
 use super::{Command, Dispatch, Node, Reply, TreeAsk};
@@ -19,6 +22,19 @@ pub trait Object {
     /// A command of this object's kind on this object: `activity` is the AS2 type, `key` the contract key.
     fn command(&self, activity: &str, key: &str) -> Command {
         Command::new(self.kind(), activity, key).on(self.id())
+    }
+
+    /// [`Object::kind`] as a checked name; new code asks this one.
+    ///
+    /// # Errors
+    /// The kind this object says is no [`KindName`].
+    fn kind_name(&self) -> Result<KindName, TypeProblem> {
+        KindName::parse(self.kind())
+    }
+
+    /// [`Object::command`] with the key as an object; new code calls this one.
+    fn command_keyed(&self, activity: &str, key: &CommandKey) -> Command {
+        self.command(activity, key.as_str())
     }
 
     /// Execute `command` on this object (kind and record are set from the object, whatever the caller wrote).
