@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `fs-interfaces`, appended (reference fields by name, package RN-3; written with AI help, Claude Sonnet 5.5): the values a reference is asked with and answered in, beside `module::Named`: `module::TargetType`, `module::RecordId`, `module::Candidate`, `module::CandidatePage`, `module::Rest`, `module::AbsentReason`. Values only, nothing reads or draws.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt (Verweisfelder beim Namen, Paket RN-3): die Werte, mit denen nach einem Verweis gefragt und geantwortet wird, neben `module::Named`. Nur Werte, nichts liest oder zeichnet.
+
 ## 0.6.1
 
 - `fs-interfaces`, appended (package state of the OS contract; written with AI help, Claude Sonnet 5.5): command key `package.state`, value `object::Presence` (`Absent` / `Present` / `Unknown`), conformance rows PS1-PS5 (`check_package_state`, `check_state_unaskable`, feature `conformance`).
