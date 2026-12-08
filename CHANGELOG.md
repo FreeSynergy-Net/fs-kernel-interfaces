@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `fs-interfaces`, appended (place contract, package P1 of the calendar place cut; written with AI help, Claude Opus 5.5): command keys `place.create`, `place.update`, `place.delete`, `place.get`, `place.list`, `place.search` in the capability list, status `planned` (the module place, kind `place`, type `Location`). `places.capnp`: only the head and two comments change - the owner is the module place (no longer fs-maps), the record is the AS2 `Place` and `geojson` is its GeoJSON view; no field or method changes; the regenerated `places_capnp.rs` differs only in the source positions of the nodes (`startByte`/`endByte`), not in the wire.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Opus 5.5): Befehlsschluessel `place.create`, `place.update`, `place.delete`, `place.get`, `place.list`, `place.search` in der capability-Liste, Status `planned`. `places.capnp`: nur Kopf und zwei Kommentare - Eigentuemer ist das module place, nicht mehr fs-maps; kein Feld, keine Methode geaendert.
+
 ## 0.6.5
 
 - `fs-interfaces`, appended (package G-3, contract part; written with AI help, Claude Sonnet 5.5): the calling program in the stamp. New value `module::ProgramName` (with `PROGRAM_NAME_MAX`; the short name, `of_installed` cuts one `fs-`), `Context::of_program` (only the layer that owns the connection; the first value stays), `Context::program` and `Stamped::program`. Absent = no program, which a reader that decides by the program treats as read only. It is not `Claimed::program` and grants nothing by itself. No schema change: the context is built at the receiving end and does not travel. `module::ProgramName` is the ONE rule for the short name of a program; the name types in `fs-starter` and `fs-settings` are to be replaced by it.

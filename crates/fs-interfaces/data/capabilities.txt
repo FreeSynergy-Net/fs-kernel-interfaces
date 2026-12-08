@@ -133,3 +133,10 @@ open.raw | Show raw | planned | What nobody understands, shown as plain text or 
 people.get | Read a person | planned | Reading one person by id
 people.list | List persons | planned | Listing the persons the asking person may see
 people.search | Search persons | planned | Searching the persons the asking person may see
+# place.create, place.update, place.delete, place.get, place.list, place.search: command keys of the place module (FormSource commands, commands.json of the module, kind `place` joined to the sets `records` and `records.read`, type `Location`); a place is a named place kept once (AS2 Place: name, postal address, `geo:` coordinates, radius, where it was taken from with attribution and licence). `place` is no topic (the topic is `places`). Planned: the module is not served yet.
+place.create | Create a place | planned | Creating a named place of the person with a name and optionally an address, coordinates and a radius; the answer is the id of the new place
+place.update | Change a place | planned | Changing the given fields of a place (name, address, coordinates, radius); the others stay
+place.delete | Delete a place | planned | Deleting a place; what refers to it shows it as a deleted place
+place.get | Read a place | planned | Reading one place by id
+place.list | List places | planned | Listing the places the asking person may see, one page at a time
+place.search | Search places | planned | Searching the places the asking person may see by name (capital letters do not matter)
