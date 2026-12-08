@@ -21,6 +21,7 @@ mod core;
 mod declaration;
 mod filter;
 mod follow;
+mod named;
 mod origin;
 mod provider_kind;
 mod revert;
@@ -37,6 +38,7 @@ pub use self::context::{Actor, Caller, Claimed, Connection, ConnectionMark, Cont
 pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore, ModuleRead};
 pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX, READ_SET};
 pub use self::follow::Follow;
+pub use self::named::Named;
 pub use self::origin::Origin;
 pub use self::provider_kind::{ProviderKind, SAMPLE_PROVIDER};
 pub use self::revert::{ClearedRevert, admit_revert};

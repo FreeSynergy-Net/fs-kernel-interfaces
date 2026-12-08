@@ -43,6 +43,10 @@ pub struct DeclaredKind {
     pub sets: Vec<JoinedSet>,
     /// What it declares away.
     pub absent: Vec<Absent>,
+    /// The type field of this kind that names its records (the `name` of `ActivityStreams` 2), as the type description
+    /// spells it (`kinds[].names`). `None` = a record of this kind can be referred to but shows as unnamed. The owner
+    /// says it; nobody guesses a name from another field. Checked by [`crate::check_kind_names`].
+    pub names: Option<String>,
 }
 
 impl DeclaredKind {
@@ -64,6 +68,13 @@ impl DeclaredKind {
         self
     }
 
+    /// The same kind, whose records are named by the type field `field`.
+    #[must_use]
+    pub fn named_by(mut self, field: impl Into<String>) -> Self {
+        let _ = (&mut self, field.into());
+        todo!("RN-1 part 2")
+    }
+
     /// The same kind, with `function` declared away for `reason`.
     #[must_use]
     pub fn without(mut self, function: impl Into<String>, reason: impl Into<String>) -> Self {
@@ -76,13 +87,13 @@ impl DeclaredKind {
 }
 
 /// Reads `"kinds"` of `commands.json`: `[{ "kind": "task", "sets": [{ "set": "records", "version": 1 }],
-/// "absent": [{ "function": "search", "reason": "task.absent.search" }] }]`. No `kinds` = none (a module written before
-/// the sets). Unknown fields are ignored.
+/// "absent": [{ "function": "search", "reason": "task.absent.search" }], "names": "title" }]`. No `kinds` = none (a module
+/// written before the sets). No `names` = `None`. Unknown fields are ignored.
 ///
 /// # Errors
 /// [`CommandsJsonError`] when the text is no JSON, `kinds`, `sets` or `absent` is no list, an entry has no `kind`, a set no
 /// name or no whole version, an
-/// absent entry no `function`.
+/// absent entry no `function`, or `names` is there and is no text (also `null`).
 pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
     let root: Value =
         serde_json::from_str(text).map_err(|e| CommandsJsonError::Json(e.to_string()))?;
