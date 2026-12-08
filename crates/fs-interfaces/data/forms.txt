@@ -360,6 +360,7 @@ scene@1.0.0 | Scene | planned | Module objects as a 3D scene: every channel but 
 # mark (08.12., AI accounts must be visibly marked in lists and details). Appended only: rows@1.0.0 and single-record@1.2.0 above stay as they are.
 # Minor rows@1.1.0 and single-record@1.3.0: the channels before, unchanged, plus one optional channel `mark`.
 #   mark = which kind of actor the record is, as the KEY of that kind, `<package>.<name>` (`fs_interfaces::forms::MarkKey`; today only `core.ai`), at most one per record. Never a free text, a name or a yes/no; the module fills it from what it knows about the account, and gives no value where there is nothing to mark.
+#   The module writes the key of the CORE kind (`core.ai`), never of a kind that extends it: a reader knows only the core keys, so a leaf key would show no mark.
 #   For display only: it grants no right, and no module, host or door decides anything by it. A frontend draws its own word and sign for a key it knows and never shows the raw key.
 rows@1.1.0 | Rows | planned | Records as rows, as 1.0.0; a row can carry a mark (kind of actor)
 > items | records | ! | 1
