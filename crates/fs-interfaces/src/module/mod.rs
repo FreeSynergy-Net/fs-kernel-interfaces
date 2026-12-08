@@ -23,6 +23,7 @@ mod filter;
 mod follow;
 mod provider_kind;
 mod rules;
+mod sees;
 mod values;
 
 #[cfg(feature = "fake")]
@@ -35,6 +36,7 @@ pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX, READ_SET};
 pub use self::follow::Follow;
 pub use self::provider_kind::{ProviderKind, SAMPLE_PROVIDER};
 pub use self::rules::{Ask, HiddenReason, RightsRules, Verdict};
+pub use self::sees::Sees;
 pub use self::values::{
     Applied, Blob, HiddenField, Invocation, Origin, Page, PageQuery, RecordView, Refusal, StepRef,
     Value,
