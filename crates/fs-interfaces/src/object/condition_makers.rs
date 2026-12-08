@@ -106,7 +106,7 @@ impl ConditionMaker for Combinator {
             .map(|part| {
                 makers
                     .get(part.kind())
-                    .ok_or_else(|| Refusal::saying(&kinds::UNKNOWN_PART, "no maker for a part"))?
+                    .ok_or_else(|| Refusal::saying(&kinds::BAD_ARGUMENTS, "unknown-part"))?
                     .make(part, makers)
             })
             .collect::<Result<Parts, Refusal>>()?;

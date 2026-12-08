@@ -2,20 +2,27 @@
 //!
 //! Pattern: Template Method (a fixed list of rules, each one checked against the service of the fixture).
 
+use fs_interfaces::decision::ProblemKind as _;
+use fs_interfaces::module::{NamedKind, kinds};
+use fs_interfaces::object::Keyed as _;
+
 use super::cx::{Cx, Seen, has_word};
 
-/// The problem kinds and their status (`formsource.capnp`); `unknown-scope` also has 409.
-const KINDS: [(&str, &[u16]); 10] = [
-    ("unknown-form", &[404]),
-    ("unknown-scope", &[404, 409]),
-    ("bad-arguments", &[400]),
-    ("unsupported", &[501]),
-    ("unknown-record", &[404]),
-    ("unknown-command", &[404]),
-    ("forbidden", &[403]),
-    ("rejected", &[422]),
-    ("conflict", &[409]),
-    ("internal", &[500]),
+/// The problem kinds of the tables of `formsource.capnp`; word and status are those of `module::kinds`.
+const KINDS: [&NamedKind; 13] = [
+    kinds::UNKNOWN_FORM,
+    kinds::UNKNOWN_SCOPE,
+    kinds::BAD_ARGUMENTS,
+    kinds::UNSUPPORTED,
+    kinds::UNKNOWN_RECORD,
+    kinds::UNKNOWN_COMMAND,
+    kinds::FORBIDDEN,
+    kinds::REJECTED,
+    kinds::CONFLICT,
+    kinds::INTERNAL,
+    kinds::NOT_REVERTIBLE,
+    kinds::GONE,
+    kinds::UNKNOWN_CHANGE,
 ];
 
 /// Rule 14: every refusal the suite saw has the right shape: an exception names exactly one kind of the table (never a foreign problem URI);
@@ -29,7 +36,7 @@ pub(crate) fn refusal_shape(cx: &mut Cx<'_>) {
             Seen::Exception(text) => {
                 let known = KINDS
                     .iter()
-                    .any(|(k, _)| has_word(text, &format!("form-source-{k}")));
+                    .any(|k| has_word(text, &format!("form-source-{}", k.key())));
                 cx.ensure(
                     known && !text.contains("freesynergy.net/problems"),
                     &format!("14 an exception names a kind of the table, no foreign URI: {text}"),
@@ -39,7 +46,7 @@ pub(crate) fn refusal_shape(cx: &mut Cx<'_>) {
                 let kind = a.kind.strip_prefix("form-source-").unwrap_or("");
                 let status_ok = KINDS
                     .iter()
-                    .any(|(k, st)| *k == kind && st.contains(&a.status));
+                    .any(|k| k.key() == kind && k.status().code() == a.status);
                 cx.ensure(
                     status_ok,
                     &format!(

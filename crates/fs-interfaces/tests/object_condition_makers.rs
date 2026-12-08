@@ -133,7 +133,15 @@ fn a_combinator_refuses_what_it_does_not_take() {
         assert!(make(&with_arg).is_err(), "{key} with an argument");
         let unknown = node(key, vec![node("nobody.knows", Vec::new())]);
         let refused = make(&unknown).err().expect("a part of an unknown kind");
-        assert_eq!(refused.kind().key(), "unknown-kind", "{key}");
+        assert_eq!(
+            (
+                refused.kind().key(),
+                refused.status().code(),
+                refused.detail()
+            ),
+            ("bad-arguments", 400, "unknown-part"),
+            "{key}"
+        );
         // A broken part refuses the whole description.
         assert!(make(&node(key, vec![says("maybe")])).is_err(), "{key}");
     }
@@ -183,7 +191,7 @@ impl Keyed for Counted<'_> {
 
 impl ConditionMaker for Counted<'_> {
     fn make(&self, bound: &Bound, makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal> {
-        let unknown = || Refusal::saying(&kinds::UNKNOWN_PART, "no maker for a part");
+        let unknown = || Refusal::saying(&kinds::BAD_ARGUMENTS, "unknown-part");
         let [part] = bound.parts() else {
             return Err(Refusal::saying(&kinds::BAD_ARGUMENTS, "one part"));
         };
@@ -249,7 +257,15 @@ fn a_kind_the_handed_lookup_does_not_know_still_fails_closed() {
     for key in COMBINATORS {
         let spec = node(key, vec![node("nobody.knows", Vec::new())]);
         let refused = through_a_door(&spec).0.err().expect("unknown part");
-        assert_eq!(refused.kind().key(), "unknown-kind", "{key}");
+        assert_eq!(
+            (
+                refused.kind().key(),
+                refused.status().code(),
+                refused.detail()
+            ),
+            ("bad-arguments", 400, "unknown-part"),
+            "{key}"
+        );
     }
 }
 

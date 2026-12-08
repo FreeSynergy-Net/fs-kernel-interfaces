@@ -131,7 +131,7 @@ interface FormSource {
   #   Problem type = short relative URI reference `form-source-<kind>`:
   #     method  kind              status
   #     page    unknown-form      404
-  #     page    unknown-scope     404 (409: name not unique)
+  #     page    unknown-scope     404
   #     page    bad-arguments     400   (cursor)
   #     blob    unsupported       501
   #     blob    unknown-record    404

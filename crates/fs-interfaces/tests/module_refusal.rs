@@ -93,11 +93,16 @@ fn a_half_filled_wire_answer_is_internal_and_carries_nothing() {
         assert_eq!(parts(&no), ("internal", 500, ""), "{word:?} {status}");
         assert!(no.clash().is_none(), "{word:?} {status}");
     }
-    for (word, status) in [("forbidden", 400), ("store", 599)] {
+    for (word, status) in [("forbidden", 400), ("store", 599), ("conflict", 422)] {
         let no = Refusal::from_wire(word, status, "why", Some(clash()));
         assert_eq!(parts(&no), (word, status, "why"));
-        assert_eq!(no.clash(), Some(&clash()));
+        assert!(
+            no.clash().is_none(),
+            "a conflict stays only on conflict 409"
+        );
     }
+    let no = Refusal::from_wire("conflict", 409, "why", Some(clash()));
+    assert_eq!(no.clash(), Some(&clash()));
 }
 
 #[test]
@@ -117,13 +122,12 @@ fn is_asks_word_and_status() {
     assert!(no.is(kinds::FORBIDDEN));
     assert!(!no.is(kinds::NOT_SHOWN), "same status, other word");
     assert!(!no.is(OTHER), "same word, other status");
-    assert!(!Refusal::saying(&kinds::UNKNOWN_PART, "").is(kinds::UNKNOWN_KIND));
 }
 
 #[test]
 fn the_registry_holds_every_kind_once() {
     let all = kinds::registry();
-    assert_eq!(all.len(), 28);
+    assert_eq!(all.len(), 30);
     for (word, status) in [
         ("forbidden", 403),
         ("not-shown", 403),
@@ -132,6 +136,8 @@ fn the_registry_holds_every_kind_once() {
         ("condition-not-met", 409),
         ("unknown-kind", 404),
         ("internal", 500),
+        ("gone", 410),
+        ("rejected", 422),
     ] {
         let kind = all.get(word).expect(word);
         assert_eq!(kind.status().code(), status, "{word}");
@@ -157,4 +163,52 @@ fn not_yet_names_what_to_wait_for() {
     let detail = Refusal::not_yet(&many).detail().to_owned();
     assert_eq!(detail.split(',').count(), 17, "16 things and the time");
     assert!(detail.ends_with(",until:7"));
+}
+
+#[test]
+fn the_words_that_say_nothing_carry_nothing() {
+    const FOREIGN: &NamedKind = &NamedKind::fixed("not-shown", 404);
+    const FAILED: &NamedKind = &NamedKind::fixed("store", 500);
+    const MASKED: &NamedKind = &NamedKind::fixed("internal", 403);
+    let hidden = ("not-shown", 403, "");
+    let internal = ("internal", 500, "");
+    let secret = "record 42 exists, you are not the owner";
+    for (no, left) in [
+        (Refusal::saying(&FOREIGN, secret), hidden),
+        (Refusal::saying(&Because("not-shown"), secret), hidden),
+        (Refusal::of(&Because("not-shown")), hidden),
+        (Refusal::of(&kinds::NOT_SHOWN), hidden),
+        (
+            Refusal::from_wire("not-shown", 403, secret, Some(clash())),
+            hidden,
+        ),
+        (
+            Refusal::from_wire("not-shown", 500, secret, Some(clash())),
+            hidden,
+        ),
+        (
+            Refusal::from_wire("not-shown", 200, secret, Some(clash())),
+            hidden,
+        ),
+        (Refusal::saying(&FAILED, secret), internal),
+        (Refusal::of(&FAILED), internal),
+        (Refusal::saying(&MASKED, secret), internal),
+        (Refusal::saying(&kinds::INTERNAL, "x"), internal),
+        (Refusal::of(&kinds::INTERNAL), internal),
+        (
+            Refusal::from_wire("store", 500, secret, Some(clash())),
+            internal,
+        ),
+        (
+            Refusal::from_wire("conflict", 500, secret, Some(clash())),
+            internal,
+        ),
+        (
+            Refusal::from_wire("internal", 409, secret, Some(clash())),
+            internal,
+        ),
+    ] {
+        assert_eq!(parts(&no), left);
+        assert!(no.clash().is_none());
+    }
 }

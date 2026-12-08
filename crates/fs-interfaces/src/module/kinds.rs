@@ -51,12 +51,16 @@ kinds! {
     LINK_REFUSED = "link-refused", 409;
     /// 409: not decided yet; ask again.
     NOT_YET = "not-yet", 409;
+    /// 410: what was asked about is gone for good.
+    GONE = "gone", 410;
     /// 413: too large.
     TOO_LARGE = "too-large", 413;
     /// 422: a value is not valid.
     INVALID = "invalid", 422;
     /// 422: the change cannot be taken back.
     NOT_REVERTIBLE = "not-revertible", 422;
+    /// 422: the request was understood and is not accepted.
+    REJECTED = "rejected", 422;
     /// 422: the step key was used for another request.
     STEP_REUSED = "step-reused", 422;
     /// 429: more proofs than are handed out.
@@ -72,10 +76,6 @@ kinds! {
     /// 508: a call came back to itself.
     LOOP = "loop", 508;
 }
-
-/// 400: a condition names a part no maker builds. The same word as [`UNKNOWN_KIND`] with another status (as it has been
-/// on the wire), so it is not registered: a registry holds one kind per word.
-pub const UNKNOWN_PART: &NamedKind = &NamedKind::fixed("unknown-kind", 400);
 
 /// The registry of the kinds above and of the negation of the decision standard.
 ///
