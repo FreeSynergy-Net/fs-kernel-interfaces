@@ -16,6 +16,7 @@ pub const MARK_CHANNEL: &str = "mark";
 /// Pattern: Value Object - the key of the kind of actor a record is marked as (`core.ai`): `<package>.<name>`, each part a lower-case
 /// letter, then `a-z`, `0-9` and single `-`, not at the end. For DISPLAY ONLY: it grants no right, and no module and no door decides
 /// anything by it. A reader draws what it knows for a key and never shows the raw text; no value = no mark.
+/// The module writes the key of the CORE kind (`core.ai`), never of a kind that extends it, or that actor would show no mark.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct MarkKey(String);
 
