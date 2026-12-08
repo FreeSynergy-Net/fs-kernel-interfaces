@@ -1,9 +1,9 @@
-//! Rows T0-T3 against a small source that serves one form for two types, and the counter-proofs.
+//! Rows T0-T4 against a small source that serves one form for two types, and the counter-proofs.
 
 use std::rc::Rc;
 
 use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{PageQuery, ServedKey, TargetType};
+use fs_interfaces::module::{AnsweredType, PageQuery, ServedKey, TargetType};
 use fs_module::conformance::{Report, run_conformance};
 use fs_module::{DeclaredCommand, DeclaredForm, FormSourceFixture, Sample};
 use tokio::task::LocalSet;
@@ -20,6 +20,12 @@ enum Source {
     FallsBack,
     /// A caller that names no type gets the LAST declared entry.
     LastWins,
+    /// Reads the type but never echoes it.
+    NoEcho,
+    /// Reads the type and echoes it only on the first page of a walk.
+    EchoesOnce,
+    /// Its second type offers an unknown command and gives a value for a hidden field.
+    LeaksPerson,
 }
 
 fn kind(word: &str) -> TargetType {
@@ -41,7 +47,10 @@ impl form_source::Server for Source {
         }
         let key = |word| ServedKey::new(kind(word), FORM).unwrap();
         let (profile, person) = (key("Profile"), key("Person"));
-        let mut served = vec![(&profile, ("p1", "label")), (&person, ("a1", "name"))];
+        let mut served = vec![
+            (&profile, (&profile, ["p1", "p2"], "label")),
+            (&person, (&person, ["a1", "a2"], "name")),
+        ];
         if *self == Source::LastWins && query.source_type.is_none() {
             served.reverse();
         }
@@ -49,15 +58,41 @@ impl form_source::Server for Source {
         if *self == Source::FallsBack && found.is_none() {
             found = Some(served[0].1);
         }
-        let Some((id, path)) = found else {
+        let Some((entry, ids, path)) = found else {
             return Err(capnp::Error::failed("form-source-unknown-form".into()));
         };
-        let page = r.get().init_page();
-        let mut record = page.init_records(1).get(0);
-        record.set_id(id);
-        let mut value = record.init_values(1).get(0);
-        value.set_path(path);
-        value.set_text("x");
+        let later = !p.get_cursor()?.get_opaque()?.is_empty();
+        // Two records, `limit = 1` walks them one by one.
+        let shown: &[&str] = match (p.get_limit(), later) {
+            (1, false) => &ids[..1],
+            (_, true) => &ids[1..],
+            _ => &ids,
+        };
+        let more = p.get_limit() == 1 && !later;
+        let mut out = r.get();
+        let silent = matches!(self.as_ref(), Source::Ignores | Source::NoEcho)
+            || (*self == Source::EchoesOnce && later);
+        if !silent {
+            out.set_type(AnsweredType::of(entry).as_str());
+        }
+        let mut records = out
+            .reborrow()
+            .init_page()
+            .init_records(u32::try_from(shown.len()).unwrap_or(0));
+        for (at, id) in (0u32..).zip(shown) {
+            let mut record = records.reborrow().get(at);
+            record.set_id(*id);
+            if *self == Source::LeaksPerson && *entry == person {
+                record.reborrow().init_may(1).set(0, "card.zap");
+                record.reborrow().init_hidden(1).get(0).set_path(path);
+            }
+            let mut value = record.init_values(1).get(0);
+            value.set_path(path);
+            value.set_text("x");
+        }
+        if more {
+            out.init_next().set_opaque(b"1");
+        }
         Ok(())
     }
 }
@@ -144,4 +179,66 @@ async fn another_types_records_and_a_moved_default_turn_red() {
     assert_ne!(rows(&r.failures), [] as [&str; 0]);
     let r = run(Source::LastWins, true).await;
     assert!(rows(&r.failures).contains(&"T2"), "{:#?}", r.failures);
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_missing_echo_on_any_page_turns_red() {
+    for source in [Source::NoEcho, Source::EchoesOnce] {
+        let r = run(source, true).await;
+        assert!(!rows(&r.failures).is_empty(), "{:#?}", r.failures);
+        assert!(
+            rows(&r.failures).iter().all(|row| *row == "T4"),
+            "{:#?}",
+            r.failures
+        );
+    }
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn rights_and_hidden_rows_reach_the_second_type() {
+    let r = run(Source::LeaksPerson, true).await;
+    for row in ["11 RecordView.may", "19 a1:"] {
+        assert!(
+            r.failures
+                .iter()
+                .any(|f| f.starts_with(row) && f.ends_with("(tiles@1.1.0 of Person)")),
+            "{row}: {:#?}",
+            r.failures
+        );
+    }
+    let clean = run(Source::Reads, true).await;
+    assert!(
+        !clean
+            .failures
+            .iter()
+            .any(|f| f.starts_with("11 RecordView") || f.starts_with("19 ")),
+        "{:#?}",
+        clean.failures
+    );
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn reading_the_type_without_a_typed_form_fails() {
+    struct Untyped;
+    impl FormSourceFixture for Untyped {
+        fn client(&self) -> form_source::Client {
+            capnp_rpc::new_client(Source::Reads)
+        }
+        fn forms(&self) -> Vec<DeclaredForm> {
+            vec![DeclaredForm::new(FORM, ["label"])]
+        }
+        fn reads_source_type(&self) -> bool {
+            true
+        }
+        fn commands(&self) -> Vec<DeclaredCommand> {
+            Vec::new()
+        }
+        fn samples(&self) -> Vec<Sample> {
+            Vec::new()
+        }
+    }
+    let r = LocalSet::new()
+        .run_until(async { run_conformance(&Untyped).await })
+        .await;
+    assert_eq!(rows(&r.failures), ["T0"], "{:#?}", r.failures);
 }

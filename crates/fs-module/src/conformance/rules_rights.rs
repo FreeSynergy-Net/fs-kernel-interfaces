@@ -17,19 +17,19 @@ pub(crate) async fn may_and_forbidden(cx: &mut Cx<'_>) {
             .collect::<HashSet<_>>()
     };
     let (on_record, on_set) = (of(CommandKind::Record), of(CommandKind::Set));
-    for f in cx.forms() {
-        let Ok(p) = cx.page(&f.key, &f.scope, &[], 100).await else {
+    for reach in cx.reaches() {
+        let Ok(p) = cx.page_at(&reach, &[], 100).await else {
             continue;
         };
         cx.ensure(
             p.set_may.iter().all(|m| on_set.contains(m)),
-            "11 RecordPage.may lists only set commands",
+            &reach.row("11 RecordPage.may lists only set commands"),
         );
         cx.ensure(
             p.rows
                 .iter()
                 .all(|r| r.may.iter().all(|m| on_record.contains(m))),
-            "11 RecordView.may lists only record commands",
+            &reach.row("11 RecordView.may lists only record commands"),
         );
     }
     let Some((cmd, record)) = cx.fx.forbidden() else {
@@ -43,18 +43,23 @@ pub(crate) async fn may_and_forbidden(cx: &mut Cx<'_>) {
         .map(|s| s.args)
         .unwrap_or_default();
     let args: Vec<(&str, &str)> = args.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-    let shown = match cx.forms().into_iter().next() {
-        Some(f) => cx
-            .walk(&f.key, &f.scope, 100)
-            .await
+    // The first form must show the locked record; every typed entry that shows it must not offer the command either.
+    for (at, reach) in cx.reaches().iter().enumerate() {
+        if at > 0 && reach.kind.is_none() {
+            continue;
+        }
+        let rows = cx.walk_at(reach, 100).await;
+        let shown = rows
             .ok()
-            .and_then(|rows| rows.into_iter().find(|r| r.id == record)),
-        None => None,
-    };
-    cx.ensure(
-        shown.is_some_and(|r| !r.may.contains(&cmd)),
-        "11 a command not in `may` of the record",
-    );
+            .and_then(|rows| rows.into_iter().find(|r| r.id == record));
+        if at > 0 && shown.is_none() {
+            continue;
+        }
+        cx.ensure(
+            shown.is_some_and(|r| !r.may.contains(&cmd)),
+            &reach.row("11 a command not in `may` of the record"),
+        );
+    }
     let r = cx.invoke(&cmd, &record, &args).await;
     cx.ensure(
         r.as_ref().is_ok_and(|a| refused(a, "forbidden", 403)),
@@ -64,14 +69,19 @@ pub(crate) async fn may_and_forbidden(cx: &mut Cx<'_>) {
 
 /// Rule 11b: a command on the whole set that the person may not run: not in `RecordPage.may`, and `forbidden` 403 in the answer.
 pub(crate) async fn forbidden_set(cx: &mut Cx<'_>) {
-    let (Some(cmd), Some(f)) = (cx.fx.forbidden_set(), cx.forms().into_iter().next()) else {
+    let (Some(cmd), false) = (cx.fx.forbidden_set(), cx.forms().is_empty()) else {
         return cx.skip("11 forbidden on the set (the fixture has no locked set command)");
     };
-    let page = cx.page(&f.key, &f.scope, &[], 100).await;
-    cx.ensure(
-        page.is_ok_and(|p| !p.set_may.contains(&cmd)),
-        "11 a set command not in `RecordPage.may`",
-    );
+    for (at, reach) in cx.reaches().iter().enumerate() {
+        if at > 0 && reach.kind.is_none() {
+            continue;
+        }
+        let page = cx.page_at(reach, &[], 100).await;
+        cx.ensure(
+            page.is_ok_and(|p| !p.set_may.contains(&cmd)),
+            &reach.row("11 a set command not in `RecordPage.may`"),
+        );
+    }
     let r = cx.invoke(&cmd, "", &[]).await;
     cx.ensure(
         r.as_ref().is_ok_and(|a| refused(a, "forbidden", 403)),

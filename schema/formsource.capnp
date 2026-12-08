@@ -162,7 +162,7 @@ interface FormSource {
   # A caller refuses a level it does not know, visibly.
 
   page @1 (form :Text, scope :Text, cursor :Common.Cursor, limit :UInt32, where :Common.ConditionSpec, type :Text)
-       -> (page :RecordPage, next :Common.Cursor);
+       -> (page :RecordPage, next :Common.Cursor, type :Text);
   # Records for a form (`name@x.y.z` of `forms.txt`), values by the field names of the module. `scope` narrows them (a board, a group, a
   # time range; its meaning belongs to the module, empty = all the person may see). `next` empty = the end. Unknown form or scope:
   # the call fails with a `Common.Problem` (`form-source-unknown-form`, `form-source-unknown-scope`).
@@ -173,6 +173,9 @@ interface FormSource {
   #   - Named: only that type's entry answers; a type this service does not serve for the form is `form-source-unknown-form`.
   #   - A service that does not know the field ignores it and answers by the form key, as before. So a caller names a type
   #     only for a (type, form) the module declares, and no module declares one form for two types unless it reads `type`.
+  #   - Answer `type` (appended): a service that reads the field echoes the type of the entry that answered; empty = not
+  #     read. A caller that NAMED a type refuses an answer, every page of it, whose `type` is empty or another one
+  #     (`fs_interfaces::module::PageQuery::admit`): an older service ignores the field and answers by the form key.
   #
   # `where` (level 3; unset = every record): a condition as data, the same shape as every other condition of the object model.
   # The service asks it once per record, with the facts `about.record` (the id) and `about.kind` (the kind) added by the

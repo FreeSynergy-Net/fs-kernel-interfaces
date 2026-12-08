@@ -3,7 +3,7 @@
 //!
 //! Pattern: Specification - [`PageQuery::pick`] is the ONE rule which served entry answers a `page`; no module writes its own.
 
-use super::{PageQuery, TargetType};
+use super::{PageQuery, Refusal, TargetType};
 use crate::forms::parse_key;
 
 /// Pattern: Value Object - the key of a served form: the source's type (`type` of the entry in `catalog/forms.json`) and the
@@ -54,6 +54,31 @@ impl ServedKey {
     }
 }
 
+/// Pattern: Value Object - the echo of a `page` answer: the type of the entry that answered. Nothing (the empty wire
+/// field, the default) = the service did not read `type`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AnsweredType(Option<TargetType>);
+
+impl AnsweredType {
+    /// The wire field `type` of the answer. What is no type counts as not read.
+    #[must_use]
+    pub fn read(wire: &str) -> Self {
+        Self(TargetType::parse(wire))
+    }
+
+    /// The echo of a service that answers with the entry `key` ([`PageQuery::pick`]).
+    #[must_use]
+    pub fn of(key: &ServedKey) -> Self {
+        Self(Some(key.source_type.clone()))
+    }
+
+    /// The wire field; empty = not read.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        self.0.as_ref().map_or("", TargetType::as_str)
+    }
+}
+
 impl PageQuery {
     /// The same query, asking for the records of `source_type`.
     #[must_use]
@@ -70,6 +95,24 @@ impl PageQuery {
             .into_iter()
             .find(|(key, _)| key.is_asked_by(self))
             .map(|(_, entry)| entry)
+    }
+
+    /// Whether an answer with this echo may be used, asked by the CALLER for every page. A query that named a type takes
+    /// only the echo of that type: an empty one is a service that ignored `type` and answered by the form alone, maybe
+    /// with another type's records. A query without a type takes every answer.
+    ///
+    /// # Errors
+    /// [`Refusal`] `unknown-form` (404): the records are not of the type asked for and must not be shown.
+    #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of this contract
+    pub fn admit(&self, answered: &AnsweredType) -> Result<(), Refusal> {
+        match &self.source_type {
+            Some(asked) if answered.0.as_ref() != Some(asked) => Err(Refusal::of(
+                "unknown-form",
+                404,
+                "the answer is not of the type that was asked for",
+            )),
+            _ => Ok(()),
+        }
     }
 }
 
@@ -124,5 +167,21 @@ mod tests {
         assert!(ServedKey::new(kind("Person"), "tiles").is_none());
         let other = ServedKey::new(kind("Person"), "tiles@1.2.0").unwrap();
         assert!(!key.same_form(&other));
+    }
+
+    #[test]
+    fn a_named_type_takes_only_its_own_echo() {
+        let person = ServedKey::new(kind("Person"), "tiles@1.1.0").unwrap();
+        let asked = query("tiles@1.1.0").of_type(kind("Person"));
+        assert_eq!(AnsweredType::of(&person).as_str(), "Person");
+        assert!(asked.admit(&AnsweredType::of(&person)).is_ok());
+        for wire in ["", "Profile", "person", " "] {
+            assert!(asked.admit(&AnsweredType::read(wire)).is_err(), "{wire:?}");
+        }
+        assert_eq!(AnsweredType::default().as_str(), "");
+        for wire in ["", "Profile"] {
+            let plain = query("tiles@1.1.0");
+            assert!(plain.admit(&AnsweredType::read(wire)).is_ok(), "{wire:?}");
+        }
     }
 }

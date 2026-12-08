@@ -1,14 +1,15 @@
-//! Rows T0-T3: the type of the source at `page`. A caller that names none gets what it got before; a service that reads it
-//! keys its forms by type and form.
+//! Rows T0-T4: the type of the source at `page`. A caller that names none gets what it got before; a service that reads it
+//! keys its forms by type and form, and echoes the type that answered.
 //!
 //! Pattern: Template Method (a fixed list of rows, each one checked against the service of the fixture).
 
-use fs_interfaces::module::{ServedKey, TargetType};
+use fs_interfaces::module::{AnsweredType, PageQuery, ServedKey, TargetType};
 
 use super::cx::{Cx, NOWHERE, page_as, served_key};
 use crate::fixture_values::DeclaredForm;
 
-/// Rows T0-T3. Without a typed form they are reported as skipped, never as passed.
+/// Rows T0-T4. Without a typed form they are reported as skipped, never as passed; a service that says it reads the type
+/// and declares none fails.
 pub(crate) async fn source_type(cx: &mut Cx<'_>) {
     let typed: Vec<(ServedKey, DeclaredForm)> = cx
         .fx
@@ -17,9 +18,16 @@ pub(crate) async fn source_type(cx: &mut Cx<'_>) {
         .filter_map(|f| Some((served_key(&f)?, f)))
         .collect();
     if typed.is_empty() {
-        cx.report
-            .skipped
-            .push("T source type: no declared form names its type".into());
+        if cx.fx.reads_source_type() {
+            cx.ensure(
+                false,
+                "T0 source type: a service that reads it declares a form that names its type",
+            );
+        } else {
+            cx.report
+                .skipped
+                .push("T source type: no declared form names its type".into());
+        }
         return;
     }
     let reads = cx.fx.reads_source_type();
@@ -60,6 +68,13 @@ pub(crate) async fn source_type(cx: &mut Cx<'_>) {
             });
             cx.ensure(same, &rule("T2", "naming no type answers the same"));
         }
+        cx.ensure(
+            echoes(cx, f, key.source_type(), reads, first).await,
+            &rule(
+                "T4",
+                "every page echoes the type that answered, and none if the type is not read",
+            ),
+        );
     }
     if !reads {
         cx.report
@@ -99,4 +114,33 @@ async fn read(
     kind: Option<&TargetType>,
 ) -> capnp::Result<super::cx::Page> {
     page_as(&cx.src, (&f.key, &f.scope), &[], 100, None, kind).await
+}
+
+/// Row T4. A service that reads the type: every page of a walk with the type named is admitted by the caller's own rule
+/// ([`PageQuery::admit`]), and the `first` declared entry never echoes another type to a caller that names none. A service
+/// that does not read it echoes nothing.
+async fn echoes(
+    cx: &Cx<'_>,
+    f: &DeclaredForm,
+    kind: &TargetType,
+    reads: bool,
+    first: bool,
+) -> bool {
+    let asked = (f.key.as_str(), f.scope.as_str());
+    let Ok(named) = cx.pages(asked, 1, Some(kind)).await else {
+        return false;
+    };
+    if !reads {
+        return named.iter().all(|p| p.answered == AnsweredType::default());
+    }
+    let caller = PageQuery::default().of_type(kind.clone());
+    if named.iter().any(|p| caller.admit(&p.answered).is_err()) {
+        return false;
+    }
+    if !first {
+        return true;
+    }
+    read(cx, f, None).await.is_ok_and(|plain| {
+        plain.answered == AnsweredType::default() || caller.admit(&plain.answered).is_ok()
+    })
 }

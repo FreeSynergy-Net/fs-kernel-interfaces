@@ -127,6 +127,9 @@ pub struct Page {
     pub may: Vec<String>,
     /// The cursor of the next page; empty = last page.
     pub next: String,
+    /// The echo for the wire field `type`: the type of the entry that answered ([`super::AnsweredType::of`] after
+    /// [`PageQuery::pick`]). A module that does not read `type` leaves it as it is (nothing).
+    pub answered: super::AnsweredType,
 }
 
 /// The bytes of a binary field.

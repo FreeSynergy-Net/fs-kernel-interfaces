@@ -57,9 +57,10 @@ pub(crate) async fn forms_listed(cx: &mut Cx<'_>) {
 
 /// Rule 3: reading: ids, paths, limit, cursor, total.
 pub(crate) async fn reading(cx: &mut Cx<'_>) {
-    for f in cx.forms() {
-        let rule = |t: &str| format!("3 reading {}: {t}", f.key);
-        let all = match cx.page(&f.key, &f.scope, &[], 100).await {
+    for reach in cx.reaches() {
+        let f = &reach.form;
+        let rule = |t: &str| reach.row(&format!("3 reading {}: {t}", f.key));
+        let all = match cx.page_at(&reach, &[], 100).await {
             Ok(p) => p,
             Err(e) => {
                 cx.ensure(false, &rule(&format!("page failed: {e}")));
@@ -79,19 +80,23 @@ pub(crate) async fn reading(cx: &mut Cx<'_>) {
             &rule("value paths are declared fields"),
         );
         cx.ensure(all.rows.len() <= 100, &rule("records <= limit"));
-        let one = cx.page(&f.key, &f.scope, &[], 1).await;
+        let one = cx.page_at(&reach, &[], 1).await;
         cx.ensure(
             one.as_ref().is_ok_and(|p| p.rows.len() <= 1),
             &rule("records <= limit (1)"),
         );
-        match cx.walk(&f.key, &f.scope, 1).await {
+        match cx.walk_at(&reach, 1).await {
             Ok(walked) => {
                 let w: Vec<&str> = walked.iter().map(|r| r.id.as_str()).collect();
                 cx.ensure(w == ids, &rule("limit 1 with next shows every record exactly once, the end is an empty cursor"));
             }
             Err(e) => cx.ensure(false, &rule(&format!("walk failed: {e}"))),
         }
-        for (_, path) in cx.fx.time_fields().into_iter().filter(|(k, _)| k == &f.key) {
+        // A time field belongs to a form key; with a type named only to an entry that declares it.
+        let times_of = |(k, path): &(String, String)| {
+            k == &f.key && (reach.kind.is_none() || f.fields.contains(path))
+        };
+        for (_, path) in cx.fx.time_fields().into_iter().filter(times_of) {
             let times: Vec<&str> = all
                 .rows
                 .iter()

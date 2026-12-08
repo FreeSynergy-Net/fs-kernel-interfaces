@@ -4,7 +4,7 @@
 
 use fs_interfaces::common_capnp::condition_spec;
 use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::TargetType;
+use fs_interfaces::module::{AnsweredType, TargetType};
 use fs_interfaces::object::ConditionSpec;
 
 use super::cx::{Page, Row};
@@ -78,6 +78,7 @@ pub(crate) async fn page_as(
         has_estimate: pg.get_has_estimate(),
         set_may: texts(pg.get_may()?)?,
         next: a.get_next()?.get_opaque()?.to_vec(),
+        answered: AnsweredType::read(a.get_type()?.to_str()?),
     })
 }
 

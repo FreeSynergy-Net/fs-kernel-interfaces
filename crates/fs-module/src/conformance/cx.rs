@@ -3,7 +3,7 @@
 //! Pattern: Test helper (plain functions; a setup that fails is a failure of the rule, never a panic).
 
 use crate::fixture_values::DeclaredForm;
-use fs_interfaces::module::ServedKey;
+use fs_interfaces::module::{AnsweredType, ServedKey, TargetType};
 use std::cell::RefCell;
 
 use fs_interfaces::formsource_capnp::form_source;
@@ -28,6 +28,22 @@ pub struct Report {
     pub skipped: Vec<String>,
     /// How many checks ran.
     pub checked: usize,
+}
+
+/// Pattern: Value Object - one way to records: a declared form, with its type named or not.
+pub(crate) struct Reach {
+    pub form: DeclaredForm,
+    pub kind: Option<TargetType>,
+}
+
+impl Reach {
+    /// The line of a row; a named type is said, so two entries of one form are told apart.
+    pub(crate) fn row(&self, text: &str) -> String {
+        match &self.kind {
+            Some(kind) => format!("{text} ({} of {})", self.form.key, kind.as_str()),
+            None => text.to_owned(),
+        }
+    }
 }
 
 pub(crate) struct Cx<'a> {
@@ -63,6 +79,7 @@ pub(crate) struct Page {
     pub has_estimate: bool,
     pub set_may: Vec<String>,
     pub next: Vec<u8>,
+    pub answered: AnsweredType,
 }
 
 #[derive(Debug, Default)]
@@ -131,6 +148,34 @@ impl<'a> Cx<'a> {
         page_of(&self.src, (form, scope), cursor, limit, None).await
     }
 
+    /// Every way the read and rights rows reach records: each form as a caller without a type gets it, and, from a
+    /// service that reads `type`, EVERY typed entry with its type named.
+    pub(crate) fn reaches(&self) -> Vec<Reach> {
+        let mut all: Vec<Reach> = self
+            .forms()
+            .into_iter()
+            .map(|form| Reach { form, kind: None })
+            .collect();
+        if self.fx.reads_source_type() {
+            all.extend(self.fx.forms().into_iter().filter_map(|form| {
+                let kind = Some(form.source_type.clone()?);
+                Some(Reach { form, kind })
+            }));
+        }
+        all
+    }
+
+    /// One page of what `reach` names.
+    pub(crate) async fn page_at(
+        &self,
+        reach: &Reach,
+        cursor: &[u8],
+        limit: u32,
+    ) -> capnp::Result<Page> {
+        let asked = (reach.form.key.as_str(), reach.form.scope.as_str());
+        page_as(&self.src, asked, cursor, limit, None, reach.kind.as_ref()).await
+    }
+
     /// All records of a form, by walking with `limit` (guarded).
     pub(crate) async fn walk(
         &self,
@@ -138,19 +183,37 @@ impl<'a> Cx<'a> {
         scope: &str,
         limit: u32,
     ) -> capnp::Result<Vec<Row>> {
-        let (mut rows, mut cursor) = (Vec::new(), Vec::new());
+        let pages = self.pages((form, scope), limit, None).await?;
+        Ok(pages.into_iter().flat_map(|p| p.rows).collect())
+    }
+
+    /// [`walk`](Cx::walk) of what `reach` names.
+    pub(crate) async fn walk_at(&self, reach: &Reach, limit: u32) -> capnp::Result<Vec<Row>> {
+        let asked = (reach.form.key.as_str(), reach.form.scope.as_str());
+        let pages = self.pages(asked, limit, reach.kind.as_ref()).await?;
+        Ok(pages.into_iter().flat_map(|p| p.rows).collect())
+    }
+
+    /// Every page of a walk with `limit` (guarded).
+    pub(crate) async fn pages(
+        &self,
+        asked: (&str, &str),
+        limit: u32,
+        kind: Option<&TargetType>,
+    ) -> capnp::Result<Vec<Page>> {
+        let (mut pages, mut cursor) = (Vec::new(), Vec::new());
         for _ in 0..10_000 {
-            let p = self.page(form, scope, &cursor, limit).await?;
+            let p = page_as(&self.src, asked, &cursor, limit, None, kind).await?;
             if p.rows.is_empty() && !p.next.is_empty() {
                 return Err(capnp::Error::failed(
                     "an empty page with a next cursor".into(),
                 ));
             }
-            rows.extend(p.rows);
-            if p.next.is_empty() {
-                return Ok(rows);
+            cursor.clone_from(&p.next);
+            pages.push(p);
+            if cursor.is_empty() {
+                return Ok(pages);
             }
-            cursor = p.next;
         }
         Err(capnp::Error::failed("the cursor never ends".into()))
     }

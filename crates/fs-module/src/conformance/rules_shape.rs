@@ -78,8 +78,9 @@ pub(crate) async fn host_id(cx: &mut Cx<'_>) {
 
 /// Rule 19: a hidden field is a declared field and carries no value in the same record (that `may` is not `forbidden` is rule 9).
 pub(crate) async fn hidden_fields(cx: &mut Cx<'_>) {
-    for f in cx.forms() {
-        let Ok(p) = cx.page(&f.key, &f.scope, &[], 100).await else {
+    for reach in cx.reaches() {
+        let f = &reach.form;
+        let Ok(p) = cx.page_at(&reach, &[], 100).await else {
             continue;
         };
         for r in &p.rows {
@@ -87,7 +88,10 @@ pub(crate) async fn hidden_fields(cx: &mut Cx<'_>) {
                 r.hidden
                     .iter()
                     .all(|h| f.fields.contains(h) && r.values.iter().all(|(v, _)| v != h)),
-                &format!("19 {}: a hidden field is declared and has no value", r.id),
+                &reach.row(&format!(
+                    "19 {}: a hidden field is declared and has no value",
+                    r.id
+                )),
             );
         }
     }
