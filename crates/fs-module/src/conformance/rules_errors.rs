@@ -21,7 +21,7 @@ pub(crate) async fn unknown_form(cx: &mut Cx<'_>) {
 /// (a module checks its scope itself there); at `watch` and `changes` of EVERY level 2 service: the default of
 /// `ModuleRead::resolve_scope` refuses, and nothing may pass an unknown scope through.
 pub(crate) async fn unknown_scope(cx: &mut Cx<'_>) {
-    let Some(f) = cx.fx.forms().into_iter().next() else {
+    let Some(f) = cx.forms().into_iter().next() else {
         return cx.skip("6 unknown scope (no form to read)");
     };
     if cx.fx.strict_scope() {
@@ -61,7 +61,7 @@ pub(crate) async fn unknown_command(cx: &mut Cx<'_>) {
 /// Rule 9: unknown, doubled or missing arguments. Asked on a record (or the set) the person MAY use the command on: the rights come before
 /// the arguments (see rule 11), so a locked record would answer `forbidden` and say nothing about the arguments.
 pub(crate) async fn bad_arguments(cx: &mut Cx<'_>) {
-    let Some(f) = cx.fx.forms().into_iter().next() else {
+    let Some(f) = cx.forms().into_iter().next() else {
         return cx.skip("9 bad arguments (no form to read)");
     };
     let Ok(page) = cx.page(&f.key, &f.scope, &[], 100).await else {

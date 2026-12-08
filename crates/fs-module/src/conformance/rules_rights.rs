@@ -17,7 +17,7 @@ pub(crate) async fn may_and_forbidden(cx: &mut Cx<'_>) {
             .collect::<HashSet<_>>()
     };
     let (on_record, on_set) = (of(CommandKind::Record), of(CommandKind::Set));
-    for f in cx.fx.forms() {
+    for f in cx.forms() {
         let Ok(p) = cx.page(&f.key, &f.scope, &[], 100).await else {
             continue;
         };
@@ -43,7 +43,7 @@ pub(crate) async fn may_and_forbidden(cx: &mut Cx<'_>) {
         .map(|s| s.args)
         .unwrap_or_default();
     let args: Vec<(&str, &str)> = args.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-    let shown = match cx.fx.forms().into_iter().next() {
+    let shown = match cx.forms().into_iter().next() {
         Some(f) => cx
             .walk(&f.key, &f.scope, 100)
             .await
@@ -64,7 +64,7 @@ pub(crate) async fn may_and_forbidden(cx: &mut Cx<'_>) {
 
 /// Rule 11b: a command on the whole set that the person may not run: not in `RecordPage.may`, and `forbidden` 403 in the answer.
 pub(crate) async fn forbidden_set(cx: &mut Cx<'_>) {
-    let (Some(cmd), Some(f)) = (cx.fx.forbidden_set(), cx.fx.forms().into_iter().next()) else {
+    let (Some(cmd), Some(f)) = (cx.fx.forbidden_set(), cx.forms().into_iter().next()) else {
         return cx.skip("11 forbidden on the set (the fixture has no locked set command)");
     };
     let page = cx.page(&f.key, &f.scope, &[], 100).await;

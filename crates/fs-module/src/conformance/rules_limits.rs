@@ -8,7 +8,7 @@ use super::cx::Cx;
 
 /// Rule 15: paging at the edges: `limit` 0 (= the service's default), the largest `limit`, an empty page has an empty `next`, a garbage cursor.
 pub(crate) async fn limits(cx: &mut Cx<'_>) {
-    for f in cx.fx.forms() {
+    for f in cx.forms() {
         let rule = |t: &str| format!("15 limits {}: {t}", f.key);
         let Ok(all) = cx.walk(&f.key, &f.scope, 100).await else {
             cx.ensure(false, &rule("the walk failed"));
@@ -55,7 +55,7 @@ pub(crate) async fn limits(cx: &mut Cx<'_>) {
 
 /// Rule 16: keys are strict: the patch does not count, a higher minor and every broken spelling is unknown-form (an exception, no panic).
 pub(crate) async fn keys_strict(cx: &mut Cx<'_>) {
-    for f in cx.fx.forms() {
+    for f in cx.forms() {
         let Some((n, v)) = parse_key(&f.key) else {
             continue;
         };

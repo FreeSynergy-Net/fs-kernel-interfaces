@@ -3,7 +3,7 @@
 //! Pattern: Value Object - read once at the edge (type description, row, wire), afterwards no bare text.
 
 /// Pattern: Value Object - the type a reference points to: `target` of the type field, the same word as `kinds[].object` of the
-/// owner. Compared exactly (no case folding).
+/// owner and the `type` of a form entry (the type of a source, `PageQuery::source_type`). Compared exactly (no case folding).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct TargetType(String);
 

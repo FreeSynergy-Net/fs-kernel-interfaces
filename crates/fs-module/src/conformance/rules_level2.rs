@@ -62,7 +62,7 @@ pub(crate) async fn level2(cx: &mut Cx<'_>) {
         "L2-10 changes filter",
         "L2-11 watch sees another program",
     ];
-    let (Some(f), Some(s)) = (cx.fx.forms().into_iter().next(), pick(cx)) else {
+    let (Some(f), Some(s)) = (cx.forms().into_iter().next(), pick(cx)) else {
         return RULES
             .iter()
             .for_each(|r| cx.skip(&format!("{r}: no form or sample that changes one record")));

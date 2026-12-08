@@ -161,11 +161,18 @@ interface FormSource {
   # The level of this contract the service speaks (a plain number, 1 today) and who it is (`fake` for example data).
   # A caller refuses a level it does not know, visibly.
 
-  page @1 (form :Text, scope :Text, cursor :Common.Cursor, limit :UInt32, where :Common.ConditionSpec)
+  page @1 (form :Text, scope :Text, cursor :Common.Cursor, limit :UInt32, where :Common.ConditionSpec, type :Text)
        -> (page :RecordPage, next :Common.Cursor);
   # Records for a form (`name@x.y.z` of `forms.txt`), values by the field names of the module. `scope` narrows them (a board, a group, a
   # time range; its meaning belongs to the module, empty = all the person may see). `next` empty = the end. Unknown form or scope:
   # the call fails with a `Common.Problem` (`form-source-unknown-form`, `form-source-unknown-scope`).
+  #
+  # `type` (appended; empty = not named): the type of the source that asks, the `type` of its entry in the module's
+  # `catalog/forms.json`. A service keys its forms by type AND `name@major.minor`:
+  #   - Empty: the form key alone decides, as before; of several types under one key the one declared FIRST answers.
+  #   - Named: only that type's entry answers; a type this service does not serve for the form is `form-source-unknown-form`.
+  #   - A service that does not know the field ignores it and answers by the form key, as before. So a caller names a type
+  #     only for a (type, form) the module declares, and no module declares one form for two types unless it reads `type`.
   #
   # `where` (level 3; unset = every record): a condition as data, the same shape as every other condition of the object model.
   # The service asks it once per record, with the facts `about.record` (the id) and `about.kind` (the kind) added by the

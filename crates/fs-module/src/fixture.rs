@@ -37,6 +37,12 @@ pub trait FormSourceFixture {
     /// The forms the module declares (`forms.json`): key, scope to read, its fields.
     fn forms(&self) -> Vec<DeclaredForm>;
 
+    /// Whether `page` reads `type` (the source's type). `false` (a module of before) = row T3 is reported as skipped, and
+    /// [`forms`](FormSourceFixture::forms) must not name one form for two types (row T0).
+    fn reads_source_type(&self) -> bool {
+        false
+    }
+
     /// The commands the module declares (`commands.json`).
     fn commands(&self) -> Vec<DeclaredCommand>;
 

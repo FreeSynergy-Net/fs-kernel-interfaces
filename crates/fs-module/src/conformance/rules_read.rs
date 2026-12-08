@@ -45,7 +45,7 @@ pub(crate) async fn hello(cx: &mut Cx<'_>) {
 
 /// Rule 2: every declared form is in the catalog and `page` works with it.
 pub(crate) async fn forms_listed(cx: &mut Cx<'_>) {
-    for f in cx.fx.forms() {
+    for f in cx.forms() {
         cx.ensure(
             find_key(&f.key).is_some(),
             &format!("2 forms: {} is in the catalog", f.key),
@@ -57,7 +57,7 @@ pub(crate) async fn forms_listed(cx: &mut Cx<'_>) {
 
 /// Rule 3: reading: ids, paths, limit, cursor, total.
 pub(crate) async fn reading(cx: &mut Cx<'_>) {
-    for f in cx.fx.forms() {
+    for f in cx.forms() {
         let rule = |t: &str| format!("3 reading {}: {t}", f.key);
         let all = match cx.page(&f.key, &f.scope, &[], 100).await {
             Ok(p) => p,
@@ -117,7 +117,7 @@ pub(crate) async fn reading(cx: &mut Cx<'_>) {
 
 /// Rule 4: `x.y.z` and `x.y` both work; another major is unknown.
 pub(crate) async fn keys(cx: &mut Cx<'_>) {
-    for f in cx.fx.forms() {
+    for f in cx.forms() {
         let (Some(s), Some((n, v))) = (short(&f.key), parse_key(&f.key)) else {
             cx.ensure(false, &format!("4 keys: {} is not a key", f.key));
             continue;

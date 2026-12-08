@@ -18,7 +18,7 @@ pub(crate) async fn standard_values(cx: &mut Cx<'_>) {
             &format!("22 every value check of the fixture has a free word ({fault})"),
         );
     }
-    let forms = cx.fx.forms();
+    let forms = cx.forms();
     for v in fields {
         let Some(check) = checks.get(&v.check) else {
             cx.ensure(

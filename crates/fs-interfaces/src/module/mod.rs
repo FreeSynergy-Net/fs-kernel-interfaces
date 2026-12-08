@@ -28,6 +28,7 @@ mod provider_kind;
 mod revert;
 mod rules;
 mod sees;
+mod served;
 mod target;
 mod values;
 mod words;
@@ -47,6 +48,7 @@ pub use self::provider_kind::{ProviderKind, SAMPLE_PROVIDER};
 pub use self::revert::{ClearedRevert, admit_revert};
 pub use self::rules::{Ask, HiddenReason, RightsRules, Verdict};
 pub use self::sees::Sees;
+pub use self::served::ServedKey;
 pub use self::target::{RecordId, TargetType};
 pub use self::values::{
     Applied, Blob, HiddenField, Invocation, Page, PageQuery, RecordView, Refusal, StepRef, Value,
