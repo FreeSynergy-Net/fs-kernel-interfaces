@@ -533,6 +533,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-conformance"
+version = "0.1.4"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "9616682b30eb6130b4ec2b7f9046ab521f280adfcae1c02a67fdf4a9afffc5fa"
+dependencies = [
+ "async-trait",
+ "fs-types",
+]
+
+[[package]]
 name = "fs-events"
 version = "0.6.0"
 dependencies = [
@@ -604,6 +614,9 @@ dependencies = [
 name = "fs-kernel-decision"
 version = "0.6.0"
 dependencies = [
+ "async-trait",
+ "fs-conformance",
+ "fs-kernel-decision",
  "fs-kernel-registry",
  "fs-types",
 ]
@@ -614,6 +627,7 @@ version = "0.6.0"
 dependencies = [
  "fs-kernel-formats",
  "fs-kernel-registry",
+ "fs-types",
 ]
 
 [[package]]
@@ -715,9 +729,9 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.3"
+version = "0.1.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "1e734a6ac3898983de051f356b564b3562fe3c9d541c4f76ad10cd026fc1c109"
+checksum = "b8a1e20ca5903306c3a6dddc9b26b8078d1990018e56434f4f27bb2918a5c1d4"
 dependencies = [
  "capnp",
  "chrono",
