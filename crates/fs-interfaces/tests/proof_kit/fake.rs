@@ -2,6 +2,7 @@
 //!
 //! Pattern: Fake Object. NOT the real table (fs-rpc `Guarded`): counted proof texts, no random, a clock by hand.
 
+use fs_interfaces::module::kinds;
 use fs_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -106,7 +107,7 @@ impl Seat {
             ProofSeat::RunAsker if self.flaw == Flaw::RunProves => asker(),
             _ => return Err(Refusal::forbidden("no-proof-here")),
         };
-        let unknown = Refusal::of("unknown-record", 404, "");
+        let unknown = Refusal::saying(&kinds::UNKNOWN_RECORD, "");
         let mut table = self.table.borrow_mut();
         if self.flaw == Flaw::ShortcutForUnknown && ask.sight().record() == "gone" {
             return Err(unknown);
@@ -128,7 +129,7 @@ impl Seat {
             .filter(|l| self.flaw == Flaw::CapForAll || l.seat == self.seat)
             .count();
         if mine >= CAP && self.flaw != Flaw::NoCap {
-            return Err(Refusal::of("too-many-proofs", 429, ""));
+            return Err(Refusal::saying(&kinds::TOO_MANY_PROOFS, ""));
         }
         table.issued += 1;
         let text = format!("fake-proof-{}", table.issued);

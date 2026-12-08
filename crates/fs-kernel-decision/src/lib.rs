@@ -50,7 +50,7 @@ pub use all::All;
 pub use answer::Answer;
 pub use any::Any;
 pub use both::Both;
-pub use contrary::Contrary;
+pub use contrary::{ConditionHeld, Contrary};
 pub use decide::Decide;
 pub use decide_async::{DecideAsync, Deciding};
 pub use either::{Either, Stage};

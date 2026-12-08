@@ -1,6 +1,7 @@
 //! `Invocation::canonical` (the request fingerprint input) and `Refusal::step_reused`.
 
 use fs_interfaces::module::{Invocation, Refusal, StepRef, Value};
+use fs_interfaces::object::Keyed as _;
 
 fn base() -> Invocation {
     let mut c = Invocation::default();
@@ -55,7 +56,7 @@ fn length_prefix_separates_neighbours() {
 fn step_reused_is_422() {
     let r = Refusal::step_reused("run/s1");
     assert_eq!(
-        (r.kind.as_str(), r.status, r.detail.as_str()),
+        (r.kind().key(), r.status().code(), r.detail()),
         ("step-reused", 422, "run/s1")
     );
 }

@@ -5,6 +5,7 @@
 //! composition root registers (fixed at build time where the platform demands it, e.g. everything in one process on iOS).
 //! Rule: the link mode never changes the meaning. Both kinds of link end in `fs_rpc::Guarded`, so rights, record and report are equal.
 
+use crate::module::kinds;
 use std::collections::BTreeMap;
 use std::future::Future;
 use std::pin::Pin;
@@ -35,7 +36,7 @@ pub trait Dispatch {
     /// The default is a link that issues none: `unsupported` 501 - which says nothing about any object.
     fn prove(&self, ask: ProofAsk) -> Reply<'_, Proof> {
         let _ = ask;
-        Box::pin(async { Err(Refusal::of("unsupported", 501, "prove")) })
+        Box::pin(async { Err(Refusal::saying(&kinds::UNSUPPORTED, "prove")) })
     }
 
     /// Redeem a proof at the owner of the object it is expected to be about. The answer is the sight that was proven,
@@ -82,12 +83,12 @@ impl Router {
     pub fn add(&mut self, link: Box<dyn Link>) -> Result<&mut Self, Refusal> {
         let kinds = link.kinds();
         if let Some(taken) = kinds.iter().find(|k| self.by_kind.contains_key(*k)) {
-            return Err(Refusal::of("ambiguous-kind", 409, taken.as_str()));
+            return Err(Refusal::saying(&kinds::AMBIGUOUS_KIND, taken.as_str()));
         }
         let key = self
             .links
             .insert(link)
-            .map_err(|no| Refusal::of("link-refused", 409, no.code()))?;
+            .map_err(|no| Refusal::saying(&kinds::LINK_REFUSED, no.code()))?;
         self.by_kind
             .extend(kinds.into_iter().map(|kind| (kind, key.clone())));
         Ok(self)
@@ -98,7 +99,7 @@ impl Router {
         self.by_kind
             .get(kind)
             .and_then(|key| self.links.get(key))
-            .ok_or_else(|| Refusal::of("unknown-kind", 404, kind.as_str()))
+            .ok_or_else(|| Refusal::saying(&kinds::UNKNOWN_KIND, kind.as_str()))
     }
 
     /// The answer of the link of `kind` to `ask`, or the refusal as an answer.

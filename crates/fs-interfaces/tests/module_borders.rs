@@ -1,8 +1,9 @@
-//! What the door and the contract both say, in one place: the wrapper's words, the borders of a `where`, empty refusals.
+//! What the door and the contract both say, in one place: the wrapper's words, the borders of a `where`.
 
 use fs_interfaces::module::{
-    PageQuery, READ_COMMAND, REVERT_COMMAND, Refusal, START_COMMAND, Value, WATCH_COMMAND,
+    PageQuery, READ_COMMAND, REVERT_COMMAND, START_COMMAND, Value, WATCH_COMMAND,
 };
+use fs_interfaces::object::Keyed as _;
 use fs_interfaces::object::{
     ConditionSpec, SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX,
 };
@@ -67,26 +68,6 @@ fn a_where_is_refused_at_the_borders_of_the_contract() {
     ] {
         assert!(!beyond.within_borders());
         let r = admit(beyond).expect_err("beyond a border");
-        assert_eq!((r.kind.as_str(), r.status), ("bad-arguments", 400));
-    }
-}
-
-#[test]
-fn a_refusal_that_says_nothing_leaves_as_internal() {
-    for broken in [
-        Refusal::default(),
-        Refusal::of("", 403, "secret"),
-        Refusal::of(" ", 403, "secret"),
-        Refusal::of("forbidden", 200, "secret"),
-        Refusal::of("forbidden", 399, "secret"),
-        Refusal::of("forbidden", 600, "secret"),
-    ] {
-        assert_eq!(broken.or_internal(), Refusal::of("internal", 500, ""));
-    }
-    for sound in [
-        Refusal::of("forbidden", 400, "why"),
-        Refusal::of("store", 599, "why"),
-    ] {
-        assert_eq!(sound.clone().or_internal(), sound);
+        assert_eq!((r.kind().key(), r.status().code()), ("bad-arguments", 400));
     }
 }

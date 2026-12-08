@@ -6,6 +6,7 @@
 //! Whatever runs under a profile never picks or changes its own profile: the receiving end of the link stamps it from the connection.
 //! A subject may bring profiles of its own ([`ProfileSubject::shipped`]); they are read-only and are never shadowed.
 
+use crate::module::kinds;
 use crate::module::{Context, Refusal};
 
 use super::{Keyed, Node, Permit, Reply};
@@ -28,9 +29,8 @@ impl ProfileRef {
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
     pub fn named(name: &str) -> Result<Self, Refusal> {
         if !is_key(name) {
-            return Err(Refusal::of(
-                "bad-arguments",
-                400,
+            return Err(Refusal::saying(
+                &kinds::BAD_ARGUMENTS,
                 "a profile name is 1 to 64 of a-z, 0-9, `-`, `_`, `.`, starting with a letter or digit",
             ));
         }
@@ -63,9 +63,8 @@ fn is_key(name: &str) -> bool {
 #[allow(clippy::result_large_err)]
 pub fn refuse_profile_write(who: &Context) -> Result<(), Refusal> {
     if !who.in_person() {
-        return Err(Refusal::of(
-            "forbidden",
-            403,
+        return Err(Refusal::saying(
+            &kinds::FORBIDDEN,
             "a profile is changed by a person only, never by a run",
         ));
     }

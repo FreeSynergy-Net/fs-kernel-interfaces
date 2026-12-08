@@ -2,6 +2,7 @@
 
 #![allow(dead_code)] // each of the two test binaries uses its part
 
+use fs_interfaces::module::kinds;
 use std::cell::Cell;
 use std::future::Future;
 use std::pin::pin;
@@ -44,7 +45,7 @@ pub fn world(found: Found) -> World {
 }
 
 fn refused() -> Refusal {
-    Refusal::of("unavailable", 503, "no facts")
+    Refusal::saying(&kinds::UNAVAILABLE, "no facts")
 }
 
 impl Dispatch for World {

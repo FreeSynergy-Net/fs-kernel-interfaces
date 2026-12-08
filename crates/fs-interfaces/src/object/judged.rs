@@ -4,29 +4,14 @@
 //! [`DecideAsync`](crate::decision::DecideAsync) is wanted. No blanket impl: the trait of the standard is foreign here.
 
 use fs_kernel_decision::{
-    Answer, DecideAsync, Deciding, Needed, Pending, ProblemKind, ReasonCode, Ruling, Status, Why,
+    Answer, DecideAsync, Deciding, Needed, Pending, ProblemKind, ReasonCode, Ruling, Why,
 };
 
-use super::{Condition, ConditionAsk, Keyed};
+use super::{Condition, ConditionAsk};
+use crate::module::kinds;
 
 /// The word of the kind and of the code.
 const NOT_MET: &str = "condition-not-met";
-
-/// The kind of problem of a condition that answered no.
-struct ConditionNotMet;
-
-impl Keyed for ConditionNotMet {
-    fn key(&self) -> &'static str {
-        NOT_MET
-    }
-}
-
-impl ProblemKind for ConditionNotMet {
-    fn status(&self) -> Status {
-        const CONFLICT: Status = Status::fixed(409);
-        CONFLICT
-    }
-}
 
 /// Pattern: Value Object - the result of a yes: the condition held. It carries no right and is no go-ahead; that stays
 /// [`Cleared`](super::Cleared).
@@ -39,7 +24,7 @@ pub struct Unfulfilled;
 
 impl Why for Unfulfilled {
     fn kind(&self) -> &'static dyn ProblemKind {
-        &ConditionNotMet
+        kinds::CONDITION_NOT_MET
     }
 
     fn code(&self) -> ReasonCode {

@@ -12,14 +12,8 @@ use crate::fake_l2::{Entry, Outcome};
 
 /// The refusal of the fake as the value of the module contract (`form-source-` is the problem type, the module says the bare kind).
 pub(crate) fn refusal(why: &FakeRefusal) -> fs_interfaces::module::Refusal {
-    let mut r = fs_interfaces::module::Refusal::default();
-    why.kind
-        .strip_prefix("form-source-")
-        .unwrap_or(&why.kind)
-        .clone_into(&mut r.kind);
-    r.status = why.status;
-    r.detail.clone_from(&why.detail);
-    r
+    let word = why.kind.strip_prefix("form-source-").unwrap_or(&why.kind);
+    fs_interfaces::module::Refusal::from_wire(word, why.status, &why.detail, None)
 }
 
 fn applied(e: &Entry) -> Applied {
@@ -38,14 +32,13 @@ pub(crate) fn outcome(out: Outcome) -> Result<Applied, fs_interfaces::module::Re
         Outcome::Refused(why) => Err(refusal(&why)),
         Outcome::Clash { by, fields } => {
             let mut r = refusal(&crate::fake::refuse("conflict", 409, "changed since"));
-            r.kind = "conflict".into();
             if let Some(by) = by {
                 let fields = fields
                     .iter()
                     .map(|(p, c, m)| FieldClash::new(p, c, m).on(&by.object))
                     .collect();
                 r = fs_interfaces::module::Refusal::conflict(
-                    &r.detail,
+                    r.detail(),
                     Conflict::new(change_ref(&by), fields),
                 );
             }

@@ -40,6 +40,7 @@
 //! an unknown one (same door, same path, also in timing class) · the cap of live proofs · a stored or replayed command
 //! carries no proof · the proof of another parameter is not taken · both link modes.
 
+use crate::module::kinds;
 use fs_types::PersonRef;
 
 use crate::module::{Actor, Refusal};
@@ -63,7 +64,7 @@ pub const PROOFS_MAX: usize = 4;
 /// The refusal [`NOT_SHOWN`].
 #[must_use]
 pub fn not_shown() -> Refusal {
-    Refusal::of(NOT_SHOWN, 403, "")
+    Refusal::saying(&kinds::NOT_SHOWN, "")
 }
 
 /// What a proof is about: ONE object, by kind AND id (an id names no kind), and one word of [`PROVABLE`].
@@ -120,10 +121,10 @@ impl Sight {
     #[allow(clippy::result_large_err)]
     pub fn new(of: &ObjectRef, word: &str) -> Result<Self, Refusal> {
         if !PROVABLE.contains(&word) {
-            return Err(Refusal::of("unprovable-word", 400, word));
+            return Err(Refusal::saying(&kinds::UNPROVABLE_WORD, word));
         }
         if of.id().is_empty() {
-            return Err(Refusal::of("bad-arguments", 400, "a record is needed"));
+            return Err(Refusal::saying(&kinds::BAD_ARGUMENTS, "a record is needed"));
         }
         Ok(Self {
             kind: of.kind().clone(),

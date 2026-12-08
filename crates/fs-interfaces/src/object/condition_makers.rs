@@ -9,6 +9,7 @@
 //! a kind nobody registered refuses the whole description.
 
 use crate::module::Refusal;
+use crate::module::kinds;
 
 use super::{
     All, Any, Bound, Condition, ConditionMaker, Keyed, Makers, Not, One, Refused, Registry,
@@ -28,7 +29,7 @@ struct Combinator {
 }
 
 fn bad(detail: &str) -> Refusal {
-    Refusal::of("bad-arguments", 400, detail)
+    Refusal::saying(&kinds::BAD_ARGUMENTS, detail)
 }
 
 #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
@@ -105,7 +106,7 @@ impl ConditionMaker for Combinator {
             .map(|part| {
                 makers
                     .get(part.kind())
-                    .ok_or_else(|| Refusal::of("unknown-kind", 400, "no maker for a part"))?
+                    .ok_or_else(|| Refusal::saying(&kinds::UNKNOWN_PART, "no maker for a part"))?
                     .make(part, makers)
             })
             .collect::<Result<Parts, Refusal>>()?;

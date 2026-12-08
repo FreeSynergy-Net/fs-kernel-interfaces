@@ -1,7 +1,10 @@
 //! S4-B1: `ChangesQuery.scope`/`form` and `ModuleRead::follows` (appended; the default keeps the old behaviour). Needs feature `fake`.
 #![cfg(feature = "fake")]
 
+use fs_interfaces::object::Keyed as _;
+
 use fs_interfaces::module::fake::OwnerOnlyModule;
+use fs_interfaces::module::kinds;
 use fs_interfaces::module::{
     Actor, Blob, Caller, ChangeFeed, ChangeKind, ChangePage, ChangeRef, ChangesQuery, Context,
     Declaration, Follow, ModuleRead, Origin, Page, PageQuery, Refusal, RightsRules,
@@ -63,10 +66,7 @@ impl ModuleRead for Scoped {
     }
     fn follows(&self, _cx: &Context, form: &str, scope: &str) -> Result<Follow, Refusal> {
         if form == "rows@1.0.0" {
-            let mut r = Refusal::forbidden(form);
-            r.kind = "unknown-form".into();
-            r.status = 404;
-            return Err(r);
+            return Err(Refusal::saying(&kinds::UNKNOWN_FORM, form));
         }
         if scope.is_empty() {
             return Ok(Follow::all());
@@ -131,7 +131,7 @@ fn override_narrows_by_scope_and_other_scopes_hear_nothing() {
 fn override_refuses_an_unknown_form() {
     let m = Scoped(OwnerOnlyModule::new());
     let r = m.follows(&cx(), "rows@1.0.0", "").expect_err("refused");
-    assert_eq!((r.kind.as_str(), r.status), ("unknown-form", 404));
+    assert_eq!((r.kind().key(), r.status().code()), ("unknown-form", 404));
 }
 
 #[test]

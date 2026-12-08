@@ -5,6 +5,7 @@
 //! module that was asked; a wrapper or a delegating module hands it on to the module behind it.
 
 use super::{Context, ModuleCore, Refusal};
+use crate::module::kinds;
 
 /// Pattern: Capability token (Typestate, see the module doc) - the go-ahead of [`admit_revert`] for ONE change on ONE
 /// connection; [`ModuleCore::revert`] consumes it and reads both from here, so a go-ahead for one change never takes
@@ -71,12 +72,11 @@ pub async fn admit_revert<'a, M: ModuleCore>(
     change: &'a str,
 ) -> Result<ClearedRevert<'a>, Refusal> {
     let Some(command) = module.command_of(cx, change).await? else {
-        return Err(Refusal::of("unknown-change", 404, "no such change"));
+        return Err(Refusal::saying(&kinds::UNKNOWN_CHANGE, "no such change"));
     };
     if module.declared().get(&command).is_none() {
-        return Err(Refusal::of(
-            "not-revertible",
-            422,
+        return Err(Refusal::saying(
+            &kinds::NOT_REVERTIBLE,
             "the command is no longer declared",
         ));
     }

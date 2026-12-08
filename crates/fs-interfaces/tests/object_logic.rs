@@ -170,7 +170,10 @@ fn one_is_exactly_one() {
 fn a_combinator_without_parts_cannot_be_built() {
     // In logic an AND over nothing is true; a gate must never open because its list was empty.
     let all = All::of(Vec::new()).err().expect("an empty All is refused");
-    assert_eq!((all.kind.as_str(), all.status), ("bad-arguments", 400));
+    assert_eq!(
+        (all.kind().key(), all.status().code()),
+        ("bad-arguments", 400)
+    );
     assert!(Any::of(Vec::new()).is_err());
     assert!(One::of(Vec::new()).is_err());
 }

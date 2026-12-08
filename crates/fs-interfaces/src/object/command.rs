@@ -5,6 +5,7 @@
 //! `context` = the run (`StepRef`). Deviation: the sender is NOT a field the caller fills. A [`Command`] has no sender; the receiving
 //! end of the link stamps it from the connection ([`Stamped`]). "Carries who sent it" is true from there on, and never forgeable.
 
+use crate::module::kinds;
 use fs_types::Utc;
 
 use crate::module::{Context, Invocation, Refusal, Value};
@@ -78,14 +79,13 @@ impl Command {
     #[allow(clippy::result_large_err)]
     pub fn proof_for(&self, param: &str) -> Result<&Proof, Refusal> {
         if self.proofs.len() > PROOFS_MAX {
-            return Err(Refusal::of("bad-arguments", 400, "too many proofs"));
+            return Err(Refusal::saying(&kinds::BAD_ARGUMENTS, "too many proofs"));
         }
         let mut named = self.proofs.iter().filter(|p| p.param() == param);
         let first = named.next().ok_or_else(not_shown)?;
         if named.next().is_some() {
-            return Err(Refusal::of(
-                "bad-arguments",
-                400,
+            return Err(Refusal::saying(
+                &kinds::BAD_ARGUMENTS,
                 "two proofs for one parameter",
             ));
         }

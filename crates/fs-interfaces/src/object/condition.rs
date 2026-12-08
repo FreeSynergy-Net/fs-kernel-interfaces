@@ -5,6 +5,7 @@
 //! Deviation: three-valued (Kleene): [`Answer::Open`] = not decided yet. A leaf that cannot read its facts answers `Open`, never `Yes`.
 //! `One` is "exactly one" (for two parts that is XOR); parity over more parts would be a different object.
 
+use crate::module::kinds;
 use std::future::Future;
 use std::pin::Pin;
 
@@ -38,9 +39,8 @@ pub struct One(Vec<Box<dyn Condition>>);
 #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 fn some(parts: Vec<Box<dyn Condition>>) -> Result<Vec<Box<dyn Condition>>, Refusal> {
     if parts.is_empty() {
-        return Err(Refusal::of(
-            "bad-arguments",
-            400,
+        return Err(Refusal::saying(
+            &kinds::BAD_ARGUMENTS,
             "a condition needs at least one part",
         ));
     }

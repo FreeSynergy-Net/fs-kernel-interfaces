@@ -2,6 +2,8 @@
 //! feature `fake`.
 #![cfg(feature = "fake")]
 
+use fs_interfaces::object::Keyed as _;
+
 use fs_interfaces::module::{Actor, Caller, Context};
 use fs_interfaces::object::CommandKey;
 use fs_interfaces::object::{Budget, Command, PROFILE_NAME_MAX, Permit, ProfileRef, Stamped, Used};
@@ -89,10 +91,15 @@ fn a_profile_name_is_a_bounded_key() {
     for name in bad {
         let refused = ProfileRef::named(name).expect_err(name);
         assert_eq!(
-            (refused.kind.as_str(), refused.status),
+            (refused.kind().key(), refused.status().code()),
             ("bad-arguments", 400)
         );
-        let said = ProfileRef::named("Sealed").expect_err("refused").detail;
-        assert_eq!(refused.detail, said, "the refusal does not repeat the name");
+        let other = ProfileRef::named("Sealed").expect_err("refused");
+        let said = other.detail();
+        assert_eq!(
+            refused.detail(),
+            said,
+            "the refusal does not repeat the name"
+        );
     }
 }

@@ -7,6 +7,7 @@
 //!
 //! [`ModuleRead::declared`]: super::ModuleRead::declared
 
+use crate::module::kinds;
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Context, Refusal, Sees};
@@ -184,7 +185,7 @@ impl Declaration {
     #[allow(clippy::result_large_err)]
     pub fn admit(&self, key: &str, who: &Context) -> Result<&CommandFacts, Refusal> {
         let Some(facts) = self.commands.get(key) else {
-            return Err(Refusal::of("unknown-command", 404, &shown(key)));
+            return Err(Refusal::saying(&kinds::UNKNOWN_COMMAND, &shown(key)));
         };
         if facts.human_only && !who.in_person() {
             return Err(Refusal::forbidden("human-only"));
@@ -223,7 +224,7 @@ impl Declaration {
 
 /// A declaration that cannot stand; `key` is the module's own text, so it is shown as written.
 fn incomplete(key: &str, why: &str) -> Refusal {
-    Refusal::of("bad-arguments", 400, &format!("command `{key}` {why}"))
+    Refusal::saying(&kinds::BAD_ARGUMENTS, &format!("command `{key}` {why}"))
 }
 
 /// What a refusal shows of a key nobody declared: its key characters, cut at [`KEY_SHOWN_MAX`].

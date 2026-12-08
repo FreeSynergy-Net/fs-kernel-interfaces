@@ -7,6 +7,7 @@
 //! ([`ModuleRead::filters`](super::ModuleRead::filters)); the form's entry in the module's `catalog/forms.json` is the published copy.
 
 use super::{PageQuery, Refusal};
+use crate::module::kinds;
 use crate::object::{COMBINATORS, ConditionSpec};
 
 impl PageQuery {
@@ -26,17 +27,15 @@ impl PageQuery {
             return Ok(());
         };
         if filters.is_empty() {
-            return Err(Refusal::of(
-                "unsupported",
-                501,
+            return Err(Refusal::saying(
+                &kinds::UNSUPPORTED,
                 "this form cannot be filtered",
             ));
         }
         // The borders first: the two checks after them walk the whole tree.
         if !spec.within_borders() || spec.is_bound() || !declared(spec, filters) {
-            return Err(Refusal::of(
-                "bad-arguments",
-                400,
+            return Err(Refusal::saying(
+                &kinds::BAD_ARGUMENTS,
                 "not a filter of this form",
             ));
         }
@@ -56,6 +55,7 @@ fn declared(spec: &ConditionSpec, filters: &[String]) -> bool {
 mod tests {
     use super::*;
     use crate::module::Value;
+    use crate::object::Keyed as _;
 
     fn spec(kind: &str, parts: Vec<ConditionSpec>) -> ConditionSpec {
         ConditionSpec {
@@ -67,7 +67,9 @@ mod tests {
 
     fn kind_of(q: &PageQuery, filters: &[&str]) -> Option<String> {
         let filters: Vec<String> = filters.iter().map(|f| (*f).to_owned()).collect();
-        q.admit_filter(&filters).err().map(|r| r.kind)
+        q.admit_filter(&filters)
+            .err()
+            .map(|r| r.kind().key().to_owned())
     }
 
     #[test]

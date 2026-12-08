@@ -5,6 +5,7 @@
 //! A permit only ever narrows: it is built once, has no setters, and [`Permit::meet`] never yields more than either side. It never
 //! grants what the declared access of a command or the rules of the module refuse; it is asked between those two.
 
+use crate::module::kinds;
 use std::collections::BTreeSet;
 
 use crate::module::Refusal;
@@ -49,9 +50,8 @@ impl Permit {
             .iter()
             .any(|key| key.as_str().starts_with(PROFILE_COMMANDS))
         {
-            return Err(Refusal::of(
-                "bad-arguments",
-                400,
+            return Err(Refusal::saying(
+                &kinds::BAD_ARGUMENTS,
                 "a permit lists plain command keys, and never a profile command",
             ));
         }
@@ -104,7 +104,10 @@ impl Permit {
     #[allow(clippy::result_large_err)]
     pub fn check(&self, sent: &Stamped, used: &Used) -> Result<Asked<'_>, Refusal> {
         let Some(profile) = sent.profile() else {
-            return Err(Refusal::of("forbidden", 403, "outside profile: no profile"));
+            return Err(Refusal::saying(
+                &kinds::FORBIDDEN,
+                "outside profile: no profile",
+            ));
         };
         let key = &sent.command().what.command;
         if !self.lists(key) {

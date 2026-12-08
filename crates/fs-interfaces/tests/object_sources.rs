@@ -40,7 +40,7 @@ fn all(parts: Vec<ConditionSpec>) -> ConditionSpec {
 }
 
 fn kind_of(refused: Result<Bound, Refusal>) -> String {
-    refused.expect_err("refused").kind
+    refused.expect_err("refused").kind().key().to_owned()
 }
 
 // ---- ProfileSubject::shipped ----

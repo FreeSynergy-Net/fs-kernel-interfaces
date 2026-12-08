@@ -1,6 +1,7 @@
 //! CS-2: the makers of the four combinators build a description with parts through ONE registry.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
+use fs_interfaces::module::kinds;
 use std::future::Future;
 use std::pin::pin;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -32,7 +33,7 @@ impl Keyed for SaysMaker {
 
 impl ConditionMaker for SaysMaker {
     fn make(&self, spec: &Bound, _makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal> {
-        let bad = || Refusal::of("bad-arguments", 400, "says takes `it`");
+        let bad = || Refusal::saying(&kinds::BAD_ARGUMENTS, "says takes `it`");
         let [it] = spec.args() else {
             return Err(bad());
         };
@@ -132,7 +133,7 @@ fn a_combinator_refuses_what_it_does_not_take() {
         assert!(make(&with_arg).is_err(), "{key} with an argument");
         let unknown = node(key, vec![node("nobody.knows", Vec::new())]);
         let refused = make(&unknown).err().expect("a part of an unknown kind");
-        assert_eq!(refused.kind, "unknown-kind", "{key}");
+        assert_eq!(refused.kind().key(), "unknown-kind", "{key}");
         // A broken part refuses the whole description.
         assert!(make(&node(key, vec![says("maybe")])).is_err(), "{key}");
     }
@@ -182,9 +183,9 @@ impl Keyed for Counted<'_> {
 
 impl ConditionMaker for Counted<'_> {
     fn make(&self, bound: &Bound, makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal> {
-        let unknown = || Refusal::of("unknown-kind", 400, "no maker for a part");
+        let unknown = || Refusal::saying(&kinds::UNKNOWN_PART, "no maker for a part");
         let [part] = bound.parts() else {
-            return Err(Refusal::of("bad-arguments", 400, "one part"));
+            return Err(Refusal::saying(&kinds::BAD_ARGUMENTS, "one part"));
         };
         self.0.fetch_add(1, Ordering::Relaxed);
         makers
@@ -248,7 +249,7 @@ fn a_kind_the_handed_lookup_does_not_know_still_fails_closed() {
     for key in COMBINATORS {
         let spec = node(key, vec![node("nobody.knows", Vec::new())]);
         let refused = through_a_door(&spec).0.err().expect("unknown part");
-        assert_eq!(refused.kind, "unknown-kind", "{key}");
+        assert_eq!(refused.kind().key(), "unknown-kind", "{key}");
     }
 }
 

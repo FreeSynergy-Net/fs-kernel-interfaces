@@ -4,6 +4,7 @@
 //! [`Refusal`]. This is the one place that turns the one into the other, for every checked name. Deviation: it is an extension
 //! trait over a foreign type, not a wrapping object.
 
+use crate::module::kinds;
 use fs_types::TypeProblem;
 
 use super::CheckedName;
@@ -25,5 +26,5 @@ impl<N: CheckedName> AtEdge for N {}
 
 /// The one refusal of a bad name.
 fn refused(problem: TypeProblem) -> Refusal {
-    Refusal::of("bad-arguments", 400, &format!("not a name: {problem}"))
+    Refusal::saying(&kinds::BAD_ARGUMENTS, &format!("not a name: {problem}"))
 }

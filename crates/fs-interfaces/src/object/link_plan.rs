@@ -20,6 +20,7 @@
 //! 4. No fallback after a failure: the way is picked by what the build HAS; if that way cannot open the part, that is
 //!    the refusal. A second way is never tried silently.
 
+use crate::module::kinds;
 use std::collections::BTreeMap;
 
 use crate::module::Refusal;
@@ -141,7 +142,7 @@ impl LinkPlan {
         self.ways_of(part)
             .iter()
             .find_map(|word| ways.get(word))
-            .ok_or_else(|| Refusal::of("no-link-way", 501, part))
+            .ok_or_else(|| Refusal::saying(&kinds::NO_LINK_WAY, part))
     }
 
     /// Reach `part`: by the first accepted way the build has ([`way_in`](Self::way_in)), and by no other.
@@ -205,5 +206,5 @@ fn is_way(word: &str) -> bool {
 
 /// A plan that cannot stand. The text is never shown: it is manifest data of a package, the sentence is enough.
 fn bad(why: &str) -> Refusal {
-    Refusal::of("bad-arguments", 400, &format!("link plan {why}"))
+    Refusal::saying(&kinds::BAD_ARGUMENTS, &format!("link plan {why}"))
 }

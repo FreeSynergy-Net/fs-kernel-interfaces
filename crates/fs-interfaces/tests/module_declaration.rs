@@ -6,6 +6,7 @@ use fs_interfaces::module::{
     Actor, Caller, CommandFacts, Context, Declaration, KEY_SHOWN_MAX, READ_SET,
 };
 use fs_interfaces::object::CommandKey;
+use fs_interfaces::object::Keyed as _;
 use fs_interfaces::object::ProfileRef;
 use fs_interfaces::object::{CheckedName, KindName};
 use fs_interfaces::owner::fake::person;
@@ -53,7 +54,10 @@ fn d1_a_key_outside_the_declaration_is_unknown_for_everybody() {
     let d = notes();
     for who in [human(), bot()] {
         let r = d.admit("note.nope", &who).expect_err("not declared");
-        assert_eq!((r.kind.as_str(), r.status), ("unknown-command", 404));
+        assert_eq!(
+            (r.kind().key(), r.status().code()),
+            ("unknown-command", 404)
+        );
     }
     // Not a prefix, not another case, not with space around: a key is declared exactly or not at all.
     for near in ["note", "note.create ", "Note.create", "note.create.x", ""] {
@@ -63,7 +67,8 @@ fn d1_a_key_outside_the_declaration_is_unknown_for_everybody() {
         Declaration::default()
             .admit("note.create", &human())
             .expect_err("empty")
-            .status,
+            .status()
+            .code(),
         404
     );
 }
@@ -73,13 +78,13 @@ fn d1_the_refusal_shows_only_key_characters_and_not_more_than_the_cap() {
     let d = notes();
     let long = "x".repeat(KEY_SHOWN_MAX * 3);
     assert_eq!(
-        d.admit(&long, &human()).expect_err("long").detail.len(),
+        d.admit(&long, &human()).expect_err("long").detail().len(),
         KEY_SHOWN_MAX
     );
     let odd = d
         .admit("a b\n<c>\u{202e}.d-e_f", &human())
         .expect_err("odd");
-    assert_eq!(odd.detail, "abc.d-e_f");
+    assert_eq!(odd.detail(), "abc.d-e_f");
 }
 
 #[test]
@@ -87,7 +92,7 @@ fn d2_human_only_refuses_a_bot_and_lets_a_person_through() {
     let d = notes();
     let r = d.admit("note.purge", &bot()).expect_err("a bot");
     assert_eq!(
-        (r.kind.as_str(), r.status, r.detail.as_str()),
+        (r.kind().key(), r.status().code(), r.detail()),
         ("forbidden", 403, "human-only")
     );
     assert!(
@@ -100,7 +105,7 @@ fn d2_human_only_refuses_a_bot_and_lets_a_person_through() {
     let r = d
         .admit("note.purge", &step)
         .expect_err("a run on a person's context");
-    assert_eq!((r.status, r.detail.as_str()), (403, "human-only"));
+    assert_eq!((r.status().code(), r.detail()), (403, "human-only"));
     assert!(
         d.admit("note.create", &step).is_ok(),
         "a run may send what is not people-only"
@@ -144,7 +149,7 @@ fn d5_an_incomplete_declaration_is_refused_as_a_whole() {
     for bad in broken {
         let r = Declaration::of(vec![good(), bad.clone()]).expect_err("incomplete");
         assert_eq!(
-            (r.kind.as_str(), r.status),
+            (r.kind().key(), r.status().code()),
             ("bad-arguments", 400),
             "{bad:?}"
         );
@@ -169,19 +174,23 @@ fn d6_declared_and_handled_must_be_the_same_set() {
     let missing = d
         .handled_by(["note.create"])
         .expect_err("purge has no handler");
-    assert!(missing.detail.contains("note.purge"), "{}", missing.detail);
+    assert!(
+        missing.detail().contains("note.purge"),
+        "{}",
+        missing.detail()
+    );
     let extra = d
         .handled_by(["note.create", "note.purge", "note.hidden"])
         .expect_err("not declared");
-    assert!(extra.detail.contains("note.hidden"), "{}", extra.detail);
+    assert!(extra.detail().contains("note.hidden"), "{}", extra.detail());
     // A handler for a read word would be a second door for a read.
     let second_door = d
         .handled_by(["note.create", "note.purge", "note.list"])
         .expect_err("read word");
     assert!(
-        second_door.detail.contains("note.list"),
+        second_door.detail().contains("note.list"),
         "{}",
-        second_door.detail
+        second_door.detail()
     );
     assert!(
         Declaration::default()
@@ -226,7 +235,7 @@ fn sees_is_kept_as_declared_and_a_fault_refuses_the_declaration() {
     ];
     for (what, facts) in faults {
         let refused = Declaration::of(vec![facts]).expect_err(what);
-        assert_eq!(refused.kind, "bad-arguments", "{what}");
+        assert_eq!(refused.kind().key(), "bad-arguments", "{what}");
     }
 }
 
@@ -239,7 +248,7 @@ fn import_is_declared_per_command_and_never_for_a_read_word() {
         .reading("list")
         .for_import();
     assert_eq!(
-        Declaration::of(vec![read]).unwrap_err().kind,
+        Declaration::of(vec![read]).unwrap_err().kind().key(),
         "bad-arguments"
     );
 }

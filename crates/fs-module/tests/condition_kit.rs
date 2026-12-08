@@ -1,5 +1,6 @@
 //! The kit row of a condition leaf (`check_leaf_maker`) against a strict maker and three careless ones.
 
+use fs_interfaces::module::kinds;
 use fs_interfaces::module::{Refusal, Value};
 use fs_interfaces::object::{
     Answer, Answering, Bound, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed, Makers,
@@ -32,7 +33,7 @@ impl Keyed for Maker {
 
 impl ConditionMaker for Maker {
     fn make(&self, spec: &Bound, _makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal> {
-        let bad = || Refusal::of("bad-arguments", 400, "flag.set takes `name`, once");
+        let bad = || Refusal::saying(&kinds::BAD_ARGUMENTS, "flag.set takes `name`, once");
         let names = spec.args().iter().filter(|a| a.path == "name").count();
         let others = spec.args().len() - names;
         let refused = names == 0

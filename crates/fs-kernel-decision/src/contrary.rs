@@ -11,8 +11,8 @@ use crate::{ProblemKind, ReasonCode, Status, Why};
 /// The word of the kind and of the code.
 const HELD: &str = "condition-held";
 
-/// The kind of problem of a negation: what had not to hold did.
-struct ConditionHeld;
+/// Pattern: Strategy - the kind of problem of a negation: what had not to hold did (`condition-held`, 409).
+pub struct ConditionHeld;
 
 impl Keyed for ConditionHeld {
     fn key(&self) -> &'static str {

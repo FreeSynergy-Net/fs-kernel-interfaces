@@ -4,6 +4,7 @@
 //! the go-ahead; the go-ahead is a [`Cleared`], and only [`Asked::answered`] makes one. So the conditions of a permit cannot be
 //! forgotten: the receiving end of the link dispatches a stamp with a profile only against a `Cleared`. Deviation: none.
 
+use crate::module::kinds;
 use crate::module::{Invocation, Refusal};
 
 use super::{Answer, ConditionSpec, ProfileRef, Stamped};
@@ -95,9 +96,8 @@ impl Cleared {
 
 /// The refusal "outside profile `<name>`", with the part that refused.
 pub(super) fn outside(profile: &ProfileRef, part: &str) -> Refusal {
-    Refusal::of(
-        "forbidden",
-        403,
+    Refusal::saying(
+        &kinds::FORBIDDEN,
         &format!("outside profile `{}`: {part}", profile.name()),
     )
 }

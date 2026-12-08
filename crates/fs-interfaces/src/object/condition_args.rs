@@ -20,6 +20,7 @@
 //!
 //! What is read here is still only a DESCRIPTION: it goes through [`ConditionSpec::about`] and a maker like any other.
 
+use crate::module::kinds;
 use std::collections::BTreeMap;
 
 use crate::module::{Refusal, Value};
@@ -139,7 +140,7 @@ fn at(prefix: &str) -> String {
 }
 
 fn bad(detail: &str) -> Refusal {
-    Refusal::of("bad-arguments", 400, detail)
+    Refusal::saying(&kinds::BAD_ARGUMENTS, detail)
 }
 
 fn long(text: &str) -> bool {
