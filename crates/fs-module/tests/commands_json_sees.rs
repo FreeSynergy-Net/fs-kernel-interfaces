@@ -9,8 +9,7 @@ fn record(_: &str) -> CommandKind {
 const JSON: &str = r#"{ "commands": [ { "capability": "comment.create", "params": [
       { "path": "context", "type": "reference", "required": true, "sees": "context.kind" },
       { "path": "context.kind", "type": "text", "required": true },
-      { "path": "body", "type": "text" },
-      { "path": "wrong", "type": "reference", "sees": 7 } ] } ] }"#;
+      { "path": "body", "type": "text" } ] } ] }"#;
 
 #[test]
 fn sees_names_the_parameter_that_carries_the_kind() {
@@ -26,8 +25,45 @@ fn sees_names_the_parameter_that_carries_the_kind() {
             ("context", Some("context.kind")),
             ("context.kind", None),
             ("body", None),
-            // a value that is no text declares nothing; the command then gets no proof and the module refuses it
-            ("wrong", None),
         ]
     );
+}
+
+/// Read as missing, an unclear `sees` would let a reference through unchecked: the file is refused as a whole.
+#[test]
+fn a_sees_that_is_no_text_refuses_the_file() {
+    for wrong in ["7", "true", "null", "[\"context.kind\"]"] {
+        let json = JSON.replace(
+            r#"{ "path": "body", "type": "text" }"#,
+            &format!(r#"{{ "path": "body", "type": "reference", "sees": {wrong} }}"#),
+        );
+        assert!(read_commands(&json, record).is_err(), "sees: {wrong}");
+    }
+}
+
+/// OE-4a: the declaration carries every `sees` of the file, and a `sees` that names no parameter is a fault.
+#[test]
+fn the_declaration_carries_sees_and_refuses_one_that_names_no_parameter() {
+    let said = JSON.replace(
+        r#""capability": "comment.create","#,
+        r#""capability": "comment.create", "object": "Comment", "activity": "Create","#,
+    );
+    let declared = fs_module::declaration(&read_commands(&said, record).unwrap()).unwrap();
+    let facts = declared.get("comment.create").unwrap();
+    let sees: Vec<(&str, &str)> = facts
+        .sees
+        .iter()
+        .map(|s| (s.param.as_str(), s.kind_in.as_str()))
+        .collect();
+    assert_eq!(sees, [("context", "context.kind")]);
+
+    let nowhere = said.replace(r#""sees": "context.kind""#, r#""sees": "context.sort""#);
+    let refused = fs_module::declaration(&read_commands(&nowhere, record).unwrap());
+    assert_eq!(
+        refused.expect_err("names no parameter").kind,
+        "bad-arguments"
+    );
+    let itself = said.replace(r#""sees": "context.kind""#, r#""sees": "context""#);
+    let refused = fs_module::declaration(&read_commands(&itself, record).unwrap());
+    assert_eq!(refused.expect_err("names itself").kind, "bad-arguments");
 }

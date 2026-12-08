@@ -9,8 +9,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{Actor, Context, Refusal};
+use super::{Actor, Context, Refusal, Sees};
 use crate::function_sets::FunctionSets;
+use crate::object::PROOFS_MAX;
 
 /// The function set whose words a command may BE (`reads`): the wrapper answers exactly these through its read door.
 pub const READ_SET: &str = "records.read";
@@ -20,8 +21,8 @@ pub const READ_SET: &str = "records.read";
 pub const KEY_SHOWN_MAX: usize = 64;
 
 /// Pattern: Value Object - what a wrapper must know about ONE declared command before it lets it through.
-/// From outside the crate: [`CommandFacts::new`], then [`for_people_only`](CommandFacts::for_people_only) and
-/// [`reading`](CommandFacts::reading).
+/// From outside the crate: [`CommandFacts::new`], then [`for_people_only`](CommandFacts::for_people_only),
+/// [`reading`](CommandFacts::reading) and [`seeing`](CommandFacts::seeing).
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct CommandFacts {
@@ -36,6 +37,9 @@ pub struct CommandFacts {
     /// The function word of the set `records.read` this command IS (`get`, `list`, `search`); such a command is
     /// answered by the wrapper through its own read door and never reaches `apply`.
     pub reads: Option<String>,
+    /// The parameters that name an object the caller must be able to see ([`Sees`]). The wrapper redeems the proof of
+    /// each one that has a value, as its LAST step before `apply`; a command that is refused earlier uses no proof up.
+    pub sees: Vec<Sees>,
 }
 
 impl CommandFacts {
@@ -48,6 +52,7 @@ impl CommandFacts {
             activity: activity.into(),
             human_only: false,
             reads: None,
+            sees: Vec::new(),
         }
     }
 
@@ -64,6 +69,30 @@ impl CommandFacts {
         self.reads = Some(word.into());
         self
     }
+
+    /// The same command, whose parameter `param` names an object the caller must be able to see; the kind of that
+    /// object stands in the parameter `kind_in`.
+    #[must_use]
+    pub fn seeing(mut self, param: &str, kind_in: &str) -> Self {
+        self.sees.push(Sees::new(param, kind_in));
+        self
+    }
+
+    /// Why the `sees` facts of this command cannot be kept, if they cannot.
+    fn sees_fault(&self) -> Option<&'static str> {
+        let twice = |(i, s): (usize, &Sees)| self.sees[..i].iter().any(|t| t.param == s.param);
+        if let Some(fault) = self.sees.iter().find_map(Sees::fault) {
+            Some(fault)
+        } else if self.sees.iter().enumerate().any(twice) {
+            Some("declares `sees` twice for one parameter")
+        } else if self.sees.len() > PROOFS_MAX {
+            Some("declares more `sees` parameters than a command carries proofs")
+        } else if self.reads.is_some() && !self.sees.is_empty() {
+            Some("is a read word and declares `sees` (a read never reaches `apply`)")
+        } else {
+            None
+        }
+    }
 }
 
 /// Pattern: Value Object (a checked set) - the declared commands of a module, by key. Built ONCE, at the start.
@@ -77,7 +106,8 @@ impl Declaration {
     /// The declaration of `commands`.
     ///
     /// # Errors
-    /// `bad-arguments`: a key twice, an empty key, kind or activity, or a read word that is not a function of the
+    /// `bad-arguments`: a key twice, an empty key, kind or activity, a `sees` that cannot be kept (an empty name, a
+    /// parameter that names itself, one parameter twice, more than [`PROOFS_MAX`], or on a read word), or a read word that is not a function of the
     /// shipped set [`READ_SET`] (`lst` for `list`: the wrapper would have no read door for it, and the command would
     /// be neither a read nor handled). An incomplete declaration is refused as a whole: the module does not start,
     /// no command is served "as far as declared".
@@ -104,6 +134,9 @@ impl Declaration {
                     &facts.key,
                     &format!("reads with a word that is not in `{READ_SET}`"),
                 ));
+            }
+            if let Some(fault) = facts.sees_fault() {
+                return Err(incomplete(&facts.key, fault));
             }
             let key = facts.key.clone();
             if by_key.insert(key.clone(), facts).is_some() {

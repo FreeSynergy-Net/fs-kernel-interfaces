@@ -180,3 +180,39 @@ fn d6_declared_and_handled_must_be_the_same_set() {
             .is_ok()
     );
 }
+
+/// OE-4a: the `sees` facts are kept as declared, and one that cannot be kept refuses the whole declaration.
+#[test]
+fn sees_is_kept_as_declared_and_a_fault_refuses_the_declaration() {
+    let good =
+        CommandFacts::new("comment.create", "Comment", "Create").seeing("context", "context.kind");
+    let declared = Declaration::of(vec![good.clone()]).unwrap();
+    let kept = &declared.get("comment.create").unwrap().sees;
+    assert_eq!(kept.len(), 1);
+    assert_eq!(
+        (kept[0].param.as_str(), kept[0].kind_in.as_str()),
+        ("context", "context.kind")
+    );
+
+    let base = || CommandFacts::new("comment.create", "Comment", "Create");
+    let many = (0..=fs_interfaces::object::PROOFS_MAX)
+        .fold(base(), |facts, n| facts.seeing(&format!("p{n}"), "kind"));
+    let faults = [
+        ("an empty parameter", base().seeing("", "kind")),
+        ("an empty kind parameter", base().seeing("context", " ")),
+        ("names itself", base().seeing("context", "context")),
+        (
+            "one parameter twice",
+            base().seeing("context", "a").seeing("context", "b"),
+        ),
+        ("more than a command carries proofs", many),
+        (
+            "on a read word",
+            base().reading("get").seeing("context", "kind"),
+        ),
+    ];
+    for (what, facts) in faults {
+        let refused = Declaration::of(vec![facts]).expect_err(what);
+        assert_eq!(refused.kind, "bad-arguments", "{what}");
+    }
+}

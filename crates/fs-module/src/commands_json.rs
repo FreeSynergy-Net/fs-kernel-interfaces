@@ -101,9 +101,22 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         order: p.get("order").and_then(Value::as_f64),
         context: text_of(p, "context"),
         source: read_source(p),
-        sees: text_of(p, "sees"),
+        sees: read_sees(command, name, p)?,
         field: text_of(p, "field"),
     })
+}
+
+/// `sees`: missing = the parameter names nothing that must be seen; a text = the parameter that carries the kind. Anything else
+/// (a number, a flag, `null`) is a FAULT of the file: read as missing it would let a reference through unchecked, so the file is
+/// refused as a whole (the wrapper redeems proofs by this word alone).
+fn read_sees(command: &str, param: &str, p: &Value) -> Result<Option<String>, CommandsJsonError> {
+    match p.get("sees") {
+        None => Ok(None),
+        Some(Value::String(kind_in)) => Ok(Some(kind_in.clone())),
+        Some(_) => Err(CommandsJsonError::Shape(format!(
+            "{command}: `sees` of `{param}` is no text"
+        ))),
+    }
 }
 
 /// `human_only`: missing or `false` = a bot may send it; `true` = people only. Anything else (a text, a number, `null`) = people only too:
