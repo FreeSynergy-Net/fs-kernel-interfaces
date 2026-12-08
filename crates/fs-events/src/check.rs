@@ -3,7 +3,7 @@
 //! Pattern: none (pure validation, collects all problems of one appointment).
 
 use crate::draft::{Appointment, Error, Problem, Recurrence, Result, When};
-use crate::recur::check as check_rule;
+use crate::rule_problems::RuleProblems;
 use crate::zone::{CustomZones, naive, naive_date, resolve_at};
 
 fn problem(field: &str, reason: &str) -> Problem {
@@ -56,7 +56,7 @@ pub fn appointment(a: &Appointment, customs: &CustomZones) -> Result<()> {
     }
     for r in a.recurrence.iter().chain(&a.excluded_recurrence) {
         if let Recurrence::Rule(rule) = r {
-            problems.extend(check_rule(rule));
+            problems.extend(rule.problems());
         }
     }
     if a.participants.iter().any(|p| p.key.is_empty()) {

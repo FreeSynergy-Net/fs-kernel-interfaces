@@ -12,7 +12,7 @@ use crate::draft::{
     SeriesScope, Value,
 };
 use crate::instances::{expand, series_start, when_at};
-use crate::patch::{apply, describe, merge};
+use crate::patch::{describe, merge};
 use crate::recur::occurrences;
 use crate::state::{Item, State};
 use crate::zone::{local, naive};
@@ -147,7 +147,7 @@ pub fn write(
         SeriesScope::Whole => {
             no_new_original(&cur, patch, "event.update")?;
             let mut new = cur.clone();
-            apply(&mut new, patch);
+            patch.apply_to(&mut new);
             check::appointment(&new, &state.customs)?;
             if new == cur && changes.is_empty() {
                 return Ok(cur);
@@ -174,7 +174,7 @@ pub fn write(
                 return Ok(cur);
             }
             let mut probe = cur.clone();
-            apply(&mut probe, &merged);
+            merged.apply_to(&mut probe);
             check::appointment(&probe, &state.customs)?;
             let mut new = cur.clone();
             upsert(
@@ -243,7 +243,7 @@ fn split(
         uid: first_uid,
         relation: Relation::First,
     });
-    apply(&mut tail, patch);
+    patch.apply_to(&mut tail);
     check::appointment(&tail, &state.customs)?;
     let mut head = cur.clone();
     truncate(&mut head, at);

@@ -1,6 +1,6 @@
 //! Applying, merging and describing an [`AppointmentPatch`] (typed `PatchObject`).
 //!
-//! Pattern: none (pure functions over the draft types).
+//! Pattern: Command (a patch applies itself); `merge` and `describe` are pure functions over the draft types.
 
 use crate::draft::{Appointment, AppointmentPatch, FieldChange, Value, When};
 
@@ -10,70 +10,77 @@ fn set(v: Vec<String>) -> Vec<String> {
     v.into_iter().filter(|x| seen.insert(x.clone())).collect()
 }
 
-/// Set the fields the patch names; listed fields are replaced as a whole.
+impl AppointmentPatch {
+    /// Set the fields the patch names; listed fields are replaced as a whole.
+    pub fn apply_to(&self, appt: &mut Appointment) {
+        let p = self.clone();
+        if let Some(v) = p.title {
+            appt.title = v;
+        }
+        if let Some((text, kind)) = p.description {
+            appt.description = text;
+            appt.description_type = kind;
+        }
+        if let Some(v) = p.locale {
+            appt.locale = v;
+        }
+        if let Some(v) = p.when {
+            appt.when = v;
+        }
+        if let Some(v) = p.status {
+            appt.status = v;
+        }
+        if let Some(v) = p.free_busy {
+            appt.free_busy = v;
+        }
+        if let Some(v) = p.privacy {
+            appt.privacy = v;
+        }
+        if let Some(v) = p.priority {
+            appt.priority = v;
+        }
+        if let Some(v) = p.color {
+            appt.color = v;
+        }
+        if let Some(v) = p.keywords {
+            appt.keywords = set(v);
+        }
+        if let Some(v) = p.categories {
+            appt.categories = set(v);
+        }
+        if let Some(v) = p.locations {
+            appt.locations = v;
+        }
+        if let Some(v) = p.virtual_locations {
+            appt.virtual_locations = v;
+        }
+        if let Some(v) = p.links {
+            appt.links = v;
+        }
+        if let Some(v) = p.participants {
+            appt.participants = v;
+        }
+        if let Some(v) = p.alerts {
+            appt.alerts = v;
+        }
+        if let Some(v) = p.use_default_alerts {
+            appt.use_default_alerts = v;
+        }
+        if let Some(v) = p.recurrence {
+            appt.recurrence = v;
+        }
+        if let Some(v) = p.excluded_recurrence {
+            appt.excluded_recurrence = v;
+        }
+        if let Some(v) = p.localizations {
+            appt.localizations = v;
+        }
+    }
+}
+
+/// [`AppointmentPatch::apply_to`] as a function, for the callers of before; it goes with the next breaking version.
 pub fn apply(appt: &mut Appointment, p: &AppointmentPatch) {
-    let p = p.clone();
-    if let Some(v) = p.title {
-        appt.title = v;
-    }
-    if let Some((text, kind)) = p.description {
-        appt.description = text;
-        appt.description_type = kind;
-    }
-    if let Some(v) = p.locale {
-        appt.locale = v;
-    }
-    if let Some(v) = p.when {
-        appt.when = v;
-    }
-    if let Some(v) = p.status {
-        appt.status = v;
-    }
-    if let Some(v) = p.free_busy {
-        appt.free_busy = v;
-    }
-    if let Some(v) = p.privacy {
-        appt.privacy = v;
-    }
-    if let Some(v) = p.priority {
-        appt.priority = v;
-    }
-    if let Some(v) = p.color {
-        appt.color = v;
-    }
-    if let Some(v) = p.keywords {
-        appt.keywords = set(v);
-    }
-    if let Some(v) = p.categories {
-        appt.categories = set(v);
-    }
-    if let Some(v) = p.locations {
-        appt.locations = v;
-    }
-    if let Some(v) = p.virtual_locations {
-        appt.virtual_locations = v;
-    }
-    if let Some(v) = p.links {
-        appt.links = v;
-    }
-    if let Some(v) = p.participants {
-        appt.participants = v;
-    }
-    if let Some(v) = p.alerts {
-        appt.alerts = v;
-    }
-    if let Some(v) = p.use_default_alerts {
-        appt.use_default_alerts = v;
-    }
-    if let Some(v) = p.recurrence {
-        appt.recurrence = v;
-    }
-    if let Some(v) = p.excluded_recurrence {
-        appt.excluded_recurrence = v;
-    }
-    if let Some(v) = p.localizations {
-        appt.localizations = v;
-    }
+    p.apply_to(appt);
 }
 
 /// `newer` on top of `older`: a field named by `newer` wins.
@@ -118,7 +125,7 @@ fn text(field: &str, old: &str, new: &str) -> Option<FieldChange> {
 #[must_use]
 pub fn describe(before: &Appointment, p: &AppointmentPatch) -> Vec<FieldChange> {
     let mut after = before.clone();
-    apply(&mut after, p);
+    p.apply_to(&mut after);
     let mut out: Vec<FieldChange> = Vec::new();
     out.extend(text("title", &before.title, &after.title));
     out.extend(text("description", &before.description, &after.description));

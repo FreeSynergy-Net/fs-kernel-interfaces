@@ -2,62 +2,20 @@
 //!
 //! Pattern: Iterator-like generator over periods. Supports daily, weekly, monthly and yearly rules with
 //! interval, `by_day` (with `nth`), `by_month_day`, `by_month`, `by_set_position`, count and until. Everything
-//! else is refused by [`check`] so a test never silently gets a wrong series.
+//! else is refused by [`RuleProblems::problems`] so a test never silently gets a wrong series.
 
 use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, Weekday as Wd};
 
-use crate::draft::{Frequency, NDay, Problem, RecurrenceRule, RuleEnd, Skip, Weekday};
+use crate::draft::{Frequency, NDay, Problem, RecurrenceRule, RuleEnd, Weekday};
+use crate::rule_problems::RuleProblems;
 use crate::zone::naive;
 
 const MAX_PERIODS: i64 = 40_000;
 
-/// Reasons why the fake cannot expand this rule (empty = fine).
+/// [`RuleProblems::problems`] as a function, for the callers of before; it goes with the next breaking version.
 #[must_use]
 pub fn check(rule: &RecurrenceRule) -> Vec<Problem> {
-    let mut out = Vec::new();
-    let mut no = |field: &str, reason: &str| {
-        out.push(Problem {
-            field: format!("recurrence.{field}"),
-            reason: reason.to_owned(),
-        });
-    };
-    if matches!(
-        rule.frequency,
-        Frequency::Hourly | Frequency::Minutely | Frequency::Secondly
-    ) {
-        no(
-            "frequency",
-            "the fake expands daily, weekly, monthly and yearly rules only",
-        );
-    }
-    if rule.interval == 0 {
-        no("interval", "must be at least 1");
-    }
-    if rule
-        .rscale
-        .as_deref()
-        .is_some_and(|r| !r.eq_ignore_ascii_case("gregorian"))
-    {
-        no("rscale", "only the gregorian calendar");
-    }
-    if !(rule.by_year_day.is_empty()
-        && rule.by_week_no.is_empty()
-        && rule.by_hour.is_empty()
-        && rule.by_minute.is_empty()
-        && rule.by_second.is_empty())
-    {
-        no(
-            "by",
-            "by_year_day, by_week_no, by_hour, by_minute, by_second are not expanded",
-        );
-    }
-    if rule.by_month.iter().any(|m| m.leap) {
-        no("by_month", "leap months need another calendar");
-    }
-    if rule.skip != Skip::Omit {
-        no("skip", "only `omit`");
-    }
-    out
+    rule.problems()
 }
 
 fn chrono_day(d: Weekday) -> Wd {

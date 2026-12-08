@@ -17,7 +17,6 @@ use crate::draft::{
     PersonRef, Recurrence, Result, Utc, When, Zone,
 };
 use crate::ids::actor;
-use crate::patch::apply;
 use crate::recur::occurrences;
 use crate::zone::{CustomZones, bounds, from_utc_ms, local, naive, naive_date};
 
@@ -71,7 +70,7 @@ fn instance(
 ) -> Result<Instance> {
     let mut eff = a.clone();
     if let Some(p) = patch {
-        apply(&mut eff, p);
+        p.apply_to(&mut eff);
     }
     eff.when = when;
     let (start, end) = bounds(&eff.when, customs, view)?;

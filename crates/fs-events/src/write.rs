@@ -8,7 +8,7 @@ use crate::draft::{
     Problem, Result, Revision, SeriesScope,
 };
 use crate::fake::FakeAppointments;
-use crate::patch::{apply, describe};
+use crate::patch::describe;
 use crate::scope;
 use crate::state::{Item, blank};
 use crate::trash;
@@ -44,7 +44,7 @@ impl FakeAppointments {
             }]));
         }
         let mut a = blank(id, draft.calendar, uid, &draft.title, draft.when, s.now);
-        apply(&mut a, &draft.rest);
+        draft.rest.apply_to(&mut a);
         check::appointment(&a, &s.customs)?;
         let changes = describe(
             &blank(id, draft.calendar, a.uid.clone(), "", a.when.clone(), s.now),
