@@ -1,9 +1,14 @@
-//! Rows HR0-HR3 of the suite against the fake (a person and a bot on the same board), and the counter-proofs: a fake
+//! Rows HR0-HR6 of the suite against the fake (a person and a bot on the same board), and the counter-proofs: a fake
 //! that lets a bot take back a people-only change, one that refuses the bot every revert, and a fixture that declares
 //! `human_only` but brings no case must all turn the suite red.
 //!
 //! Pattern: Specification test over the kit rows (in process, two connections to one fake).
 
+mod common;
+
+use std::rc::Rc;
+
+use common::cx;
 use fs_module::conformance::{Report, run_conformance};
 use fs_module::{FakeFixture, FakeSource, Mode, PeopleOnlyCase, Sample};
 use tokio::task::LocalSet;
@@ -18,7 +23,15 @@ fn sample(command: &str) -> Sample {
         .unwrap()
 }
 
-async fn run_with(mode: Mode, declared: bool, open: &str) -> Report {
+/// What `command_of` is asked with and by: the module of the service, or another one that knows nothing of its changes.
+#[derive(Clone, Copy, PartialEq)]
+enum Lookup {
+    Own,
+    OfAnotherModule,
+    OpenToTheStranger,
+}
+
+async fn run_case(mode: Mode, declared: bool, open: &str, lookup: Lookup) -> Report {
     let person = FakeSource::new(mode);
     let person = if declared {
         person.people_only(COMMAND)
@@ -26,13 +39,25 @@ async fn run_with(mode: Mode, declared: bool, open: &str) -> Report {
         person
     };
     let bot = capnp_rpc::new_client(person.bot_connection());
-    let case = PeopleOnlyCase::new(sample(COMMAND), sample(open), bot);
+    let module = match lookup {
+        Lookup::Own => person.as_core().closed_to("stranger"),
+        Lookup::OfAnotherModule => FakeSource::new(mode).as_core().closed_to("stranger"),
+        Lookup::OpenToTheStranger => person.as_core(),
+    };
+    let case = PeopleOnlyCase::new(
+        sample(COMMAND),
+        sample(open),
+        bot,
+        Rc::new(module),
+        cx("net.example.prog"),
+    )
+    .with_stranger(cx("stranger"));
     let fx = FakeFixture::new(capnp_rpc::new_client(person)).with_people_only(case);
     run_conformance(&fx).await
 }
 
 async fn run(mode: Mode, declared: bool) -> Report {
-    run_with(mode, declared, OPEN).await
+    run_case(mode, declared, OPEN, Lookup::Own).await
 }
 
 fn of_rows(lines: &[String]) -> Vec<&str> {
@@ -55,7 +80,12 @@ async fn a_fake_that_lets_the_bot_revert_turns_the_rows_red() {
     let r = LocalSet::new().run_until(run(Mode::BotReverts, true)).await;
     // HR1 red: the bot took the change back. HR2 red by consequence: nothing is left for the person to take back.
     assert_eq!(of_rows(&r.failures), ["HR1", "HR2"], "{:#?}", r.failures);
-    assert_eq!(of_rows(&r.skipped), ["HR3"], "{:#?}", r.skipped);
+    assert_eq!(
+        of_rows(&r.skipped),
+        ["HR3", "HR4", "HR5", "HR6"],
+        "{:#?}",
+        r.skipped
+    );
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -73,7 +103,7 @@ async fn a_seat_that_may_take_nothing_back_proves_nothing() {
     assert_eq!(of_rows(&r.failures), ["HR0"], "{:#?}", r.failures);
     assert_eq!(
         of_rows(&r.skipped),
-        ["HR1", "HR2", "HR3"],
+        ["HR1", "HR2", "HR3", "HR4", "HR5", "HR6"],
         "{:#?}",
         r.skipped
     );
@@ -82,7 +112,7 @@ async fn a_seat_that_may_take_nothing_back_proves_nothing() {
 #[tokio::test(flavor = "current_thread")]
 async fn the_control_may_not_be_a_people_only_command() {
     let r = LocalSet::new()
-        .run_until(run_with(Mode::Strict, true, COMMAND))
+        .run_until(run_case(Mode::Strict, true, COMMAND, Lookup::Own))
         .await;
     assert_eq!(of_rows(&r.failures), ["HR0"], "{:#?}", r.failures);
 }
@@ -97,5 +127,31 @@ async fn a_declared_people_only_command_without_a_case_is_red() {
         })
         .await;
     assert_eq!(of_rows(&r.failures), ["HR1"], "{:#?}", r.failures);
-    assert_eq!(of_rows(&r.skipped), ["HR2", "HR3"], "{:#?}", r.skipped);
+    assert_eq!(
+        of_rows(&r.skipped),
+        ["HR2", "HR3", "HR4", "HR5", "HR6"],
+        "{:#?}",
+        r.skipped
+    );
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_command_of_that_does_not_know_the_changes_is_red() {
+    let r = LocalSet::new()
+        .run_until(run_case(Mode::Strict, true, OPEN, Lookup::OfAnotherModule))
+        .await;
+    assert_eq!(of_rows(&r.failures), ["HR4"], "{:#?}", r.failures);
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_command_of_that_answers_a_stranger_is_red() {
+    let r = LocalSet::new()
+        .run_until(run_case(
+            Mode::Strict,
+            true,
+            OPEN,
+            Lookup::OpenToTheStranger,
+        ))
+        .await;
+    assert_eq!(of_rows(&r.failures), ["HR6"], "{:#?}", r.failures);
 }

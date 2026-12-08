@@ -3,6 +3,7 @@
 //!
 //! Pattern: Fake Object (see `fake_l2`; this file only holds the record "change -> command" so each file stays small).
 
+use crate::fake_core_ids::uuid_number;
 use crate::fake_l2::{Outcome, Shared};
 
 impl Shared {
@@ -36,5 +37,14 @@ impl Shared {
     /// Whether only a person may send `command`.
     pub(crate) fn is_people_only(&self, command: &str) -> bool {
         self.people_only.borrow().contains(command)
+    }
+
+    /// What `ModuleCore::command_of` answers to `program`: `None` for a text that is no id, an unknown change, a change
+    /// without a record, and for a program the fake is closed to.
+    pub(crate) fn command_for(&self, program: &str, change: &str) -> Option<String> {
+        if self.closed_to.borrow().contains(program) {
+            return None;
+        }
+        self.command_of(uuid_number(change)?)
     }
 }

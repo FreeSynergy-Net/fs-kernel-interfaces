@@ -202,4 +202,9 @@ impl ModuleCore for OwnerOnlyModule {
             ..Refusal::default()
         })
     }
+
+    /// The fake writes no change log, so it can name no command.
+    async fn command_of(&self, _cx: &Context, _change: &str) -> Result<Option<String>, Refusal> {
+        Ok(None)
+    }
 }

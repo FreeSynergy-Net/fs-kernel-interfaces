@@ -46,7 +46,7 @@ impl FakeFixture {
         self
     }
 
-    /// A command of the fake that is for people only, with another seat (rows HR0-HR3); the fixture then declares that
+    /// A command of the fake that is for people only, with another seat (rows HR0-HR6); the fixture then declares that
     /// command `human_only`.
     #[must_use]
     pub fn with_people_only(mut self, case: PeopleOnlyCase) -> Self {

@@ -40,28 +40,32 @@ impl FakeCore {
     /// Never: the commands of the fake are a complete declaration.
     #[must_use]
     pub fn new(mode: Mode) -> Self {
+        Self::over(FakeSource::new(mode))
+    }
+
+    /// The module over the state of `src`, declaring what `src` holds for people only.
+    pub(crate) fn over(src: FakeSource) -> Self {
+        let mut commands = FakeSource::commands();
+        for c in &mut commands {
+            c.human_only = src.sh.is_people_only(&c.key);
+        }
         Self {
-            src: FakeSource::new(mode),
+            src,
             rules: FakeRules,
-            declared: crate::declaration(&FakeSource::commands()).expect("the fake declares"),
+            declared: crate::declaration(&commands).expect("the fake declares"),
             sent: Mutex::new(None),
         }
     }
 
     /// The same fake with `command` declared for people only (`human_only`): a bot or a run can neither send it nor take
-    /// a change back that it made.
+    /// a change back that it made (the wrapper asks both: `Declaration::admit`, `admit_revert`).
     ///
     /// # Panics
     /// Never: the commands of the fake stay a complete declaration.
     #[must_use]
-    pub fn people_only(mut self, command: &str) -> Self {
+    pub fn people_only(self, command: &str) -> Self {
         self.src.sh.set_people_only(command);
-        let mut commands = FakeSource::commands();
-        for c in &mut commands {
-            c.human_only = self.src.sh.is_people_only(&c.key);
-        }
-        self.declared = crate::declaration(&commands).expect("the fake declares");
-        self
+        Self::over(self.src)
     }
 
     /// The stamp of the last `apply`: who, when, kind, activity and trail as the wrapper made them. `None` = nothing came.
@@ -262,18 +266,6 @@ impl ModuleCore for FakeCore {
                 "no such change",
             )));
         };
-        // the rule of `ModuleCore::revert`: the command that made the change decides who may take it back
-        // (a change without a recorded command is refused by `Shared::revert`)
-        if let Some(command) = self.src.sh.command_of(id) {
-            if self.declared.get(&command).is_none() {
-                return Err(refusal(&crate::fake::refuse(
-                    "not-revertible",
-                    422,
-                    "the command is no longer declared",
-                )));
-            }
-            self.declared.admit(&command, cx)?;
-        }
         let out = if let Some(done) = self
             .src
             .sh
@@ -284,5 +276,13 @@ impl ModuleCore for FakeCore {
             self.src.sh.revert(id, &who_of(cx), (&step.run, &step.step))
         };
         outcome(out)
+    }
+
+    async fn command_of(
+        &self,
+        cx: &Context,
+        change: &str,
+    ) -> Result<Option<String>, fs_interfaces::module::Refusal> {
+        Ok(self.src.sh.command_for(&cx.claimed().program, change))
     }
 }

@@ -1,6 +1,7 @@
 //! What a module delivers to the wrapper: its reading half ([`ModuleRead`]) and its changing half ([`ModuleCore`]).
 //!
-//! Pattern: Template Method (steps) - the module delivers only reading, changing, taking back, its rules and its
+//! Pattern: Template Method (steps) - the module delivers only reading, changing, taking back (and which command made
+//! a change), its rules and its
 //! declaration; the order declared -> check -> stamp -> change -> record -> report stands ONCE in `fs_rpc::Guarded<M>`.
 //! Deviation: no default flow in the traits (overridable, so the check could be skipped), a generic wrapper instead;
 //! not `dyn`-capable (async methods, the wrapper is generic).
@@ -163,22 +164,14 @@ pub trait ModuleCore: ModuleRead {
 
     /// Take a change back (the whole unit). `at` is the instant the rules were asked for.
     ///
-    /// No [`Stamped`] here: a stamp is made from a DECLARED command, and `revert` names a change, not a command -
-    /// the wrapper asks the rules under its own key [`REVERT_COMMAND`](super::REVERT_COMMAND), and only the module finds in its change record
-    /// which command and kind that change was.
-    ///
-    /// Therefore the module asks what the wrapper could not: BEFORE it takes anything back it finds the command
-    /// that made the change and asks [`Declaration::admit`](super::Declaration::admit) with that key and `cx`. The undo
-    /// of a command for people only is for a person at their own connection only - not for a bot and not for a run,
-    /// whoever started it - and so is the undo of that undo.
-    ///
-    /// What is unknown closes: a change whose command the module cannot find, or whose command is no longer declared,
-    /// is taken back by NOBODY, the person included (`not-revertible`). The module asks this before `admit`, which
-    /// would answer `unknown-command` for such a key. The kit rows HR0-HR3 hold the people-only rule for every module
-    /// that declares a command for people only.
+    /// No [`Stamped`] here: a stamp is made from a DECLARED command, and `revert` names a change, not a command.
+    /// The wrapper asks the rules under its own key [`REVERT_COMMAND`](super::REVERT_COMMAND) and then
+    /// [`admit_revert`](super::admit_revert), which finds the command with [`command_of`](ModuleCore::command_of) and
+    /// asks the declaration. So the module asks nothing about the sender here: who may take back a command for people
+    /// only is decided ONCE, before this call.
     ///
     /// # Errors
-    /// [`Refusal`]: `forbidden` 403 (`human-only`), `not-revertible`, `conflict`, `gone`.
+    /// [`Refusal`]: `unknown-change` 404, `not-revertible`, `conflict`, `gone`.
     async fn revert(
         &self,
         cx: &Context,
@@ -186,4 +179,25 @@ pub trait ModuleCore: ModuleRead {
         step: StepRef,
         at: Utc,
     ) -> Result<Applied, Refusal>;
+
+    /// Pattern: Repository (lookup by key) - the key of the command that made `change` (the `activity` of a
+    /// [`ChangeRef`](super::ChangeRef)). REQUIRED, no default: the wrapper can only keep "the undo of a command for
+    /// people only is for people only" with a true answer. It stands in this half and not in [`ModuleRead`] because
+    /// only a module that takes changes back has something to answer, and the one asker is the way to `revert`.
+    ///
+    /// For an undo (`revert` of a change, and `revert` of that, however deep) it answers the ORIGINAL command, so
+    /// taking an undo back is no way around the rule of that command. The key is the one the change was made with, also
+    /// when it is not declared any more.
+    ///
+    /// `Ok(None)` is the one answer for everything the module cannot name to this connection: no such change, a text
+    /// that is no change id, a change whose command is not recorded, and a change `cx` may not read. They must not be
+    /// told apart, not by the answer and not by an error, so nobody learns here whether a foreign record exists. The
+    /// rights are those of reading the change: what [`changes`](ModuleRead::changes) or [`page`](ModuleRead::page)
+    /// would never show this connection is `None`. The answer is for the wrapper; it is not sent to the caller.
+    /// This changes nothing.
+    ///
+    /// # Errors
+    /// [`Refusal`]: only when the lookup itself fails (the change record cannot be read). The wrapper then takes
+    /// nothing back.
+    async fn command_of(&self, cx: &Context, change: &str) -> Result<Option<String>, Refusal>;
 }

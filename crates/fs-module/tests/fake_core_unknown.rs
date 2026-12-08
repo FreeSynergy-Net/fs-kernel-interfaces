@@ -1,15 +1,15 @@
-//! `FakeCore::revert` closes on what it does not know: a change whose command the record does not name, or names a
-//! command that is not declared, is taken back by nobody (`not-revertible` 422).
+//! What is unknown closes: a change whose command the record does not name (`unknown-change` 404), or names a command
+//! that is not declared (`not-revertible` 422), is taken back by nobody.
 //!
-//! Pattern: Specification test of the rule at `ModuleCore::revert`, against the fake.
+//! Pattern: Specification test of `admit_revert`, against the fake.
 
 mod common;
 
 use common::{at, bot_cx, call, cx, sent};
-use fs_interfaces::module::{ModuleCore, StepRef};
+use fs_interfaces::module::{ModuleCore, StepRef, admit_revert};
 use fs_module::{FakeCore, Mode};
 
-async fn refused_to_everyone(made_by: Option<&str>) {
+async fn refused_to_everyone(made_by: Option<&str>, refusal: (&str, u16)) {
     let core = FakeCore::new(Mode::Strict).people_only("card.move");
     let person = cx("net.example.prog");
     let bot = bot_cx("net.example.prog");
@@ -24,26 +24,19 @@ async fn refused_to_everyone(made_by: Option<&str>) {
         .unwrap();
     core.set_made_by(&moved.activity, made_by);
     for (who, name) in [(&bot, "bot"), (&person, "person")] {
-        let no = core
-            .revert(who, &moved.activity, StepRef::new("run-un", name), at())
-            .await
-            .unwrap_err();
-        assert_eq!(
-            (no.kind.as_str(), no.status),
-            ("not-revertible", 422),
-            "{name}"
-        );
+        let no = admit_revert(&core, who, &moved.activity).await.unwrap_err();
+        assert_eq!((no.kind.as_str(), no.status), refusal, "{name}");
     }
 }
 
 #[tokio::test(flavor = "current_thread")]
 async fn a_change_without_a_recorded_command_is_taken_back_by_nobody() {
-    refused_to_everyone(None).await;
+    refused_to_everyone(None, ("unknown-change", 404)).await;
 }
 
 #[tokio::test(flavor = "current_thread")]
 async fn a_change_of_a_command_no_longer_declared_is_taken_back_by_nobody() {
-    refused_to_everyone(Some("card.gone")).await;
+    refused_to_everyone(Some("card.gone"), ("not-revertible", 422)).await;
 }
 
 #[tokio::test(flavor = "current_thread")]

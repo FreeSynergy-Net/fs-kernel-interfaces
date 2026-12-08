@@ -37,6 +37,17 @@ impl FakeSource {
 }
 
 impl FakeCore {
+    /// The same fake whose changes `program` may not read: `command_of` answers it like for a change that never was.
+    #[must_use]
+    pub fn closed_to(self, program: &str) -> Self {
+        self.src
+            .sh
+            .closed_to
+            .borrow_mut()
+            .insert(program.to_owned());
+        self
+    }
+
     /// Rewrite what the module's change record says about `change` (the `activity` of a `ChangeRef`): `None` = the
     /// record names no command any more, `Some` = it names that command (also one that is not declared). For tests of
     /// "what is unknown is not taken back".
@@ -48,5 +59,14 @@ impl FakeCore {
             Some(command) => self.src.sh.note_command(id, command),
             None => self.src.sh.forget_command(id),
         }
+    }
+}
+
+impl FakeSource {
+    /// The SAME module without the wire (same cards and log): its `command_of` knows the changes made on this
+    /// connection's module.
+    #[must_use]
+    pub fn as_core(&self) -> FakeCore {
+        FakeCore::over(self.connection())
     }
 }

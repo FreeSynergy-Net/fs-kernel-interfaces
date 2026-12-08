@@ -7,7 +7,7 @@
 //!   [`check_sets`], [`check_param_fields`] and [`ParamSource`].
 //! - Feature `conformance` (test equipment): `FormSourceFixture` (what a service under test tells the suite), the module
 //!   `conformance` (the 22 rules, run against any fixture; level 2 adds the rules L2-2 to L2-11, level 3 the filter rows W0-W10
-//!   and the tree cursor rows TC1-TC6, the people-only revert rows HR0-HR3 with `PeopleOnlyCase`) and `check_leaf_maker`.
+//!   and the tree cursor rows TC1-TC6, the people-only revert rows HR0-HR6 with `PeopleOnlyCase`) and `check_leaf_maker`.
 //!   It follows the ROWS, not semver: a new row is meant to break every fixture.
 //! - Feature `fake` (test equipment, brings `conformance`): `FakeSource` (a small, complete source with example data),
 //!   `FakeCore`, `FakeFixture` and `FakeRules`, rules that allow nearly everything. No product build enables it: a crate asks

@@ -108,7 +108,7 @@ pub trait FormSourceFixture {
 
     /// The part "undo of a people-only command" (level 2): see [`crate::PeopleOnlyCase`]. A level 2 module whose
     /// [`commands`](FormSourceFixture::commands) declare any `human_only` command MUST bring it: `None` then FAILS row
-    /// HR1. Without such a command, `None` = rows HR1-HR3 are reported as skipped, never as passed.
+    /// HR1. Without such a command, `None` = rows HR1-HR6 are reported as skipped, never as passed.
     fn people_only_revert(&self) -> Option<crate::PeopleOnlyCase> {
         None
     }

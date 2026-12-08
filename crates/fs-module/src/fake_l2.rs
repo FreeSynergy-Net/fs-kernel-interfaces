@@ -72,6 +72,8 @@ pub(crate) struct Shared {
     /// Which command made which change, and the commands only a person may send (`fake_l2_seat`).
     pub(crate) made_by: RefCell<HashMap<u128, String>>,
     pub(crate) people_only: RefCell<BTreeSet<String>>,
+    /// The programs that may read no change (`FakeCore::closed_to`).
+    pub(crate) closed_to: RefCell<BTreeSet<String>>,
 }
 
 /// A clash field: path, what the record has now, what the caller wanted.
@@ -106,6 +108,7 @@ impl Shared {
             feeds: RefCell::default(),
             made_by: RefCell::default(),
             people_only: RefCell::default(),
+            closed_to: RefCell::default(),
         }
     }
 
