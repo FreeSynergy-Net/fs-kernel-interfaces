@@ -43,7 +43,7 @@ impl Dispatch for Stranger {
 
     fn redeem(&self, redeem: Redeem) -> Reply<'_, Sight> {
         self.asked.set(self.asked.get() + 1);
-        Box::pin(async move { Ok(redeem.expected) })
+        Box::pin(async move { Ok(redeem.expected().clone()) })
     }
 }
 
@@ -84,11 +84,8 @@ pub(super) fn foreign_provider<'a>(probe: &'a mut Probe<'_>) -> Pending<'a, ()> 
             "control: the owner's proof is shown",
         );
         probe.check(asked.get() == 0, "the other provider was never asked");
-        let mut theirs = probe.honest(&forged);
-        theirs
-            .expected
-            .kind
-            .clone_from(&probe.world.scene().other_kind);
+        let scene = probe.world.scene();
+        let theirs = probe.expecting(&forged, &scene.other_kind, &scene.seen, "get");
         let _ = route.redeem(theirs).await;
         probe.check(asked.get() == 1, "control: for ITS kind it is asked");
     })
@@ -110,7 +107,10 @@ pub(super) fn unseen_like_unknown<'a>(probe: &'a mut Probe<'_>) -> Pending<'a, (
             hidden.is_err(),
             "no proof of an object the asker may not see",
         );
-        probe.check(hidden == missing, "the two refusals are the same");
+        probe.check(
+            hidden.err() == missing.err(),
+            "the two refusals are the same",
+        );
         probe.check(!hidden_steps.is_empty(), "prove goes through the door");
         probe.check(hidden_steps == missing_steps, "through the same door steps");
     })

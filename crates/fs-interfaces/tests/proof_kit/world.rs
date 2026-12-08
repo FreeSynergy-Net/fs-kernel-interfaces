@@ -175,7 +175,9 @@ impl ProofWorld for World {
     ) -> Reply<'a, Sight> {
         let proof = if self.flaw == Flaw::TakesAnyProof {
             let first = command.proofs.first();
-            first.map(|p| &p.proof).ok_or_else(not_shown)
+            first
+                .map(fs_interfaces::object::Proven::proof)
+                .ok_or_else(not_shown)
         } else {
             command.proof_for(param)
         };
@@ -198,7 +200,7 @@ impl ProofWorld for World {
             kept.texts.push(format!("done: {}", command.what.command));
             if self.flaw == Flaw::WritesProofs {
                 for proven in &command.proofs {
-                    kept.texts.push(proven.proof.expose().to_owned());
+                    kept.texts.push(proven.proof().expose().to_owned());
                 }
             }
             kept.replayable.push(if self.flaw == Flaw::ReplaysProofs {

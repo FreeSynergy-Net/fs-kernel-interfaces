@@ -29,8 +29,8 @@ fn a_proof_belongs_to_one_parameter_and_is_never_guessed() {
     let command = Command::new("Note", "Create", "comment.create")
         .proving("context", a.clone())
         .proving("other", b.clone());
-    assert_eq!(command.proof_for("context").unwrap(), &a);
-    assert_eq!(command.proof_for("other").unwrap(), &b);
+    assert_eq!(command.proof_for("context").unwrap().expose(), a.expose());
+    assert_eq!(command.proof_for("other").unwrap().expose(), b.expose());
     // none for this parameter: not shown - the proof of ANOTHER parameter is not taken
     let none = command.proof_for("body").unwrap_err();
     assert_eq!((none.kind.as_str(), none.status), (NOT_SHOWN, 403));
@@ -77,7 +77,7 @@ impl Dispatch for Sloppy {
     }
 
     fn redeem(&self, redeem: Redeem) -> Reply<'_, Sight> {
-        let kind = redeem.expected.kind;
+        let kind = redeem.expected().kind().to_owned();
         Box::pin(async move { Sight::new(&kind, "another-record", "get") })
     }
 }

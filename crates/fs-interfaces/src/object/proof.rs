@@ -40,11 +40,11 @@
 //! an unknown one (same door, same path, also in timing class) · the cap of live proofs · a stored or replayed command
 //! carries no proof · the proof of another parameter is not taken · both link modes.
 
-use std::fmt;
-
 use fs_types::PersonRef;
 
 use crate::module::{Actor, Refusal};
+
+use super::Proof;
 
 /// The one word of every refusal around a proof (status 403). It says nothing about why.
 pub const NOT_SHOWN: &str = "not-shown";
@@ -66,55 +66,53 @@ pub fn not_shown() -> Refusal {
     Refusal::of(NOT_SHOWN, 403, "")
 }
 
-/// Pattern: Value Object (opaque) - the text of a proof. It tells nothing by itself; `Debug` never prints it.
-#[derive(Clone, PartialEq, Eq, Hash)]
-pub struct Proof(String);
-
-impl Proof {
-    /// A proof from its text: 1 to [`PROOF_MAX`] visible ASCII characters, else `None`.
-    #[must_use]
-    pub fn new(text: &str) -> Option<Self> {
-        let fits = !text.is_empty() && text.len() <= PROOF_MAX;
-        (fits && text.bytes().all(|b| b.is_ascii_graphic())).then(|| Self(text.to_owned()))
-    }
-
-    /// The text, for the wire and for the owner's table. Never for a log.
-    #[must_use]
-    pub fn expose(&self) -> &str {
-        &self.0
-    }
-}
-
-impl fmt::Debug for Proof {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Proof(..)")
-    }
-}
-
-/// Pattern: Value Object - a proof together with the NAME of the parameter of the command it is for. The receiver never
-/// guesses which proof belongs to which object: a wrong guess would be a redeem from the right audience, and use the proof up.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct Proven {
-    /// The parameter of the command (as `commands.json` names it) whose object the proof is about.
-    pub param: String,
-    /// The proof.
-    pub proof: Proof,
-}
-
 /// What a proof is about: ONE object, by kind AND id (an id names no kind), and one word of [`PROVABLE`].
+///
+/// The fields are private: what [`Sight::new`] checked stays true, nobody writes another word into it afterwards.
+///
+/// ```compile_fail,E0616
+/// fn widen(sight: &mut fs_interfaces::object::Sight) {
+///     sight.word = "delete".into();
+/// }
+/// ```
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct Sight {
-    /// The kind of the object.
-    pub kind: String,
-    /// The id of the object.
-    pub record: String,
-    /// The function word (`get` = may see).
-    pub word: String,
+    kind: String,
+    record: String,
+    word: String,
 }
 
 impl Sight {
+    /// The kind of the object.
+    #[must_use]
+    pub fn kind(&self) -> &str {
+        &self.kind
+    }
+
+    /// The id of the object.
+    #[must_use]
+    pub fn record(&self) -> &str {
+        &self.record
+    }
+
+    /// The function word (`get` = may see).
+    #[must_use]
+    pub fn word(&self) -> &str {
+        &self.word
+    }
+
+    /// Without the checks of [`Sight::new`]: only for the conformance kit, which plays a hostile redeemer and must ask
+    /// an owner about a word `new` refuses. Never public.
+    #[cfg(feature = "conformance")]
+    pub(crate) fn unchecked(kind: &str, record: &str, word: &str) -> Self {
+        Self {
+            kind: kind.to_owned(),
+            record: record.to_owned(),
+            word: word.to_owned(),
+        }
+    }
+
     /// A sight of `record` of `kind` for `word`.
     ///
     /// # Errors
@@ -143,13 +141,23 @@ impl Sight {
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ProofAsk {
-    /// What is to be proven.
-    pub sight: Sight,
-    /// The provider key of the module the proof is meant for. Only that module can redeem it.
-    pub audience: String,
+    sight: Sight,
+    audience: String,
 }
 
 impl ProofAsk {
+    /// What is to be proven.
+    #[must_use]
+    pub fn sight(&self) -> &Sight {
+        &self.sight
+    }
+
+    /// The provider key of the module the proof is meant for. Only that module can redeem it.
+    #[must_use]
+    pub fn audience(&self) -> &str {
+        &self.audience
+    }
+
     /// A proof of `sight` for the module `audience`.
     #[must_use]
     pub fn new(sight: Sight, audience: &str) -> Self {
@@ -167,20 +175,48 @@ impl ProofAsk {
 /// refuse, never to grant: a proof issued to a person is not redeemed for a bot, nor for another person. That stops a bot
 /// from using a person's proof through an honest module; a dishonest redeemer is not stopped by it. Nothing else of a
 /// context is sent (no system id, no name, no claimed program), and nothing rebuilds a context from it.
-#[derive(Clone, Debug, PartialEq, Eq)]
+///
+/// No `==`, like the [`Proof`] inside it, and read only: the fields are private.
+///
+/// ```compile_fail,E0369
+/// fn same(a: &fs_interfaces::object::Redeem, b: &fs_interfaces::object::Redeem) -> bool {
+///     a == b
+/// }
+/// ```
+#[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct Redeem {
-    /// The proof.
-    pub proof: Proof,
-    /// What the redeemer expects: the object its caller named, and the word it needs.
-    pub expected: Sight,
-    /// The actor the redeemer stamped its caller as.
-    pub actor: Actor,
-    /// The person the redeemer stamped its caller as.
-    pub person: PersonRef,
+    proof: Proof,
+    expected: Sight,
+    actor: Actor,
+    person: PersonRef,
 }
 
 impl Redeem {
+    /// The proof.
+    #[must_use]
+    pub fn proof(&self) -> &Proof {
+        &self.proof
+    }
+
+    /// What the redeemer expects: the object its caller named, and the word it needs.
+    #[must_use]
+    pub fn expected(&self) -> &Sight {
+        &self.expected
+    }
+
+    /// The actor the redeemer stamped its caller as.
+    #[must_use]
+    pub fn actor(&self) -> Actor {
+        self.actor
+    }
+
+    /// The person the redeemer stamped its caller as.
+    #[must_use]
+    pub fn person(&self) -> &PersonRef {
+        &self.person
+    }
+
     /// Redeem `proof` for `expected`, as seen from a caller stamped `actor` / `person`.
     #[must_use]
     pub fn new(proof: Proof, expected: Sight, actor: Actor, person: PersonRef) -> Self {

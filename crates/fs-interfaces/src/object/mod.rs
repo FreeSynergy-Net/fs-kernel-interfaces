@@ -32,6 +32,7 @@ mod profile;
 mod proof;
 #[cfg(feature = "conformance")]
 mod proof_kit;
+mod proof_secret;
 mod registry;
 mod trail;
 mod tree;
@@ -61,7 +62,7 @@ pub use self::profile::{
     PROFILE_NAME_MAX, Permits, ProfileRef, ProfileSubject, refuse_profile_write,
 };
 pub use self::proof::{
-    NOT_SHOWN, PROOF_MAX, PROOFS_MAX, PROVABLE, Proof, ProofAsk, Proven, Redeem, Sight, not_shown,
+    NOT_SHOWN, PROOF_MAX, PROOFS_MAX, PROVABLE, ProofAsk, Redeem, Sight, not_shown,
 };
 #[cfg(feature = "conformance")]
 pub use self::proof_kit::{
@@ -69,6 +70,7 @@ pub use self::proof_kit::{
     ProofScene, ProofSeat, ProofSkip, ProofWorld, SocketSide, SocketWorlds, WrittenDown,
     run_proofs,
 };
+pub use self::proof_secret::{Proof, Proven};
 pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};

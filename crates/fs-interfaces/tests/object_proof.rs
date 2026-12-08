@@ -64,7 +64,9 @@ impl Dispatch for Owner {
         }
         self.seen.borrow_mut().push(format!(
             "{} prove {} for {}",
-            self.key, ask.sight.record, ask.audience
+            self.key,
+            ask.sight().record(),
+            ask.audience()
         ));
         Box::pin(async { Ok(Proof::new("t0ken").unwrap()) })
     }
@@ -73,10 +75,12 @@ impl Dispatch for Owner {
         if !self.proofs {
             return Dispatch::redeem(&Plain, redeem);
         }
-        self.seen
-            .borrow_mut()
-            .push(format!("{} redeem {}", self.key, redeem.expected.record));
-        Box::pin(async move { Ok(redeem.expected) })
+        self.seen.borrow_mut().push(format!(
+            "{} redeem {}",
+            self.key,
+            redeem.expected().record()
+        ));
+        Box::pin(async move { Ok(redeem.expected().clone()) })
     }
 }
 

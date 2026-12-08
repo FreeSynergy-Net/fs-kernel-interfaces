@@ -93,7 +93,7 @@ impl Seat {
     }
 
     #[allow(clippy::result_large_err)]
-    fn issue(&self, ask: ProofAsk) -> Result<Proof, Refusal> {
+    fn issue(&self, ask: &ProofAsk) -> Result<Proof, Refusal> {
         let who = match self.seat {
             ProofSeat::Asker => asker(),
             ProofSeat::OtherAsker => other(),
@@ -102,14 +102,14 @@ impl Seat {
         };
         let unknown = Refusal::of("unknown-record", 404, "");
         let mut table = self.table.borrow_mut();
-        if self.flaw == Flaw::ShortcutForUnknown && ask.sight.record == "gone" {
+        if self.flaw == Flaw::ShortcutForUnknown && ask.sight().record() == "gone" {
             return Err(unknown);
         }
         table
             .door
             .extend(["profile", "budget", "rules"].map(String::from));
-        if ask.sight.kind != "Task" || !["t1", "t2"].contains(&ask.sight.record.as_str()) {
-            if self.flaw == Flaw::TellsUnseen && ask.sight.record == "secret" {
+        if ask.sight().kind() != "Task" || !["t1", "t2"].contains(&ask.sight().record()) {
+            if self.flaw == Flaw::TellsUnseen && ask.sight().record() == "secret" {
                 return Err(Refusal::forbidden("not-yours"));
             }
             return Err(unknown);
@@ -129,8 +129,8 @@ impl Seat {
         let proof = Proof::new(&text).ok_or_else(not_shown)?;
         table.live.push(Live {
             text,
-            sight: ask.sight,
-            audience: ask.audience,
+            sight: ask.sight().clone(),
+            audience: ask.audience().to_owned(),
             seat: self.seat,
             person: if self.flaw == Flaw::OnePersonOnly {
                 asker()
@@ -143,7 +143,7 @@ impl Seat {
     }
 
     #[allow(clippy::result_large_err)]
-    fn take(&self, redeem: Redeem) -> Result<Sight, Refusal> {
+    fn take(&self, redeem: &Redeem) -> Result<Sight, Refusal> {
         if self.seat == ProofSeat::RunAudience && self.flaw != Flaw::RunRedeems {
             return Err(not_shown());
         }
@@ -153,7 +153,7 @@ impl Seat {
         let found = table
             .live
             .iter()
-            .position(|l| l.text == redeem.proof.expose());
+            .position(|l| l.text == redeem.proof().expose());
         let Some(at) = found else {
             if flaw == Flaw::UnknownForgets {
                 table.live.clear();
@@ -172,18 +172,18 @@ impl Seat {
             }
             return Err(not_shown());
         }
-        let (want, got) = (&live.sight, &redeem.expected);
+        let (want, got) = (&live.sight, redeem.expected());
         let fits = (now.saturating_sub(live.issued) < LIFE || flaw == Flaw::Eternal)
-            && (live.person == redeem.person || flaw == Flaw::IgnoresPerson)
-            && (redeem.actor == Actor::Person || flaw == Flaw::IgnoresActor)
-            && (want.record == got.record || flaw == Flaw::IgnoresRecord)
-            && (want.kind == got.kind || flaw == Flaw::IgnoresKind)
-            && (want.word == got.word || flaw == Flaw::IgnoresWord);
+            && (live.person == *redeem.person() || flaw == Flaw::IgnoresPerson)
+            && (redeem.actor() == Actor::Person || flaw == Flaw::IgnoresActor)
+            && (want.record() == got.record() || flaw == Flaw::IgnoresRecord)
+            && (want.kind() == got.kind() || flaw == Flaw::IgnoresKind)
+            && (want.word() == got.word() || flaw == Flaw::IgnoresWord);
         if !(fits && flaw == Flaw::Reusable) {
             table.live.remove(at);
         }
         if fits {
-            Ok(redeem.expected)
+            Ok(redeem.expected().clone())
         } else {
             Err(not_shown())
         }
@@ -211,11 +211,11 @@ impl Dispatch for Seat {
     }
 
     fn prove(&self, ask: ProofAsk) -> Reply<'_, Proof> {
-        Box::pin(async move { self.issue(ask) })
+        Box::pin(async move { self.issue(&ask) })
     }
 
     fn redeem(&self, redeem: Redeem) -> Reply<'_, Sight> {
-        Box::pin(async move { self.take(redeem) })
+        Box::pin(async move { self.take(&redeem) })
     }
 }
 

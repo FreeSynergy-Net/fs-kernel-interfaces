@@ -84,11 +84,7 @@ impl<'w> Probe<'w> {
 
     /// The sight of [`ProofScene::seen`](super::ProofScene::seen), or of another record of the kind.
     pub(super) fn sight(&self, record: &str) -> Sight {
-        Sight {
-            kind: self.world.scene().kind.clone(),
-            record: record.to_owned(),
-            word: "get".to_owned(),
-        }
+        Sight::unchecked(&self.world.scene().kind, record, "get")
     }
 
     pub(super) fn seen(&self) -> Sight {
@@ -114,6 +110,13 @@ impl<'w> Probe<'w> {
         Redeem::new(proof.clone(), self.seen(), Actor::Person, person)
     }
 
+    /// The honest redeem of `proof`, but expecting this object and word (a hostile redeemer: nothing is checked).
+    pub(super) fn expecting(&self, proof: &Proof, kind: &str, record: &str, word: &str) -> Redeem {
+        let person = self.world.scene().person.clone();
+        let sight = Sight::unchecked(kind, record, word);
+        Redeem::new(proof.clone(), sight, Actor::Person, person)
+    }
+
     /// `redeem` over `seat` must be refused with exactly [`not_shown`].
     pub(super) async fn refused(&mut self, seat: ProofSeat, redeem: Redeem, what: &'static str) {
         let got = self.world.seat(seat).redeem(redeem).await;
@@ -122,7 +125,7 @@ impl<'w> Probe<'w> {
 
     /// `redeem` by the audience must answer the sight it expects.
     pub(super) async fn shown(&mut self, redeem: Redeem, what: &'static str) {
-        let expected = redeem.expected.clone();
+        let expected = redeem.expected().clone();
         let got = self.world.seat(ProofSeat::Audience).redeem(redeem).await;
         self.check(got == Ok(expected), what);
     }

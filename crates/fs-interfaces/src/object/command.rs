@@ -12,7 +12,8 @@ use crate::module::{Context, Invocation, Refusal, Value};
 use super::{PROOFS_MAX, ProfileRef, Proof, Proven, Trail, not_shown};
 
 /// Pattern: Command - what is asked, of which kind of object, as which AS2 activity, under which workflows.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// No `==`: it carries proofs, and a proof is never compared.
+#[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct Command {
     /// The kind of object it is for: the name of its `fs_types::TypeDescription` (`Person`). The link routes by it.
@@ -62,10 +63,7 @@ impl Command {
     /// With a proof of sight for the object of another module that the parameter `param` names.
     #[must_use]
     pub fn proving(mut self, param: &str, proof: Proof) -> Self {
-        self.proofs.push(Proven {
-            param: param.to_owned(),
-            proof,
-        });
+        self.proofs.push(Proven::new(param, proof));
         self
     }
 
@@ -80,7 +78,7 @@ impl Command {
         if self.proofs.len() > PROOFS_MAX {
             return Err(Refusal::of("bad-arguments", 400, "too many proofs"));
         }
-        let mut named = self.proofs.iter().filter(|p| p.param == param);
+        let mut named = self.proofs.iter().filter(|p| p.param() == param);
         let first = named.next().ok_or_else(not_shown)?;
         if named.next().is_some() {
             return Err(Refusal::of(
@@ -89,7 +87,7 @@ impl Command {
                 "two proofs for one parameter",
             ));
         }
-        Ok(&first.proof)
+        Ok(first.proof())
     }
 
     /// The same command without its proofs: what is stored, logged, traced or replayed. A proof is never written down.
