@@ -5,14 +5,14 @@
 //! the SAME registry. One type, four objects: what differs is the key and how the built parts are joined.
 //!
 //! A combinator takes parts and nothing else: an argument on it is refused (the facts a description is asked about
-//! go to the leaves, [`ConditionSpec::about`]), `not` takes exactly one part, the others at least one, and a part of
+//! go to the leaves, [`ConditionSpec::about`](super::ConditionSpec::about)), `not` takes exactly one part, the others at least one, and a part of
 //! a kind nobody registered refuses the whole description.
 
 use crate::module::Refusal;
 
 use super::{
-    All, Any, Condition, ConditionMaker, ConditionSpec, Keyed, Not, One, Refused, Registry,
-    SPEC_DEPTH_MAX, SPEC_NODES_MAX,
+    All, Any, Bound, Condition, ConditionMaker, Keyed, Not, One, Refused, Registry, SPEC_DEPTH_MAX,
+    SPEC_NODES_MAX,
 };
 
 /// The keys of the combinators; every other kind of a description is a leaf.
@@ -74,12 +74,12 @@ const MAKERS: [Combinator; 4] = [
     },
 ];
 
-/// How many nodes `spec` has and how deep it is; stops counting once a bound is passed.
-fn size(spec: &ConditionSpec, depth: usize, nodes: &mut usize) -> bool {
+/// How many nodes `bound` has and how deep it is; stops counting once a bound is passed.
+fn size(bound: &Bound, depth: usize, nodes: &mut usize) -> bool {
     *nodes += 1;
     depth <= SPEC_DEPTH_MAX
         && *nodes <= SPEC_NODES_MAX
-        && spec.parts.iter().all(|p| size(p, depth + 1, nodes))
+        && bound.parts().iter().all(|p| size(p, depth + 1, nodes))
 }
 
 impl Keyed for Combinator {
@@ -92,22 +92,22 @@ impl ConditionMaker for Combinator {
     #[allow(clippy::result_large_err)]
     fn make(
         &self,
-        spec: &ConditionSpec,
+        bound: &Bound,
         makers: &Registry<dyn ConditionMaker>,
     ) -> Result<Box<dyn Condition>, Refusal> {
-        if !spec.args.is_empty() {
+        if !bound.args().is_empty() {
             return Err(bad("a combinator takes parts, no arguments"));
         }
         // The same bounds as the flat form, for a description that did not come through it.
-        if !size(spec, 1, &mut 0) {
+        if !size(bound, 1, &mut 0) {
             return Err(bad("the condition is too deep or too large"));
         }
-        let parts = spec
-            .parts
+        let parts = bound
+            .parts()
             .iter()
             .map(|part| {
                 makers
-                    .get(&part.kind)
+                    .get(part.kind())
                     .ok_or_else(|| Refusal::of("unknown-kind", 400, "no maker for a part"))?
                     .make(part, makers)
             })

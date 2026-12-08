@@ -9,7 +9,7 @@ use std::task::{Context, Poll, Waker};
 
 use fs_interfaces::module::{Refusal, Value};
 use fs_interfaces::object::{
-    ABOUT, ABOUT_KIND, ABOUT_RECORD, ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION,
+    ABOUT, ABOUT_KIND, ABOUT_RECORD, ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Bound,
     ConditionSpec, Keyed, Node, ProfileSubject, Reply,
 };
 
@@ -39,7 +39,7 @@ fn all(parts: Vec<ConditionSpec>) -> ConditionSpec {
     spec
 }
 
-fn kind_of(refused: Result<ConditionSpec, Refusal>) -> String {
+fn kind_of(refused: Result<Bound, Refusal>) -> String {
     refused.expect_err("refused").kind
 }
 
@@ -102,14 +102,23 @@ fn every_leaf_learns_what_it_is_asked_about_and_a_combinator_hands_it_down() {
     let giver = Value::new("about.giver", "urn:uuid:1");
     let asked = stored.about(std::slice::from_ref(&giver)).expect("bound");
 
-    assert!(asked.args.is_empty(), "a combinator keeps no fact itself");
-    assert_eq!(
-        asked.parts[0].args,
-        [Value::new("group", "ours"), giver.clone()]
+    assert!(
+        asked.facts().is_empty(),
+        "a combinator keeps no fact itself"
     );
-    assert_eq!(asked.parts[1].parts[0].args, [giver]);
+    assert_eq!(asked.args(), []);
+    let first = &asked.parts()[0];
+    assert_eq!(first.kind(), "giver.in_group");
+    assert_eq!(
+        first.args(),
+        [Value::new("group", "ours")],
+        "no fact among the arguments"
+    );
+    assert_eq!(first.facts(), std::slice::from_ref(&giver));
+    assert_eq!(first.fact("about.giver"), Some("urn:uuid:1"));
+    assert_eq!(first.fact("about.run"), None);
+    assert_eq!(asked.parts()[1].parts()[0].facts(), [giver]);
     assert!(!stored.is_bound(), "the stored description is unchanged");
-    assert!(asked.is_bound());
 }
 
 #[test]
@@ -118,15 +127,8 @@ fn a_stored_condition_that_fixes_what_it_is_asked_about_is_refused() {
     assert!(about_alice.is_bound());
     let bob = [Value::new("about.giver", "bob")];
     assert_eq!(kind_of(about_alice.about(&bob)), "bad-arguments");
-    // also with no facts at all, and also when asked a second time
+    // also with no facts at all; what was asked once is a `Bound` and cannot be asked again
     assert_eq!(kind_of(about_alice.about(&[])), "bad-arguments");
-    let once = leaf("run.sealed", &[])
-        .about(&[Value::new("about.run", "r1")])
-        .expect("bound");
-    assert_eq!(
-        kind_of(once.about(&[Value::new("about.run", "r2")])),
-        "bad-arguments"
-    );
 }
 
 #[test]
@@ -140,14 +142,17 @@ fn a_fact_has_the_prefix_a_name_and_comes_once() {
     ] {
         assert_eq!(kind_of(stored.about(&facts)), "bad-arguments", "{facts:?}");
     }
-    assert_eq!(stored.about(&[]).expect("nothing to add"), stored);
+    let none = stored.about(&[]).expect("nothing to add");
+    assert_eq!(none.facts(), []);
 }
 
 /// The rule before every `make`: a description from a store goes through `about`, also with nothing to say.
 #[test]
 fn asked_about_nothing_a_stored_condition_passes_only_when_it_fixes_nothing() {
     let clean = all(vec![leaf("work.complete", &[("task", "t1")])]);
-    assert_eq!(clean.about(&[]).expect("passes unchanged"), clean);
+    let asked = clean.about(&[]).expect("passes");
+    assert_eq!(asked.parts()[0].args(), clean.parts[0].args);
+    assert_eq!(asked.parts()[0].facts(), []);
 
     let deep = all(vec![all(vec![leaf(
         "giver.in_group",
@@ -196,5 +201,6 @@ fn the_facts_about_one_object_are_named_once_and_pass_as_facts() {
             Value::new(ABOUT_KIND, "Task"),
         ])
         .expect("bound");
-    assert_eq!(asked.args.len(), 3);
+    assert_eq!((asked.args().len(), asked.facts().len()), (1, 2));
+    assert_eq!(asked.fact(ABOUT_RECORD), Some("t1"));
 }

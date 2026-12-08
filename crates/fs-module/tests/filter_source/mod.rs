@@ -8,7 +8,7 @@ use std::rc::Rc;
 use fs_interfaces::common_capnp::condition_spec;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::Value;
-use fs_interfaces::object::{ABOUT_KIND, ABOUT_RECORD, Answer, ConditionSpec};
+use fs_interfaces::object::{ABOUT_KIND, ABOUT_RECORD, Answer, Bound, ConditionSpec};
 
 pub const FORM: &str = "single-record@1.2.0";
 pub const PLAIN: &str = "cards-in-columns@1.0.0";
@@ -78,13 +78,13 @@ fn bad() -> capnp::Error {
 
 impl Source {
     /// Every part is read (never short-cut), so an unknown part always fails the call.
-    fn ask(&self, spec: &ConditionSpec, fields: &[(&str, &str)]) -> capnp::Result<Answer> {
+    fn ask(&self, spec: &Bound, fields: &[(&str, &str)]) -> capnp::Result<Answer> {
         let parts = spec
-            .parts
+            .parts()
             .iter()
             .map(|p| self.ask(p, fields))
             .collect::<capnp::Result<Vec<_>>>()?;
-        match spec.kind.as_str() {
+        match spec.kind() {
             "not" if parts.len() == 1 => Ok(parts[0].not()),
             "any" if !parts.is_empty() => Ok(parts.into_iter().fold(Answer::No, Answer::or)),
             "all" if !parts.is_empty() => Ok(parts
@@ -93,11 +93,10 @@ impl Source {
                 .fold(Answer::Yes, Answer::and)),
             "is" if parts.is_empty() => {
                 let (mut field, mut value) = (None, None);
-                for a in &spec.args {
+                for a in spec.args() {
                     let slot = match a.path.as_str() {
                         "field" => &mut field,
                         "value" => &mut value,
-                        ABOUT_RECORD | ABOUT_KIND => continue,
                         _ => return Err(bad()),
                     };
                     if slot.replace(a.text.as_str()).is_some() {
@@ -184,7 +183,8 @@ impl form_source::Server for Source {
         if let Some(spec) = &spec {
             for (_, title, secret) in STORE {
                 let full = [("title", title), ("secret", secret)];
-                in_store += u64::from(self.ask(spec, &full)? == Answer::Yes);
+                let asked = spec.about(&[]).map_err(|_| bad())?;
+                in_store += u64::from(self.ask(&asked, &full)? == Answer::Yes);
             }
         }
         let mut out = r.get();

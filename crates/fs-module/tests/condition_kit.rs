@@ -2,7 +2,7 @@
 
 use fs_interfaces::module::{Refusal, Value};
 use fs_interfaces::object::{
-    Answer, Answering, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed, Registry,
+    Answer, Answering, Bound, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed, Registry,
 };
 use fs_module::check_leaf_maker;
 use fs_types::Utc;
@@ -32,16 +32,16 @@ impl Keyed for Maker {
 impl ConditionMaker for Maker {
     fn make(
         &self,
-        spec: &ConditionSpec,
+        spec: &Bound,
         _makers: &Registry<dyn ConditionMaker>,
     ) -> Result<Box<dyn Condition>, Refusal> {
         let bad = || Refusal::of("bad-arguments", 400, "flag.set takes `name`, once");
-        let names = spec.args.iter().filter(|a| a.path == "name").count();
-        let others = spec.args.len() - names;
+        let names = spec.args().iter().filter(|a| a.path == "name").count();
+        let others = spec.args().len() - names;
         let refused = names == 0
             || (names > 1 && !self.takes_twice)
             || (others > 0 && !self.takes_unknown)
-            || (!spec.parts.is_empty() && !self.takes_parts);
+            || (!spec.parts().is_empty() && !self.takes_parts);
         if refused {
             return Err(bad());
         }

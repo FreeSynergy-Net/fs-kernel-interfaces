@@ -1,7 +1,12 @@
 //! A condition as data, and the makers that build the objects from it.
 //!
 //! Pattern: Factory Method in a Registry - workflows and effects are descriptions, not programs: a [`ConditionSpec`] names a kind,
-//! its arguments and its parts; the [`ConditionMaker`] of that kind builds the object. Deviation: none.
+//! its arguments and its parts; the [`ConditionMaker`] of that kind builds the object from the [`Bound`] form of it.
+//! Deviation: none.
+//!
+//! Pattern: Typestate - a [`ConditionSpec`] (stored) becomes a [`Bound`] (asked about something, possibly nothing) only
+//! through [`ConditionSpec::about`], and a maker takes only the second. Both stand in this file, so that nothing else
+//! can build a [`Bound`].
 
 use crate::module::{Refusal, Value};
 
@@ -19,8 +24,9 @@ pub struct ConditionSpec {
     pub parts: Vec<ConditionSpec>,
 }
 
-/// The prefix of the argument names that say what a condition is asked ABOUT (`about.run`, `about.sender`, `about.giver`,
-/// `about.result`). A stored description never carries one: they are added by [`ConditionSpec::about`] when it is asked.
+/// The prefix of the names of the facts that say what a condition is asked ABOUT (`about.run`, `about.sender`,
+/// `about.giver`, `about.result`). A stored description never carries one: they are given to [`ConditionSpec::about`] when
+/// it is asked, and stand in [`Bound::facts`], never among the arguments.
 pub const ABOUT: &str = "about.";
 /// The fact every leaf reads that asks about ONE object: its id (the same word as the record of a command).
 /// Without it such a leaf answers `Open`.
@@ -36,19 +42,18 @@ impl ConditionSpec {
         self.args.iter().any(|a| a.path.starts_with(ABOUT)) || self.parts.iter().any(Self::is_bound)
     }
 
-    /// The same description, asked about `facts`: every LEAF (a description without parts) gets them as arguments, a
+    /// This description, asked about `facts`: every LEAF (a description without parts) gets them as [`Bound::facts`], a
     /// combinator hands them down. A stored condition is a template (`giver.in_group(ours)`, `run.sealed`); this is the ONE
     /// way it learns which giver, result or run is meant - no module has a placeholder scheme of its own.
-    /// The maker of a leaf reads the facts it needs like any other argument and answers `Open` when one is missing.
-    /// EVERY description that comes from a store goes through here before [`ConditionMaker::make`], also with no facts
-    /// (`about(&[])`): this call is what refuses a stored description that says what it is about.
+    /// It is also the one way to a [`Bound`], and so to [`ConditionMaker::make`]: every description goes through here,
+    /// also with nothing to say (`about(&[])`) - this call is what refuses one that says itself what it is about.
     ///
     /// # Errors
     /// `bad-arguments`: a fact whose name does not start with [`ABOUT`], an empty fact name after the prefix, the same fact
-    /// twice, or a description that is bound already - what is stored never fixes what it is asked about, so a profile
-    /// cannot answer about somebody else than the one in question.
+    /// twice, or a description with an `about.` argument of its own - what is stored never fixes what it is asked about, so
+    /// a profile cannot answer about somebody else than the one in question.
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
-    pub fn about(&self, facts: &[Value]) -> Result<Self, Refusal> {
+    pub fn about(&self, facts: &[Value]) -> Result<Bound, Refusal> {
         let named = |f: &Value| f.path.len() > ABOUT.len() && f.path.starts_with(ABOUT);
         let twice = |(i, f): (usize, &Value)| facts[..i].iter().any(|g| g.path == f.path);
         if !facts.iter().all(named) || facts.iter().enumerate().any(twice) {
@@ -65,17 +70,70 @@ impl ConditionSpec {
                 "a stored condition never says what it is asked about",
             ));
         }
-        Ok(self.bound(facts))
+        Ok(self.bind(facts))
     }
 
-    fn bound(&self, facts: &[Value]) -> Self {
-        let mut out = self.clone();
-        if out.parts.is_empty() {
-            out.args.extend(facts.iter().cloned());
-        } else {
-            out.parts = self.parts.iter().map(|p| p.bound(facts)).collect();
+    fn bind(&self, facts: &[Value]) -> Bound {
+        Bound {
+            kind: self.kind.clone(),
+            args: self.args.clone(),
+            facts: if self.parts.is_empty() {
+                facts.to_vec()
+            } else {
+                Vec::new()
+            },
+            parts: self.parts.iter().map(|p| p.bind(facts)).collect(),
         }
-        out
+    }
+}
+
+/// Pattern: Typestate - a description that was asked about something: what was STORED ([`Bound::kind`], [`Bound::args`],
+/// [`Bound::parts`]) and, apart from it, what it is asked about ([`Bound::facts`]). Only [`ConditionSpec::about`] makes
+/// one, so a stored description that was never asked cannot reach a maker.
+///
+/// ```compile_fail
+/// let unasked = fs_interfaces::object::Bound::default();
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Bound {
+    kind: String,
+    args: Vec<Value>,
+    facts: Vec<Value>,
+    parts: Vec<Bound>,
+}
+
+impl Bound {
+    /// The key of the maker.
+    #[must_use]
+    pub fn kind(&self) -> &str {
+        &self.kind
+    }
+
+    /// The stored arguments; never one whose name starts with [`ABOUT`].
+    #[must_use]
+    pub fn args(&self) -> &[Value] {
+        &self.args
+    }
+
+    /// What this leaf is asked about, by the full name (`about.record`), each once. Empty on a description with parts.
+    #[must_use]
+    pub fn facts(&self) -> &[Value] {
+        &self.facts
+    }
+
+    /// The text of the fact `name` (the full name, [`ABOUT_RECORD`]); `None` when it was not said.
+    #[must_use]
+    pub fn fact(&self, name: &str) -> Option<&str> {
+        self.facts
+            .iter()
+            .find(|f| f.path == name)
+            .map(|f| f.text.as_str())
+    }
+
+    /// The parts, asked about the same facts: a combinator hands each to the maker of its kind.
+    #[must_use]
+    pub fn parts(&self) -> &[Bound] {
+        &self.parts
     }
 }
 
@@ -84,19 +142,17 @@ impl ConditionSpec {
 ///
 /// `Send + Sync`: a maker is pure by its contract and holds no connection, so one registry may serve every thread.
 pub trait ConditionMaker: Keyed + Send + Sync {
-    /// The object for `spec`; `makers` builds the parts.
+    /// The object for `bound`; `makers` builds the parts.
     ///
-    /// `make` cannot tell a description that was asked about something from a stored one that carries an `about.`
-    /// argument. So the rule of the contract is on the caller: a description that comes from a store goes through
-    /// [`ConditionSpec::about`] BEFORE `make`, also when there is nothing to say (`about(&[])`). A maker reads who or
-    /// what it is about only from the `about.` arguments and refuses an argument name it does not know.
+    /// A maker reads who or what it is about only from [`Bound::facts`] and answers `Open` when one it needs is missing;
+    /// a fact it does not need is no fault. It refuses an argument name ([`Bound::args`]) it does not know.
     ///
     /// # Errors
     /// `bad-arguments`: the description does not fit this kind; `unknown-kind`: a part names a kind nobody registered.
     #[allow(clippy::result_large_err)]
     fn make(
         &self,
-        spec: &ConditionSpec,
+        bound: &Bound,
         makers: &Registry<dyn ConditionMaker>,
     ) -> Result<Box<dyn Condition>, Refusal>;
 }

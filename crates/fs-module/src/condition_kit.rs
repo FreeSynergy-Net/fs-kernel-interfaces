@@ -9,15 +9,20 @@
 use fs_interfaces::module::Value;
 use fs_interfaces::object::{ConditionMaker, ConditionSpec, Registry};
 
-/// What a leaf maker did wrong; empty = green. `good` is a description the maker takes (its own kind, no `about.` facts).
+/// What a leaf maker did wrong; empty = green. `good` is a stored description the maker takes (its own kind, no `about.`
+/// argument); the maker gets it asked about nothing (`about(&[])`).
 #[must_use]
 pub fn check_leaf_maker(
     maker: &dyn ConditionMaker,
     good: &ConditionSpec,
     makers: &Registry<dyn ConditionMaker>,
 ) -> Vec<String> {
+    let takes = |spec: &ConditionSpec| {
+        spec.about(&[])
+            .is_ok_and(|bound| maker.make(&bound, makers).is_ok())
+    };
     let mut faults = Vec::new();
-    if maker.make(good, makers).is_err() {
+    if !takes(good) {
         faults.push("setup: the maker refuses the good description".to_owned());
         return faults;
     }
@@ -25,18 +30,18 @@ pub fn check_leaf_maker(
     unknown
         .args
         .push(Value::new("fs-kit-argument-nobody-takes", "1"));
-    if maker.make(&unknown, makers).is_ok() {
+    if takes(&unknown) {
         faults.push("an argument the leaf does not take was ignored, not refused".to_owned());
     }
     let mut with_part = good.clone();
     with_part.parts.push(good.clone());
-    if maker.make(&with_part, makers).is_ok() {
+    if takes(&with_part) {
         faults.push("a part under a leaf was ignored, not refused".to_owned());
     }
     if let Some(first) = good.args.first() {
         let mut twice = good.clone();
         twice.args.push(first.clone());
-        if maker.make(&twice, makers).is_ok() {
+        if takes(&twice) {
             faults.push("an argument given twice was taken, not refused".to_owned());
         }
     }

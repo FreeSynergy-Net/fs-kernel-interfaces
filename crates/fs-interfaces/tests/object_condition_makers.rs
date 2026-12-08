@@ -7,8 +7,8 @@ use std::task::{Context, Poll, Waker};
 
 use fs_interfaces::module::{Refusal, Value};
 use fs_interfaces::object::{
-    Answer, Answering, COMBINATORS, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed,
-    Registry, Router, SPEC_DEPTH_MAX, SPEC_NODES_MAX, register_combinators,
+    Answer, Answering, Bound, COMBINATORS, Condition, ConditionMaker, ConditionSpec, Dispatch,
+    Keyed, Registry, Router, SPEC_DEPTH_MAX, SPEC_NODES_MAX, register_combinators,
 };
 use fs_types::Utc;
 
@@ -32,11 +32,11 @@ impl Keyed for SaysMaker {
 impl ConditionMaker for SaysMaker {
     fn make(
         &self,
-        spec: &ConditionSpec,
+        spec: &Bound,
         _makers: &Registry<dyn ConditionMaker>,
     ) -> Result<Box<dyn Condition>, Refusal> {
         let bad = || Refusal::of("bad-arguments", 400, "says takes `it`");
-        let [it] = spec.args.as_slice() else {
+        let [it] = spec.args() else {
             return Err(bad());
         };
         let answer = match (it.path.as_str(), it.text.as_str()) {
@@ -45,7 +45,7 @@ impl ConditionMaker for SaysMaker {
             ("it", "open") => Answer::Open,
             _ => return Err(bad()),
         };
-        if spec.parts.is_empty() {
+        if spec.parts().is_empty() {
             Ok(Box::new(Says(answer)))
         } else {
             Err(bad())
@@ -79,7 +79,7 @@ fn make(spec: &ConditionSpec) -> Result<Box<dyn Condition>, Refusal> {
     makers
         .get(&spec.kind)
         .expect("registered")
-        .make(spec, &makers)
+        .make(&spec.about(&[])?, &makers)
 }
 
 fn ask(spec: &ConditionSpec) -> Answer {
@@ -170,5 +170,5 @@ fn what_the_flat_form_reads_builds() {
     let spec = ConditionSpec::from_args("c", &pairs)
         .expect("reads")
         .expect("some");
-    assert_eq!(ask(&spec.about(&[]).expect("unbound")), Answer::Yes);
+    assert_eq!(ask(&spec), Answer::Yes);
 }
