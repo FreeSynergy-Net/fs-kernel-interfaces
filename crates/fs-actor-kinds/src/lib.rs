@@ -6,7 +6,7 @@
 //! * [`KindDirectory`] - the resolved graph: [`ResolvedKind`], [`ActorFilter`], [`KindGraph`]; [`KindRulings`] rules on it, also on a change of kind
 //!   ([`KindChange`]).
 //! * [`KindRuling`] - what a rule says, a `Ruling` of the decision standard: yes (with [`Warnings`]) or no (with what is
-//!   [`Lacking`]). Questions about a kind are answered with its `Answer`: `Open` for an unknown kind.
+//!   [`Missing`], every one of them). Questions about a kind are answered with its `Answer`: `Open` for an unknown kind.
 //!
 //! Deliberately not here: no kind, no storage, no building of the graph, no merge of the parents (that is the
 //! library behind [`KindDirectory`]), no law, and no right - an ability only narrows, the door grants.
@@ -48,7 +48,7 @@ pub use keys::{ACTOR_KEY_MAX, AbilityKey, ActorKindKey, StateKey, TextKey, Track
 pub use kind::ActorKind;
 pub use resolved::ResolvedKind;
 pub use rule::KindRule;
-pub use ruling::{KindRefused, KindRuling, Lacking, Missing};
+pub use ruling::{KindRefused, KindRuling, Missing};
 pub use rulings::KindRulings;
 pub use standard::{As2Actor, Home};
 pub use step::Step;

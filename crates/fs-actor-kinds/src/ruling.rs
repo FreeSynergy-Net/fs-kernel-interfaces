@@ -1,24 +1,20 @@
 //! What a rule of a kind says.
 //!
-//! Pattern: Result Object - the answer is the `Ruling` of the decision standard; this file holds what its yes and its
-//! no carry, and the one merge the standard does not have: an AND that keeps every no.
+//! Pattern: Result Object - the answer is the `Ruling` of the decision standard; this file holds what one thing lacking
+//! for a no is, and the AND of the standard that puts the rulings of a kind together: the one that keeps every no.
 
-use fs_kernel_decision::{ProblemKind, ReasonCode, Ruling, Status, Why};
+use fs_kernel_decision::{ProblemKind, ReasonCode, Reasons, Ruling, Status, Why};
 use fs_kernel_registry::Keyed;
 
 use crate::{AbilityKey, ActorKindKey, Warnings};
 
 /// The ruling of a rule of a kind: yes with what follows from it, no with all that is lacking.
-pub type KindRuling = Ruling<Warnings, Lacking>;
+pub type KindRuling = Ruling<Warnings, Reasons<Missing>>;
 
-/// Both rulings together, THE one place they are combined. Two no keep all that is lacking: `Ruling::and` keeps only
-/// the left reason, so this one pair is joined here; every other pair is the AND of the standard.
-// To be removed, with `Lacking`, once fs-kernel-decision offers a collecting AND (card at C4).
+/// Both rulings together, THE one place they are combined: the collecting AND of the standard
+/// ([`Ruling::and_keeping`]), so two no keep all that is lacking.
 pub(crate) fn collected(left: KindRuling, right: KindRuling) -> KindRuling {
-    match (left, right) {
-        (Ruling::No(a), Ruling::No(b)) => Ruling::No(a.joined(b)),
-        (left, right) => left.and(right, Warnings::joined),
-    }
+    left.and_keeping(right, Warnings::joined)
 }
 
 /// Pattern: Strategy - the kind of problem of a no of a kind of actor (`actor-kind-refused`, 409).
@@ -34,55 +30,6 @@ impl ProblemKind for KindRefused {
     fn status(&self) -> Status {
         const CONFLICT: Status = Status::fixed(409);
         CONFLICT
-    }
-}
-
-/// Pattern: Value Object - what is lacking for a no; never empty, a no always says why.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Lacking {
-    first: Missing,
-    more: Vec<Missing>,
-}
-
-impl Lacking {
-    /// `missing` is lacking.
-    #[must_use]
-    pub fn of(missing: Missing) -> Self {
-        Self {
-            first: missing,
-            more: Vec::new(),
-        }
-    }
-
-    /// And `missing` as well.
-    #[must_use]
-    pub fn and(mut self, missing: Missing) -> Self {
-        self.more.push(missing);
-        self
-    }
-
-    /// What is lacking here, then what is lacking in `other`.
-    #[must_use]
-    pub fn joined(mut self, other: Self) -> Self {
-        self.more.push(other.first);
-        self.more.extend(other.more);
-        self
-    }
-
-    /// All that is lacking, in the order it was added.
-    pub fn iter(&self) -> impl Iterator<Item = &Missing> {
-        std::iter::once(&self.first).chain(&self.more)
-    }
-}
-
-/// As a reason of the standard it answers with the code of the first thing lacking; [`Lacking::iter`] has them all.
-impl Why for Lacking {
-    fn kind(&self) -> &'static dyn ProblemKind {
-        &KindRefused
-    }
-
-    fn code(&self) -> ReasonCode {
-        self.first.code.clone()
     }
 }
 
@@ -144,5 +91,17 @@ impl Missing {
     #[must_use]
     pub fn ability(&self) -> Option<&AbilityKey> {
         self.ability.as_ref()
+    }
+}
+
+/// One thing lacking is a reason of the standard; a no carries all of them as [`Reasons`], which answers with the code
+/// of the first one.
+impl Why for Missing {
+    fn kind(&self) -> &'static dyn ProblemKind {
+        &KindRefused
+    }
+
+    fn code(&self) -> ReasonCode {
+        self.code.clone()
     }
 }

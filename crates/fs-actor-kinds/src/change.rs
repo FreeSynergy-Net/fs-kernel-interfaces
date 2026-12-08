@@ -4,13 +4,13 @@
 
 use std::collections::BTreeSet;
 
-use fs_kernel_decision::{Answer, Ruling};
+use fs_kernel_decision::{Answer, Reasons, Ruling};
 
 use crate::ruling::collected;
 use crate::rulings::known;
 use crate::{
-    Ability, AbilityKey, ActorFacts, ActorKindKey, Binding, KindDirectory, KindRuling, Lacking,
-    Missing, ResolvedKind, StateHeld, Step, Warnings,
+    Ability, AbilityKey, ActorFacts, ActorKindKey, Binding, KindDirectory, KindRuling, Missing,
+    ResolvedKind, StateHeld, Step, Warnings,
 };
 
 /// Pattern: Result Object - what a change of kind that may happen brings with it.
@@ -39,7 +39,7 @@ pub(crate) fn judge<D: KindDirectory + ?Sized>(
     directory: &D,
     actor: &dyn ActorFacts,
     to: &ActorKindKey,
-) -> Ruling<KindChange, Lacking> {
+) -> Ruling<KindChange, Reasons<Missing>> {
     let from = actor.kind();
     let (old, new) = (known(directory, from), known(directory, to));
     let mut lacking = Vec::new();
@@ -65,7 +65,7 @@ pub(crate) fn judge<D: KindDirectory + ?Sized>(
     let enter = new.map(|kind| kind.try_step(actor, &Step::entering(to.clone())));
     lacking
         .into_iter()
-        .map(|missing| KindRuling::No(Lacking::of(missing)))
+        .map(|missing| KindRuling::No(Reasons::one(missing)))
         .chain(leave)
         .chain(enter)
         .fold(KindRuling::Yes(Warnings::default()), collected)

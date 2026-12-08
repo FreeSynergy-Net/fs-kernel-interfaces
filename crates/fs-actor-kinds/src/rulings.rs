@@ -3,10 +3,10 @@
 //! Pattern: Template Method - written as an extension trait with a blanket impl, so that no implementor can replace
 //! the steps.
 
-use fs_kernel_decision::{Answer, Ruling};
+use fs_kernel_decision::{Answer, Reasons, Ruling};
 
 use crate::{
-    AbilityKey, ActorFacts, ActorFilter, ActorKindKey, KindChange, KindDirectory, Lacking,
+    AbilityKey, ActorFacts, ActorFilter, ActorKindKey, KindChange, KindDirectory, Missing,
     ResolvedKind,
 };
 
@@ -18,7 +18,7 @@ use crate::{
 ///
 /// ```compile_fail,E0407
 /// use fs_actor_kinds::*;
-/// use fs_kernel_decision::Ruling;
+/// use fs_kernel_decision::{Reasons, Ruling};
 ///
 /// struct Lax;
 ///
@@ -26,7 +26,7 @@ use crate::{
 ///     fn resolve(&self, _: &ActorKindKey) -> Option<&ResolvedKind> { None }
 ///     fn ability(&self, _: &AbilityKey) -> Option<&dyn Ability> { None }
 ///     fn graph(&self) -> KindGraph { KindGraph { nodes: Vec::new(), edges: Vec::new() } }
-///     fn change(&self, _: &dyn ActorFacts, _: &ActorKindKey) -> Ruling<KindChange, Lacking> {
+///     fn change(&self, _: &dyn ActorFacts, _: &ActorKindKey) -> Ruling<KindChange, Reasons<Missing>> {
 ///         Ruling::Nothing
 ///     }
 /// }
@@ -63,7 +63,11 @@ pub trait KindRulings: KindDirectory {
     /// [`Step::leaving`](crate::Step::leaving) or of the new one about [`Step::entering`](crate::Step::entering) says
     /// no; the no keeps all of these. A yes carries the warnings and the states that end. Whether the sender may ask at
     /// all (people only) is the door's matter, not this one's.
-    fn change(&self, actor: &dyn ActorFacts, to: &ActorKindKey) -> Ruling<KindChange, Lacking> {
+    fn change(
+        &self,
+        actor: &dyn ActorFacts,
+        to: &ActorKindKey,
+    ) -> Ruling<KindChange, Reasons<Missing>> {
         crate::change::judge(self, actor, to)
     }
 }
