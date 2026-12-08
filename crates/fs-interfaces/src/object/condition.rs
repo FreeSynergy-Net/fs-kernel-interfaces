@@ -8,53 +8,12 @@
 use std::future::Future;
 use std::pin::Pin;
 
+use fs_kernel_decision::Answer;
 use fs_types::Utc;
 
 use crate::module::Refusal;
 
 use super::Dispatch;
-
-/// The three answers. The logic over them stands ONLY here (`and`, `or`, `not`).
-///
-/// A closed set: a fourth answer would be another logic, so a `match` over it stays complete.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Answer {
-    /// Fulfilled.
-    Yes,
-    /// Not fulfilled.
-    No,
-    /// Not decided yet.
-    Open,
-}
-
-impl Answer {
-    /// Kleene AND.
-    #[must_use]
-    pub fn and(self, other: Self) -> Self {
-        match (self, other) {
-            (Self::No, _) | (_, Self::No) => Self::No,
-            (Self::Yes, Self::Yes) => Self::Yes,
-            _ => Self::Open,
-        }
-    }
-
-    /// Kleene OR.
-    #[must_use]
-    pub fn or(self, other: Self) -> Self {
-        self.not().and(other.not()).not()
-    }
-
-    /// Kleene NOT: `Open` stays `Open`.
-    #[must_use]
-    #[allow(clippy::should_implement_trait)] // three-valued: `std::ops::Not` would suggest a boolean
-    pub fn not(self) -> Self {
-        match self {
-            Self::Yes => Self::No,
-            Self::No => Self::Yes,
-            Self::Open => Self::Open,
-        }
-    }
-}
 
 /// The answer of a condition: a boxed local future, like [`Reply`](super::Reply) but never an error.
 pub type Answering<'a> = Pin<Box<dyn Future<Output = Answer> + 'a>>;

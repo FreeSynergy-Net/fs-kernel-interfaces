@@ -1,0 +1,19 @@
+[package]
+name = "fs-kernel-decision"
+description = "The decision standard of FreeSynergy: one trait every deciding object extends (objects in, ONE of four answers out) and the objects of those answers. A leaf: only the registry key and the basic types, so a library can implement it without the weight of the other contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+# A leaf by rule: these two and nothing else.
+[dependencies]
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.1", registry = "freesynergy" }
+# `Utc`, `CheckedName` (the one base of checked names) and `TypeProblem`.
+fs-types = { version = "0.1.3", registry = "freesynergy" }
+
+[dev-dependencies]
+fs-types = { version = "0.1.3", registry = "freesynergy", features = ["conformance"] }

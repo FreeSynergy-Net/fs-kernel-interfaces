@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `fs-kernel-decision`, new crate, and `fs-interfaces`, appended (decision standard, package DC-1; written with AI help, Claude Sonnet 5.5): `Decide`, `DecideAsync` (every `Decide` is one), `Ruling` (`Yes`, `No`, `Nothing`, `NotYet`), `Pending`, `Needed`, `NeedKey`, `Why`, `ReasonCode`, `ProblemKind`, `Status`; `NeedKey` and `ReasonCode` are `CheckedName`s. `Answer` and its logic moved unchanged into the new crate; `object::Answer` is the same type, re-exported. The crate is re-exported as `fs_interfaces::decision`. Combinators, kit and the bridge to `Condition` are not in it.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): neues crate `fs-kernel-decision` (Entscheidungs-Standard, Paket DC-1): `Decide`, `DecideAsync`, `Ruling` mit vier Antworten, `Pending`, `Needed`, `Why`, `ProblemKind`, `Status`. `Answer` ist unveraendert dorthin gezogen und bleibt als `object::Answer` erreichbar. Kombinatoren, Kit und die Bruecke zu `Condition` sind nicht dabei.
+
 ## 0.6.2
 
 - `fs-module`, appended (value kinds, package CV-2; written with AI help, Claude Sonnet 5.5): `DeclaredKind::value_kind()` gives `object` as `fs_types::ValueKindName` (a method, no new field); new kit row `check_kind_objects(kinds, &dyn ValueKinds)` (`object-name-bad`, `object-undescribed`): a declared object has a shipped type description. Opt-in: no suite runs it, so an existing module stays as it is until its own test calls it. Needs `fs-types` 0.1.5.
