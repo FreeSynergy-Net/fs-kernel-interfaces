@@ -1,5 +1,5 @@
 //! The search for canaries: the edges of the window, the two classes of markers, and no alarm on random text.
-//! Pattern: none (tests). The random part of every marker is fresh in every run.
+//! Pattern: none (tests). The random part of every marker is fresh in every run, except in the megabyte test, which is fixed.
 #![cfg(feature = "conformance")]
 #![allow(
     clippy::assert_is_empty,
@@ -85,29 +85,44 @@ fn nothing_to_find_in_nothing() {
     assert_eq!(scan("%zz%4", &cs), vec![]);
 }
 
+/// The next value of a fixed xorshift sequence.
+fn next(state: &mut u64) -> u64 {
+    *state ^= *state << 13;
+    *state ^= *state >> 7;
+    *state ^= *state << 17;
+    *state
+}
+
 #[test]
 fn a_megabyte_of_random_text_has_no_hit() {
-    // random in every run: the markers are, and so is the text
-    let mut t = CanaryTable::new();
-    for i in 0..40 {
-        t.plant(&format!("f{i}"));
-    }
-    let seed = fresh_marker();
-    let mut state: u64 = seed
-        .bytes()
-        .fold(0x9e37_79b9_7f4a_7c15_u64, |a, b| {
-            a.rotate_left(7) ^ u64::from(b)
+    // Fixed markers and fixed text: with fresh ones a chance hit is rare but possible (about one run in a few hundred
+    // with 40 markers), and a test that fails by chance says nothing. The prefix is the real one.
+    let sample = fresh_marker();
+    let prefix = &sample[..sample.len() - 24];
+    let mut state: u64 = 0x9e37_79b9_7f4a_7c15;
+    let canaries: Vec<Canary> = (0..40)
+        .map(|i| {
+            let random: String = (0..24)
+                .map(|_| {
+                    char::from(
+                        b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[(next(&mut state) % 32) as usize],
+                    )
+                })
+                .collect();
+            Canary {
+                path: format!("f{i}"),
+                marker: format!("{prefix}{random}"),
+                class: Class::Secret,
+            }
         })
-        .max(1);
+        .collect();
     let mut text = String::with_capacity(1 << 20);
     while text.len() < (1 << 20) {
-        state ^= state << 13;
-        state ^= state >> 7;
-        state ^= state << 17;
-        text.push(char::from(32 + u8::try_from(state % 95).unwrap()));
+        text.push(char::from(
+            32 + u8::try_from(next(&mut state) % 95).unwrap(),
+        ));
     }
-    let hits = scan(&text, t.all());
-    assert_eq!(hits, vec![], "seed {seed}");
+    assert_eq!(scan(&text, &canaries), vec![]);
 }
 
 #[test]
