@@ -9,7 +9,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{Actor, Context, Refusal, Sees};
+use super::{Context, Refusal, Sees};
 use crate::function_sets::FunctionSets;
 use crate::object::PROOFS_MAX;
 
@@ -176,8 +176,7 @@ impl Declaration {
         let Some(facts) = self.commands.get(key) else {
             return Err(Refusal::of("unknown-command", 404, &shown(key)));
         };
-        let in_person = who.actor == Actor::Person && who.run.is_none();
-        if facts.human_only && !in_person {
+        if facts.human_only && !who.in_person() {
             return Err(Refusal::forbidden("human-only"));
         }
         Ok(facts)
