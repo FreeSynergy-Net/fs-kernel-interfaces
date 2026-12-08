@@ -19,9 +19,13 @@ const JSON: &str = r#"{ "commands": [
 ] }"#;
 
 fn bot() -> fs_interfaces::module::Context {
-    let mut who = cx("p");
-    who.actor = Actor::Bot;
-    who
+    let who = cx("p");
+    fs_interfaces::module::Context::from_connection(
+        who.caller().clone(),
+        Actor::Bot,
+        who.person().clone(),
+    )
+    .with_claimed(who.claimed().clone())
 }
 
 fn read(text: &str) -> Vec<fs_module::DeclaredCommand> {
@@ -132,7 +136,7 @@ async fn d3_d4_the_fake_keeps_the_stamp_it_was_handed() {
         .expect("moved");
     let seen = core.last_sent().expect("the stamp of the apply");
     assert_eq!(seen.at(), at());
-    assert_eq!(seen.who().person, c.person);
+    assert_eq!(seen.who().person(), c.person());
     assert_eq!(
         (
             seen.command().kind.as_str(),

@@ -1,4 +1,4 @@
-//! The module side of rights (`FormSource` level 2, Stufe 4 part 1): `Context`, `RightsRules`, `ModuleRead`, `ModuleCore` and their values.
+//! The module side of rights (`FormSource` level 2): `Context`, `RightsRules`, `ModuleRead`, `ModuleCore` and their values.
 //!
 //! Pattern: Template Method (as a wrapper) + Strategy - a module delivers only reading, changing, taking back and its own
 //! rules and its declaration ([`ModuleRead`], [`ModuleCore`], [`RightsRules`], [`Declaration`]); the order declared -> check ->
@@ -12,8 +12,8 @@
 //! (`RightsRules::hidden` has no default method, as rule 6 asks.)
 //!
 //! The contracts only grow (append only): the types that may get new variants are `#[non_exhaustive]`; the value types
-//! of [`values`] are plain data that the wrapper and the modules build. The Cap'n Proto conversion (`wire`) is not part of this step
-//! (it needs the level-2 schema words that the stage 3 landing fixes); the values mirror `schema/formsource.capnp`.
+//! of [`values`] are plain data that the wrapper and the modules build. The Cap'n Proto conversion is not part of this module: the
+//! receiving end (`fs_rpc`) turns the wire into these values, which mirror `schema/formsource.capnp`.
 
 mod change;
 mod context;

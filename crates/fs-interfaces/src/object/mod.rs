@@ -1,4 +1,4 @@
-//! The object model base contract (draft): the small parent of all objects, commands, the link, conditions and the tree.
+//! The object model base contract: the small parent of all objects, commands, the link, conditions and the tree.
 //!
 //! Pattern: Command + Proxy + Registry - an object is addressed, never called: a function is a [`Command`] (an AS2 activity in the
 //! envelope), sent through ONE [`Dispatch`] that is the same whether the module is linked into the process or runs behind a socket
