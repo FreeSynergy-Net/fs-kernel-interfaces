@@ -24,6 +24,7 @@ mod format_reading;
 #[cfg(feature = "conformance")]
 mod format_rules;
 mod handler;
+mod link_plan;
 mod os;
 mod parent;
 mod permit;
@@ -49,6 +50,10 @@ pub use self::format_reading::{LeftOut, Made, NEVER_IMPORTED, ReadLimits, Readin
 #[cfg(feature = "conformance")]
 pub use self::format_rules::{FormatReport, run_format};
 pub use self::handler::{Handler, Handlers};
+pub use self::link_plan::{
+    EVERY_PART, LINK_KEY, LINKED, LinkPlan, PLAN_PARTS_MAX, PLAN_TEXT_MAX, PLAN_WAYS_MAX, PROCESS,
+    Way,
+};
 pub use self::os::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend};
 pub use self::parent::{Object, ObjectRef};
 pub use self::permit::Permit;
