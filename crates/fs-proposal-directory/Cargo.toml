@@ -14,5 +14,14 @@ async-trait = "0.1"
 # Basic types (Reference, PersonRef, Revision, Utc, Page) and, from T1a/T1b, Measure, UnitRef, TimeSpan: ONE fs-types in the lock.
 fs-types = { version = "0.1.1", registry = "freesynergy" }
 
+# The frame of every conformance run; only for the kits.
+fs-conformance = { version = "0.1.4", registry = "freesynergy", optional = true }
+
+[features]
+# The conformance kits (`conformance`), test equipment: off by default.
+conformance = ["dep:fs-conformance"]
+
 [dev-dependencies]
+fs-conformance = { version = "0.1.4", registry = "freesynergy" }
+fs-proposal-directory = { path = ".", features = ["conformance"] }
 tokio = { version = "1", features = ["rt", "macros"] }

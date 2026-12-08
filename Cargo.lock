@@ -527,6 +527,7 @@ name = "fs-agreement-directory"
 version = "0.6.2"
 dependencies = [
  "async-trait",
+ "fs-conformance",
  "fs-proposal-directory",
  "fs-types",
  "tokio",
@@ -702,6 +703,8 @@ name = "fs-proposal-directory"
 version = "0.6.2"
 dependencies = [
  "async-trait",
+ "fs-conformance",
+ "fs-proposal-directory",
  "fs-types",
  "tokio",
 ]

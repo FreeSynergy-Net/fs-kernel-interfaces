@@ -16,3 +16,6 @@
 pub mod fep;
 pub mod pricing_types;
 pub mod proposals_v1;
+
+#[cfg(feature = "conformance")]
+pub mod conformance;

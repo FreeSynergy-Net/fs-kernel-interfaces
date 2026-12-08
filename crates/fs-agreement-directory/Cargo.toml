@@ -17,4 +17,7 @@ fs-proposal-directory = { path = "../fs-proposal-directory", version = "0.6.2", 
 fs-types = { version = "0.1.1", registry = "freesynergy" }
 
 [dev-dependencies]
+fs-conformance = { version = "0.1.4", registry = "freesynergy" }
+# The kit of `IntentQuantity`, run over the ledger of the fake (tests/quantity_kit.rs).
+fs-proposal-directory = { path = "../fs-proposal-directory", version = "0.6.2", registry = "freesynergy", features = ["conformance"] }
 tokio = { version = "1", features = ["rt", "macros"] }
