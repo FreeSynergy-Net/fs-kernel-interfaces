@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-/// A clock a slow provider can move forward.
+/// Pattern: Strategy - A clock a slow provider can move forward.
 pub trait Clock: Send + Sync {
     /// Move the clock by `ms` milliseconds.
     fn advance(&self, ms: i64);

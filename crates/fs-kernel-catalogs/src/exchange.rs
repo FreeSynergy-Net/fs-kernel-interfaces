@@ -31,7 +31,7 @@ impl Reading {
     }
 }
 
-/// Reads and writes ONE file format of ONE kind of catalog. Rule of the house: read everything, write only open
+/// Pattern: Adapter - Reads and writes ONE file format of ONE kind of catalog. Rule of the house: read everything, write only open
 /// formats; a format we only read says so in [`Exchange::writes`]. A new format is a new object in the kind's list.
 ///
 /// Order of a fetch, fixed here: [`Exchange::claims`] on the raw bytes, then a

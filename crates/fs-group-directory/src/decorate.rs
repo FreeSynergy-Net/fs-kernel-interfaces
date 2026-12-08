@@ -55,7 +55,7 @@ pub enum Op {
     MembershipsOf,
 }
 
-/// What a gate decides before a call: let it pass (maybe after a virtual wait) or answer with an error. `groups`
+/// Pattern: Strategy - What a gate decides before a call: let it pass (maybe after a virtual wait) or answer with an error. `groups`
 /// are the groups the call names by id (empty when it names none, or only a membership, an edge, a request ...).
 pub trait Gate: Send + Sync {
     /// # Errors
@@ -63,7 +63,7 @@ pub trait Gate: Send + Sync {
     fn pass(&self, op: Op, groups: &[ObjectId]) -> Result<()>;
 }
 
-/// A provider all three traits of the contract come from (the fake, later `LocalGroups`).
+/// Pattern: Facade (one name for the three traits) - A provider all three traits of the contract come from (the fake, later `LocalGroups`).
 pub trait Provider: Groups + Mirroring + GroupMembers {}
 impl<T: Groups + Mirroring + GroupMembers> Provider for T {}
 

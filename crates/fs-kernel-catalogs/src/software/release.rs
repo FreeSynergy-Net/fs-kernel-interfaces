@@ -55,7 +55,7 @@ impl std::fmt::Display for Release {
     }
 }
 
-/// Says which of two releases is newer, by the rules of ONE standard. [`Keyed::key`] names the standard
+/// Pattern: Strategy - Says which of two releases is newer, by the rules of ONE standard. [`Keyed::key`] names the standard
 /// (`appstream`: the version comparison of the `AppStream` specification). The object lives with the adapter of that
 /// standard, not here; a catalog names the order it follows, and nobody compares version texts by hand.
 pub trait VersionOrder: Keyed + Send + Sync {

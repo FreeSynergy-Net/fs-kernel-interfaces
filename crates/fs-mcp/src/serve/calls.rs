@@ -16,7 +16,7 @@ use crate::tasks_mcp;
 /// A call in progress.
 pub type Call<'a> = Pin<Box<dyn Future<Output = Result<Outcome, CallError>> + 'a>>;
 
-/// Runs the command of a tool.
+/// Pattern: Strategy - Runs the command of a tool.
 pub trait Calls {
     /// Start the command of `tool` for the connection `who`; `None` if there is none (the table and the command code do not belong
     /// together). `who` comes from the key of the connection, never from a label of the client.

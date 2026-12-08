@@ -9,7 +9,7 @@ use super::{
 };
 use async_trait::async_trait;
 
-/// Nestings of groups; the rule and the modes are in `nesting.rs`. Capability `group.nest`.
+/// Pattern: Role Interface - Nestings of groups; the rule and the modes are in `nesting.rs`. Capability `group.nest`.
 #[async_trait]
 pub trait GroupNestings: Send + Sync {
     /// Kante "Kind gehört zu Eltern" mit Modus. `BottomUp`: Mitglieder zählen nach oben, die Rechte der oberen

@@ -4,7 +4,7 @@
 
 use crate::agreements_v1::{Action, PersonRef, Position, Reference, Role};
 
-/// May `who` fulfil this position, with this `evidence` (or none)?
+/// Pattern: Strategy - May `who` fulfil this position, with this `evidence` (or none)?
 pub trait FulfilRight: Send + Sync {
     fn allows(&self, pos: &Position, who: &PersonRef, evidence: Option<&Reference>) -> bool;
 }

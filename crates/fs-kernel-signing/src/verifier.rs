@@ -110,7 +110,7 @@ pub enum VerifyError {
     Failed(String),
 }
 
-/// Checks files of ONE signature kind. [`Keyed::key`] is the kind's name (`openpgp-detached`); the registry of
+/// Pattern: Strategy - Checks files of ONE signature kind. [`Keyed::key`] is the kind's name (`openpgp-detached`); the registry of
 /// verifiers is `Registry<dyn Verifier>`, and a kind without an object in it is refused by the caller, never skipped.
 ///
 /// The unsigned case is decided here, for every reader: there is NO verifier under [`SignatureKind::NONE`], and an

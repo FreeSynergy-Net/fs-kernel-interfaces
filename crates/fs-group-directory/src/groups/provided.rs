@@ -19,7 +19,7 @@ pub struct GroupCard {
     pub deleted: bool,
 }
 
-/// Gruppen auflösen. Anbieter: `LocalGroups`/`RemoteGroups` (Facade über `Groups`). Der Kalender ruft es zur
+/// Pattern: Facade - Gruppen auflösen. Anbieter: `LocalGroups`/`RemoteGroups` (Facade über `Groups`). Der Kalender ruft es zur
 /// Zeit der Frage (frei/belegt, Versand einer Einladung), nie gespeichert: der Termin hält den Gruppenverweis.
 #[async_trait]
 pub trait GroupMembers: Send + Sync {

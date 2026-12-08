@@ -23,7 +23,7 @@ pub struct ProposeEntry {
     pub origin: Option<Reference>,
 }
 
-/// The consumed part of the directory. An AI asking with an address is `Forbidden` (no address oracle).
+/// Pattern: Port (small own port, faked) - The consumed part of the directory. An AI asking with an address is `Forbidden` (no address oracle).
 #[async_trait]
 pub trait Directory: Send + Sync {
     /// `person.find`: the entries with exactly this address, in the order of the directory (first = the one to take).

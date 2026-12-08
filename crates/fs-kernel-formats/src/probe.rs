@@ -85,7 +85,7 @@ pub enum NotFetched {
     Unreachable(String),
 }
 
-/// The ONE door to the network for all probes. Its maker sets and enforces the bounds; a probe cannot widen them.
+/// Pattern: Port - The ONE door to the network for all probes. Its maker sets and enforces the bounds; a probe cannot widen them.
 ///
 /// Rule for every fetcher (a conformance rule of the URL probes): it parses [`Address::whole`] itself, takes the host
 /// from what it really requests, and refuses with [`NotFetched::Refused`] when that host is not [`Address::host`]. A
@@ -99,7 +99,7 @@ pub trait Fetcher {
     fn get(&mut self, address: &Address, accept: &[MediaType]) -> Result<Fetched, NotFetched>;
 }
 
-/// One way to find out what an address serves. A new discovery standard is a new object in the registry.
+/// Pattern: Chain of Responsibility - One way to find out what an address serves. A new discovery standard is a new object in the registry.
 pub trait Probe: Keyed + Send + Sync {
     /// Whether this probe asks the network. One that does not (scheme, declared host patterns) also works offline and
     /// tells nobody that the person asked.

@@ -29,7 +29,7 @@ pub enum CatalogError {
     Failed(String),
 }
 
-/// A catalog: descriptions of things of ONE kind. Every kind (software, later movies, medicine, resources) offers
+/// Pattern: Repository - A catalog: descriptions of things of ONE kind. Every kind (software, later movies, medicine, resources) offers
 /// exactly these verbs; what a kind can do beyond them is its own trait on top (software:
 /// [`SoftwareCatalog`](crate::software::SoftwareCatalog)).
 pub trait Catalog: Send + Sync {

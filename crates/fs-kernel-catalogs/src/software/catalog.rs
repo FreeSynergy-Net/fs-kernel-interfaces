@@ -18,7 +18,7 @@ pub struct Published {
     pub serial: u64,
 }
 
-/// The software catalog. The build workflow talks to the catalog only through this trait: it reads what is declared
+/// Pattern: Repository (typed view) - The software catalog. The build workflow talks to the catalog only through this trait: it reads what is declared
 /// and what exists, and records what it built. Signing the catalog file is part of this kind (`AppStream` has no
 /// signature of its own), not of a target.
 pub trait SoftwareCatalog: Catalog {

@@ -7,7 +7,7 @@ use super::issued_kinds::IssuedKinds;
 use crate::agreements_v1::{PersonRef, Position};
 use std::sync::LazyLock;
 
-/// Finds the holder of the lock of a position, or says "not mine" (`None`).
+/// Pattern: Strategy - Finds the holder of the lock of a position, or says "not mine" (`None`).
 pub trait HolderRule: Send + Sync {
     fn holder<'a>(&self, pos: &'a Position) -> Option<&'a PersonRef>;
 }

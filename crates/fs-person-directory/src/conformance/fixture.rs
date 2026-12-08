@@ -6,7 +6,7 @@
 use crate::person_directory_v1::{PersonArt, PersonDirectory, PersonRef};
 use async_trait::async_trait;
 
-/// The provider under test plus the mutators behind it. A mutator that the provider cannot offer keeps its
+/// Pattern: Strategy (test fixture) - The provider under test plus the mutators behind it. A mutator that the provider cannot offer keeps its
 /// default (`None` / `false`); the rules that need it are reported as skipped, not as passed.
 #[async_trait]
 pub trait ConformanceFixture: Send + Sync {

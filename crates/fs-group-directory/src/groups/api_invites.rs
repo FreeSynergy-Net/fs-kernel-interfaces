@@ -6,7 +6,7 @@ use super::shared::{ObjectId, PersonRef, Revision, Utc};
 use super::{Invitation, InvitationAnswer, InvitationOutcome, Result, RoleRef};
 use async_trait::async_trait;
 
-/// Invitations; accepting creates the membership in one atomic step. Capabilities `invite.write`, `invite.answer`.
+/// Pattern: Role Interface - Invitations; accepting creates the membership in one atomic step. Capabilities `invite.write`, `invite.answer`.
 #[async_trait]
 pub trait GroupInvitations: Send + Sync {
     /// Einladungen einer Gruppe, neueste zuerst (`Read` nötig).

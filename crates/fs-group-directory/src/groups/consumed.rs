@@ -9,7 +9,7 @@ use super::shared::PersonRef;
 use super::{Result, RoleRef};
 use async_trait::async_trait;
 
-/// Personen-Verweis auflösen. GLEICHE Form wie `appointments_v1::PersonDirectory`, damit fs-people
+/// Pattern: Adapter - Personen-Verweis auflösen. GLEICHE Form wie `appointments_v1::PersonDirectory`, damit fs-people
 /// EINEN Anbieter für Kalender und Gruppen baut.
 #[async_trait]
 pub trait PersonDirectory: Send + Sync {
@@ -21,7 +21,7 @@ pub trait PersonDirectory: Send + Sync {
     async fn display(&self, person: &PersonRef) -> Result<Option<(String, Option<String>)>>;
 }
 
-/// Ob eine Person eine KI ist (ADR 0054, 0076: Markierung in fs-people). `None` = unbekannt; dann zählt sie für
+/// Pattern: Adapter - Ob eine Person eine KI ist (ADR 0054, 0076: Markierung in fs-people). `None` = unbekannt; dann zählt sie für
 /// Admin-Regeln wie eine KI (im Zweifel nein). `Some(false)` nur, wenn bekannt ist, dass es ein Mensch ist.
 /// Die Markierung setzt in fs-people nur ein Mensch, nie die markierte Person selbst, und jeder Wechsel löst
 /// eine Neubewertung aus (Mitgliedschaften der KI zählen dann nicht mehr, `InForce::KindMismatch`). Grenze
@@ -44,7 +44,7 @@ pub struct RoleInfo {
     pub admin: bool,
 }
 
-/// Rollen, die in Gruppen vergeben werden können (Definition in fs-people, ADR 0052).
+/// Pattern: Adapter - Rollen, die in Gruppen vergeben werden können (Definition in fs-people, ADR 0052).
 #[async_trait]
 pub trait RoleBook: Send + Sync {
     /// Alle Rollen für die Auswahl, in der Reihenfolge des Rollenbuchs.

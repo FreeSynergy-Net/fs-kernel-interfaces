@@ -6,7 +6,7 @@ use std::any::Any;
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct EntryId(pub String);
 
-/// One description in a catalog. The generic functions (list, search, compare, a list on screen) need only this;
+/// Pattern: Value Object (behind a trait) - One description in a catalog. The generic functions (list, search, compare, a list on screen) need only this;
 /// a kind hands out its own type behind it (software: [`crate::software::Offer`]) and a caller that knows the kind
 /// gets it back through [`Entry::as_any`].
 ///

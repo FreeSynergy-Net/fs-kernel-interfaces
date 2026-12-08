@@ -47,7 +47,7 @@ pub struct ImportContext { pub calendar: ObjectId, pub assume_zone: Zone, pub as
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ZoneSource { PersonSetting, Device, LastKnownDevice, UtcFallback }
 
-/// Grenz-Adapter eines Formats (`text/calendar`, `application/jscalendar+json`, später iTIP/iMIP).
+/// Pattern: Adapter - Grenz-Adapter eines Formats (`text/calendar`, `application/jscalendar+json`, später iTIP/iMIP).
 /// Liest Fremdformat, normalisiert (Zeiten; Personen über `person_directory_v1`: bekannte Adresse =
 /// `find_by_address`, erster Treffer; unbekannte = `propose` mit `ProposeEntry.origin` = Herkunft der Datei in EINEM
 /// Stapel aus `open_batch`, nie freier Name) und schreibt über [`super::Appointments`]; Export ist ein eigener

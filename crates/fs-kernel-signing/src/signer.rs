@@ -55,7 +55,7 @@ pub enum SignError {
     Failed(String),
 }
 
-/// Signs artifacts of ONE signature kind. [`Keyed::key`] is the kind's name (`openpgp-detached`); the registry of
+/// Pattern: Strategy - Signs artifacts of ONE signature kind. [`Keyed::key`] is the kind's name (`openpgp-detached`); the registry of
 /// signers is `Registry<dyn Signer>`, the same shape as the registry of [`Verifier`](crate::Verifier)s. The key stays behind this object: no method returns it, and an
 /// implementation must not write it to a file, the environment of a child process it does not own, or a log.
 pub trait Signer: Keyed + Send + Sync {

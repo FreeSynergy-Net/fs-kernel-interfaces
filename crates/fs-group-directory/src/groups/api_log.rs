@@ -6,7 +6,7 @@ use super::shared::{ObjectId, Page, Place};
 use super::{Change, HistoryEntry, Result};
 use async_trait::async_trait;
 
-/// Changes and the log. Capability `group.read`.
+/// Pattern: Role Interface - Changes and the log. Capability `group.read`.
 #[async_trait]
 pub trait GroupLog: Send + Sync {
     /// Änderungen seit `since` (`None` = ab jetzt), älteste zuerst; nur, was die fragende Person sehen darf.

@@ -29,7 +29,7 @@ pub const CAPABILITIES: [&str; 12] = [
     "mirror.write",
 ];
 
-/// Alle sechs Teile zusammen: `GroupRecords`, `GroupMemberships`, `GroupNestings`, `GroupInvitations`,
+/// Pattern: Facade - Alle sechs Teile zusammen: `GroupRecords`, `GroupMemberships`, `GroupNestings`, `GroupInvitations`,
 /// `GroupRights`, `GroupLog`. Wird von jedem Typ erfüllt, der alle sechs trägt (Blanket-Impl); wer nur Teile
 /// trägt (Stufe 1: `GroupRecords` + `GroupMemberships`), implementiert nur diese und ist kein `Groups`.
 /// Wer handelt, ist die fragende Person des Anbieters.

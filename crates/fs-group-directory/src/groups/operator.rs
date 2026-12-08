@@ -91,7 +91,7 @@ pub fn is_reserved_group_name(name: &str) -> bool {
     RESERVED_NAMES.contains(&folded.as_str())
 }
 
-/// NUR LOKAL: der Eingang des lokalen Befehls auf dem Server (gehört dem Server-Programm; das Programm ruft ihn nach
+/// Pattern: Port (separate, local only) - NUR LOKAL: der Eingang des lokalen Befehls auf dem Server (gehört dem Server-Programm; das Programm ruft ihn nach
 /// dem Beleg „läuft als root auf diesem Server“). KEIN Teil von `GroupGovernance`, nicht über Netz, MCP oder
 /// `groups.capnp` erreichbar; `RemoteGroups` implementiert ihn nie. Wer ihn aufrufen kann, hat ohnehin root und könnte
 /// alles lesen: das Recht gilt genau so weit wie die technische Macht.

@@ -3,7 +3,7 @@
 use crate::registry::Keyed;
 use crate::{Catalog, CatalogError, Exchange, Source};
 
-/// One kind of catalog (`software`). The registry of kinds is the only place that knows which kinds exist; a new kind
+/// Pattern: Abstract Factory in a Registry - One kind of catalog (`software`). The registry of kinds is the only place that knows which kinds exist; a new kind
 /// is a new object there and touches no existing code.
 pub trait CatalogKind: Keyed + Send + Sync {
     /// The standard the kind follows, by name (`AppStream 1.0 collection metadata`).

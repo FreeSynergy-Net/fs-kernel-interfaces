@@ -53,7 +53,7 @@ impl Ctl {
 /// cannot make a provider build a buffer of gigabytes with one call.
 pub const MAX_READ: u64 = 8 * 1024 * 1024;
 
-/// The bytes of an opened file; the seam to streaming is `read` (ADR 0070 risk 5).
+/// Pattern: Port - The bytes of an opened file; the seam to streaming is `read` (ADR 0070 risk 5).
 #[async_trait]
 pub trait Blob: Send + Sync {
     /// The entry that was opened.
@@ -66,7 +66,7 @@ pub trait Blob: Send + Sync {
     async fn read(&self, offset: u64, length: u64) -> Result<Vec<u8>>;
 }
 
-/// The body of a `write`, read in chunks (never one whole buffer in the contract). An empty chunk is the end.
+/// Pattern: Port (Iterator over chunks) - The body of a `write`, read in chunks (never one whole buffer in the contract). An empty chunk is the end.
 #[async_trait]
 pub trait ByteSource: Send {
     /// The next chunk of at most `max` bytes; empty = end.

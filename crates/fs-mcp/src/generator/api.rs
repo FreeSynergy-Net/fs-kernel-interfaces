@@ -4,7 +4,7 @@
 
 use crate::{Catalog, Contract, Error};
 
-/// Turns contracts into a catalog. Pure: it runs nothing.
+/// Pattern: Strategy - Turns contracts into a catalog. Pure: it runs nothing.
 pub trait ToolGenerator {
     /// Generate.
     ///

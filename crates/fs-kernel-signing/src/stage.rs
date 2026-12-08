@@ -70,7 +70,7 @@ impl Staged {
     }
 }
 
-/// Where checked bytes wait. One object per module that installs; it is handed to each object that may use the
+/// Pattern: Port - Where checked bytes wait. One object per module that installs; it is handed to each object that may use the
 /// bytes when that object is built.
 ///
 /// Duties of an implementation: it hands out only what was put in as a [`Staged`], under the hash of its proof

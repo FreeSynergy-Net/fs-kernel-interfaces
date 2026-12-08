@@ -10,7 +10,7 @@ use crate::groups::shared::{ObjectId, PersonRef, Revision};
 use crate::groups::{Membership, NestOutcome};
 use async_trait::async_trait;
 
-/// Die Methoden der Verwaltung (Eigentümer, Stufen, Zusätze).
+/// Pattern: Repository (Port) - Die Methoden der Verwaltung (Eigentümer, Stufen, Zusätze).
 #[async_trait]
 pub trait GroupGovernance: Send + Sync {
     // ---- Eigentümer (ADR 0095)

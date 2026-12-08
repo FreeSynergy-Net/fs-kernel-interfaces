@@ -6,7 +6,7 @@ use super::shared::{ObjectId, PersonRef, Revision};
 use super::{Decision, Grant, Result, Right};
 use async_trait::async_trait;
 
-/// Rights of a group. Capabilities `right.read`, `right.write`.
+/// Pattern: Role Interface - Rights of a group. Capabilities `right.read`, `right.write`.
 #[async_trait]
 pub trait GroupRights: Send + Sync {
     /// Vergebene Rechte einer Gruppe (`Read` nötig).

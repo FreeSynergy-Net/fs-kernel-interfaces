@@ -70,7 +70,7 @@ pub struct Applied {
     pub unmapped: Vec<PersonRef>,
 }
 
-/// VERBRAUCHT: das Verzeichnis (Anbieter fs-identity). Idempotent; ändert nur Gruppen, die fs-groups angelegt hat.
+/// Pattern: Strategy (Adapter) - VERBRAUCHT: das Verzeichnis (Anbieter fs-identity). Idempotent; ändert nur Gruppen, die fs-groups angelegt hat.
 #[async_trait]
 pub trait GroupDirectory: Send + Sync {
     fn directory_id(&self) -> DirectoryId;
@@ -215,7 +215,7 @@ pub enum MirrorError {
     Groups(Error),
 }
 
-/// Spiegeln anbieten. Eine KI darf `Mirroring` gar nicht lesen (`nesting.rs`).
+/// Pattern: Template Method (plan, check, apply at the provider) - Spiegeln anbieten. Eine KI darf `Mirroring` gar nicht lesen (`nesting.rs`).
 /// Wer handelt, braucht `Manage` an jeder Gruppe, die der Plan ändert (sonst bleibt sie als
 /// `HeldBack` stehen); nie eine KI (ADR 0056, 0082: der Mensch führt aus).
 #[async_trait]

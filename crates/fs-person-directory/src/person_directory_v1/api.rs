@@ -31,7 +31,7 @@ pub const CAPABILITIES: &[&str] = &[
     "person.excerpt",
 ];
 
-/// Personen-Verzeichnis: Verweise auflösen, die fragende Person nennen, Personen für eine Auswahl vorschlagen,
+/// Pattern: Repository (Null Object) - Personen-Verzeichnis: Verweise auflösen, die fragende Person nennen, Personen für eine Auswahl vorschlagen,
 /// Unbekannte als "vorgeschlagen" anlegen, Auszug für den Abzug liefern. Mitglieder von Gruppen liefert dieser Trait
 /// nicht (nur fs-groups, `GroupMembers::members_of`).
 ///

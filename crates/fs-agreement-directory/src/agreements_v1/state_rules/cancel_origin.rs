@@ -10,7 +10,7 @@ use crate::agreements_v1::{
     Agreement, CancelReason, Error, PersonRef, PositionState, Problem, Result,
 };
 
-/// What the rules want to know about the origin of one cancellation.
+/// Pattern: Strategy - What the rules want to know about the origin of one cancellation.
 pub trait CancelOrigin: Send + Sync {
     /// Is `reason` of this origin?
     fn knows(&self, reason: &CancelReason) -> bool;

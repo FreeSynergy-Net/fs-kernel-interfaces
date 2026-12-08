@@ -157,7 +157,7 @@ pub enum TrustRefusal {
     Failed(String),
 }
 
-/// Vouches for catalog files in ONE way. [`Keyed::key`] names the way; the registry is `Registry<dyn SourceTrust>`.
+/// Pattern: Strategy - Vouches for catalog files in ONE way. [`Keyed::key`] names the way; the registry is `Registry<dyn SourceTrust>`.
 pub trait SourceTrust: Keyed + Send + Sync {
     /// Checks the file, in this order: the proof over the bytes; then the claims – serial against
     /// [`Fetched::seen`] (lower: [`TrustRefusal::Rollback`]; equal with another hash: [`TrustRefusal::Forked`];

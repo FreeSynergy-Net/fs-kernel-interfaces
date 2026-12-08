@@ -6,7 +6,7 @@ use super::shared::{ObjectId, Page, PersonRef, Place, Revision};
 use super::{EffectiveGroup, EffectiveMember, MemberFilter, Membership, Result, RoleRef};
 use async_trait::async_trait;
 
-/// The memberships of a group. Capabilities `member.read`, `member.write`.
+/// Pattern: Role Interface - The memberships of a group. Capabilities `member.read`, `member.write`.
 #[async_trait]
 pub trait GroupMemberships: Send + Sync {
     /// Direkte Mitglieder nach `filter` (aktuelle, frühere, alle), seitenweise; `Visibility` gilt.

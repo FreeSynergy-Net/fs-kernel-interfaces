@@ -6,7 +6,7 @@
 use crate::agreements_v1::{AgreementDesk, Measure, OutboxEntry, PersonRef, Reference, Utc};
 use fs_proposal_directory::proposals_v1::IntentQuantity;
 
-/// The provider under test. One home, asked by different people.
+/// Pattern: Adapter - The provider under test. One home, asked by different people.
 pub trait ConformanceFixture: Send + Sync {
     /// The desk of the home as seen by `person` (who asks is a property of the handle).
     fn desk(&self, person: &PersonRef) -> Box<dyn AgreementDesk>;

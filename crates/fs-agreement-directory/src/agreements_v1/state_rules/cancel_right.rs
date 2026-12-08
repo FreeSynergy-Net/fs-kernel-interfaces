@@ -5,7 +5,7 @@
 
 use crate::agreements_v1::{PersonRef, Position, Role};
 
-/// May `who` (already known to be a party) cancel this position in a partial cancellation with a list?
+/// Pattern: Strategy - May `who` (already known to be a party) cancel this position in a partial cancellation with a list?
 pub trait CancelRight: Send + Sync {
     fn allows(&self, pos: &Position, who: &PersonRef) -> bool;
 }

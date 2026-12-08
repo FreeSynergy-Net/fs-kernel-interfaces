@@ -26,7 +26,7 @@ pub const CAPABILITIES: [&str; 18] = [
     "calendar.refresh", "event.read", "event.create", "event.update", "event.delete", "event.restore", "event.search",
     "invite.create", "invite.answer", "event.history", "event.freebusy", "trash.purge",
 ];
-/// Termine: Kalender, Termine anlegen/ändern/löschen, Serien, Einladungen, Erinnerungen, Zeitfenster.
+/// Pattern: Repository (Port) - Termine: Kalender, Termine anlegen/ändern/löschen, Serien, Einladungen, Erinnerungen, Zeitfenster.
 ///
 /// Ziel v1 (ADR 0045). Erster Anbieter: lokal über fs-objects v5 (`LocalAppointments`). Weitere Anbieter
 /// (`CalDAV`, Google, Outlook) implementieren DENSELBEN Trait; was sie nicht können, ist `Unsupported`.

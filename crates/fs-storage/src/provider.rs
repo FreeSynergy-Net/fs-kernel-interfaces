@@ -50,7 +50,7 @@ impl Subscription {
     }
 }
 
-/// One tree of everything the asker may reach. Who asks is a property of the provider (the person on whose behalf it
+/// Pattern: Repository (Null Object) - One tree of everything the asker may reach. Who asks is a property of the provider (the person on whose behalf it
 /// is called), never a parameter; every call checks the rights of that person (ADR 0050, 0029), never with service
 /// rights. The body of a `write` comes as a chunked `ByteSource`, the bytes of a file go out through `Blob::read(offset, length)`.
 #[async_trait]

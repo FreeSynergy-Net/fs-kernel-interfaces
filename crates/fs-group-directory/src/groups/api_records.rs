@@ -6,7 +6,7 @@ use super::shared::{ObjectId, Page, Place, Reference, Revision};
 use super::{Deleted, Group, GroupDraft, GroupPatch, GroupQuery, GroupSummary, Result};
 use async_trait::async_trait;
 
-/// The groups: list with text search (`GroupQuery.text`), read, create, change, trash and restore. Capabilities `group.read`, `group.write`.
+/// Pattern: Role Interface - The groups: list with text search (`GroupQuery.text`), read, create, change, trash and restore. Capabilities `group.read`, `group.write`.
 #[async_trait]
 pub trait GroupRecords: Send + Sync {
     /// Seitenweise, nach Name sortiert (Unicode-Sortierung des Anbieters, stabil). Gelöschte nur mit

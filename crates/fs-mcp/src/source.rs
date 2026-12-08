@@ -5,7 +5,7 @@
 
 use crate::{Contract, Error};
 
-/// A provider of the contracts in the generator's own model.
+/// Pattern: Strategy - A provider of the contracts in the generator's own model.
 pub trait ContractSource {
     /// All contracts, one per schema file, with the comments of the schema.
     ///

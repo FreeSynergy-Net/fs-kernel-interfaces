@@ -120,7 +120,7 @@ pub enum SocketSide<'a> {
     NoneUntilOe2,
 }
 
-/// One owner with its table, the seats to it, and the receiving side. No method has a default: every row must run
+/// Pattern: Abstract Factory - One owner with its table, the seats to it, and the receiving side. No method has a default: every row must run
 /// against code of the implementation.
 pub trait ProofWorld {
     /// The names of this world.

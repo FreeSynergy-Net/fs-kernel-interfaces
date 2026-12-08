@@ -93,7 +93,7 @@ pub struct ToolRelease {
     pub paths: Vec<String>,
 }
 
-/// Where marks and releases come from.
+/// Pattern: Strategy - Where marks and releases come from.
 pub trait RiskSource {
     /// The mark of a method or union member; `None` = no mark, which the generator treats as `unknown`
     /// and lists. Never a default here.

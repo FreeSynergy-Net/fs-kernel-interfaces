@@ -106,7 +106,7 @@ pub enum ProofFault {
     Failed(String),
 }
 
-/// What a source delivered beside its catalog file, asked for by name. One object per fetch of one source; the
+/// Pattern: Port - What a source delivered beside its catalog file, asked for by name. One object per fetch of one source; the
 /// module that fetches hands it to each trust object in [`Fetched::proofs`](crate::Fetched::proofs).
 ///
 /// Duties of an implementation:

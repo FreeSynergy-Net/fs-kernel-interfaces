@@ -84,7 +84,7 @@ impl Connection {
     }
 }
 
-/// Does the recipient have a release for a sensitive place, NOW? Asked again at every sensitive field of every call: nothing
+/// Pattern: Strategy - Does the recipient have a release for a sensitive place, NOW? Asked again at every sensitive field of every call: nothing
 /// is kept, so a revoked release stops the next call.
 pub trait Grants {
     /// `tool` is the name of the tool, `path` the place in its result (`entries.text`, names as the schema writes them).

@@ -30,7 +30,7 @@ pub enum Advance {
     Failed(String),
 }
 
-/// The provider under test plus the mutators behind it. A mutator the provider cannot offer keeps its default
+/// Pattern: Strategy (test fixture) - The provider under test plus the mutators behind it. A mutator the provider cannot offer keeps its default
 /// (`false` / `None`); the rules that need it are skipped.
 #[async_trait]
 pub trait ConformanceFixture: Send + Sync {
