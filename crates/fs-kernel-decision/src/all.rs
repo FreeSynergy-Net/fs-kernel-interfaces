@@ -8,9 +8,8 @@ use crate::{Decide, DecideAsync, Deciding, Ruling};
 
 /// Pattern: Composite - AND, asked left to right, stops at the first no (the parts after it are not asked).
 ///
-/// Yes carries the results of the parts that said yes, in order; no is the first no. A part that has no say is skipped;
-/// if none has a say the answer is nothing. Whoever needs a say from one certain part asks that part for itself: its
-/// silence does not take away the yes of another.
+/// Yes needs every part to say yes and carries one result per part, in order; no is the first no. Without a no, one part
+/// that has no say makes the answer nothing.
 #[derive(Clone, Debug)]
 pub struct All<D>(Vec<D>);
 
@@ -27,12 +26,16 @@ impl<D> All<D> {
     }
 }
 
-/// One more part.
-fn add<Y, N>(so_far: Ruling<Vec<Y>, N>, next: Ruling<Y, N>) -> Ruling<Vec<Y>, N> {
-    so_far.and(next.map_yes(|result| vec![result]), |mut results, more| {
-        results.extend(more);
-        results
-    })
+/// One more part; before the first one there is no ruling (and no yes to start from).
+fn add<Y, N>(so_far: Option<Ruling<Vec<Y>, N>>, next: Ruling<Y, N>) -> Ruling<Vec<Y>, N> {
+    let next = next.map_yes(|result| vec![result]);
+    match so_far {
+        None => next,
+        Some(before) => before.and(next, |mut results, more| {
+            results.extend(more);
+            results
+        }),
+    }
 }
 
 impl<G: ?Sized, D: Decide<G>> Decide<G> for All<D> {
@@ -40,14 +43,16 @@ impl<G: ?Sized, D: Decide<G>> Decide<G> for All<D> {
     type No = D::No;
 
     fn decide(&self, given: &G) -> Ruling<Self::Yes, Self::No> {
-        let mut so_far = Ruling::Nothing;
+        let mut so_far = None;
         for part in &self.0 {
-            so_far = add(so_far, part.decide(given));
-            if so_far.is_no() {
+            let ruling = add(so_far.take(), part.decide(given));
+            let decided = ruling.is_no();
+            so_far = Some(ruling);
+            if decided {
                 break;
             }
         }
-        so_far
+        so_far.unwrap_or(Ruling::Nothing)
     }
 }
 
@@ -57,14 +62,16 @@ impl<G: ?Sized, D: DecideAsync<G>> DecideAsync<G> for All<D> {
 
     fn decide_async<'a>(&'a self, given: &'a G) -> Deciding<'a, Self::Yes, Self::No> {
         Box::pin(async move {
-            let mut so_far = Ruling::Nothing;
+            let mut so_far = None;
             for part in &self.0 {
-                so_far = add(so_far, part.decide_async(given).await);
-                if so_far.is_no() {
+                let ruling = add(so_far.take(), part.decide_async(given).await);
+                let decided = ruling.is_no();
+                so_far = Some(ruling);
+                if decided {
                     break;
                 }
             }
-            so_far
+            so_far.unwrap_or(Ruling::Nothing)
         })
     }
 }

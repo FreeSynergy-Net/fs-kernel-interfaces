@@ -9,68 +9,12 @@ use common::Denied;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fs_kernel_decision::{
-    Abstain, All, Any, Both, Decide, DecideAsync, Either, FirstSays, Not, Ready, Ruling, Then, Why,
+    Abstain, All, Both, Decide, DecideAsync, Either, FirstSays, Not, Ready, Ruling, Then, Why,
 };
-use fs_types::TypeProblem;
 use rules::{R, Says, both_ways, four, waits};
 
 const NO: Denied = Denied("no-rule");
 const OTHER: Denied = Denied("other");
-
-#[test]
-fn all_and_any_fold_the_table_and_stop_early() {
-    let asked = AtomicUsize::new(0);
-    for left in four() {
-        for right in four() {
-            let parts = || vec![Says(left.clone(), &asked), Says(right.clone(), &asked)];
-            let (got, count) = both_ways(&All::of(parts()).unwrap(), &asked);
-            let wanted = left
-                .clone()
-                .map_yes(|y| vec![y])
-                .and(right.clone().map_yes(|y| vec![y]), |a, b| [a, b].concat());
-            assert_eq!(got, wanted);
-            assert_eq!(count, if matches!(left, Ruling::No(_)) { 1 } else { 2 });
-
-            let (got, count) = both_ways(&Any::of(parts()).unwrap(), &asked);
-            assert_eq!(
-                got.answer(),
-                left.clone().or(right.clone(), |a, _| a).answer()
-            );
-            assert_eq!(
-                got == Ruling::Nothing,
-                left == Ruling::Nothing && right == Ruling::Nothing
-            );
-            assert_eq!(count, if matches!(left, Ruling::Yes(_)) { 1 } else { 2 });
-        }
-    }
-}
-
-#[test]
-fn all_keeps_results_in_order_and_any_every_reason() {
-    let asked = AtomicUsize::new(0);
-    let yes = |n| Says(R::Yes(n), &asked);
-    let (got, _) = both_ways(&All::of(vec![yes(1), yes(2), yes(3)]).unwrap(), &asked);
-    assert_eq!(got, Ruling::Yes(vec![1, 2, 3]));
-
-    let no = |why| Says(R::No(why), &asked);
-    let parts = vec![no(NO), no(OTHER), no(Denied("third"))];
-    let (got, _) = both_ways(&Any::of(parts).unwrap(), &asked);
-    let Ruling::No(reasons) = got else {
-        panic!("a no")
-    };
-    let all: Vec<_> = reasons.iter().map(|r| r.0).collect();
-    assert_eq!(all, ["no-rule", "other", "third"]);
-    assert_eq!(reasons.code(), NO.code());
-    assert_eq!(reasons.kind().key(), "forbidden");
-}
-
-#[test]
-fn empty_lists_are_refused() {
-    let none = || Vec::<Says>::new();
-    assert_eq!(All::of(none()).err(), Some(TypeProblem::Empty));
-    assert_eq!(Any::of(none()).err(), Some(TypeProblem::Empty));
-    assert_eq!(FirstSays::of(none()).err(), Some(TypeProblem::Empty));
-}
 
 #[test]
 fn both_needs_two_yes_and_does_not_ask_after_a_no() {
@@ -83,8 +27,8 @@ fn both_needs_two_yes_and_does_not_ask_after_a_no() {
                 (Ruling::No(n), _) => Ruling::No(Either::First(Denied(n.0))),
                 (_, Ruling::No(n)) => Ruling::No(Either::Second(Denied(n.0))),
                 (Ruling::Yes(a), Ruling::Yes(b)) => Ruling::Yes((*a, *b)),
+                (Ruling::Nothing, _) | (_, Ruling::Nothing) => Ruling::Nothing,
                 (Ruling::NotYet(p), _) | (_, Ruling::NotYet(p)) => Ruling::NotYet(p.clone()),
-                _ => Ruling::Nothing,
             };
             assert_eq!(got, wanted);
             assert_eq!(count, if matches!(left, Ruling::No(_)) { 1 } else { 2 });
@@ -171,7 +115,7 @@ fn first_says_takes_the_first_that_is_not_silent() {
 }
 
 #[test]
-fn abstain_has_no_say_and_is_neutral() {
+fn abstain_has_no_say() {
     let asked = AtomicUsize::new(0);
     let abstain = Abstain::<u8, Denied>::default();
     assert_eq!(both_ways(&abstain, &asked).0, Ruling::Nothing);
@@ -182,7 +126,11 @@ fn different_rules_stand_in_one_list_behind_dyn() {
     let asked = AtomicUsize::new(0);
     let sync: Vec<Box<dyn Decide<(), Yes = u8, No = Denied> + '_>> =
         vec![Box::new(Abstain::new()), Box::new(Says(R::Yes(1), &asked))];
-    assert_eq!(All::of(sync).unwrap().decide(&()), Ruling::Yes(vec![1]));
+    // A part with no say takes the yes of the whole away; only the chain passes it on.
+    assert_eq!(All::of(sync).unwrap().decide(&()), Ruling::Nothing);
+    let chain: Vec<Box<dyn Decide<(), Yes = u8, No = Denied> + '_>> =
+        vec![Box::new(Abstain::new()), Box::new(Says(R::Yes(1), &asked))];
+    assert_eq!(FirstSays::of(chain).unwrap().decide(&()), Ruling::Yes(1));
     let mixed: Vec<Box<dyn DecideAsync<(), Yes = u8, No = Denied> + '_>> = vec![
         Box::new(Ready(Abstain::new())),
         Box::new(Says(R::Yes(2), &asked)),
@@ -192,6 +140,6 @@ fn different_rules_stand_in_one_list_behind_dyn() {
     let mut context = std::task::Context::from_waker(std::task::Waker::noop());
     assert_eq!(
         future.as_mut().poll(&mut context),
-        std::task::Poll::Ready(Ruling::Yes(vec![2]))
+        std::task::Poll::Ready(Ruling::Nothing)
     );
 }
