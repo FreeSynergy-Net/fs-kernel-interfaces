@@ -117,6 +117,11 @@ fn now<T>(future: impl Future<Output = T>) -> T {
 
 /// Runs the synchronous suite over the sample rule with `flaw`, after `change` has been at the fixture.
 fn report(flaw: Flaw, change: impl FnOnce(&mut Bench<'_>)) -> Report {
+    report_under(&Options::default(), flaw, change)
+}
+
+/// [`report`] with the switches `options`.
+fn report_under(options: &Options, flaw: Flaw, change: impl FnOnce(&mut Bench<'_>)) -> Report {
     let (asked, written) = (AtomicUsize::new(0), AtomicUsize::new(0));
     let mut bench = Bench {
         rule: Ready(Gate {
@@ -128,7 +133,7 @@ fn report(flaw: Flaw, change: impl FnOnce(&mut Bench<'_>)) -> Report {
         unreadable: Some(Facts::Unreadable),
     };
     change(&mut bench);
-    now(run(&ReadySuite, &mut bench, &Options::default()))
+    now(run(&ReadySuite, &mut bench, options))
 }
 
 fn failed(report: &Report) -> Vec<RuleId> {
@@ -160,20 +165,48 @@ fn each_flaw_is_caught_by_its_row() {
 #[test]
 fn a_fixture_without_samples_is_not_conformant() {
     let report = report(Flaw::None, |bench| bench.cases.clear());
-    assert_eq!(failed(&report), [kit::PROMISED]);
+    assert_eq!(failed(&report), [kit::PROMISED, kit::REASON, kit::NOT_YET]);
     assert_eq!(report.failures[0].code.name, KitCode::NoSamples.as_str());
 }
 
+/// One yes and no unreadable input: nothing for D3, D5 and D9.
+fn bare(bench: &mut Bench<'_>) {
+    bench.cases.truncate(1);
+    bench.unreadable = None;
+}
+
+const NEEDING: [RuleId; 3] = [kit::FAIL_CLOSED, kit::REASON, kit::NOT_YET];
+
 #[test]
-fn what_the_fixture_does_not_have_is_skipped_not_passed() {
-    let report = report(Flaw::None, |bench| {
-        bench.cases.truncate(1);
-        bench.unreadable = None;
-    });
+fn what_the_fixture_does_not_have_is_a_failure() {
+    let report = report(Flaw::None, bare);
+    assert_eq!(failed(&report), NEEDING);
+    assert!(
+        report
+            .failures
+            .iter()
+            .all(|f| f.code.name == "capability-missing")
+    );
+    assert_eq!(report.skipped.len(), 0);
+}
+
+#[test]
+fn a_partial_run_lists_it_as_skipped_not_passed() {
+    let partial = Options {
+        partial: true,
+        ..Options::default()
+    };
+    let report = report_under(&partial, Flaw::None, bare);
     assert_eq!(failed(&report), []);
     let skipped: Vec<RuleId> = report.skipped.iter().map(|s| s.rule).collect();
-    assert_eq!(skipped, [kit::FAIL_CLOSED, kit::REASON, kit::NOT_YET]);
+    assert_eq!(skipped, NEEDING);
     assert_eq!(report.checked, 7);
+}
+
+#[test]
+fn a_rule_that_opens_blind_cannot_hide_by_leaving_out_the_unreadable_input() {
+    let report = report(Flaw::OpensBlind, |bench| bench.unreadable = None);
+    assert_eq!(failed(&report), [kit::FAIL_CLOSED]);
 }
 
 #[test]
