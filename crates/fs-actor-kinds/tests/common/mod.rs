@@ -116,6 +116,7 @@ pub fn directory() -> Directory {
             .granting([ability("is-human"), ability("nobody-knows")])
             .ruled_by([rule(&enter, no("lack.one")), rule(&enter, no("lack.two"))]),
         of("xx.quiet", Home::Person).ruled_by([rule(&enter, Ruling::Nothing)]),
+        of("xx.typo", Home::Person).never_having([ability("can-sgin")]),
     ];
     Directory {
         kinds: kinds.into_iter().map(|k| (k.key().clone(), k)).collect(),
