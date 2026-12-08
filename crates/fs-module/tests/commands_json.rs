@@ -76,14 +76,8 @@ fn dialog_fields_min_max_choices_group_hint_are_read() {
     assert_eq!(
         p[2].choices,
         vec![
-            Choice {
-                value: "needs-action".into(),
-                label: "planning.state.todo".into()
-            },
-            Choice {
-                value: "completed".into(),
-                label: "planning.state.done".into()
-            },
+            Choice::new("needs-action", "planning.state.todo"),
+            Choice::new("completed", "planning.state.done"),
         ]
     );
 }

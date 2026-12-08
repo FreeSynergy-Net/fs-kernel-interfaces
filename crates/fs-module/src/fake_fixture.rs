@@ -7,7 +7,7 @@ use fs_interfaces::formsource_capnp::form_source;
 
 use crate::{
     BlobSample, DeclaredCommand, DeclaredForm, FakeSource, FormSourceFixture, LaneCase, Ordered,
-    PeopleOnlyCase, Sample, ValueField, ValueKind,
+    PeopleOnlyCase, Sample, ValueField,
 };
 
 /// Pattern: Template Method - the fixture of the fake board: its client, the level it says, whether it has an image, how many boards, a second connection.
@@ -145,41 +145,32 @@ impl FormSourceFixture for FakeFixture {
         vec![("cards-in-columns@1.0.0".into(), "due".into())]
     }
     fn ordered(&self) -> Option<Ordered> {
-        Some(Ordered {
-            command: "card.move".into(),
-            form: "cards-in-columns@1.0.0".into(),
-            record: "c1".into(),
-            neighbour: "c3".into(),
-            args: vec![("column".into(), "done".into())],
-        })
+        let mut case = Ordered::new("card.move", "cards-in-columns@1.0.0", "c1", "c3");
+        case.args = vec![("column".into(), "done".into())];
+        Some(case)
     }
     fn value_fields(&self) -> Vec<ValueField> {
+        // The fake names each field like the check of its value.
         [
-            ("description", ValueKind::Description),
-            ("color", ValueKind::Color),
-            ("estimated", ValueKind::Estimated),
-            ("column-limit", ValueKind::ColumnLimit),
-            ("priority", ValueKind::Priority),
-            ("state", ValueKind::State),
-            ("time-zone", ValueKind::TimeZone),
-            ("assignee", ValueKind::Assignee),
+            "description",
+            "color",
+            "estimated",
+            "column-limit",
+            "priority",
+            "state",
+            "time-zone",
+            "assignee",
         ]
         .into_iter()
-        .map(|(p, kind)| ValueField {
-            form: "cards-in-columns@1.0.0".into(),
-            path: p.into(),
-            kind,
-        })
+        .map(|word| ValueField::new("cards-in-columns@1.0.0", word, word))
         .collect()
     }
     fn create_without_lane(&self) -> Option<LaneCase> {
-        Some(LaneCase {
-            command: "card.create".into(),
-            args: vec![
-                ("title".into(), "No lane".into()),
-                ("column".into(), "todo".into()),
-            ],
-            accepted: self.boards == 1,
-        })
+        let mut case = LaneCase::new("card.create", self.boards == 1);
+        case.args = vec![
+            ("title".into(), "No lane".into()),
+            ("column".into(), "todo".into()),
+        ];
+        Some(case)
     }
 }

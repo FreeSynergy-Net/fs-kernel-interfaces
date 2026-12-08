@@ -24,11 +24,7 @@ impl FormSourceFixture for Fixture {
     }
     fn forms(&self) -> Vec<DeclaredForm> {
         [FORM, PLAIN]
-            .map(|key| DeclaredForm {
-                key: key.into(),
-                scope: String::new(),
-                fields: vec!["title".into(), "secret".into()],
-            })
+            .map(|key| DeclaredForm::new(key, ["title", "secret"]))
             .into()
     }
     fn commands(&self) -> Vec<DeclaredCommand> {

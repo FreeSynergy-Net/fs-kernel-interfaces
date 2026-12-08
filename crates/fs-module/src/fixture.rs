@@ -87,8 +87,14 @@ pub trait FormSourceFixture {
         None
     }
 
-    /// Fields that carry a value in the form of a standard (colour, duration, priority ...): form key, path and kind (empty = rule 22 skipped).
+    /// Fields that carry a value in the form of a standard (colour, duration, priority ...): form key, path and the word of the check (empty = rule 22 skipped).
     fn value_fields(&self) -> Vec<ValueField> {
+        Vec::new()
+    }
+
+    /// The module's own checks for standards the suite does not ship; they are added to the shipped ones and never replace one
+    /// (a taken word fails rule 22).
+    fn value_checks(&self) -> Vec<Box<dyn crate::ValueCheck>> {
         Vec::new()
     }
 
@@ -170,7 +176,7 @@ impl FilterCase {
     }
 }
 
-/// A field with bytes: the record and the field name for `blob`.
+/// A field with bytes: the record and the field name for `blob`. Closed: these two name a blob, no field is added.
 #[derive(Clone, Debug)]
 pub struct BlobSample {
     /// The record.
@@ -180,7 +186,10 @@ pub struct BlobSample {
 }
 
 /// A command that places a record by its neighbours: `args` are the other required arguments (for example the column).
+///
+/// Pattern: Parameter Object - build it with [`Ordered::new`]; `args` is set by name.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct Ordered {
     /// The contract key of the move command.
     pub command: String,
@@ -194,8 +203,25 @@ pub struct Ordered {
     pub args: Vec<(String, String)>,
 }
 
+impl Ordered {
+    /// `command` places `record` next to `neighbour`, read in `form`; no other argument until set.
+    #[must_use]
+    pub fn new(command: &str, form: &str, record: &str, neighbour: &str) -> Self {
+        Self {
+            command: command.into(),
+            form: form.into(),
+            record: record.into(),
+            neighbour: neighbour.into(),
+            args: Vec::new(),
+        }
+    }
+}
+
 /// A declared form: key `name@x.y.z`, the scope to read it with (empty = all) and the field names (dotted paths) its records may carry.
+///
+/// Pattern: Parameter Object - build it with [`DeclaredForm::new`]; `scope` is set by name.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct DeclaredForm {
     /// `name@x.y.z`.
     pub key: String,
@@ -203,6 +229,18 @@ pub struct DeclaredForm {
     pub scope: String,
     /// The field names of the module.
     pub fields: Vec<String>,
+}
+
+impl DeclaredForm {
+    /// The form `key` with its field names, read with the empty scope (all) until `scope` is set.
+    #[must_use]
+    pub fn new(key: &str, fields: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        Self {
+            key: key.into(),
+            scope: String::new(),
+            fields: fields.into_iter().map(Into::into).collect(),
+        }
+    }
 }
 
 /// What a read must show after a sample ran.
@@ -223,7 +261,10 @@ pub enum Verify {
 }
 
 /// One valid call and its effect.
+///
+/// Pattern: Parameter Object - build it with [`Sample::new`]; the other fields are set by name.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct Sample {
     /// The contract key.
     pub command: String,
@@ -237,9 +278,26 @@ pub struct Sample {
     pub verify: Verify,
 }
 
+impl Sample {
+    /// A call of `command` on `record` (empty for a set command): no argument, no new record, nothing read back until set.
+    #[must_use]
+    pub fn new(command: &str, record: &str) -> Self {
+        Self {
+            command: command.into(),
+            record: record.into(),
+            args: Vec::new(),
+            makes_record: false,
+            verify: Verify::None,
+        }
+    }
+}
+
 /// A create command called WITHOUT `lane`. Rule: exactly ONE board = that board (`accepted`); no or several boards = `bad-arguments` 400 with a
 /// text for people, never a silent guess.
+///
+/// Pattern: Parameter Object - build it with [`LaneCase::new`]; `args` is set by name.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct LaneCase {
     /// The contract key of the create command.
     pub command: String,
@@ -249,45 +307,43 @@ pub struct LaneCase {
     pub accepted: bool,
 }
 
-/// What a value field carries; each kind names its standard (JSCalendar = RFC 8984).
-///
-/// Pattern: Strategy (each kind is one check of one standard; rule 22 picks it by the kind). Appended only: `#[non_exhaustive]`, so a match outside this crate needs a fail-closed wildcard arm.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum ValueKind {
-    /// Free text (`description`, RFC 8984 section 4.2.2): not empty.
-    Description,
-    /// `color` (RFC 8984 section 4.2.11): a CSS3 colour name or `#rgb` / `#rrggbb`.
-    Color,
-    /// `estimatedDuration` (RFC 8984 sections 5.2.3 and 1.4.6): an ISO 8601 duration such as `PT1H`.
-    Estimated,
-    /// The WIP limit of a column (no standard): a whole number of at least 1; no limit = no value.
-    ColumnLimit,
-    /// `priority` (RFC 8984 section 4.4.1): an integer 0 to 9.
-    Priority,
-    /// `progress` (RFC 8984 section 5.2.5): one of `needs-action`, `in-process`, `completed`, `failed`, `cancelled`, as written (lower case), or a vendor word `<domain>:<name>`.
-    State,
-    /// `timeZone` (RFC 8984 section 4.7.1): an IANA time zone name such as `Europe/Berlin`; no custom `/...` id.
-    TimeZone,
-    /// A person as reference (an IRI, RFC 3987: `scheme:rest`). The ONLY kind whose value may repeat at one card (one value per person).
-    Assignee,
-}
-
-impl ValueKind {
-    /// Whether one card may carry several values of this kind (only the assignee: one value per person).
+impl LaneCase {
+    /// `command` called without `lane`, done (`accepted`) or refused; no argument until set.
     #[must_use]
-    pub fn repeats(self) -> bool {
-        matches!(self, Self::Assignee)
+    pub fn new(command: &str, accepted: bool) -> Self {
+        Self {
+            command: command.into(),
+            args: Vec::new(),
+            accepted,
+        }
     }
 }
 
-/// One field with a value of a standard: the form, the path of the field and the kind.
+/// One field with a value of a standard: the form, the path of the field and the word of its check ([`crate::ValueCheck`]).
+/// Shipped words, each with its standard (JSCalendar = RFC 8984): `description` (4.2.2), `color` (4.2.11), `estimated`
+/// (`estimatedDuration`, 5.2.3), `column-limit` (no standard), `priority` (4.4.1), `state` (`progress`, 5.2.5), `time-zone`
+/// (`timeZone`, 4.7.1), `assignee` (an IRI, RFC 3987; the only one that repeats at one card).
+///
+/// Pattern: Parameter Object - build it with [`ValueField::new`].
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct ValueField {
     /// `name@x.y.z`.
     pub form: String,
     /// The field name of the module.
     pub path: String,
-    /// What it carries.
-    pub kind: ValueKind,
+    /// The word of the check; one that no check answers to fails rule 22.
+    pub check: String,
+}
+
+impl ValueField {
+    /// The field `path` of `form`, checked by the check under the word `check`.
+    #[must_use]
+    pub fn new(form: &str, path: &str, check: &str) -> Self {
+        Self {
+            form: form.into(),
+            path: path.into(),
+            check: check.into(),
+        }
+    }
 }

@@ -66,6 +66,8 @@ mod tree_case;
 pub use commands_json::{CommandsJsonError, read_commands};
 #[cfg(feature = "conformance")]
 pub use condition_kit::check_leaf_maker;
+#[cfg(feature = "conformance")]
+pub use conformance::value_checks::ValueCheck;
 pub use declaration::declaration;
 pub use declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 #[cfg(feature = "fake")]
@@ -79,7 +81,7 @@ pub use fake_rules::FakeRules;
 #[cfg(feature = "conformance")]
 pub use fixture::{
     BlobSample, DeclaredForm, FilterCase, FormSourceFixture, LaneCase, Ordered, Sample, ValueField,
-    ValueKind, Verify,
+    Verify,
 };
 pub use param_field::{UnsaidField, check_param_fields};
 pub use param_source::ParamSource;

@@ -131,24 +131,23 @@ impl FakeSource {
     /// The forms the fake declares.
     #[must_use]
     pub fn forms() -> Vec<DeclaredForm> {
-        vec![DeclaredForm {
-            key: FORM.into(),
-            scope: String::new(),
-            fields: vec![
-                "title".into(),
-                "column".into(),
-                "image".into(),
-                "due".into(),
-                "description".into(),
-                "color".into(),
-                "estimated".into(),
-                "column-limit".into(),
-                "priority".into(),
-                "state".into(),
-                "time-zone".into(),
-                "assignee".into(),
+        vec![DeclaredForm::new(
+            FORM,
+            [
+                "title",
+                "column",
+                "image",
+                "due",
+                "description",
+                "color",
+                "estimated",
+                "column-limit",
+                "priority",
+                "state",
+                "time-zone",
+                "assignee",
             ],
-        }]
+        )]
     }
 
     /// The commands the fake declares.
@@ -208,42 +207,30 @@ impl FakeSource {
     #[must_use]
     pub fn samples() -> Vec<Sample> {
         let a = |k: &str, v: &str| (k.to_owned(), v.to_owned());
-        vec![
-            Sample {
-                command: "card.move".into(),
-                record: "c1".into(),
-                args: vec![a("column", "done")],
-                makes_record: true,
-                verify: Verify::Value {
-                    form: FORM.into(),
-                    record: None,
-                    path: "column".into(),
-                    text: "done".into(),
-                },
-            },
-            Sample {
-                command: "card.create".into(),
-                record: String::new(),
-                args: vec![a("title", "Made"), a("column", "todo"), a("lane", "main")],
-                makes_record: true,
-                verify: Verify::Value {
-                    form: FORM.into(),
-                    record: None,
-                    path: "title".into(),
-                    text: "Made".into(),
-                },
-            },
-            Sample {
-                command: "card.delete".into(),
-                record: "c2".into(),
-                args: vec![],
-                makes_record: false,
-                verify: Verify::Gone {
-                    form: FORM.into(),
-                    record: "c2".into(),
-                },
-            },
-        ]
+        let mut moved = Sample::new("card.move", "c1");
+        moved.args = vec![a("column", "done")];
+        moved.makes_record = true;
+        moved.verify = Verify::Value {
+            form: FORM.into(),
+            record: None,
+            path: "column".into(),
+            text: "done".into(),
+        };
+        let mut made = Sample::new("card.create", "");
+        made.args = vec![a("title", "Made"), a("column", "todo"), a("lane", "main")];
+        made.makes_record = true;
+        made.verify = Verify::Value {
+            form: FORM.into(),
+            record: None,
+            path: "title".into(),
+            text: "Made".into(),
+        };
+        let mut deleted = Sample::new("card.delete", "c2");
+        deleted.verify = Verify::Gone {
+            form: FORM.into(),
+            record: "c2".into(),
+        };
+        vec![moved, made, deleted]
     }
 
     pub(crate) fn kind_of(command: &str) -> Option<CommandKind> {

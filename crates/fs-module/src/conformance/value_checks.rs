@@ -1,0 +1,196 @@
+//! The checks of rule 22: one object per standard a value field can carry, all behind [`ValueCheck`] and found by their word.
+//!
+//! Pattern: Strategy (+ Registry) - a new standard is one new object plus one registration; a module brings the check of its own
+//! standard through `FormSourceFixture::value_checks`, with no change here.
+
+use fs_interfaces::object::{Keyed, Registry};
+use fs_jscalendar::time::Zone;
+use fs_types::{BasicValue, Duration};
+
+use super::css_names::NAMES;
+
+/// Pattern: Strategy - one check of one standard; its [`Keyed::key`] is the word a [`crate::ValueField`] names it by.
+/// No `Send + Sync`: the suite runs on one thread.
+pub trait ValueCheck: Keyed {
+    /// Whether `text` is a correct value in the form of the standard.
+    fn holds(&self, text: &str) -> bool;
+
+    /// Whether one card may carry several values of this kind.
+    fn repeats(&self) -> bool {
+        false
+    }
+}
+
+/// `description` (RFC 8984 section 4.2.2): free text, not empty.
+struct Description;
+
+impl Keyed for Description {
+    fn key(&self) -> &'static str {
+        "description"
+    }
+}
+
+impl ValueCheck for Description {
+    fn holds(&self, text: &str) -> bool {
+        !text.is_empty()
+    }
+}
+
+/// `color` (RFC 8984 section 4.2.11): a CSS3 colour name or `#rgb` / `#rrggbb`.
+struct Color;
+
+impl Keyed for Color {
+    fn key(&self) -> &'static str {
+        "color"
+    }
+}
+
+impl ValueCheck for Color {
+    fn holds(&self, text: &str) -> bool {
+        match text.strip_prefix('#') {
+            Some(hex) => matches!(hex.len(), 3 | 6) && hex.chars().all(|c| c.is_ascii_hexdigit()),
+            None => NAMES.contains(&text.to_ascii_lowercase().as_str()),
+        }
+    }
+}
+
+/// `estimated` = `estimatedDuration` (RFC 8984 sections 5.2.3 and 1.4.6): an ISO 8601 duration such as `PT1H` (no spaces, no
+/// sign); `fs-types` reads the subset.
+struct Estimated;
+
+impl Keyed for Estimated {
+    fn key(&self) -> &'static str {
+        "estimated"
+    }
+}
+
+impl ValueCheck for Estimated {
+    fn holds(&self, text: &str) -> bool {
+        text == text.trim() && Duration::parse(text).is_ok()
+    }
+}
+
+/// `column-limit`, the WIP limit of a column (no standard): a whole number of at least 1; no limit = no value.
+struct ColumnLimit;
+
+impl Keyed for ColumnLimit {
+    fn key(&self) -> &'static str {
+        "column-limit"
+    }
+}
+
+impl ValueCheck for ColumnLimit {
+    fn holds(&self, text: &str) -> bool {
+        text.parse::<u32>().is_ok_and(|n| n >= 1)
+    }
+}
+
+/// `priority` (RFC 8984 section 4.4.1): an integer 0 to 9.
+struct Priority;
+
+impl Keyed for Priority {
+    fn key(&self) -> &'static str {
+        "priority"
+    }
+}
+
+impl ValueCheck for Priority {
+    fn holds(&self, text: &str) -> bool {
+        text.parse::<u8>().is_ok_and(|n| n <= 9)
+    }
+}
+
+/// The five words of RFC 8984 section 5.2.5 `progress`, as written.
+const PROGRESS: &[&str] = &[
+    "needs-action",
+    "in-process",
+    "completed",
+    "failed",
+    "cancelled",
+];
+
+/// `state` = `progress` (RFC 8984 section 5.2.5): one of the five words, or a vendor word `<domain>:<name>` (a dot in the
+/// domain, no blanks).
+struct State;
+
+impl Keyed for State {
+    fn key(&self) -> &'static str {
+        "state"
+    }
+}
+
+impl ValueCheck for State {
+    fn holds(&self, text: &str) -> bool {
+        PROGRESS.contains(&text)
+            || text.split_once(':').is_some_and(|(d, n)| {
+                d.contains('.')
+                    && !n.is_empty()
+                    && !text.chars().any(|c| c.is_whitespace() || c.is_control())
+            })
+    }
+}
+
+/// `time-zone` = `timeZone` (RFC 8984 section 4.7.1): an IANA name known to the tz database (`fs-jscalendar` reads it, no
+/// parser of our own; a custom `/...` id is refused there).
+struct TimeZone;
+
+impl Keyed for TimeZone {
+    fn key(&self) -> &'static str {
+        "time-zone"
+    }
+}
+
+impl ValueCheck for TimeZone {
+    fn holds(&self, text: &str) -> bool {
+        text == text.trim() && Zone::parse(text).is_ok()
+    }
+}
+
+/// `assignee`, a person as reference: an absolute IRI (RFC 3987: `scheme ":" rest`, scheme = ALPHA *( ALPHA / DIGIT / "+" /
+/// "-" / "." )), rest not empty, no blank or control character. The ONLY shipped check whose value may repeat at one card (one
+/// value per person).
+struct Assignee;
+
+impl Keyed for Assignee {
+    fn key(&self) -> &'static str {
+        "assignee"
+    }
+}
+
+impl ValueCheck for Assignee {
+    fn holds(&self, text: &str) -> bool {
+        let Some((scheme, rest)) = text.split_once(':') else {
+            return false;
+        };
+        let mut c = scheme.chars();
+        c.next().is_some_and(|f| f.is_ascii_alphabetic())
+            && c.all(|x| x.is_ascii_alphanumeric() || matches!(x, '+' | '-' | '.'))
+            && !rest.is_empty()
+            && !text.chars().any(|x| x.is_whitespace() || x.is_control())
+    }
+
+    fn repeats(&self) -> bool {
+        true
+    }
+}
+
+/// The shipped checks, then the fixture's own ones. A word that is taken (or empty) is never replaced: it comes back as a fault.
+pub(crate) fn registry(own: Vec<Box<dyn ValueCheck>>) -> (Registry<dyn ValueCheck>, Vec<String>) {
+    let shipped: [Box<dyn ValueCheck>; 8] = [
+        Box::new(Description),
+        Box::new(Color),
+        Box::new(Estimated),
+        Box::new(ColumnLimit),
+        Box::new(Priority),
+        Box::new(State),
+        Box::new(TimeZone),
+        Box::new(Assignee),
+    ];
+    let mut checks = Registry::new();
+    let faults = shipped
+        .into_iter()
+        .chain(own)
+        .filter_map(|c| checks.insert(c).err().map(|e| e.to_string()))
+        .collect();
+    (checks, faults)
+}

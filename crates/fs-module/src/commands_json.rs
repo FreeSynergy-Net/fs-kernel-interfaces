@@ -216,12 +216,7 @@ fn read_choices(p: &Value) -> Vec<Choice> {
         .and_then(Value::as_array)
         .map(|list| {
             list.iter()
-                .filter_map(|c| {
-                    Some(Choice {
-                        value: text_of(c, "value")?,
-                        label: text_of(c, "label")?,
-                    })
-                })
+                .filter_map(|c| Some(Choice::new(text_of(c, "value")?, text_of(c, "label")?)))
                 .collect()
         })
         .unwrap_or_default()

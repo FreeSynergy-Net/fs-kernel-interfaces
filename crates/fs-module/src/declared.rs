@@ -39,11 +39,22 @@ impl ParamKind {
 ///
 /// Pattern: Value Object – one entry of `choices` in `commands.json` (same idea as `choices` of `fields-in-groups@1.0.0`, JSON Schema `enum`; here with a word for each value).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Choice {
     /// The text that goes to the command.
     pub value: String,
     /// The word id (MF2) of the label the dialog shows.
     pub label: String,
+}
+
+impl Choice {
+    /// The answer `value`, shown under the word id `label`.
+    pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            value: value.into(),
+            label: label.into(),
+        }
+    }
 }
 
 impl Param {
