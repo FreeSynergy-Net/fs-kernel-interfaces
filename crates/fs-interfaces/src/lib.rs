@@ -27,6 +27,7 @@
 //! * [`formsource_capnp`] - the read side every module service serves next to its contract, for drawing by a form (owner `fs-forms`, draft; forms in [`forms`])
 //! * [`instance_capnp`] - the one window of a program: a second start hands its words to the running one (owner `fs-starter`, draft, ADR 0097)
 //! * [`board_capnp`] - boards: a stored arrangement of objects of any kind (owner module `board`, draft; Rust ports in [`board`])
+//! * [`scene_capnp`] - the 3D engine in its own process: the traits `FrameSource` and `Stage` on the wire (owner `fs-scene-runner`, draft)
 //! * [`owner`] - where a process takes the local owner from (`LocalOwner`; test sources behind the feature `fake`)
 //!
 //! The basic types (e-mail, phone, person reference, instant, `TypeCatalog` ...) and their schema live in the crate
@@ -113,6 +114,9 @@ pub mod vault_capnp;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
 pub mod render_capnp;
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
+pub mod scene_capnp;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
 pub mod board_capnp;

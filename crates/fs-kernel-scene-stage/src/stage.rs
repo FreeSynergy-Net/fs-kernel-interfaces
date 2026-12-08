@@ -32,7 +32,9 @@ pub trait Stage {
     ///
     /// # Errors
     /// [`crate::refuse::unsupported`]: a node kind or field this engine has no builder for; [`crate::refuse::invalid`]: a field
-    /// that cannot be read. Nothing was changed.
+    /// that cannot be read. Nothing was changed. A proxy to an engine in another process also answers
+    /// [`crate::refuse::too_large`] (over a limit of the wire, nothing was sent) and [`crate::refuse::unavailable`] (the line or
+    /// the engine is gone).
     #[allow(clippy::result_large_err)]
     fn show(&mut self, scene: &Node) -> Result<(), Refusal>;
 
@@ -44,7 +46,8 @@ pub trait Stage {
     #[allow(clippy::result_large_err)]
     fn change(&mut self, changes: &[SceneChange]) -> Result<(), Refusal>;
 
-    /// What happened since the last call, oldest first. The caller asks once per picture.
+    /// What happened, oldest first, at most a page per call; the rest comes at the next call; none is lost or delivered twice.
+    /// The caller asks once per picture.
     fn signals(&mut self) -> Vec<Signal>;
 
     /// Where the labelled nodes (`scene.label`) sit on the picture drawn last; nodes outside the picture are left out. The caller
