@@ -10,42 +10,59 @@
 # next to `Engine` as next to every program's capability.
 #
 # * One socket (Windows: named pipe) per engine process, in the user's runtime dir with mode 0600; the host starts the process and it
-#   accepts exactly one connection. It gets no way to send commands and no store access: it only draws what it is sent.
+#   accepts exactly one connection. It gets no way to send commands and no store access: it only draws what it is sent. The host side
+#   of the connection offers no bootstrap capability.
 # * The engine process ends when the socket closes. An engine exit, a broken line or an RPC exception is `FrameError::Lost` for the host.
+#   "Lost" below means: the host closes what it received for the stream and treats it as `FrameError::Lost`.
 # * One round trip per picture: `frame` answers the finished picture together with the anchors and the signals of that step. The proxy
-#   keeps them and answers `Stage::anchors` and `Stage::signals` of the host from them. A signal is delivered exactly once, in a `frame`
-#   answer or in a `signals` answer. A `frame` that fails takes no signal out of the engine.
-# * `release` and `close` have no answer in the trait; the proxy need not wait for theirs (calls on one connection stay in order).
+#   keeps them and answers `Stage::anchors` and `Stage::signals` of the host from them. Signals come oldest first, at most
+#   `maxSignals` per `frame` or `signals` answer; the rest comes at the next one; none is lost or delivered twice. A `frame` that
+#   fails takes no signal out of the engine.
+# * A `FrameReady` that names a buffer the host still holds, or whose `seq` does not increase within the stream, is lost.
+# * `release` and `close` have no answer in the trait; the proxy need not wait for theirs (calls on one connection stay in order),
+#   but it must not drop the promise early (that cancels the call).
 # * A proxy passes on only the offers of `exports` whose reach is `sameMachine`.
 #
 # Errors. `open` and `frame` answer `FrameError` as a union (first member `lost`, so an empty answer reads as a failure). `show` and
 # `change` answer a `Refusal` of the object model the way `FormSource.invoke` does: `failed`, `problem` (type `form-source-<kind>`,
 # `status`, `detail`; the kinds of a stage are `unsupported` 501, `not-found` 404, `invalid` 422) and `conflict` (set only if the
-# refusal has one). An RPC exception means the line or the engine is broken, never a refusal.
+# refusal has one). As at `invoke`, an empty answer (`failed = false`) reads as success. `failed = true` with a problem type the
+# reader does not know stays a `Refusal` with its text; the reader masks control characters; text that is not valid UTF-8 is lost.
+# An RPC exception means the line or the engine is broken, never a refusal of the engine: the proxy then answers `show` and `change`
+# with `unavailable` 503, and the next `frame` with `Lost`.
 #
-# OS handles of a `SwapSet` (BufferTicket::handles):
+# OS handles of a `SwapSet` (BufferTicket::handles). The host never sends a handle. The host checks the type of a handle before it
+# imports it.
 # * Unix: they are NOT in the message. They are the ancillary data (`SCM_RIGHTS`) of the `open` answer: all handles of buffer 0 in
-#   order, then those of buffer 1, and so on. `BufferTicket.descriptors` says how many belong to each ticket. They arrive no later
-#   than the last byte of the answer. The receiver owns them; if their number differs from the sum of the counts, it closes all of
-#   them and the stream is lost.
-# * Windows: the engine duplicates each handle into the host process (`DuplicateHandle`) and writes the value that is valid THERE
-#   into `BufferTicket.handleValues`. The receiver owns them.
+#   order, then those of buffer 1, and so on; `BufferTicket.descriptors` says how many belong to each ticket. At most one `open` is
+#   in flight. The descriptors of an `open` answer are all those received after the previous `open` answer and no later than its
+#   last byte. A descriptor received while no `open` is pending, or beyond the sum, is lost. Receive with `MSG_CMSG_CLOEXEC`; a
+#   truncated control message (`MSG_CTRUNC`) is lost. Each count is at most `maxHandlesPerBuffer` and their sum equals the number
+#   received. A ticket that carries `handleValues` is lost. The receiver owns the descriptors.
+# * Windows: `BufferTicket.handleValues` (empty = none) holds values valid in the ENGINE process. The host, which holds the engine's
+#   process handle, calls `DuplicateHandle(engineProcess, value, self, ...)` with the least access it needs and without
+#   `DUPLICATE_CLOSE_SOURCE`, and checks object type and size before use; a failure is lost. The engine keeps its copies while the
+#   swap set lives and NEVER gets a handle to the host process. A ticket that carries `descriptors` is lost.
+# * macOS across processes, version 1: only `cpu-shared`, or the engine is linked.
 # * `cpu-shared` across processes: one handle per buffer (`memfd`; Windows: file mapping), ticket fields `stride` and `size`; both
-#   sides map it once per swap set.
+#   sides map it once per swap set. Linux: the engine seals the `memfd` with `F_SEAL_SHRINK` and `F_SEAL_GROW`; the host checks
+#   `F_GET_SEALS`, and by `fstat` that the file is at least `size` bytes, with `size` at least `stride` * height, before `mmap`; else
+#   lost. macOS: the same size check. Windows: the size of the section is checked with `VirtualQuery` after mapping.
 #
 # Limits. The other end is a separate process: BOTH sides read everything as foreign data and check these before they allocate or
 # apply anything (checked arithmetic). Nothing is cut short and nothing is applied in part. A host that is sent something over a
-# limit treats the engine as lost. How `show` and `change` answer a tree over a limit is NOT decided here (the trait has no refusal
-# for it).
+# limit treats the engine as lost. The proxy checks the limits of `show` and `change` before it sends and answers `too-large` 413;
+# an engine that receives such a message anyway answers `invalid` 422.
 # * a message: at most `maxMessageWords` (the traversal limit of the reader); the nesting limit stays at the library default (64)
 # * a tree: at most `maxTreeDepth` levels below its root; at most `maxNodes` nodes in one `show` or in all `put`s of one `change`;
 #   per node at most `maxValues` values and `maxValues` hidden fields
 # * every text (and `FrameError` texts, `Problem.detail`): at most `maxTextBytes` bytes
 # * lists: `maxOffers` offers, `maxDeviceKeyBytes` device key, `maxInputs` inputs per tick, `maxChanges` changes, `maxNodes` anchors,
-#   `maxSignals` signals per answer (the engine keeps the rest for the next answer, oldest first), `maxValues` values per signal
+#   `maxSignals` signals per answer, `maxValues` values per signal
 # * a swap set: `minBuffers` to `maxBuffers` buffers, `maxTicketFields` fields and `maxHandlesPerBuffer` handles per ticket (so at
-#   most maxBuffers * maxHandlesPerBuffer descriptors in the ancillary data: size the control buffer for it, treat a truncated
-#   control message as lost); `spec.size` sides 1 to `maxSide`; every number of a ticket is checked against `spec` before mapping
+#   most maxBuffers * maxHandlesPerBuffer descriptors in the ancillary data: size the control buffer for it); `spec.size` sides 1
+#   to `maxSide`, and the answered `spec.size` is not larger than the asked one; every number of a ticket is checked against `spec`
+#   before mapping
 # * a buffer index is below the number of buffers of the open set; `Duration.nanos` is below 1000000000; a number that is not finite
 #   (input, anchor) drops that element
 #
@@ -67,7 +84,7 @@ const maxChanges          :UInt32 = 10000;
 const maxSignals          :UInt32 = 4096;
 const minBuffers          :UInt32 = 2;
 const maxBuffers          :UInt32 = 3;
-const maxTicketFields     :UInt32 = 16;
+const maxTicketFields     :UInt32 = 32;
 const maxHandlesPerBuffer :UInt32 = 4;
 const maxSide             :UInt32 = 16384;
 
@@ -127,7 +144,7 @@ struct BufferTicket {
   fields @0 :List(TicketField);
   union {
     descriptors  @1 :UInt8;                # Unix: how many handles of the ancillary data are this ticket's; 0 = none
-    handleValues @2 :List(Int64);          # Windows: `RawOsHandle` values, valid in the receiving process
+    handleValues @2 :List(Int64);          # Windows: `RawOsHandle` values, valid in the ENGINE process; the host duplicates them
   }
 }
 
@@ -201,7 +218,7 @@ struct OpenAnswer {
 # ---- scene-stage ----
 # The tree is `Node` of `formsource.capnp` (`object::Node`), values are its `Value` (`module::Value`).
 
-# Pattern: Command - `SceneChange`. A member the reader does not know is not applied.
+# Pattern: Command - `SceneChange`. A member the reader does not know is not applied. A `remove` with an empty id is `not-found` 404.
 struct SceneChange {
   union {
     remove :group {
