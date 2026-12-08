@@ -28,7 +28,7 @@ pub fn check_kind(kind: &dyn ActorKind) -> Vec<Fault> {
         key,
     );
     rows.check(
-        kind.extends().is_empty() == (key.as_str() == ActorKindKey::TOP),
+        kind.extends().is_empty() == (key == &ActorKindKey::top()),
         "root",
         key,
     );

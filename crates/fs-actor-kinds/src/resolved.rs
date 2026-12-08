@@ -8,7 +8,10 @@ use std::sync::Arc;
 
 use fs_types::contract_name::CommandKey;
 
-use crate::{AbilityKey, ActorKindKey, As2Actor, Held, Home, KindRule, TrackKey};
+use crate::{
+    AbilityKey, ActorFacts, ActorKindKey, As2Actor, Held, Home, KindRule, KindRuling, Step,
+    TrackKey, Warnings,
+};
 
 /// Pattern: Result Object - one kind as the graph answers for it. The builder takes what the library has merged; it
 /// merges nothing itself.
@@ -116,17 +119,25 @@ impl ResolvedKind {
     /// Whether actors of this kind have `ability`: yes only when granted and not also refused (fail closed).
     #[must_use]
     pub fn has(&self, ability: &AbilityKey) -> Held {
-        Held::from(self.granted.contains(ability) && !self.never.contains(ability))
+        Held::of(self.granted.contains(ability) && !self.never.contains(ability))
     }
 
     /// Whether an actor of this kind may hold a state on `track`.
     #[must_use]
     pub fn holds_track(&self, track: &TrackKey) -> Held {
-        Held::from(self.tracks.contains(track))
+        Held::of(self.tracks.contains(track))
+    }
+
+    /// What the kind says to `step` for this actor: every rule of the kind and its parents for that command is asked,
+    /// and a child never relaxes one. No rule: a plain yes.
+    pub fn try_step(&self, actor: &dyn ActorFacts, step: &Step) -> KindRuling {
+        self.rules_for(step.command())
+            .map(|rule| rule.check(actor, step))
+            .fold(KindRuling::Yes(Warnings::default()), KindRuling::and)
     }
 
     /// The rules that speak about `command`.
-    pub fn rules_for<'a>(
+    pub(crate) fn rules_for<'a>(
         &'a self,
         command: &'a CommandKey,
     ) -> impl Iterator<Item = &'a dyn KindRule> {
