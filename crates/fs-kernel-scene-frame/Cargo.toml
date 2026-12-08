@@ -11,4 +11,4 @@ publish = ["freesynergy"]
 
 # Only the registry leaf (`Keyed`, `Registry`: the ONE registry type, std only). Neither wgpu nor Bevy nor Blinc may appear in this contract.
 [dependencies]
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.3", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.4", registry = "freesynergy" }

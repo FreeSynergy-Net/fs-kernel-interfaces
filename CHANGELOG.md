@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.6.4
 
 - `fs-interfaces`, appended, schema only (packages TX-4b and TX-CAL; written with AI help, Claude Sonnet 5.5): `layouts.capnp` gets `TextRef` and `LayoutDoc.texts @13` (a text row that names a shared text, with the reason when it changes some of its languages); `formsource.capnp` gets `LangText` and `Value.textMap @2` (all languages of a name the system gave; `text` stays filled for old readers). The Rust value `module::Value` and the forms rules are not part of this step.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt, nur das Schema: `TextRef` und `LayoutDoc.texts`, `LangText` und `Value.textMap`. Alte Leser ignorieren beides.
