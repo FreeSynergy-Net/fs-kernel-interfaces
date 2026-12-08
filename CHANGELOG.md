@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Conformance kits for traits that had none (review item 10; appended only, no trait changed; written with AI help, Claude Sonnet 5.5), each over `fs-conformance` behind the feature `conformance`: `fs-proposal-directory` (`ProposalSource`, `IntentQuantity`), `fs-interfaces` `board::conformance` (`CardSource`, `ColumnSource`), `fs-kernel-scene-stage` (`Stage`), `fs-kernel-signing` (`Verifier`, `Signer`, the byte `Stage`; refusing rows only), `fs-mcp` (`RiskSource`, `Grants`, `Calls`; refusing rows only).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): Pruefkits fuer die traits ohne kit (Angebote, board-Quellen, Szene, Signieren, MCP), nur angehaengt. Jede Zeile faellt bei einer absichtlich falschen Umsetzung um.
+
 ## 0.6.2
 
 - `fs-kernel-decision`, new crate, and `fs-interfaces`, appended (decision standard, package DC-1; written with AI help, Claude Sonnet 5.5): `Decide`, `DecideAsync`, the adapter `Ready` (a `Decide` used as a `DecideAsync`), `Ruling` (`Yes`, `No`, `Nothing`, `NotYet`), `Pending`, `Needed`, `NeedKey`, `Why`, `ReasonCode`, `ProblemKind`, `Status`; `NeedKey` and `ReasonCode` are `CheckedName`s, also buildable as constants (`fixed`, as `Status::fixed`); `Needed` names a word (`of`) or a kind of object (`change_of`). `Answer` and its logic moved unchanged into the new crate; `object::Answer` is the same type, re-exported. The crate is re-exported as `fs_interfaces::decision`. Kit and the bridge to `Condition` are not in it.

@@ -2,15 +2,16 @@
 //! a deliberately wrong one.
 //! Pattern: Fake (test double) with switchable faults (the mutants).
 
-use capnp_compiler::cligen::rt::{Input, Outcome, Output};
-use capnp_compiler::mcpgen::rt::ToolSpec;
+#[path = "conformance_fakes/calls.rs"]
+mod calls;
+
+use calls::{NoCommands, Tasks};
 use fs_conformance::{Applied, Mutant, MutantId, Options, RuleId, Suite, prove, run};
 use fs_mcp::conformance::{
-    CallsFixture, CallsSuite, GrantsFixture, GrantsSuite, Release, RiskCase, RiskFixture,
-    RiskSuite, calls_rows as c, grants_rows as g, risk_rows as r,
+    CallsSuite, GrantsFixture, GrantsSuite, Release, RiskCase, RiskFixture, RiskSuite,
+    calls_rows as c, grants_rows as g, risk_rows as r,
 };
-use fs_mcp::serve::calls::Call;
-use fs_mcp::serve::{Calls, Connection, ConnectionKey, DenyAll, Grants, Recipient, TasksCalls};
+use fs_mcp::serve::{ConnectionKey, DenyAll, Grants, Recipient, TasksCalls};
 use fs_mcp::{Mark, MarkFiles, RiskSource, Target, ToolRelease};
 use futures::executor::block_on;
 
@@ -157,61 +158,6 @@ impl RiskFixture for Marks {
     }
     fn case(&self) -> &RiskCase {
         &self.case
-    }
-}
-
-fn unknown_tool() -> ToolSpec {
-    ToolSpec {
-        name: "kit.nothing",
-        title: "nothing",
-        description: "a tool of another table",
-        key: "kit/Kit.nothing",
-        member: None,
-        words: &["kit-no-such-word"],
-        input_schema: r#"{"type":"object"}"#,
-        output_schema: r#"{"type":"object"}"#,
-        meta: "{}",
-        risk: None,
-        free_content: false,
-    }
-}
-
-/// A fake with an empty command code.
-struct NoCommands {
-    fault: Fault,
-}
-
-impl Calls for NoCommands {
-    fn call<'a>(
-        &'a self,
-        _tool: &ToolSpec,
-        _who: &Connection,
-        _input: &'a mut dyn Input,
-        _output: &'a mut dyn Output,
-    ) -> Option<Call<'a>> {
-        (self.fault == Fault::AnswersAnyTool)
-            .then(|| Box::pin(async { Ok(Outcome::none()) }) as Call<'a>)
-    }
-}
-
-impl CallsFixture for NoCommands {
-    fn calls(&self) -> &dyn Calls {
-        self
-    }
-    fn unknown(&self) -> ToolSpec {
-        unknown_tool()
-    }
-}
-
-/// The real commands of `tasks.capnp`, against a client that leads nowhere.
-struct Tasks(TasksCalls);
-
-impl CallsFixture for Tasks {
-    fn calls(&self) -> &dyn Calls {
-        &self.0
-    }
-    fn unknown(&self) -> ToolSpec {
-        unknown_tool()
     }
 }
 
