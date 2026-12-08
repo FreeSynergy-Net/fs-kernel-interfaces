@@ -52,7 +52,7 @@ pub const NOT_SHOWN: &str = "not-shown";
 /// The function words a proof can be about. Version 1: `get` alone ("may see this one record") - `list` and `search`
 /// of ONE record have no written meaning. A fixed floor inside the set `records.read`: the data of the function sets
 /// cannot widen it (a test holds it to a subset of that set). "May delete" is not a proof of this port.
-pub const PROVABLE: [&str; 1] = ["get"];
+pub const PROVABLE: &[&str] = &["get"];
 
 /// The longest text of a proof, in bytes.
 pub const PROOF_MAX: usize = 128;

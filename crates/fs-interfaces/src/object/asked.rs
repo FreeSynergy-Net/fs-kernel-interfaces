@@ -4,7 +4,7 @@
 //! the go-ahead; the go-ahead is a [`Cleared`], and only [`Asked::answered`] makes one. So the conditions of a permit cannot be
 //! forgotten: the receiving end of the link dispatches a stamp with a profile only against a `Cleared`. Deviation: none.
 
-use crate::module::Refusal;
+use crate::module::{Invocation, Refusal};
 
 use super::{Answer, ConditionSpec, ProfileRef, Stamped};
 
@@ -14,15 +14,22 @@ use super::{Answer, ConditionSpec, ProfileRef, Stamped};
 pub struct Asked<'a> {
     profile: ProfileRef,
     command: String,
+    /// [`Invocation::canonical`] of what was checked: key, record, arguments and expectation.
+    checked: Vec<u8>,
     conditions: &'a [ConditionSpec],
 }
 
 impl<'a> Asked<'a> {
     /// Only the permit makes this.
-    pub(super) fn new(profile: ProfileRef, command: &str, conditions: &'a [ConditionSpec]) -> Self {
+    pub(super) fn new(
+        profile: ProfileRef,
+        what: &Invocation,
+        conditions: &'a [ConditionSpec],
+    ) -> Self {
         Self {
             profile,
-            command: command.into(),
+            command: what.command.clone(),
+            checked: what.canonical(),
             conditions,
         }
     }
@@ -47,17 +54,21 @@ impl<'a> Asked<'a> {
         Ok(Cleared {
             profile: self.profile,
             command: self.command,
+            checked: self.checked,
         })
     }
 }
 
 /// Pattern: Typestate (token) - this ONE command may go on under its profile. Made only by [`Asked::answered`]; not `Clone`, so
-/// one check clears one command, and it says which one (card S32).
+/// one check clears one command, and it says which one (card S32): the key AND what it was asked about
+/// ([`Invocation::canonical`]). The kind of object and the step are not part of those bytes.
 #[derive(Debug)]
 #[must_use = "the go-ahead is what the receiving end asks for before it dispatches"]
 pub struct Cleared {
     profile: ProfileRef,
     command: String,
+    /// [`Invocation::canonical`] of what was checked: key, record, arguments and expectation.
+    checked: Vec<u8>,
 }
 
 impl Cleared {
@@ -67,17 +78,18 @@ impl Cleared {
         &self.profile
     }
 
-    /// The command key that was cleared. The receiving end dispatches only a stamp with this key and this profile
+    /// The command key that was cleared. The receiving end dispatches only a stamp this go-ahead fits
     /// ([`Cleared::is_for`]): a go-ahead for one command never lets another one through.
     #[must_use]
     pub fn command(&self) -> &str {
         &self.command
     }
 
-    /// Whether this go-ahead is for `sent`: the same command key under the same profile.
+    /// Whether this go-ahead is for `sent`: the same profile, and the same command key, record, arguments and
+    /// expectation. A go-ahead for record A does not clear record B.
     #[must_use]
     pub fn is_for(&self, sent: &Stamped) -> bool {
-        sent.profile() == Some(&self.profile) && sent.command().what.command == self.command
+        sent.profile() == Some(&self.profile) && sent.command().what.canonical() == self.checked
     }
 }
 

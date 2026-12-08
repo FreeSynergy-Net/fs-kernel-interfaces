@@ -55,7 +55,7 @@ impl LeftOut {
 
 /// The function words a reading may NEVER use, whatever a list allows: they take away, bring back, or change who
 /// belongs or where a thing stands. An import only adds.
-pub const NEVER_IMPORTED: [&str; 4] = ["delete", "purge", "restore", "move"];
+pub const NEVER_IMPORTED: &[&str] = &["delete", "purge", "restore", "move"];
 
 /// Pattern: Value Object – ONE thing a reading makes: a new record, or something added to a record that THIS reading
 /// made. It has no field for the id of an existing record, so a file cannot name one: a reading cannot change, delete

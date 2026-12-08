@@ -131,7 +131,7 @@ fn the_provable_words_lie_inside_the_read_set_of_the_data() {
         ["get"],
         "version 1: may see ONE record, nothing else"
     );
-    for word in PROVABLE {
+    for word in PROVABLE.iter().copied() {
         let function = read.iter().find(|f| f.word == word);
         let function = function.unwrap_or_else(|| panic!("{word} is no word of records.read"));
         assert_eq!(function.access, "read", "{word}");

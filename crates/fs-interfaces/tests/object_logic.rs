@@ -179,6 +179,6 @@ fn a_combinator_without_parts_cannot_be_built() {
 fn not_keeps_open_open() {
     for (part, want) in [(Y, N), (N, Y), (O, O)] {
         let (mut parts, _) = leaves(&[part]);
-        assert_eq!(ask(&Not(parts.remove(0))), want);
+        assert_eq!(ask(&Not::of(parts.remove(0))), want);
     }
 }

@@ -116,6 +116,10 @@ impl Permit {
         if !self.budget.covers(used) {
             return Err(outside(profile, "budget"));
         }
-        Ok(Asked::new(profile.clone(), key, &self.conditions))
+        Ok(Asked::new(
+            profile.clone(),
+            &sent.command().what,
+            &self.conditions,
+        ))
     }
 }

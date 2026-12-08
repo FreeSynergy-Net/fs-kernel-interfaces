@@ -120,7 +120,15 @@ impl One {
 }
 
 /// NOT.
-pub struct Not(pub Box<dyn Condition>);
+pub struct Not(Box<dyn Condition>);
+
+impl Not {
+    /// The opposite of `part`. Exactly one part, so there is nothing to refuse.
+    #[must_use]
+    pub fn of(part: Box<dyn Condition>) -> Self {
+        Self(part)
+    }
+}
 
 /// Join the answers of `parts` with `join`, starting at `start`; stop asking once the answer is `settled` (it cannot change any more).
 async fn fold(

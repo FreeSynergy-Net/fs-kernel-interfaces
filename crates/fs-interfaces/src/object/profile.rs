@@ -10,7 +10,11 @@ use crate::module::{Context, Refusal};
 
 use super::{Keyed, Node, Permit, Reply};
 
-/// Pattern: Value Object - the name of a stored profile. Never empty.
+/// The longest name of a profile, in bytes.
+pub const PROFILE_NAME_MAX: usize = 64;
+
+/// Pattern: Value Object - the name of a stored profile. It is the KEY (it stands in refusals and records), not what a person
+/// calls it: 1 to [`PROFILE_NAME_MAX`] bytes of lower-case ASCII letters, digits, `-`, `_`, `.`, the first a letter or digit.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ProfileRef {
     name: String,
@@ -20,11 +24,15 @@ impl ProfileRef {
     /// The profile `name`.
     ///
     /// # Errors
-    /// `bad-arguments`: `name` is empty.
+    /// `bad-arguments`: `name` is not of the form above. The refusal does not repeat the name.
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
     pub fn named(name: &str) -> Result<Self, Refusal> {
-        if name.is_empty() {
-            return Err(Refusal::of("bad-arguments", 400, "a profile has a name"));
+        if !is_key(name) {
+            return Err(Refusal::of(
+                "bad-arguments",
+                400,
+                "a profile name is 1 to 64 of a-z, 0-9, `-`, `_`, `.`, starting with a letter or digit",
+            ));
         }
         Ok(Self { name: name.into() })
     }
@@ -34,6 +42,16 @@ impl ProfileRef {
     pub fn name(&self) -> &str {
         &self.name
     }
+}
+
+/// Whether `name` is a profile key.
+fn is_key(name: &str) -> bool {
+    let plain = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit();
+    name.len() <= PROFILE_NAME_MAX
+        && name.bytes().next().is_some_and(plain)
+        && name
+            .bytes()
+            .all(|b| plain(b) || matches!(b, b'-' | b'_' | b'.'))
 }
 
 /// The rule on the TARGET: no run and no bot writes a profile, by whatever command (`profile.update`, a generic `value.set`,
