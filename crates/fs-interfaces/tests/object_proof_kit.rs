@@ -9,6 +9,7 @@ use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
+use fs_interfaces::object::{LINKED, LinkMode, PROCESS};
 use fs_interfaces::object::{
     NO_SOCKET, PROOF_ROWS, ProofFixture, ProofReport, ProofSkip, run_proofs,
 };
@@ -141,4 +142,10 @@ fn every_row_can_fail() {
         covered.extend(rows.iter().copied());
     }
     assert_eq!(covered.len(), PROOF_ROWS.len(), "a row no flaw turns red");
+}
+
+#[test]
+fn the_link_modes_have_the_words_of_the_link_plan() {
+    assert_eq!(LinkMode::Linked.way(), LINKED);
+    assert_eq!(LinkMode::Socket.way(), PROCESS);
 }

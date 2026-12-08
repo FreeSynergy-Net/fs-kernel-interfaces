@@ -3,6 +3,8 @@
 //! Pattern: Specification (one check, run by every module's own test over its makers) - a description with an argument or a
 //! part the maker does not know must not build an object: an ignored argument is a condition that says less than the person
 //! who wrote it meant (`answer.equals` with a misspelt `valeu` would hold for everybody).
+//!
+//! Behind the cargo feature `conformance`. It follows the ROWS, not semver: a new row is meant to break every fixture.
 
 use fs_interfaces::module::Value;
 use fs_interfaces::object::{ConditionMaker, ConditionSpec, Registry};

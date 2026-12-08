@@ -4,8 +4,8 @@
 
 use fs_interfaces::module::{Ask, Context, HiddenReason, RightsRules, Verdict};
 
+use crate::declared::CommandKind;
 use crate::fake::FakeSource;
-use crate::fixture::CommandKind;
 
 /// The commands the module OFFERS of one kind (declared, in order): the module lists them in `may`; it checks no rights, the wrapper strikes
 /// what the rules deny (see `FakeRules`). Pattern: Fake Object (the same declaration `FakeSource::commands` gives the suite).

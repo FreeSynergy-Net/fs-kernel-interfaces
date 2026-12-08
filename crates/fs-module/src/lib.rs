@@ -1,50 +1,90 @@
 //! The contract `module_v1` of FreeSynergy: what a module service (planning, settings, ...) must do to be drawn and written by a
 //! host. It is `FormSource` level 1 (`hello`, `page`, `blob`, `invoke`) with the rules written in `schema/formsource.capnp`.
 //!
-//! This crate has three parts: [`FormSourceFixture`] (what a service under test tells the suite), [`FakeSource`] (a small, complete
-//! source with example data) and [`conformance`] (the 22 rules, run against any fixture; level 2 adds the rules L2-2 to L2-11, level 3 the filter rows W0-W10 and the tree cursor rows TC1-TC6). It does not depend on `fs-rpc`: an RPC
-//! exception is checked by its text (`form-source-<kind>`); the full decoding of the problem is tested by the host.
+//! Pattern: Facade - a product half and a test half, split by cargo features that are OFF by default.
+//!
+//! - Always built (what a module needs at run time): [`read_commands`], [`declaration`], the declared values, [`read_kinds`],
+//!   [`check_sets`], [`check_param_fields`] and [`ParamSource`].
+//! - Feature `conformance` (test equipment): `FormSourceFixture` (what a service under test tells the suite), the module
+//!   `conformance` (the 22 rules, run against any fixture; level 2 adds the rules L2-2 to L2-11, level 3 the filter rows W0-W10
+//!   and the tree cursor rows TC1-TC6, the people-only revert rows HR0-HR3 with `PeopleOnlyCase`) and `check_leaf_maker`.
+//!   It follows the ROWS, not semver: a new row is meant to break every fixture.
+//! - Feature `fake` (test equipment, brings `conformance`): `FakeSource` (a small, complete source with example data),
+//!   `FakeCore`, `FakeFixture` and `FakeRules`, rules that allow nearly everything. No product build enables it: a crate asks
+//!   for it in `[dev-dependencies]` only.
+//!
+//! It does not depend on `fs-rpc`: an RPC exception is checked by its text (`form-source-<kind>`); the full decoding of the
+//! problem is tested by the host.
 
 mod commands_json;
+#[cfg(feature = "conformance")]
 mod condition_kit;
+#[cfg(feature = "conformance")]
 pub mod conformance;
 mod declaration;
 mod declared;
+#[cfg(feature = "fake")]
 mod fake;
+#[cfg(feature = "fake")]
 mod fake_core;
+#[cfg(feature = "fake")]
 mod fake_core_ids;
+#[cfg(feature = "fake")]
 mod fake_core_out;
+#[cfg(feature = "fake")]
 mod fake_fixture;
+#[cfg(feature = "fake")]
 mod fake_l2;
+#[cfg(feature = "fake")]
 mod fake_l2_seat;
+#[cfg(feature = "fake")]
 mod fake_l2_wire;
+#[cfg(feature = "fake")]
 mod fake_l2_write;
+#[cfg(feature = "fake")]
 mod fake_rows;
+#[cfg(feature = "fake")]
 mod fake_rules;
+#[cfg(feature = "fake")]
 mod fake_run;
+#[cfg(feature = "fake")]
 mod fake_seat;
+#[cfg(feature = "fake")]
 mod fake_server;
+#[cfg(feature = "fake")]
 mod fake_values;
+#[cfg(feature = "conformance")]
 mod fixture;
 mod param_field;
 mod param_source;
+#[cfg(feature = "conformance")]
 mod people_only_case;
 mod sets;
+#[cfg(feature = "conformance")]
 mod tree_case;
 
 pub use commands_json::{CommandsJsonError, read_commands};
+#[cfg(feature = "conformance")]
 pub use condition_kit::check_leaf_maker;
 pub use declaration::declaration;
+pub use declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
+#[cfg(feature = "fake")]
 pub use fake::{FakeSource, IMAGE, Mode, Refusal};
+#[cfg(feature = "fake")]
 pub use fake_core::FakeCore;
+#[cfg(feature = "fake")]
 pub use fake_fixture::FakeFixture;
+#[cfg(feature = "fake")]
 pub use fake_rules::FakeRules;
+#[cfg(feature = "conformance")]
 pub use fixture::{
-    Access, BlobSample, Choice, CommandKind, DeclaredCommand, DeclaredForm, FilterCase,
-    FormSourceFixture, LaneCase, Ordered, Param, ParamKind, Sample, ValueField, ValueKind, Verify,
+    BlobSample, DeclaredForm, FilterCase, FormSourceFixture, LaneCase, Ordered, Sample, ValueField,
+    ValueKind, Verify,
 };
 pub use param_field::{UnsaidField, check_param_fields};
 pub use param_source::ParamSource;
+#[cfg(feature = "conformance")]
 pub use people_only_case::PeopleOnlyCase;
 pub use sets::{Absent, DeclaredKind, JoinedSet, SetFault, check_sets, read_kinds};
+#[cfg(feature = "conformance")]
 pub use tree_case::TreeCase;

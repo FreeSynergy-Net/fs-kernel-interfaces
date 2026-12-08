@@ -10,6 +10,8 @@
 //!
 //! Test equipment: only with the cargo feature `conformance` (off by default; adapters turn it on in their
 //! dev-dependencies), because it makes a [`Vouched`] for a hash the caller names.
+//!
+//! It follows the ROWS, not semver: a new row is meant to break every fixture.
 
 use fs_kernel_signing::Digest;
 

@@ -1,8 +1,10 @@
 //! `FormSourceFixture`: what a service under test tells the suite (its client, its declared forms and commands, valid calls).
 //!
 //! Pattern: Template Method (the rules are fixed, the fixture supplies client, declared forms and valid calls).
+//!
+//! Behind the cargo feature `conformance`. It follows the ROWS, not semver: a new row is meant to break every fixture.
 
-pub use crate::declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
+use crate::declared::DeclaredCommand;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::object::ConditionSpec;
 

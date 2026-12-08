@@ -1,6 +1,6 @@
 //! The declarations a module makes in `catalog/commands.json`: commands, parameters, arts, access, and what the wrapper must know (object, activity, human-only, read word).
 //!
-//! Pattern: Value Object – each type is one plain declared fact (`DeclaredCommand`, `Param`, `Choice`, `ParamKind`, `Access`, `CommandKind`); re-exported from `fixture` and the crate root, so the public paths stay unchanged.
+//! Pattern: Value Object – each type is one plain declared fact (`DeclaredCommand`, `Param`, `Choice`, `ParamKind`, `Access`, `CommandKind`); re-exported from the crate root.
 use crate::param_source::ParamSource;
 use fs_interfaces::forms::Art;
 

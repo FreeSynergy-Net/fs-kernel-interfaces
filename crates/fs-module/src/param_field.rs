@@ -5,7 +5,7 @@
 //! (`Param::field`). Nothing is matched by rewriting a spelling anywhere else: the folding below lives ONLY in this check, to find
 //! the parameter that forgot to say it.
 
-use crate::fixture::DeclaredCommand;
+use crate::declared::DeclaredCommand;
 
 /// One parameter that looks like a type field of its command's kind and does not say so.
 #[derive(Clone, Debug, PartialEq, Eq)]

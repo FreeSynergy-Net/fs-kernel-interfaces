@@ -6,7 +6,7 @@
 //! [`ParamKind::Other`]. A field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` stays valid.
 
-use crate::fixture::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
+use crate::declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 use crate::param_source::ParamSource;
 use serde_json::Value;
 

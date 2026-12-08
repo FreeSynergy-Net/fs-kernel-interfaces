@@ -5,6 +5,8 @@
 //! the self test in `tests/selftest.rs`.
 //!
 //! Deviation (honest): no `fs-rpc` here, so an RPC exception is checked by "exception text contains `form-source-<kind>`".
+//!
+//! Behind the cargo feature `conformance`. It follows the ROWS, not semver: a new row is meant to break every fixture.
 
 #![allow(clippy::many_single_char_names)]
 

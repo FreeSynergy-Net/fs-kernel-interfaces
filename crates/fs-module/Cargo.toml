@@ -1,6 +1,6 @@
 [package]
 name = "fs-module"
-description = "The contract `module_v1` of FreeSynergy (a module serves FormSource level 1: hello, page, blob, invoke): the fixture trait, a fake source and the conformance rules"
+description = "The contract `module_v1` of FreeSynergy (a module serves FormSource level 1: hello, page, blob, invoke): reading `commands.json`; behind features the fixture trait, the conformance rules and a fake source"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,23 +13,32 @@ publish = ["freesynergy"]
 # Reads `commands.json` (tolerantly: unknown fields are ignored); the same crate as fs-mcp.
 serde_json = "1"
 # The rule "watch sees the change within 1 s" waits with a timer (the host and the tests run on tokio anyway).
-tokio = { version = "1", features = ["time"] }
-capnp = "0.27"
+tokio = { version = "1", features = ["time"], optional = true }
+capnp = { version = "0.27", optional = true }
 # Same crate as the rest of this workspace; NO fs-rpc here (it depends on fs-interfaces itself: two sources in the lock).
 fs-interfaces = { path = "../fs-interfaces", version = "0.5.5", registry = "freesynergy" }
-capnp-rpc = "0.27"
+capnp-rpc = { version = "0.27", optional = true }
 # Art `time` is read as the shared type `DateTime` (strict RFC 3339); the same pin as fs-interfaces, ONE fs-types in the lock.
 # Zone names (rule 22, `time-zone`): the same fs-jscalendar pin as fs-events; no zone parser of our own.
-fs-jscalendar = { version = "0.1", registry = "freesynergy" }
+fs-jscalendar = { version = "0.1", registry = "freesynergy", optional = true }
 fs-types = { version = "0.1", registry = "freesynergy" }
 
 # Browser only (wasm32-unknown-unknown): ids get their random bytes from Web Crypto (`globalThis.crypto.getRandomValues`).
 # No weak fallback: without it the call panics. No effect on other targets.
-# `uuid` comes in through `fs-jscalendar`; this entry only switches its feature on.
+# `uuid` comes in through `fs-jscalendar` (feature `conformance`); this entry only switches its feature on, so it is optional too.
 [target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
-uuid = { version = "1", default-features = false, features = ["js"] }
+uuid = { version = "1", default-features = false, features = ["js"], optional = true }
+
+[features]
+# No default feature: a module needs this crate at run time and gets only the reading half.
+# The fixture trait, the conformance suite and the condition kit row. Test equipment; it follows the rows, not semver.
+conformance = ["dep:capnp", "dep:capnp-rpc", "dep:tokio", "dep:fs-jscalendar", "dep:uuid"]
+# The fakes, among them `FakeRules` (allows nearly everything). Only ever in `[dev-dependencies]`.
+fake = ["conformance"]
 
 [dev-dependencies]
+# The crate itself with its test half, so `cargo test` always runs those tests.
+fs-module = { path = ".", features = ["fake"] }
 tokio = { version = "1", features = ["rt", "macros"] }
 # `owner::fake::person` builds the person of a test context.
 fs-interfaces = { path = "../fs-interfaces", version = "0.5.5", registry = "freesynergy", features = ["fake"] }
