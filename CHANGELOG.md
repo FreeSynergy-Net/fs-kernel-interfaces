@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `fs-kernel-catalogs`: `Translated`, `Line` and `Prose` are now the types of `fs-types` 0.1.6 (text objects, TX-1), re-exported at the old paths. `pick` is deprecated; use `show`, which says what it chose. A lookup now widens step by step (RFC 4647: `zh-Hant-TW`, `zh-Hant`, `zh`) instead of jumping to the main language. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.6.2
 
 - `fs-kernel-decision`, new crate, and `fs-interfaces`, appended (decision standard, package DC-1; written with AI help, Claude Sonnet 5.5): `Decide`, `DecideAsync`, the adapter `Ready` (a `Decide` used as a `DecideAsync`), `Ruling` (`Yes`, `No`, `Nothing`, `NotYet`), `Pending`, `Needed`, `NeedKey`, `Why`, `ReasonCode`, `ProblemKind`, `Status`; `NeedKey` and `ReasonCode` are `CheckedName`s, also buildable as constants (`fixed`, as `Status::fixed`); `Needed` names a word (`of`) or a kind of object (`change_of`). `Answer` and its logic moved unchanged into the new crate; `object::Answer` is the same type, re-exported. The crate is re-exported as `fs_interfaces::decision`. Kit and the bridge to `Condition` are not in it.

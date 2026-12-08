@@ -79,7 +79,7 @@ impl Screenshot {
 /// `exes`): the files are ONE list per release, each says its target, so a new format adds no field.
 ///
 /// The offer carries what the file says, for every machine and every language. What ONE machine or person gets
-/// is asked of it ([`Offer::for_target`], [`Translated::pick`](crate::Translated::pick)); whether the entry is locked, fits this machine or may be
+/// is asked of it ([`Offer::for_target`], [`Translated::show`](crate::Translated::show)); whether the entry is locked, fits this machine or may be
 /// installed is decided by the module `packages` from the properties – never by a reader of the file.
 ///
 /// Texts are checked values (`fs-types`): a text of the file the door refuses is left out and reported in
@@ -161,14 +161,14 @@ impl Entry for Offer {
 
     fn title(&self) -> String {
         self.title
-            .pick(&[])
+            .untagged()
             .map(BasicValue::canonical)
             .unwrap_or_default()
     }
 
     fn summary(&self) -> String {
         self.summary
-            .pick(&[])
+            .untagged()
             .map(BasicValue::canonical)
             .unwrap_or_default()
     }
