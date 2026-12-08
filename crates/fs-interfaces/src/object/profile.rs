@@ -6,7 +6,7 @@
 //! Whatever runs under a profile never picks or changes its own profile: the receiving end of the link stamps it from the connection.
 //! A subject may bring profiles of its own ([`ProfileSubject::shipped`]); they are read-only and are never shadowed.
 
-use crate::module::{Actor, Context, Refusal};
+use crate::module::{Context, Refusal};
 
 use super::{Keyed, Node, Permit, Reply};
 
@@ -44,7 +44,7 @@ impl ProfileRef {
 /// `forbidden` 403: the connection belongs to a run, or the sender is not a person.
 #[allow(clippy::result_large_err)]
 pub fn refuse_profile_write(who: &Context) -> Result<(), Refusal> {
-    if who.run.is_some() || who.actor != Actor::Person {
+    if !who.in_person() {
         return Err(Refusal::of(
             "forbidden",
             403,
