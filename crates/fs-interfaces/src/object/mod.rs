@@ -44,7 +44,7 @@ mod tree;
 pub use self::asked::{Asked, Cleared};
 pub use self::budget::{AI_TASKS, Budget, DEPTH, SECONDS, STEPS, Used};
 pub use self::command::{Command, Stamped};
-pub use self::condition::{All, Answer, Answering, Any, Condition, Not, One};
+pub use self::condition::{All, Answering, Any, Condition, Not, One};
 pub use self::condition_args::{SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX};
 pub use self::condition_makers::{COMBINATORS, register_combinators};
 pub use self::condition_spec::{
@@ -84,3 +84,5 @@ pub use self::proof_secret::{Proof, Proven};
 pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};
+/// The three answers of a [`Condition`]; the type and its logic live in the decision standard ([`crate::decision`]).
+pub use fs_kernel_decision::Answer;
