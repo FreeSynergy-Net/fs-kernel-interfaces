@@ -111,7 +111,8 @@ pub trait ModuleRead: 'static {
 
     /// Pattern: Repository (lookup by key); deviation: it returns only the canonical id, not a record. Resolves the `scope` of a `watch`
     /// or `changes` call (a name or an id, as the caller wrote it) to the fixed id of the scope (a board UUID, not its name), so a
-    /// subscription survives a rename. The default passes `scope` through (like a module without scopes).
+    /// subscription survives a rename. The default is a module without scopes: empty stays empty, every non-empty scope
+    /// is unknown (the closed side).
     /// A module with scopes overrides it. Empty `scope` means "all" and stays empty. An unknown scope is `Err(Refusal::unknown_scope(..))`
     /// (404), never passed through and never [`Follow::all`]. The wrapper asks this BEFORE [`follows`](ModuleRead::follows) and
     /// passes the returned id to it and to [`ChangesQuery::scope`]; `page` is not affected (the module checks its scope itself there).
@@ -124,7 +125,10 @@ pub trait ModuleRead: 'static {
         _form: &str,
         scope: &str,
     ) -> Result<String, Refusal> {
-        Ok(scope.to_owned())
+        if scope.is_empty() {
+            return Ok(String::new());
+        }
+        Err(Refusal::unknown_scope("this module has no scopes"))
     }
 
     /// Pattern: Specification - which changes of `form` and `scope` a subscriber (`watch`) or a query (`changes`) sees; the wrapper
@@ -160,7 +164,7 @@ pub trait ModuleCore: ModuleRead {
     /// Take a change back (the whole unit). `at` is the instant the rules were asked for.
     ///
     /// No [`Stamped`] here: a stamp is made from a DECLARED command, and `revert` names a change, not a command -
-    /// the wrapper asks the rules under its own key `change.revert`, and only the module finds in its change record
+    /// the wrapper asks the rules under its own key [`REVERT_COMMAND`](super::REVERT_COMMAND), and only the module finds in its change record
     /// which command and kind that change was.
     ///
     /// # Errors

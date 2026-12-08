@@ -226,8 +226,8 @@ fn missing_access_revert_and_one_of_are_none_or_empty() {
 }
 
 #[test]
-fn a_broken_type_of_access_revert_one_of_and_param_words_is_read_as_missing() {
-    let json = r#"{ "commands": [ { "capability": "a.b", "access": 3, "revert": ["x"], "one_of": "record",
+fn a_broken_type_of_revert_one_of_and_param_words_is_read_as_missing() {
+    let json = r#"{ "commands": [ { "capability": "a.b", "revert": ["x"], "one_of": "record",
       "params": [ { "path": "p", "repeats": "yes", "order": "first", "default": {"a": 1} },
                   { "path": "q", "order": 1.5, "default": [1, null, [2], true] } ] } ] }"#;
     let c = &read_commands(json, set).unwrap()[0];

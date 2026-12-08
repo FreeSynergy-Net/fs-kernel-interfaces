@@ -100,14 +100,19 @@ fn change_ref_scopes_builder_and_equality() {
 }
 
 #[test]
-fn default_resolve_scope_passes_through() {
+fn default_resolve_scope_knows_no_scope_and_follows_stays_everything() {
     let module = OwnerOnlyModule::new();
-    for scope in ["", "b1", "a name"] {
-        assert_eq!(
-            run(module.resolve_scope(&cx(), "f@1.0.0", scope)).as_deref(),
-            Ok(scope)
-        );
+    assert_eq!(
+        run(module.resolve_scope(&cx(), "f@1.0.0", "")).as_deref(),
+        Ok("")
+    );
+    for scope in ["b1", "a name", " "] {
+        let r = run(module.resolve_scope(&cx(), "f@1.0.0", scope)).expect_err("no scopes");
+        assert_eq!((r.kind.as_str(), r.status), ("unknown-scope", 404));
+        assert!(!r.detail.contains("b1"), "the scope is not repeated");
     }
+    let f = module.follows(&cx(), "f@1.0.0", "").expect("follows");
+    assert!(f.admits(&in_scopes("c1", &["id-todo"])));
 }
 
 /// A module with scopes: resolves a name to the fixed id; any other scope is unknown.

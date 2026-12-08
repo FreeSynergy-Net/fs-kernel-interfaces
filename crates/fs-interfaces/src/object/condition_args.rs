@@ -30,9 +30,10 @@ use super::{ABOUT, ConditionSpec};
 pub const SPEC_DEPTH_MAX: usize = 8;
 /// The most nodes of one tree in the flat form.
 pub const SPEC_NODES_MAX: usize = 64;
-/// The most arguments of ONE node in the flat form.
+/// The most arguments of ONE node.
 pub const SPEC_ARGS_MAX: usize = 16;
-/// The longest kind, argument name or argument text in the flat form, in bytes. This is the ONE place that bounds a
+/// The longest kind, argument name or argument text, in bytes. These four are the ONE set of borders of a condition: the
+/// flat form, a `where` of the wire and the reader of the wire all use them. This is the ONE place that bounds a
 /// single text of a stored condition; a transport may bound a whole command, never less than this.
 pub const SPEC_TEXT_MAX: usize = 1024;
 
@@ -41,6 +42,23 @@ const ARG: &str = "arg.";
 
 #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 impl ConditionSpec {
+    /// Whether this tree is within the four borders ([`SPEC_DEPTH_MAX`], [`SPEC_NODES_MAX`], [`SPEC_ARGS_MAX`],
+    /// [`SPEC_TEXT_MAX`]). Size only: it says nothing about names, kinds or facts. It stops at the first breach.
+    #[must_use]
+    pub fn within_borders(&self) -> bool {
+        self.fits(1, &mut 0)
+    }
+
+    fn fits(&self, depth: usize, nodes: &mut usize) -> bool {
+        *nodes += 1;
+        depth <= SPEC_DEPTH_MAX
+            && *nodes <= SPEC_NODES_MAX
+            && self.args.len() <= SPEC_ARGS_MAX
+            && !long(&self.kind)
+            && !self.args.iter().any(|a| long(&a.path) || long(&a.text))
+            && self.parts.iter().all(|p| p.fits(depth + 1, nodes))
+    }
+
     /// This description as pairs below `prefix` (`condition` gives `condition.kind` ...; the empty prefix gives
     /// `kind` ...: the rows of a table). The order is fixed: a node's kind, its arguments as written, its parts.
     ///
@@ -124,14 +142,20 @@ fn bad(detail: &str) -> Refusal {
     Refusal::of("bad-arguments", 400, detail)
 }
 
+fn long(text: &str) -> bool {
+    text.len() > SPEC_TEXT_MAX
+}
+
 /// The rules of ONE node, the same for writing and reading.
 #[allow(clippy::result_large_err)]
 fn check_node(kind: &str, args: &[Value]) -> Result<(), Refusal> {
     if kind.trim().is_empty() {
         return Err(bad("a condition node has a kind"));
     }
-    let long = |text: &str| text.len() > SPEC_TEXT_MAX;
-    if long(kind) || args.iter().any(|a| long(&a.path) || long(&a.text)) {
+    if args.len() > SPEC_ARGS_MAX
+        || long(kind)
+        || args.iter().any(|a| long(&a.path) || long(&a.text))
+    {
         return Err(bad("the condition is too deep or too large"));
     }
     let mut seen: Vec<&str> = Vec::new();
@@ -142,9 +166,6 @@ fn check_node(kind: &str, args: &[Value]) -> Result<(), Refusal> {
             ));
         }
         seen.push(name);
-    }
-    if seen.len() > SPEC_ARGS_MAX {
-        return Err(bad("the condition is too deep or too large"));
     }
     Ok(())
 }

@@ -26,6 +26,7 @@ mod provider_kind;
 mod rules;
 mod sees;
 mod values;
+mod words;
 
 #[cfg(feature = "fake")]
 pub mod fake;
@@ -42,3 +43,4 @@ pub use self::sees::Sees;
 pub use self::values::{
     Applied, Blob, HiddenField, Invocation, Page, PageQuery, RecordView, Refusal, StepRef, Value,
 };
+pub use self::words::{READ_COMMAND, REVERT_COMMAND, START_COMMAND, WATCH_COMMAND};
