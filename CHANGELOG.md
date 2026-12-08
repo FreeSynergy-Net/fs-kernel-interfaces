@@ -10,6 +10,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 - `fs-interfaces`, capability list (written with AI help, Claude Sonnet 5.5): `people.get`, `people.list`, `people.search` are `stable` (the read door is in fs-rpc since 0.6.1).
 - `fs-interfaces`, appended (follow-up of TX-4b; written with AI help, Claude Sonnet 5.5): the Rust value `module::Value` has the field `text_map: fs_types::Line` (the wire `textMap`; empty by default; only answers fill it). The floor of `fs-types` is now 0.1.7. Reading and writing the field on the wire and refusing it in arguments is the step of the wrapper (fs-rpc), not in this release.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `module::Value` hat das Feld `text_map` (alle Sprachen eines Namens, den das System vergeben hat; sonst leer). Die Huelle (fs-rpc) muss es noch uebertragen.
+- `fs-interfaces`, appended, `layouts.capnp` (views are not frontends, condition 4; written with AI help, Claude Sonnet 5.5): `View.block @8`, the block a view draws at the place that follows the window (`""` = the block of the place). Until the wrapper (fs-forms, `fs-layouts-rpc`) reads and writes it, it is still dropped over RPC.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `View.block` in `layouts.capnp`: welcher Baustein eine Ansicht zeichnet. `fs-layouts-rpc` muss es noch uebertragen.
 
 ## 0.6.5
 

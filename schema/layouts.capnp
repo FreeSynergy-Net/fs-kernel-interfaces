@@ -43,7 +43,8 @@ struct FilterNode { elem @0 :Text; op @1 :Text; cond @2 :Text; path @3 :Text; va
                     values @7 :List(Scheme); children @8 :List(FilterNode);
                     hasValue @9 :Bool; hasLow @10 :Bool; hasHigh @11 :Bool; }   # PROPOSAL contract 0.3 (c0 18.11.): "not given" is typed, never the empty string; value/low/high are meaningful only with their flag
 struct View { elem @0 :Text; view @1 :Text; owner @2 :Text; grouping @3 :Text; orders @4 :List(Order); hasFilter @5 :Bool;
-              filter @6 :FilterNode; searchKind @7 :Text; }
+              filter @6 :FilterNode; searchKind @7 :Text;
+              block @8 :Text; }   # appended: the block this view draws at the place that follows the window (= fs-forms-layout `ViewDoc::block`); "" = not given, the block of the place. An old reader ignores it and draws the block of the place, an old writer leaves it empty
 struct Message { elem @0 :Text; key @1 :Text; lang @2 :Text; message @3 :Text; }
 # Pattern: Value Object - a text row of a description that names a shared text (`common = "common.new"`) and, when it changes some
 # languages of it, why. A reference is its own element: its own languages stay `Message` rows of the same key (one value in one
