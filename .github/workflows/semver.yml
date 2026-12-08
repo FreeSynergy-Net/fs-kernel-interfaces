@@ -22,6 +22,11 @@ jobs:
       - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@c8fb2b99df65c787ef9f5fa07bfb72560efabcdc
         with:
           cache-key: semver
+      - name: semver fs-actor-kinds
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@c8fb2b99df65c787ef9f5fa07bfb72560efabcdc
+        with:
+          package: fs-actor-kinds
+          version: "0.7.0"
       - name: semver fs-kernel-decision
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@c8fb2b99df65c787ef9f5fa07bfb72560efabcdc
         with:
