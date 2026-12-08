@@ -85,6 +85,12 @@ impl CommandFacts {
             Some(fault)
         } else if self.sees.iter().enumerate().any(twice) {
             Some("declares `sees` twice for one parameter")
+        } else if self
+            .sees
+            .iter()
+            .any(|s| self.sees.iter().any(|t| t.param == s.kind_in))
+        {
+            Some("declares a `sees` parameter as the kind of another (an id is no kind word)")
         } else if self.sees.len() > PROOFS_MAX {
             Some("declares more `sees` parameters than a command carries proofs")
         } else if self.reads.is_some() && !self.sees.is_empty() {
@@ -107,7 +113,7 @@ impl Declaration {
     ///
     /// # Errors
     /// `bad-arguments`: a key twice, an empty key, kind or activity, a `sees` that cannot be kept (an empty name, a
-    /// parameter that names itself, one parameter twice, more than [`PROOFS_MAX`], or on a read word), or a read word that is not a function of the
+    /// parameter that names itself, one parameter twice, a `sees` parameter named as the kind of another, more than [`PROOFS_MAX`], or on a read word), or a read word that is not a function of the
     /// shipped set [`READ_SET`] (`lst` for `list`: the wrapper would have no read door for it, and the command would
     /// be neither a read nor handled). An incomplete declaration is refused as a whole: the module does not start,
     /// no command is served "as far as declared".

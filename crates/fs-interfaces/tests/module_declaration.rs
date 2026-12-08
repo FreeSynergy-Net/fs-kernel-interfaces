@@ -205,6 +205,10 @@ fn sees_is_kept_as_declared_and_a_fault_refuses_the_declaration() {
             "one parameter twice",
             base().seeing("context", "a").seeing("context", "b"),
         ),
+        (
+            "a sees parameter as the kind of another",
+            base().seeing("a", "b").seeing("b", "kind"),
+        ),
         ("more than a command carries proofs", many),
         (
             "on a read word",
