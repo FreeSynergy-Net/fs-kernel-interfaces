@@ -2,7 +2,7 @@
 //!
 //! Pattern: Factory Method in a Registry - the combinators are makers like any other ([`ConditionMaker`]): a module
 //! registers them beside its own leaves ([`register_combinators`]) and a description with parts then builds through
-//! the SAME registry. One type, four objects: what differs is the key and how the built parts are joined.
+//! the lookup the caller passed ([`Makers`](super::Makers)), which is that registry or one laid over it. One type, four objects: what differs is the key and how the built parts are joined.
 //!
 //! A combinator takes parts and nothing else: an argument on it is refused (the facts a description is asked about
 //! go to the leaves, [`ConditionSpec::about`](super::ConditionSpec::about)), `not` takes exactly one part, the others at least one, and a part of
@@ -11,8 +11,8 @@
 use crate::module::Refusal;
 
 use super::{
-    All, Any, Bound, Condition, ConditionMaker, Keyed, Not, One, Refused, Registry, SPEC_DEPTH_MAX,
-    SPEC_NODES_MAX,
+    All, Any, Bound, Condition, ConditionMaker, Keyed, Makers, Not, One, Refused, Registry,
+    SPEC_DEPTH_MAX, SPEC_NODES_MAX,
 };
 
 /// The keys of the combinators; every other kind of a description is a leaf.
@@ -90,15 +90,12 @@ impl Keyed for Combinator {
 
 impl ConditionMaker for Combinator {
     #[allow(clippy::result_large_err)]
-    fn make(
-        &self,
-        bound: &Bound,
-        makers: &Registry<dyn ConditionMaker>,
-    ) -> Result<Box<dyn Condition>, Refusal> {
+    fn make(&self, bound: &Bound, makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal> {
         if !bound.args().is_empty() {
             return Err(bad("a combinator takes parts, no arguments"));
         }
-        // The same bounds as the flat form, for a description that did not come through it.
+        // The same bounds as the flat form, for a description that did not come through it. They are measured on the
+        // description before the lookup is asked, so no lookup can widen them.
         if !size(bound, 1, &mut 0) {
             return Err(bad("the condition is too deep or too large"));
         }

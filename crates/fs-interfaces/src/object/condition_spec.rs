@@ -137,12 +137,30 @@ impl Bound {
     }
 }
 
+/// Pattern: Registry - the lookup a maker asks for the maker of a part. Deviation: only the reading side, as an
+/// interface, so that a caller can lay several together for ONE build (its own combinators over the leaves of a
+/// module's registry) without a maker holding any of it.
+///
+/// `None` is final: the caller of `get` refuses the whole description (`unknown-kind`), it never skips a part. No
+/// `Send`/`Sync` bound: a lookup may live on the stack of one build and borrow what it needs.
+pub trait Makers {
+    /// The maker of `kind`; `None` when nobody answers for it.
+    fn get(&self, kind: &str) -> Option<&dyn ConditionMaker>;
+}
+
+impl Makers for Registry<dyn ConditionMaker> {
+    fn get(&self, kind: &str) -> Option<&dyn ConditionMaker> {
+        Registry::get(self, kind)
+    }
+}
+
 /// Pattern: Factory Method in a Registry - builds the condition object of ONE kind from its description. A module adds its leaves by
 /// registering makers; the combinators are makers like any other.
 ///
 /// `Send + Sync`: a maker is pure by its contract and holds no connection, so one registry may serve every thread.
 pub trait ConditionMaker: Keyed + Send + Sync {
-    /// The object for `bound`; `makers` builds the parts.
+    /// The object for `bound`; `makers` builds the parts. A combinator asks THIS lookup for each part and hands it on,
+    /// never a registry it holds or lives in.
     ///
     /// A maker reads who or what it is about only from [`Bound::facts`] and answers `Open` when one it needs is missing;
     /// a fact it does not need is no fault. It refuses an argument name ([`Bound::args`]) it does not know.
@@ -150,9 +168,5 @@ pub trait ConditionMaker: Keyed + Send + Sync {
     /// # Errors
     /// `bad-arguments`: the description does not fit this kind; `unknown-kind`: a part names a kind nobody registered.
     #[allow(clippy::result_large_err)]
-    fn make(
-        &self,
-        bound: &Bound,
-        makers: &Registry<dyn ConditionMaker>,
-    ) -> Result<Box<dyn Condition>, Refusal>;
+    fn make(&self, bound: &Bound, makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal>;
 }

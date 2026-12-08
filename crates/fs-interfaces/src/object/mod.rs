@@ -45,7 +45,7 @@ pub use self::condition::{All, Answer, Answering, Any, Condition, Not, One};
 pub use self::condition_args::{SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX};
 pub use self::condition_makers::{COMBINATORS, register_combinators};
 pub use self::condition_spec::{
-    ABOUT, ABOUT_KIND, ABOUT_RECORD, Bound, ConditionMaker, ConditionSpec,
+    ABOUT, ABOUT_KIND, ABOUT_RECORD, Bound, ConditionMaker, ConditionSpec, Makers,
 };
 pub use self::disclosure::Disclosure;
 pub use self::dispatch::{Dispatch, Link, Reply, Router};

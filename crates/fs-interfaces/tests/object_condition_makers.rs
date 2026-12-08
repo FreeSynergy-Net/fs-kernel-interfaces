@@ -3,12 +3,13 @@
 
 use std::future::Future;
 use std::pin::pin;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::task::{Context, Poll, Waker};
 
 use fs_interfaces::module::{Refusal, Value};
 use fs_interfaces::object::{
     Answer, Answering, Bound, COMBINATORS, Condition, ConditionMaker, ConditionSpec, Dispatch,
-    Keyed, Registry, Router, SPEC_DEPTH_MAX, SPEC_NODES_MAX, register_combinators,
+    Keyed, Makers, Registry, Router, SPEC_DEPTH_MAX, SPEC_NODES_MAX, register_combinators,
 };
 use fs_types::Utc;
 
@@ -30,11 +31,7 @@ impl Keyed for SaysMaker {
 }
 
 impl ConditionMaker for SaysMaker {
-    fn make(
-        &self,
-        spec: &Bound,
-        _makers: &Registry<dyn ConditionMaker>,
-    ) -> Result<Box<dyn Condition>, Refusal> {
+    fn make(&self, spec: &Bound, _makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal> {
         let bad = || Refusal::of("bad-arguments", 400, "says takes `it`");
         let [it] = spec.args() else {
             return Err(bad());
@@ -171,4 +168,101 @@ fn what_the_flat_form_reads_builds() {
         .expect("reads")
         .expect("some");
     assert_eq!(ask(&spec), Answer::Yes);
+}
+
+/// A maker of one build only: `door.counted` takes one part, counts it into a borrowed number on the stack and asks the
+/// lookup it was handed for the part.
+struct Counted<'a>(&'a AtomicUsize);
+
+impl Keyed for Counted<'_> {
+    fn key(&self) -> &'static str {
+        "door.counted"
+    }
+}
+
+impl ConditionMaker for Counted<'_> {
+    fn make(&self, bound: &Bound, makers: &dyn Makers) -> Result<Box<dyn Condition>, Refusal> {
+        let unknown = || Refusal::of("unknown-kind", 400, "no maker for a part");
+        let [part] = bound.parts() else {
+            return Err(Refusal::of("bad-arguments", 400, "one part"));
+        };
+        self.0.fetch_add(1, Ordering::Relaxed);
+        makers
+            .get(part.kind())
+            .ok_or_else(unknown)?
+            .make(part, makers)
+    }
+}
+
+/// A lookup on the stack: a maker of its own, its own combinators, and a borrowed registry with the leaves.
+struct Door<'a> {
+    counted: Counted<'a>,
+    combinators: &'a Registry<dyn ConditionMaker>,
+    leaves: &'a Registry<dyn ConditionMaker>,
+}
+
+impl Makers for Door<'_> {
+    fn get(&self, kind: &str) -> Option<&dyn ConditionMaker> {
+        if kind == self.counted.key() {
+            return Some(&self.counted);
+        }
+        self.combinators.get(kind).or_else(|| self.leaves.get(kind))
+    }
+}
+
+/// Build `spec` through a [`Door`]; also how often its own maker was asked.
+fn through_a_door(spec: &ConditionSpec) -> (Result<Box<dyn Condition>, Refusal>, usize) {
+    let mut combinators: Registry<dyn ConditionMaker> = Registry::new();
+    register_combinators(&mut combinators).expect("four free keys");
+    // The module's registry has its leaf and no combinator: a part can only be found through the door.
+    let mut leaves: Registry<dyn ConditionMaker> = Registry::new();
+    leaves.register(Box::new(SaysMaker)).expect("a free key");
+    let asked = AtomicUsize::new(0);
+    let door = Door {
+        counted: Counted(&asked),
+        combinators: &combinators,
+        leaves: &leaves,
+    };
+    let bound = spec.about(&[]).expect("unbound");
+    let made = door
+        .get(&spec.kind)
+        .expect("registered")
+        .make(&bound, &door);
+    (made, asked.load(Ordering::Relaxed))
+}
+
+#[test]
+fn a_combinator_asks_the_lookup_it_was_handed_not_a_registry_it_lives_in() {
+    let counted = |inner| node("door.counted", vec![inner]);
+    let spec = node(
+        "all",
+        vec![counted(node("not", vec![says("no")])), counted(says("yes"))],
+    );
+    let (made, asked) = through_a_door(&spec);
+    assert!(made.is_ok());
+    assert_eq!(asked, 2);
+}
+
+#[test]
+fn a_kind_the_handed_lookup_does_not_know_still_fails_closed() {
+    for key in COMBINATORS {
+        let spec = node(key, vec![node("nobody.knows", Vec::new())]);
+        let refused = through_a_door(&spec).0.err().expect("unknown part");
+        assert_eq!(refused.kind, "unknown-kind", "{key}");
+    }
+}
+
+#[test]
+fn the_borders_hold_with_a_foreign_lookup() {
+    let chain = |depth: usize| (1..depth).fold(says("yes"), |inner, _| node("not", vec![inner]));
+    assert!(through_a_door(&chain(SPEC_DEPTH_MAX)).0.is_ok());
+    assert!(through_a_door(&chain(SPEC_DEPTH_MAX + 1)).0.is_err());
+    let wide = |n: usize| node("any", (0..n).map(|_| says("no")).collect());
+    assert!(through_a_door(&wide(SPEC_NODES_MAX - 1)).0.is_ok());
+    assert!(through_a_door(&wide(SPEC_NODES_MAX)).0.is_err());
+    // The border is checked before the lookup is asked: nothing of a too deep description reaches the own maker.
+    let deep = (0..SPEC_DEPTH_MAX).fold(says("yes"), |inner, _| node("door.counted", vec![inner]));
+    let (made, asked) = through_a_door(&node("all", vec![deep]));
+    assert!(made.is_err());
+    assert_eq!(asked, 0);
 }

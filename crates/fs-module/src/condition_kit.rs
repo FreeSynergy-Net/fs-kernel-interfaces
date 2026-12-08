@@ -7,7 +7,7 @@
 //! Behind the cargo feature `conformance`. It follows the ROWS, not semver: a new row is meant to break every fixture.
 
 use fs_interfaces::module::Value;
-use fs_interfaces::object::{ConditionMaker, ConditionSpec, Registry};
+use fs_interfaces::object::{ConditionMaker, ConditionSpec, Makers};
 
 /// What a leaf maker did wrong; empty = green. `good` is a stored description the maker takes (its own kind, no `about.`
 /// argument); the maker gets it asked about nothing (`about(&[])`).
@@ -15,7 +15,7 @@ use fs_interfaces::object::{ConditionMaker, ConditionSpec, Registry};
 pub fn check_leaf_maker(
     maker: &dyn ConditionMaker,
     good: &ConditionSpec,
-    makers: &Registry<dyn ConditionMaker>,
+    makers: &dyn Makers,
 ) -> Vec<String> {
     let takes = |spec: &ConditionSpec| {
         spec.about(&[])
