@@ -8,7 +8,7 @@ What is different here: an interface is a target, not something that grows. It i
 
 ## What it can do today
 
-Version of this source: `0.6.0` (a break after `0.5.5`: the module and object contracts of `fs-interfaces` and `fs-module`, see CHANGELOG); 0.2.0 and 0.3.0 were never tagged. Before it: `0.5.4` (a behaviour change of `fs-group-directory`: `Single` edges may form a cycle, and the new draft contracts `fs-kernel-registry`, `fs-kernel-signing` and `fs-kernel-catalogs`; `0.5.3` appended the module `object`, the base contract of the object model; `0.5.2` added `Invocation::canonical`, `Refusal::step_reused`; `0.5.1` added `fs-module` `Param.source`; `0.5.0` was a break of `fs-module` after `0.4.2`; `0.4.0` was the first one in the registry `freesynergy`) (`fs-interfaces = { version = "0.6", registry = "freesynergy" }`; also `fs-module`, `fs-person-directory`, `fs-events` and `fs-group-directory`).
+Version of this source: `0.7.0` (a break after `0.6.0`: the kind of an object, the key of a command and the key of a kind are objects, see CHANGELOG). Before it: `0.6.0` (a break after `0.5.5`: the module and object contracts of `fs-interfaces` and `fs-module`, see CHANGELOG); 0.2.0 and 0.3.0 were never tagged. Before it: `0.5.4` (a behaviour change of `fs-group-directory`: `Single` edges may form a cycle, and the new draft contracts `fs-kernel-registry`, `fs-kernel-signing` and `fs-kernel-catalogs`; `0.5.3` appended the module `object`, the base contract of the object model; `0.5.2` added `Invocation::canonical`, `Refusal::step_reused`; `0.5.1` added `fs-module` `Param.source`; `0.5.0` was a break of `fs-module` after `0.4.2`; `0.4.0` was the first one in the registry `freesynergy`) (`fs-interfaces = { version = "0.7", registry = "freesynergy" }`; also `fs-module`, `fs-person-directory`, `fs-events` and `fs-group-directory`).
 
 - The basic types (e-mail, phone, person reference, instant, type description ...) are not here: they live in [`fs-types`](https://github.com/FreeSynergy-Net/fs-kernel-types) (ADR 0093). Our schemas import `"/types.capnp"` from it; a program that needs these types pins `fs-types` itself. `fs_types::Capabilities` stays in `fs-types` next to `fs_interfaces::provider::Capabilities` (V3 open).
 - Cap'n Proto schemas for: common types, tasks, messenger, hub, people, groups, files, events, places and texts, and, according to the design file, surveys, history, resources, whiteboard and streaming. The README table lists the first ten; the DESIGN file has the full list.
@@ -35,7 +35,7 @@ Interfaces is the common language of the programs. FreeSynergy is a family of pr
 
 - Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-tool-capnpc)), `fs-mcp`, `fs-kernel-registry` (the one registry type), `fs-kernel-signing` and `fs-kernel-catalogs` (draft contracts), and the 3D contracts `fs-kernel-scene-frame` and `fs-kernel-scene-stage` (traits and values only, no schema).
 - Each schema in `schema/` starts with a header naming status, owner and consumers. Never renumber or remove a field; only append.
-- Use it from the registry `freesynergy`: `fs-interfaces = { version = "0.6", registry = "freesynergy" }`.
+- Use it from the registry `freesynergy`: `fs-interfaces = { version = "0.7", registry = "freesynergy" }`.
 - After a schema change: `cargo run -p regenerate` and `cargo test -p fs-interfaces`. No C++ toolchain needed.
 - Design and the full state table: [DESIGN.md](DESIGN.md).
 - Licence: MIT OR Apache-2.0.
@@ -96,7 +96,7 @@ Each schema file starts with a header naming status, owner and consumers.
 ### Use
 
 ```toml
-fs-interfaces = { version = "0.6", registry = "freesynergy" }
+fs-interfaces = { version = "0.7", registry = "freesynergy" }
 ```
 
 ```rust

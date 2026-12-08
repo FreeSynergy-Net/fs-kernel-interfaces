@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.7.0
 
 - `fs-interfaces`, `fs-module`, `fs-kernel-formats`, `fs-kernel-scene-stage`, BREAKING (the key of a command and the key of a kind are objects; needs fs-types 0.1.4; written with AI help, Claude Sonnet 5.5): `object::{CommandKey, KindKey, COMMAND_KEY_MAX, KIND_KEY_MAX}`; `KindKey` moved from `fs-kernel-formats` to `fs_types::contract_name` (re-exported; `KindKey::new` is `CheckedName::parse`). `Command::new`, `Object::command`, `CommandFacts::new` / `.key`, `Permit::of`, `DeclaredCommand::new` / `.key` / `.revert`, `DeclaredKind::new` / `.kind`, `UnsaidField.command` and `OnSignal.command` take the objects; `DeclaredCommand` and `DeclaredKind` lose `Default`. `read_commands` refuses a `capability` that is no command key, `read_kinds` a `kind` that is no kind key. `Invocation.command` stays text: it is what a caller sent, and an unknown key is `unknown-command`.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): BRUCH: der Schluessel eines Befehls (`CommandKey`) und einer Art (`KindKey`, jetzt in fs-types) sind Objekte statt Text; `Invocation.command` bleibt Text, weil es das ist, was ein Aufrufer geschickt hat.
