@@ -1,7 +1,7 @@
 //! The decision standard: a rule is an object, the given objects go in, ONE [`Ruling`] comes out.
 //!
 //! * [`Decide`] - a rule over objects the caller already has; [`DecideAsync`] - a rule that must read facts first.
-//!   Every `Decide` is also a `DecideAsync`, never the other way.
+//!   [`Ready`] is the adapter that uses a `Decide` where a `DecideAsync` is wanted.
 //! * [`Ruling`] - the four answers: yes (with the result), no (with the reason), nothing (no say), not yet ([`Pending`]).
 //! * [`Why`] - what a no is: its [`ProblemKind`] (with a [`Status`]) and its [`ReasonCode`].
 //! * [`Needed`] ([`NeedKey`]) - one thing a not-yet waits for.
@@ -24,6 +24,7 @@ mod need_key;
 mod needed;
 mod pending;
 mod problem_kind;
+mod ready;
 mod reason_code;
 mod ruling;
 mod status;
@@ -37,6 +38,7 @@ pub use need_key::NeedKey;
 pub use needed::Needed;
 pub use pending::Pending;
 pub use problem_kind::ProblemKind;
+pub use ready::Ready;
 pub use reason_code::ReasonCode;
 pub use ruling::Ruling;
 pub use status::Status;
