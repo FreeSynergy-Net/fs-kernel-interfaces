@@ -13,6 +13,9 @@
 //!
 //! It follows the ROWS, not semver: a new row is meant to break every fixture.
 
+mod offers;
+pub use offers::*;
+
 use fs_kernel_signing::Digest;
 
 use crate::registry::Keyed;

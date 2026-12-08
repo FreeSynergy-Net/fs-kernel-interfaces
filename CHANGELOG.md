@@ -8,6 +8,10 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt: `rows@1.1.0` und `single-record@1.3.0` haben den optionalen Kanal `mark` (0..1), den Schluessel einer Akteur-Art (`forms::MarkKey`, heute nur `core.ai`); nur zur Anzeige, er gibt kein Recht. Der Grundtyp `Phone` fuellt einen `text`-Kanal.
 - `fs-module`, appended (written with AI help, Claude Sonnet 5.5): the kit ships the value check `mark` (rule 22): a fixture names its mark field and the kit refuses any value that is no key.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-module`, angehaengt: das kit bringt die Wertpruefung `mark` (Regel 22) mit: es lehnt jeden Wert ab, der kein Schluessel ist.
+- `fs-kernel-catalogs`, appended (catalog offers, package CO-1; written with AI help, Claude Sonnet 5.5): asking a catalog for ONE offer: `software::Offers` with `OfferRef`, `Offered`, `Provenance`, `TrustName`, `OrderKey` and the null object `NoCatalog`; with the feature `link` (new, depends on `fs-interfaces`) `ByLink` over the link standard and the one mapping between an offer and a `Node`, which refuses whatever is cut, hidden, doubled or missing. Rules: `conformance::run_offers`, `run_offer_codec`.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-kernel-catalogs`, angehaengt: einen catalog nach EINEM Angebot fragen (`Offers`, dazu mit dem feature `link` `ByLink` und die eine Abbildung auf `Node`); was abgeschnitten, versteckt, doppelt oder fehlend ist, wird abgelehnt.
+- `fs-interfaces`, appended (written with AI help, Claude Sonnet 5.5): the form `offer@1.0.0` (one record per part of a software offer, tree by `parent`; `vouched` repeats).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-interfaces`, angehaengt: die Form `offer@1.0.0` (ein Eintrag je Teil eines Software-Angebots, Baum ueber `parent`; `vouched` wiederholt sich).
 
 ## 0.6.0
 
