@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.6.2
 
 - `fs-kernel-decision`, new crate, and `fs-interfaces`, appended (decision standard, package DC-1; written with AI help, Claude Sonnet 5.5): `Decide`, `DecideAsync`, the adapter `Ready` (a `Decide` used as a `DecideAsync`), `Ruling` (`Yes`, `No`, `Nothing`, `NotYet`), `Pending`, `Needed`, `NeedKey`, `Why`, `ReasonCode`, `ProblemKind`, `Status`; `NeedKey` and `ReasonCode` are `CheckedName`s, also buildable as constants (`fixed`, as `Status::fixed`); `Needed` names a word (`of`) or a kind of object (`change_of`). `Answer` and its logic moved unchanged into the new crate; `object::Answer` is the same type, re-exported. The crate is re-exported as `fs_interfaces::decision`. Kit and the bridge to `Condition` are not in it.
 - `fs-kernel-decision`, appended (decision standard, package DC-2; written with AI help, Claude Sonnet 5.5): `Ruling::and` / `or` / `not`; the combinators `All`, `Any`, `Both`, `Not`, `Then`, `FirstSays` and the rule with no say `Abstain`, each a `Decide` and a `DecideAsync` (a boxed rule is a rule too); their reasons `Reasons`, `Either` (`Stage`), `Contrary` (kind `condition-held`, 409). A nothing is no say, never a yes: `and` and `or` are the Kleene logic of `Answer` for every pair; only `FirstSays` passes silence on.
@@ -12,9 +12,6 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): Paket DC-3: das Pruefkit des Entscheidungs-Standards hinter dem Feature `kit` (Zeilen D1 bis D9 und die Regel zu `Ready`), das jeder Implementierer mit eigenen Beispielen laufen laesst. Fehlt die Eingabe fuer D3, D5 oder D9, ist die Zeile ein Fehler, ausser der Lauf ist teilweise oder laesst sie namentlich aus.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): Paket DC-2: `Ruling::and` / `or` / `not` und die Kombinatoren `All`, `Any`, `Both`, `Not`, `Then`, `FirstSays`, `Abstain`, jeder synchron und asynchron. "Nothing" heisst kein Wort dazu und ist nie ein Ja: `and` und `or` folgen fuer jedes Paar der Logik von `Answer`; nur `FirstSays` reicht Schweigen weiter.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): neues crate `fs-kernel-decision` (Entscheidungs-Standard, Paket DC-1): `Decide`, `DecideAsync`, der Adapter `Ready`, `Ruling` mit vier Antworten, `Pending`, `Needed`, `Why`, `ProblemKind`, `Status`. `Answer` ist unveraendert dorthin gezogen und bleibt als `object::Answer` erreichbar. Kombinatoren, Kit und die Bruecke zu `Condition` sind nicht dabei.
-
-## 0.6.2
-
 - `fs-module`, appended (value kinds, package CV-2; written with AI help, Claude Sonnet 5.5): `DeclaredKind::value_kind()` gives `object` as `fs_types::ValueKindName` (a method, no new field); new kit row `check_kind_objects(kinds, &dyn ValueKinds)` (`object-name-bad`, `object-undescribed`): a declared object has a shipped type description. Opt-in: no suite runs it, so an existing module stays as it is until its own test calls it. Needs `fs-types` 0.1.5.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `fs-module`, angehaengt (Wertarten, Paket CV-2): `DeclaredKind::value_kind()` und die neue Pruefzeile `check_kind_objects`: ein erklaertes Objekt hat eine mitgelieferte Typbeschreibung. Kein Lauf ruft sie von selbst; ein vorhandenes module bleibt, wie es ist, bis sein eigener Test sie ruft.
 

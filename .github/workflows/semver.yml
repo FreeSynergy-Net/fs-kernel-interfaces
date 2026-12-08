@@ -26,7 +26,7 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@c8fb2b99df65c787ef9f5fa07bfb72560efabcdc
         with:
           package: fs-kernel-decision
-          version: "0.6.1"
+          version: "0.6.2"
       - name: semver fs-kernel-formats
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@c8fb2b99df65c787ef9f5fa07bfb72560efabcdc
         with:
