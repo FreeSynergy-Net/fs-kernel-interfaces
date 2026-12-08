@@ -672,9 +672,11 @@ dependencies = [
 name = "fs-mcp"
 version = "0.6.2"
 dependencies = [
+ "async-trait",
  "capnp",
  "capnp-compiler",
  "capnp-rpc",
+ "fs-conformance",
  "fs-interfaces",
  "fs-types",
  "futures",

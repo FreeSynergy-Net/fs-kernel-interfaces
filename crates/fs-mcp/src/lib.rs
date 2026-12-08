@@ -10,6 +10,8 @@ mod blocklist;
 pub mod canary;
 mod capnpc_source;
 mod catalog;
+#[cfg(feature = "conformance")]
+pub mod conformance;
 mod error;
 mod free_format;
 mod generator;
