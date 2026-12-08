@@ -4,13 +4,16 @@
 
 use std::collections::BTreeSet;
 
+use fs_kernel_decision::Answer;
+use fs_types::contract_name::CheckedName;
+
 use super::{Fault, Rows};
-use crate::{AbilityKey, ActorFilter, ActorKindKey, Held, KindDirectory};
+use crate::{AbilityKey, ActorFilter, ActorKindKey, KindDirectory};
 
 /// Rows of a [`KindDirectory`] over `known` kinds, one `unknown` kind and one `ability`: `unknown` (no kind, and every
-/// question about it is `Unknown`), `known` (resolves under its own key), `graph-node`, `ancestor-known`, `edge-ends`,
+/// question about it is `Open`), `known` (resolves under its own key), `graph-node`, `ancestor-known`, `edge-ends`,
 /// `edge-ancestor` (a parent is among the ancestors of the child), `ancestor-once`, `top-is-ancestor` and `home-known`
-/// (both for every kind but the top).
+/// (both for every kind but the top) and `ability-known` (every ability a kind grants is known, under its own key).
 #[must_use]
 pub fn check_directory(
     directory: &dyn KindDirectory,
@@ -21,8 +24,8 @@ pub fn check_directory(
     let mut rows = Rows::default();
     rows.check(
         directory.resolve(unknown).is_none()
-            && directory.has(unknown, ability) == Held::Unknown
-            && directory.matches(unknown, &ActorFilter::default()) == Held::Unknown,
+            && directory.has(unknown, ability) == Answer::Open
+            && directory.matches(unknown, &ActorFilter::default()) == Answer::Open,
         "unknown",
         unknown,
     );
@@ -41,6 +44,15 @@ pub fn check_directory(
                 key,
             );
             rows.check(kind.home().is_some(), "home-known", key);
+        }
+        for granted in kind.granted() {
+            rows.check(
+                directory
+                    .ability(granted)
+                    .is_some_and(|a| a.ability_key() == granted && a.key() == granted.as_str()),
+                "ability-known",
+                granted,
+            );
         }
         let mut seen = BTreeSet::new();
         for ancestor in kind.ancestors() {

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Parameter Object - what a rule is asked about, beside the facts as they are now.
 
-use fs_types::contract_name::CommandKey;
+use fs_types::contract_name::{CheckedName, CommandKey};
 
 use crate::{ActorKindKey, MemberCount, StateKey};
 
@@ -25,6 +25,24 @@ impl Step {
             kind: None,
             members_after: None,
         }
+    }
+
+    /// The step of the rules asked before an actor stops being a `kind` (`actor.kind.leave`).
+    ///
+    /// # Panics
+    /// Never: the command is a fixed text of the right form.
+    #[must_use]
+    pub fn leaving(kind: ActorKindKey) -> Self {
+        Self::of(fixed("actor.kind.leave")).about_kind(kind)
+    }
+
+    /// The step of the rules asked before an actor becomes a `kind` (`actor.kind.enter`).
+    ///
+    /// # Panics
+    /// Never: the command is a fixed text of the right form.
+    #[must_use]
+    pub fn entering(kind: ActorKindKey) -> Self {
+        Self::of(fixed("actor.kind.enter")).about_kind(kind)
     }
 
     /// The state that is entered or left.
@@ -71,4 +89,9 @@ impl Step {
     pub fn members_after(&self) -> Option<MemberCount> {
         self.members_after
     }
+}
+
+/// A command key this contract names itself.
+fn fixed(command: &'static str) -> CommandKey {
+    CommandKey::parse(command).expect("a fixed command key")
 }

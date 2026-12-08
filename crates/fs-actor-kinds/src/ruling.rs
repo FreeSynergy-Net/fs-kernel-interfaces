@@ -1,64 +1,38 @@
 //! What a rule of a kind says.
 //!
-//! Pattern: Result Object - the answer carries what it is about. The names and the shape follow the decision standard
-//! (`Ruling<Yes, No>`): once that crate is in, [`KindRuling`] is `Ruling<Warnings, Lacking>` and this enum goes.
+//! Pattern: Result Object - the answer is the `Ruling` of the decision standard; this file holds what its yes and its
+//! no carry, and the one merge the standard does not have: an AND that keeps every no.
 
-use fs_types::{Date, Link, Text};
+use fs_kernel_decision::{ProblemKind, ReasonCode, Ruling, Status, Why};
+use fs_kernel_registry::Keyed;
 
-use crate::TextKey;
+use crate::{AbilityKey, ActorKindKey, Warnings};
 
-/// Pattern: Result Object - yes (with what follows from it) or no (with what is lacking). Closed.
-#[must_use]
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum KindRuling {
-    /// The step may happen; the warnings say what follows (empty: nothing to say).
-    Yes(Warnings),
-    /// The step may not happen.
-    No(Lacking),
-}
+/// The ruling of a rule of a kind: yes with what follows from it, no with all that is lacking.
+pub type KindRuling = Ruling<Warnings, Lacking>;
 
-impl KindRuling {
-    /// Both rulings together, THE one place they are combined: any no is a no and keeps all that is lacking; two yes
-    /// keep all warnings.
-    pub fn and(self, other: Self) -> Self {
-        match (self, other) {
-            (Self::Yes(a), Self::Yes(b)) => Self::Yes(a.joined(b)),
-            (Self::No(a), Self::No(b)) => Self::No(a.joined(b)),
-            (Self::No(lacking), Self::Yes(_)) | (Self::Yes(_), Self::No(lacking)) => {
-                Self::No(lacking)
-            }
-        }
+/// Both rulings together, THE one place they are combined. Two no keep all that is lacking: `Ruling::and` keeps only
+/// the left reason, so this one pair is joined here; every other pair is the AND of the standard.
+pub(crate) fn collected(left: KindRuling, right: KindRuling) -> KindRuling {
+    match (left, right) {
+        (Ruling::No(a), Ruling::No(b)) => Ruling::No(a.joined(b)),
+        (left, right) => left.and(right, Warnings::joined),
     }
 }
 
-/// Pattern: Value Object - the consequences a yes carries.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Warnings(Vec<Consequence>);
+/// Pattern: Strategy - the kind of problem of a no of a kind of actor (`actor-kind-refused`, 409).
+pub struct KindRefused;
 
-impl Warnings {
-    /// These warnings and `consequence`.
-    #[must_use]
-    pub fn and(mut self, consequence: Consequence) -> Self {
-        self.0.push(consequence);
-        self
+impl Keyed for KindRefused {
+    fn key(&self) -> &'static str {
+        "actor-kind-refused"
     }
+}
 
-    /// These warnings, then those of `other`.
-    #[must_use]
-    pub fn joined(mut self, other: Self) -> Self {
-        self.0.extend(other.0);
-        self
-    }
-
-    /// The consequences, in the order they were added.
-    pub fn iter(&self) -> impl Iterator<Item = &Consequence> {
-        self.0.iter()
-    }
-
-    /// Whether there is nothing to warn about.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+impl ProblemKind for KindRefused {
+    fn status(&self) -> Status {
+        const CONFLICT: Status = Status::fixed(409);
+        CONFLICT
     }
 }
 
@@ -100,127 +74,74 @@ impl Lacking {
     }
 }
 
-/// Pattern: Value Object - one thing that is lacking.
+/// As a reason of the standard it answers with the code of the first thing lacking; [`Lacking::iter`] has them all.
+impl Why for Lacking {
+    fn kind(&self) -> &'static dyn ProblemKind {
+        &KindRefused
+    }
+
+    fn code(&self) -> ReasonCode {
+        self.first.code.clone()
+    }
+}
+
+/// Pattern: Value Object - one thing that is lacking: its code (the program words it) and what it is about.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Missing(TextKey);
+pub struct Missing {
+    code: ReasonCode,
+    kind: Option<ActorKindKey>,
+    ability: Option<AbilityKey>,
+}
 
 impl Missing {
-    /// The thing the text `what` names.
-    #[must_use]
-    pub fn named(what: TextKey) -> Self {
-        Self(what)
-    }
+    /// A kind of the change is unknown (its package is not there).
+    pub const KIND_UNKNOWN: ReasonCode = ReasonCode::fixed("kind-unknown");
+    /// The two kinds do not live in the same home module, or one lives in none.
+    pub const OTHER_HOME: ReasonCode = ReasonCode::fixed("other-home");
+    /// The change would give or take an ability no change of kind ever alters.
+    pub const FIXED_ABILITY: ReasonCode = ReasonCode::fixed("fixed-ability");
+    /// The change would give or take an ability nobody knows, so it may be a fixed one.
+    pub const ABILITY_UNKNOWN: ReasonCode = ReasonCode::fixed("ability-unknown");
 
-    /// The text a person reads.
+    /// The thing `code` names.
     #[must_use]
-    pub fn text(&self) -> &TextKey {
-        &self.0
-    }
-}
-
-/// Pattern: Value Object - what follows from a step, with where that is said and as of when. Nobody reads it as legal
-/// advice: it is [`LawyerCheck::NotChecked`] unless it is said otherwise.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Consequence {
-    text: TextKey,
-    source: Option<Source>,
-    check: LawyerCheck,
-}
-
-impl Consequence {
-    /// The consequence the text `text` names; no source, not checked.
-    #[must_use]
-    pub fn named(text: TextKey) -> Self {
+    pub fn named(code: ReasonCode) -> Self {
         Self {
-            text,
-            source: None,
-            check: LawyerCheck::NotChecked,
+            code,
+            kind: None,
+            ability: None,
         }
     }
 
-    /// Where it is said.
+    /// It is about `kind`.
     #[must_use]
-    pub fn from_source(mut self, source: Source) -> Self {
-        self.source = Some(source);
+    pub fn about_kind(mut self, kind: ActorKindKey) -> Self {
+        self.kind = Some(kind);
         self
     }
 
-    /// A lawyer has checked it.
+    /// It is about `ability`.
     #[must_use]
-    pub fn checked_by_lawyer(mut self) -> Self {
-        self.check = LawyerCheck::Checked;
+    pub fn about_ability(mut self, ability: AbilityKey) -> Self {
+        self.ability = Some(ability);
         self
     }
 
-    /// The text a person reads.
+    /// The code.
     #[must_use]
-    pub fn text(&self) -> &TextKey {
-        &self.text
+    pub fn code(&self) -> &ReasonCode {
+        &self.code
     }
 
-    /// Where it is said, if it says.
+    /// The kind it is about, if it is about one.
     #[must_use]
-    pub fn source(&self) -> Option<&Source> {
-        self.source.as_ref()
+    pub fn kind(&self) -> Option<&ActorKindKey> {
+        self.kind.as_ref()
     }
 
-    /// Whether a lawyer has checked it.
+    /// The ability it is about, if it is about one.
     #[must_use]
-    pub fn check(&self) -> LawyerCheck {
-        self.check
-    }
-}
-
-/// Pattern: Value Object - whether a lawyer has checked a statement. Closed.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LawyerCheck {
-    /// Nobody has.
-    NotChecked,
-    /// A lawyer has.
-    Checked,
-}
-
-/// Pattern: Value Object - where something is said (`BGB § 73`), and the day the source was read.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Source {
-    citation: Text,
-    as_of: Date,
-    link: Option<Link>,
-}
-
-impl Source {
-    /// `citation`, read on `as_of`.
-    #[must_use]
-    pub fn new(citation: Text, as_of: Date) -> Self {
-        Self {
-            citation,
-            as_of,
-            link: None,
-        }
-    }
-
-    /// Where it can be read.
-    #[must_use]
-    pub fn at(mut self, link: Link) -> Self {
-        self.link = Some(link);
-        self
-    }
-
-    /// The citation.
-    #[must_use]
-    pub fn citation(&self) -> &Text {
-        &self.citation
-    }
-
-    /// The day it was read.
-    #[must_use]
-    pub fn as_of(&self) -> &Date {
-        &self.as_of
-    }
-
-    /// Where it can be read, if known.
-    #[must_use]
-    pub fn link(&self) -> Option<&Link> {
-        self.link.as_ref()
+    pub fn ability(&self) -> Option<&AbilityKey> {
+        self.ability.as_ref()
     }
 }

@@ -6,11 +6,13 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::sync::Arc;
 
+use fs_kernel_decision::Answer;
 use fs_types::contract_name::CommandKey;
 
+use crate::ruling::collected;
 use crate::{
-    AbilityKey, ActorFacts, ActorKindKey, As2Actor, Held, Home, KindRule, KindRuling, Step,
-    TrackKey, Warnings,
+    AbilityKey, ActorFacts, ActorKindKey, As2Actor, Home, KindRule, KindRuling, Step, TrackKey,
+    Warnings,
 };
 
 /// Pattern: Result Object - one kind as the graph answers for it. The builder takes what the library has merged; it
@@ -117,21 +119,28 @@ impl ResolvedKind {
     }
 
     /// Whether actors of this kind have `ability`: yes only when granted and not also refused (fail closed).
-    pub fn has(&self, ability: &AbilityKey) -> Held {
-        Held::of(self.granted.contains(ability) && !self.never.contains(ability))
+    #[must_use]
+    pub fn has(&self, ability: &AbilityKey) -> Answer {
+        answer(self.granted.contains(ability) && !self.never.contains(ability))
     }
 
     /// Whether an actor of this kind may hold a state on `track`.
-    pub fn holds_track(&self, track: &TrackKey) -> Held {
-        Held::of(self.tracks.contains(track))
+    #[must_use]
+    pub fn holds_track(&self, track: &TrackKey) -> Answer {
+        answer(self.tracks.contains(track))
     }
 
     /// What the kind says to `step` for this actor: every rule of the kind and its parents for that command is asked,
-    /// and a child never relaxes one. No rule: a plain yes.
+    /// and a child never relaxes one. Every no is kept, never only the first. No rule: a plain yes.
     pub fn try_step(&self, actor: &dyn ActorFacts, step: &Step) -> KindRuling {
         self.rules_for(step.command())
             .map(|rule| rule.check(actor, step))
-            .fold(KindRuling::Yes(Warnings::default()), KindRuling::and)
+            .fold(KindRuling::Yes(Warnings::default()), collected)
+    }
+
+    /// The abilities granted, for the checks of this crate.
+    pub(crate) fn granted(&self) -> impl Iterator<Item = &AbilityKey> {
+        self.granted.iter()
     }
 
     /// The rules that speak about `command`.
@@ -144,6 +153,11 @@ impl ResolvedKind {
             .map(|rule| &**rule)
             .filter(move |rule| rule.command() == command)
     }
+}
+
+/// Yes or no, for a question about a known kind; `Open` is said only where the kind is unknown.
+fn answer(holds: bool) -> Answer {
+    if holds { Answer::Yes } else { Answer::No }
 }
 
 impl fmt::Debug for ResolvedKind {

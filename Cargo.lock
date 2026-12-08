@@ -527,6 +527,7 @@ name = "fs-actor-kinds"
 version = "0.7.0"
 dependencies = [
  "fs-actor-kinds",
+ "fs-kernel-decision",
  "fs-kernel-registry",
  "fs-types",
  "semver",

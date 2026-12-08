@@ -3,10 +3,12 @@
 //! * [`ActorKind`] - one kind; it names its parents and declares only its difference. [`Ability`] - one thing a kind can or
 //!   never can be; [`KindRule`] - one rule of a kind for one command.
 //! * [`ActorFacts`] - what the home module tells a rule about one actor; [`Step`] - what is about to happen.
-//! * [`KindDirectory`] - the resolved graph: [`ResolvedKind`], [`ActorFilter`], [`KindGraph`].
-//! * [`KindRuling`] - what a rule says: yes (with [`Warnings`]) or no (with what is [`Lacking`]).
+//! * [`KindDirectory`] - the resolved graph: [`ResolvedKind`], [`ActorFilter`], [`KindGraph`]; it rules on a change of kind
+//!   ([`KindChange`]).
+//! * [`KindRuling`] - what a rule says, a `Ruling` of the decision standard: yes (with [`Warnings`]) or no (with what is
+//!   [`Lacking`]). Questions about a kind are answered with its `Answer`: `Open` for an unknown kind.
 //!
-//! Deliberately not here: no kind, no storage, no building of the graph, no merge of the parents or of rulings (that is the
+//! Deliberately not here: no kind, no storage, no building of the graph, no merge of the parents (that is the
 //! library behind [`KindDirectory`]), no law, and no right - an ability only narrows, the door grants.
 //!
 //! Pattern: Registry + Template Method over an `extends` graph - each kind answers for itself and asks its parents only for
@@ -17,6 +19,8 @@
 #![warn(clippy::pedantic)]
 
 mod ability;
+mod change;
+mod consequence;
 mod directory;
 mod facts;
 mod filter;
@@ -33,14 +37,16 @@ mod step;
 pub mod conformance;
 
 pub use ability::{Ability, AbilitySays, Binding, Says};
+pub use change::KindChange;
+pub use consequence::{Consequence, LawyerCheck, Source, Warnings};
 pub use directory::KindDirectory;
 pub use facts::{ActorFacts, MemberCount, StateHeld};
-pub use filter::{ActorFilter, Held};
+pub use filter::ActorFilter;
 pub use graph::{Extends, KindGraph};
 pub use keys::{ACTOR_KEY_MAX, AbilityKey, ActorKindKey, StateKey, TextKey, TrackKey};
 pub use kind::ActorKind;
 pub use resolved::ResolvedKind;
 pub use rule::KindRule;
-pub use ruling::{Consequence, KindRuling, Lacking, LawyerCheck, Missing, Source, Warnings};
+pub use ruling::{KindRefused, KindRuling, Lacking, Missing};
 pub use standard::{As2Actor, Home};
 pub use step::Step;
