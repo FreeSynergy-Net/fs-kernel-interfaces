@@ -59,10 +59,13 @@ impl KindDirectory for OnlyTop {
 fn sample_objects_pass_the_kit() {
     let top = ActorKindKey::top();
     assert_eq!(top, kind("core.actor"));
-    assert!(check_kind(&Top(top.clone())).is_empty());
+    assert_eq!(check_kind(&Top(top.clone())), []);
     let directory = OnlyTop(ResolvedKind::of(top.clone()));
     let ability = AbilityKey::parse("can-sign").expect("sample key");
-    assert!(check_directory(&directory, &[top], &kind("xx.none"), &ability).is_empty());
+    assert_eq!(
+        check_directory(&directory, &[top], &kind("xx.none"), &ability),
+        []
+    );
 }
 
 #[test]
@@ -131,8 +134,11 @@ fn every_rule_is_asked_and_nothing_is_lost() {
         refusing.try_step(&actor, &step),
         no("lack.one").and(no("lack.two"))
     );
-    assert!(check_try_step(&yes_only, &actor, &step).is_empty());
-    assert!(check_try_step(&refusing, &actor, &step).is_empty());
-    assert!(check_facts(&actor).is_empty());
-    assert!(check_rule(&Says(command.clone(), warn), &[(&actor, step)]).is_empty());
+    assert_eq!(check_try_step(&yes_only, &actor, &step), []);
+    assert_eq!(check_try_step(&refusing, &actor, &step), []);
+    assert_eq!(check_facts(&actor), []);
+    assert_eq!(
+        check_rule(&Says(command.clone(), warn), &[(&actor, step)]),
+        []
+    );
 }
