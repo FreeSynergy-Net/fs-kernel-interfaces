@@ -52,7 +52,8 @@ impl ProofReport {
     pub fn passed_rows(&self) -> BTreeSet<&'static str> {
         let failed = self.failed_rows();
         PROOF_ROWS
-            .into_iter()
+            .iter()
+            .copied()
             .filter(|row| !failed.contains(row) && self.skip_of(row).is_none())
             .collect()
     }

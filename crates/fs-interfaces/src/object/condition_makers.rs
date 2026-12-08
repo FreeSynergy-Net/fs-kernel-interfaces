@@ -16,7 +16,7 @@ use super::{
 };
 
 /// The keys of the combinators; every other kind of a description is a leaf.
-pub const COMBINATORS: [&str; 4] = ["all", "any", "one", "not"];
+pub const COMBINATORS: &[&str] = &["all", "any", "one", "not"];
 
 type Parts = Vec<Box<dyn Condition>>;
 type Join = fn(Parts) -> Result<Box<dyn Condition>, Refusal>;
@@ -49,7 +49,7 @@ fn one(parts: Parts) -> Result<Box<dyn Condition>, Refusal> {
 #[allow(clippy::result_large_err)]
 fn not(mut parts: Parts) -> Result<Box<dyn Condition>, Refusal> {
     match (parts.pop(), parts.is_empty()) {
-        (Some(only), true) => Ok(Box::new(Not(only))),
+        (Some(only), true) => Ok(Box::new(Not::of(only))),
         _ => Err(bad("`not` takes exactly one part")),
     }
 }

@@ -8,7 +8,7 @@ use super::report::{NO_SOCKET, ProofFailure, ProofReport, ProofSkip};
 use super::{rows_caller, rows_door, rows_life};
 
 /// The rows, word for word and in the order of the head of `object::proof` (a test holds the two together).
-pub const PROOF_ROWS: [&str; 16] = [
+pub const PROOF_ROWS: &[&str] = &[
     "wrong person",
     "a bot with a person's proof",
     "a run seat refused (prove and redeem)",
@@ -137,7 +137,7 @@ pub async fn run_proofs(fixture: &dyn ProofFixture) -> ProofReport {
         SocketSide::Worlds(worlds) => Some(worlds),
         SocketSide::NoneUntilOe2 => None,
     };
-    for (row, name) in ROWS.iter().zip(PROOF_ROWS) {
+    for (row, name) in ROWS.iter().zip(PROOF_ROWS.iter().copied()) {
         let linked = fixture.linked().await;
         row(&mut Probe::new(
             linked.as_ref(),

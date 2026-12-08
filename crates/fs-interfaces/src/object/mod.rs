@@ -57,7 +57,9 @@ pub use self::link_plan::{
 pub use self::os::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend};
 pub use self::parent::{Object, ObjectRef};
 pub use self::permit::Permit;
-pub use self::profile::{Permits, ProfileRef, ProfileSubject, refuse_profile_write};
+pub use self::profile::{
+    PROFILE_NAME_MAX, Permits, ProfileRef, ProfileSubject, refuse_profile_write,
+};
 pub use self::proof::{
     NOT_SHOWN, PROOF_MAX, PROOFS_MAX, PROVABLE, Proof, ProofAsk, Proven, Redeem, Sight, not_shown,
 };

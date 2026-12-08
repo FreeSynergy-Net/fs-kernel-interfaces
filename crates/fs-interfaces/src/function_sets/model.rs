@@ -19,7 +19,7 @@ pub const SETTING_DELETE_INTO_TRASH: &str = "records.delete-into-trash";
 pub const DELETE_INTO_TRASH_DEFAULT: bool = true;
 
 /// The words the file may write for what a function does to the data; the same words as `"access"` in `commands.json`.
-pub const ACCESS_WORDS: [&str; 3] = ["read", "write", "delete"];
+pub const ACCESS_WORDS: &[&str] = &["read", "write", "delete"];
 
 /// The name of a set in `capabilities.txt` (`records.trash` gives `set.records.trash`).
 #[must_use]
