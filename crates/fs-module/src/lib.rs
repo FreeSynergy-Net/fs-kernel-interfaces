@@ -69,7 +69,7 @@ pub use condition_kit::check_leaf_maker;
 pub use declaration::declaration;
 pub use declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 #[cfg(feature = "fake")]
-pub use fake::{FakeSource, IMAGE, Mode, Refusal};
+pub use fake::{FakeRefusal, FakeSource, IMAGE, Mode};
 #[cfg(feature = "fake")]
 pub use fake_core::FakeCore;
 #[cfg(feature = "fake")]

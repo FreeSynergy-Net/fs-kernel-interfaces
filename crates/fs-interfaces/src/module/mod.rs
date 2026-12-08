@@ -31,7 +31,7 @@ mod values;
 pub mod fake;
 
 pub use self::change::{ChangeKind, ChangePage, ChangeRef, ChangesQuery, Conflict, FieldClash};
-pub use self::context::{Actor, Caller, Claimed, Connection, Context, Link};
+pub use self::context::{Actor, Caller, Claimed, Connection, ConnectionMark, Context};
 pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore, ModuleRead};
 pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX, READ_SET};
 pub use self::follow::Follow;

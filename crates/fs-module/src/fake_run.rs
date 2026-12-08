@@ -8,7 +8,7 @@ use std::rc::Rc;
 use fs_interfaces::common_capnp::blob;
 
 use crate::declared::CommandKind;
-use crate::fake::{FakeSource, LOCKED, Refusal, SET_LOCKED, refuse};
+use crate::fake::{FakeRefusal, FakeSource, LOCKED, SET_LOCKED, refuse};
 
 type Reply = Result<(), capnp::Error>;
 
@@ -21,7 +21,7 @@ impl FakeSource {
     }
 
     /// The RIGHT of one command (apart from its effect): `Ok` or the `forbidden` refusal. An unknown command is no question of rights.
-    pub(crate) fn rights(command: &str, record: &str) -> Result<(), Refusal> {
+    pub(crate) fn rights(command: &str, record: &str) -> Result<(), FakeRefusal> {
         if Self::locked(command, record) {
             return Err(refuse("forbidden", 403, "this card is locked"));
         }
@@ -34,7 +34,7 @@ impl FakeSource {
         command: &str,
         record: &str,
         args: &[(String, String)],
-    ) -> Result<(String, &'static str), Refusal> {
+    ) -> Result<(String, &'static str), FakeRefusal> {
         Self::kind_of(command).ok_or_else(|| refuse("unknown-command", 404, "no such command"))?;
         Self::rights(command, record)?;
         self.effect(command, record, args)
@@ -47,7 +47,7 @@ impl FakeSource {
         command: &str,
         record: &str,
         args: &[(String, String)],
-    ) -> Result<(String, &'static str), Refusal> {
+    ) -> Result<(String, &'static str), FakeRefusal> {
         let kind = Self::kind_of(command)
             .ok_or_else(|| refuse("unknown-command", 404, "no such command"))?;
         let params = Self::commands()

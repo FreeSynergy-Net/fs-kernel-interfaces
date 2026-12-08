@@ -4,7 +4,7 @@
 //! exactly two seats and only asks them at `revert`; who may SEND a people-only command is the wrapper's question
 //! (`Declaration::admit`), which a `FakeSource` does not have.
 
-use crate::fake::{FakeSource, Mode, Refusal, refuse};
+use crate::fake::{FakeRefusal, FakeSource, Mode, refuse};
 use crate::fake_core::FakeCore;
 use crate::fake_core_ids::uuid_number;
 
@@ -25,7 +25,7 @@ impl FakeSource {
     }
 
     /// The refusal for a bot that asks to take back `change`, if a people-only command made it.
-    pub(crate) fn refused_as_bot(&self, change: u128) -> Option<Refusal> {
+    pub(crate) fn refused_as_bot(&self, change: u128) -> Option<FakeRefusal> {
         let people_only = self
             .sh
             .command_of(change)

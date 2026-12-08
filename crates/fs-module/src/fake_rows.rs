@@ -4,7 +4,7 @@
 
 use fs_interfaces::forms::parse_key;
 
-use crate::fake::{FakeSource, LOCKED, Mode, Refusal, refuse};
+use crate::fake::{FakeRefusal, FakeSource, LOCKED, Mode, refuse};
 use crate::fake_values::standard_values;
 
 /// One card as read: its id and its values (path, text).
@@ -23,7 +23,7 @@ pub(crate) struct RowsPage {
 }
 
 /// The window a cursor and a limit mean: (skip, limit). Limit 0 = the default size 100; a larger limit is capped at 1000.
-pub(crate) fn window(cursor: &[u8], limit: u32) -> Result<(usize, usize), Refusal> {
+pub(crate) fn window(cursor: &[u8], limit: u32) -> Result<(usize, usize), FakeRefusal> {
     let skip = match cursor {
         [] => 0,
         b => std::str::from_utf8(b)
@@ -51,7 +51,7 @@ impl FakeSource {
         scope: &str,
         cursor: &[u8],
         limit: u32,
-    ) -> Result<RowsPage, Refusal> {
+    ) -> Result<RowsPage, FakeRefusal> {
         if !knows_form(form) {
             return Err(refuse("unknown-form", 404, "no such form"));
         }
@@ -97,7 +97,7 @@ impl FakeSource {
     }
 
     /// May `blob(record, field)` be answered: the fake has an image field only `with_blob`, only card `c1`, field `image`.
-    pub(crate) fn check_blob(&self, record: &str, field: &str) -> Result<(), Refusal> {
+    pub(crate) fn check_blob(&self, record: &str, field: &str) -> Result<(), FakeRefusal> {
         if !self.blob {
             return Err(refuse(
                 "unsupported",
