@@ -1,12 +1,18 @@
 //! The kit against the smallest sample objects, and the form of the keys. No real kind is defined here.
 
-use fs_actor_kinds::conformance::{check_directory, check_kind};
+use std::sync::Arc;
+
+use fs_actor_kinds::conformance::{
+    check_directory, check_facts, check_kind, check_rule, check_try_step,
+};
 use fs_actor_kinds::{
-    AbilityKey, ActorKind, ActorKindKey, KindDirectory, KindGraph, ResolvedKind, TextKey,
+    AbilityKey, ActorFacts, ActorKind, ActorKindKey, Consequence, KindDirectory, KindGraph,
+    KindRule, KindRuling, Lacking, MemberCount, Missing, ResolvedKind, StateHeld, Step, TextKey,
+    Warnings,
 };
 use fs_kernel_registry::Keyed;
 use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_types::contract_name::{CheckedName, CommandKey};
 
 fn kind(text: &str) -> ActorKindKey {
     ActorKindKey::parse(text).expect("sample key")
@@ -51,7 +57,8 @@ impl KindDirectory for OnlyTop {
 
 #[test]
 fn sample_objects_pass_the_kit() {
-    let top = kind(ActorKindKey::TOP);
+    let top = ActorKindKey::top();
+    assert_eq!(top, kind("core.actor"));
     assert!(check_kind(&Top(top.clone())).is_empty());
     let directory = OnlyTop(ResolvedKind::of(top.clone()));
     let ability = AbilityKey::parse("can-sign").expect("sample key");
@@ -70,4 +77,62 @@ fn an_actor_kind_key_is_package_and_name() {
         );
     }
     assert_eq!(ActorKindKey::parse(""), Err(TypeProblem::Empty));
+}
+
+fn text(key: &str) -> TextKey {
+    TextKey::parse(key).expect("sample key")
+}
+
+struct Someone(ActorKindKey);
+
+impl ActorFacts for Someone {
+    fn kind(&self) -> &ActorKindKey {
+        &self.0
+    }
+
+    fn states(&self) -> &[StateHeld] {
+        &[]
+    }
+
+    fn member_count(&self) -> Option<MemberCount> {
+        None
+    }
+}
+
+struct Says(CommandKey, KindRuling);
+
+impl KindRule for Says {
+    fn command(&self) -> &CommandKey {
+        &self.0
+    }
+
+    fn check(&self, _: &dyn ActorFacts, _: &Step) -> KindRuling {
+        self.1.clone()
+    }
+}
+
+#[test]
+fn every_rule_is_asked_and_nothing_is_lost() {
+    let command = CommandKey::parse("actor.state.enter").expect("sample key");
+    let warn = KindRuling::Yes(Warnings::default().and(Consequence::named(text("warn.one"))));
+    let no = |what: &str| KindRuling::No(Lacking::of(Missing::named(text(what))));
+    let rule = |says: KindRuling| Arc::new(Says(command.clone(), says)) as Arc<dyn KindRule>;
+    let actor = Someone(ActorKindKey::top());
+    let step = Step::of(command.clone());
+    let yes_only = ResolvedKind::of(ActorKindKey::top()).ruled_by([rule(warn.clone())]);
+    let refusing = ResolvedKind::of(ActorKindKey::top()).ruled_by([
+        rule(no("lack.one")),
+        rule(warn.clone()),
+        rule(no("lack.two")),
+    ]);
+
+    assert_eq!(yes_only.try_step(&actor, &step), warn);
+    assert_eq!(
+        refusing.try_step(&actor, &step),
+        no("lack.one").and(no("lack.two"))
+    );
+    assert!(check_try_step(&yes_only, &actor, &step).is_empty());
+    assert!(check_try_step(&refusing, &actor, &step).is_empty());
+    assert!(check_facts(&actor).is_empty());
+    assert!(check_rule(&Says(command.clone(), warn), &[(&actor, step)]).is_empty());
 }

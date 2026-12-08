@@ -17,6 +17,20 @@ pub enum KindRuling {
     No(Lacking),
 }
 
+impl KindRuling {
+    /// Both rulings together, THE one place they are combined: any no is a no and keeps all that is lacking; two yes
+    /// keep all warnings.
+    pub fn and(self, other: Self) -> Self {
+        match (self, other) {
+            (Self::Yes(a), Self::Yes(b)) => Self::Yes(a.joined(b)),
+            (Self::No(a), Self::No(b)) => Self::No(a.joined(b)),
+            (Self::No(lacking), Self::Yes(_)) | (Self::Yes(_), Self::No(lacking)) => {
+                Self::No(lacking)
+            }
+        }
+    }
+}
+
 /// Pattern: Value Object - the consequences a yes carries.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Warnings(Vec<Consequence>);
@@ -26,6 +40,13 @@ impl Warnings {
     #[must_use]
     pub fn and(mut self, consequence: Consequence) -> Self {
         self.0.push(consequence);
+        self
+    }
+
+    /// These warnings, then those of `other`.
+    #[must_use]
+    pub fn joined(mut self, other: Self) -> Self {
+        self.0.extend(other.0);
         self
     }
 
@@ -62,6 +83,14 @@ impl Lacking {
     #[must_use]
     pub fn and(mut self, missing: Missing) -> Self {
         self.more.push(missing);
+        self
+    }
+
+    /// What is lacking here, then what is lacking in `other`.
+    #[must_use]
+    pub fn joined(mut self, other: Self) -> Self {
+        self.more.push(other.first);
+        self.more.extend(other.more);
         self
     }
 

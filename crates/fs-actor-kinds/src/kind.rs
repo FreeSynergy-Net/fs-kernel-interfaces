@@ -14,7 +14,7 @@ pub trait ActorKind: Keyed + Send + Sync {
     /// The key of this kind.
     fn kind_key(&self) -> &ActorKindKey;
 
-    /// The kinds this one is a kind of, in the order of declaration; empty only for [`ActorKindKey::TOP`].
+    /// The kinds this one is a kind of, in the order of declaration; empty only for [`ActorKindKey::top`].
     fn extends(&self) -> &[ActorKindKey];
 
     /// The text a person reads.

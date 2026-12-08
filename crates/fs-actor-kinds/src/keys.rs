@@ -93,6 +93,12 @@ key!(
 );
 
 impl ActorKindKey {
+    /// The text of the top kind.
+    const TOP: &'static str = "core.actor";
+
     /// The one top kind; every other kind extends it, directly or through its parents.
-    pub const TOP: &'static str = "core.actor";
+    #[must_use]
+    pub fn top() -> Self {
+        Self(Self::TOP.to_owned())
+    }
 }
