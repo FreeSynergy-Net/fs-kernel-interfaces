@@ -45,10 +45,15 @@ struct FilterNode { elem @0 :Text; op @1 :Text; cond @2 :Text; path @3 :Text; va
 struct View { elem @0 :Text; view @1 :Text; owner @2 :Text; grouping @3 :Text; orders @4 :List(Order); hasFilter @5 :Bool;
               filter @6 :FilterNode; searchKind @7 :Text; }
 struct Message { elem @0 :Text; key @1 :Text; lang @2 :Text; message @3 :Text; }
+# Pattern: Value Object - a text row of a description that names a shared text (`common = "common.new"`) and, when it changes some
+# languages of it, why. A reference is its own element: its own languages stay `Message` rows of the same key (one value in one
+# language). elem = "text:<key>". What is allowed (the name parses, a reason only with own rows) is checked by fs-forms, not by the wire.
+struct TextRef { elem @0 :Text; key @1 :Text; common @2 :Text; reason @3 :Text; }   # common = an ObjectName as written; reason "" = none
 struct LayoutDoc {
   format @0 :UInt32; extends @1 :Text; frontend @2 :Text; exec @3 :Text; titleKey @4 :Text; style @5 :Text;
   requires @6 :List(Requires); sources @7 :List(Source); menu @8 :List(MenuNode); pages @9 :List(Page);
   actions @10 :List(Action); views @11 :List(View); messages @12 :List(Message);
+  texts @13 :List(TextRef);   # appended (TX-4b): an old reader ignores it and shows the row's own languages or the text key (a visible gap, never a wrong text); a reader that must not show gaps refuses by `format`, which fs-forms raises when `texts` is not empty
 }
 
 # ---- overlays (16.8) ----
