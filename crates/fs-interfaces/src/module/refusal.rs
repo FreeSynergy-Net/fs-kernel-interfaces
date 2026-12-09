@@ -21,26 +21,26 @@ const HINTS_MAX: usize = 16;
 /// even for a refusal built the old way: what is half-filled reads as `internal` 500 with NOTHING of what it carried,
 /// and `internal`, every 500 and `not-shown` never carry anything - fail closed, decided here once.
 ///
-/// `Default` is deprecated since 0.6.4 (Rust cannot mark a derived impl): it makes a half-filled refusal, and 0.7.0
+/// `Default` is deprecated since 0.6.7 (Rust cannot mark a derived impl): it makes a half-filled refusal, and 0.7.0
 /// removes it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Refusal {
     /// The kind (`forbidden`, `conflict`, ...).
     ///
-    /// Deprecated since 0.6.4, removed in 0.7.0: read `Refusal::kind()`; build with `saying` or `from_wire`.
+    /// Deprecated since 0.6.7, removed in 0.7.0: read `Refusal::kind()`; build with `saying` or `from_wire`.
     pub kind: String,
     /// The HTTP-like status (403, 409, ...).
     ///
-    /// Deprecated since 0.6.4, removed in 0.7.0: read `Refusal::status()`; build with `saying` or `from_wire`.
+    /// Deprecated since 0.6.7, removed in 0.7.0: read `Refusal::status()`; build with `saying` or `from_wire`.
     pub status: u16,
     /// A code or short text for people.
     ///
-    /// Deprecated since 0.6.4, removed in 0.7.0: read `Refusal::detail()`; build with `saying` or `from_wire`.
+    /// Deprecated since 0.6.7, removed in 0.7.0: read `Refusal::detail()`; build with `saying` or `from_wire`.
     pub detail: String,
     /// At `conflict`: the details.
     ///
-    /// Deprecated since 0.6.4, removed in 0.7.0: read `Refusal::clash()` or `clash_mut()`; build with `Refusal::conflict`.
+    /// Deprecated since 0.6.7, removed in 0.7.0: read `Refusal::clash()` or `clash_mut()`; build with `Refusal::conflict`.
     pub conflict: Option<Conflict>,
 }
 
@@ -150,7 +150,7 @@ impl Refusal {
     /// `Refusal::default()`, a half-filled one) says nothing a caller may rely on, so it leaves as `internal` 500, with
     /// nothing of what it carried. Every other refusal is unchanged.
     ///
-    /// Deprecated since 0.6.4, removed in 0.7.0: build with `Refusal::saying` or `Refusal::from_wire`, which check; a door exit keeps this call until the unchecked ways are gone (0.7.0).
+    /// Deprecated since 0.6.7, removed in 0.7.0: build with `Refusal::saying` or `Refusal::from_wire`, which check; a door exit keeps this call until the unchecked ways are gone (0.7.0).
     #[must_use]
     pub fn or_internal(self) -> Self {
         if self.kind.trim().is_empty() || !(400..=599).contains(&self.status) {
