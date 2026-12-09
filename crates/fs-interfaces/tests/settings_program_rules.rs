@@ -16,7 +16,7 @@ fn an_empty_list_is_known() {
     let mut answer = msg.init_root::<program_rules::Builder<'_>>();
     answer.reborrow().init_known(0);
     let answer = answer.into_reader();
-    assert!(matches!(answer.which(), Ok(program_rules::Known(Ok(l))) if l.len() == 0));
+    assert!(matches!(answer.which(), Ok(program_rules::Known(Ok(l))) if l.is_empty()));
 }
 
 #[test]
