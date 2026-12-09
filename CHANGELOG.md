@@ -8,6 +8,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 - `fs-interfaces`: the fields `Refusal::kind`, `status`, `detail`, `conflict`, `Refusal::or_internal` and `Default` of `Refusal` are deprecated since 0.6.4, removed in 0.7.0. Said in the documentation only, with no `#[deprecated]` attribute, so a patch release turns no `-D warnings` build red. A door exit keeps calling `or_internal` until the unchecked ways are gone.
 - `fs-module`: the fake seat now goes through the readers of `Refusal`.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): angehaengt (Paket DC-5a, der ergaenzende Teil): eine Ablehnung aus einem Grund (`Refusal::saying`), von der Leitung (`from_wire`) oder als "noch nicht" (`not_yet`), dazu Leser statt Felder und die Liste der Problemarten (`module::kinds`). Die alten Felder, `or_internal` und `Default` sind seit 0.6.4 veraltet (nur in der Dokumentation vermerkt) und fallen mit 0.7.0 weg; ihr Verhalten ist unveraendert. Der fake seat in `fs-module` liest jetzt ueber die Leser.
+- `fs-interfaces`, appended (written with AI help, Claude Sonnet 5.5): `module::Origin::untold()`, the origin that tells nothing (all four fields empty). A door that empties the origin of an outgoing conflict asks for it instead of building one with `Origin::new`.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `Origin::untold()`: die Herkunft, die nichts sagt (alle vier Felder leer), damit die Tuer sie verlangt statt selbst eine zu bauen.
 
 ## 0.6.6
 

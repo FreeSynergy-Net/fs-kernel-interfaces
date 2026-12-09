@@ -4,7 +4,7 @@
 
 /// Where a change came from (`introduce` gave program and instance, never a right; `person` is from the connection).
 ///
-/// The fields are private and there is no `Default`: an origin is made by [`Origin::new`] and then only read. Honest limit:
+/// The fields are private and there is no `Default`: an origin is made by [`Origin::new`] or [`Origin::untold`] and then only read. Honest limit:
 /// `new` is `pub`, so the type does not stop a module from building one with another person; the gate `doors` lists who may
 /// call it (the change values of `fs-kernel-service-kit`).
 ///
@@ -35,6 +35,24 @@ impl Origin {
             program: program.into(),
             instance: instance.into(),
             device: device.into(),
+        }
+    }
+
+    /// The origin that tells nothing: person, program, instance and device are all empty. For an exit that must not say
+    /// where a change came from (the door, which empties the origin of the change in between in an outgoing conflict).
+    /// It names nobody and takes nothing, so no caller can put a person into it.
+    ///
+    /// ```
+    /// let untold = fs_interfaces::module::Origin::untold();
+    /// assert_eq!([untold.person(), untold.program(), untold.instance(), untold.device()], [""; 4]);
+    /// ```
+    #[must_use]
+    pub fn untold() -> Self {
+        Self {
+            person: String::new(),
+            program: String::new(),
+            instance: String::new(),
+            device: String::new(),
         }
     }
 
