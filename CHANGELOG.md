@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.6.8
 
 - `fs-interfaces`, appended, `settings.capnp` (card D-2; written with AI help, Claude Sonnet 5.5): `Store.programRules @8` answers the person's program rules, read only (`ProgramRule`, `ProgramRuleEntry`, `ProgramRules` = `unknown` or `known`). Not known (`unknown`, `unimplemented` from an older service, any error, a key that is not a setting key) is never "no rules": the client then presents no key of a `program` scope as changeable. Ordinal 0 is the strict answer. No method writes a rule. Marks of `fs-mcp` for the new union members; `Store` stays excluded as a whole.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): `Store.programRules`: ein Client kann die Programm-Regeln der Person lesen. Sind sie nicht bekannt (alter Dienst, Fehler), gilt das nie als "keine Regeln": der Client bietet dann im Programm nichts zum Aendern an. Es gibt keine Schreib-Methode.

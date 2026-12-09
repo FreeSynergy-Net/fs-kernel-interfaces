@@ -11,7 +11,7 @@ publish = ["freesynergy"]
 
 # A leaf by rule: only the registry leaf. No parser, no I/O, no text type of another crate.
 [dependencies]
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.7", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.8", registry = "freesynergy" }
 
 [features]
 # The shared conformance rules for sniffers and declarations. Test equipment, off by default.
