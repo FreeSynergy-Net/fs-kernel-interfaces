@@ -25,5 +25,9 @@ text = "read"
 general = "read"
 program = "read"
 
+[ProgramRules]
+unknown = "read"
+known = "read"
+
 [format]
 "Raw.text" = "the text value of one setting (plain text, the declared type decides the form); a program setting, not a secret field"

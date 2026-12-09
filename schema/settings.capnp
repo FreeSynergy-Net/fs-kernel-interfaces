@@ -38,6 +38,26 @@ struct LogEntry {
   old @7 :Raw; hasOld @8 :Bool; new @9 :Raw; hasNew @10 :Bool;
 }
 
+# ---- the person's program rules (card D-2; `fs_settings::ProgramRules`), read only ----
+# Pattern: Value Object - the person's per-key answer "programs may change it", as the service holds it.
+# The service ENFORCES the rules on `profile` and `write` whether or not a client reads them; they travel so that a client can say
+# BEFOREHAND what is changeable. They grant nothing.
+# Ordinal 0 is the strict answer everywhere: what a service leaves unset never reads as "allowed".
+enum ProgramRule { globalOnly @0; may @1; }          # `ProgramRule`; an enumerant the reader does not know = globalOnly
+struct ProgramRuleEntry { key @0 :Text; rule @1 :ProgramRule; }
+struct ProgramRules {
+  union {
+    unknown @0 :List(Common.Problem);                # the rules cannot be read now (why; may be empty). Also the unset answer.
+    known @1 :List(ProgramRuleEntry);                # all of them. Empty = the person said nothing: every key is `may`.
+  }
+}
+# A client has the rules ONLY from `known`. In every other case they are NOT KNOWN: `unknown`; the method answers `unimplemented`
+# (a service older than this method); any other error; or an entry whose `key` is not a setting key (the whole answer, not only that
+# entry). Not known is never "no rules": for a `program` scope the client presents no key as changeable and sends no new value.
+# Values stay as `profile` answers them (the service has already left out what does not count), the `general` scope is not
+# affected, and taking a value away stays possible. The floor of a declaration (`by-nature = global`) holds in every case.
+# Two entries for one key: the stricter one holds.
+
 # ---- bootstrap of `fs-settings serve` ----
 interface SettingsHub {
   open   @0 (program :Text) -> (store :Store);
@@ -66,6 +86,10 @@ interface Store {                     # = the port `fs_settings::SettingsStore`,
   # (`fs_settings::index_step_ok`: ids never reused, base never deleted) else `profile{cause=id-invalid}`.
   watch   @7 (listener :Listener) -> (subscription :Common.Subscription);
   interface Listener { changed @0 (stamp :UInt64) -> stream; }
+  programRules @8 () -> (rules :ProgramRules);
+  # `SettingsStore::program_rules`. The same answer for `open` and `manage`: a rule belongs to the person and a key, not to a scope.
+  # Cleared like a read; an entry for a key the caller may not see is left out (as `profile` does). A change of a rule moves `stamp`.
+  # No method writes a rule here: a rule is changed by a command of the module, by a person only.
 }
 
 interface Admin {                     # = the port `fs_settings::InstanceStore` for one actor; the service sets time and OS user, never the caller
