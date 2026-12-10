@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.6.14
 
 - `FormSource`, one doc line, appended (schema comment at `invokeIf` in `schema/formsource.capnp` and a pointer in `DESIGN.md`; no wire change, no new type, `FORM_SOURCE_LEVEL` unchanged; written with AI help, Claude Sonnet 5.5): a form source below level 2 MAY serve `invokeIf` for the commands that declare `expect`; the host tries it once, without a session; if the source refuses or says `unimplemented`, the host answers with the notice `host-notice-invoke-expect-unsupported` and never falls back to a plain invoke.
 
