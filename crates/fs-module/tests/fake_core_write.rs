@@ -66,7 +66,7 @@ async fn stale_expect_is_a_conflict_with_the_change_in_between() {
         .await
         .unwrap();
     let mut stale = call("card.move", "c1", &[("column", "todo")]);
-    stale.expect = Some(RevisionToken::from_wire("1".into()));
+    stale.expect = RevisionToken::from_wire_text("1");
     let e = core.apply(&sent(&c, stale)).await.unwrap_err();
     assert_eq!((e.kind().key(), e.status().code()), ("conflict", 409));
     let conflict = e.clash().cloned().expect("typed conflict");

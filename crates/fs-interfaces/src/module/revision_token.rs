@@ -9,13 +9,8 @@
 pub struct RevisionToken(String);
 
 impl RevisionToken {
-    /// The token as it stands on the wire (a row's `revision`, an invocation's `expect`).
-    #[must_use]
-    pub fn from_wire(wire: String) -> Self {
-        Self(wire)
-    }
-
-    /// The token of a wire text that may be empty (`invokeIf ... expect`): empty text is no token (the wire rule, decided here once).
+    /// The ONE way in: the token of a wire text (a row's `revision`, an invocation's `expect`). Empty text is no token, so an empty
+    /// token cannot exist (parse, don't validate); every reader and every writer of a token goes through here.
     #[must_use]
     pub fn from_wire_text(wire: &str) -> Option<Self> {
         (!wire.is_empty()).then(|| Self(wire.to_owned()))
@@ -34,18 +29,24 @@ mod tests {
 
     #[test]
     fn the_wire_text_comes_back_unchanged() {
-        let token = RevisionToken::from_wire("7".to_owned());
+        let token = RevisionToken::from_wire_text("7").expect("token");
         assert_eq!(token.wire(), "7");
-        assert_eq!(token, RevisionToken::from_wire("7".to_owned()));
-        assert_ne!(token, RevisionToken::from_wire("8".to_owned()));
+        assert_eq!(Some(&token), RevisionToken::from_wire_text("7").as_ref());
+        assert_ne!(Some(token), RevisionToken::from_wire_text("8"));
     }
 
     #[test]
     fn empty_wire_text_is_no_token() {
         assert_eq!(RevisionToken::from_wire_text(""), None);
-        assert_eq!(
-            RevisionToken::from_wire_text("7"),
-            Some(RevisionToken::from_wire("7".to_owned()))
-        );
+        assert!(RevisionToken::from_wire_text("7").is_some());
+    }
+
+    #[test]
+    fn a_token_never_serves_empty_text() {
+        for text in ["0", " ", "a", "rev 1", "\u{0}"] {
+            let token = RevisionToken::from_wire_text(text).expect("non-empty text is a token");
+            assert_ne!(token.wire(), "");
+            assert_eq!(token.wire(), text);
+        }
     }
 }

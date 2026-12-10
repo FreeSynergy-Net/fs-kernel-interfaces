@@ -139,7 +139,7 @@ impl ModuleRead for OwnerOnlyModule {
                 values: vec![Value::new("text", text)],
                 revision: revisions
                     .get(id)
-                    .map(|n| RevisionToken::from_wire(n.to_string())),
+                    .and_then(|n| RevisionToken::from_wire_text(&n.to_string())),
                 ..RecordView::default()
             })
             .collect();

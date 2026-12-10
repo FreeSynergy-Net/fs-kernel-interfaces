@@ -60,9 +60,9 @@ fn the_fake_serves_a_revision_that_moves_with_each_write() {
             .revision
             .clone()
     };
-    assert_eq!(revision(), Some(RevisionToken::from_wire("1".into())));
+    assert_eq!(revision(), RevisionToken::from_wire_text("1"));
     write(SET, "Update", Some("note-1"));
-    assert_eq!(revision(), Some(RevisionToken::from_wire("2".into())));
+    assert_eq!(revision(), RevisionToken::from_wire_text("2"));
 }
 
 /// The wire field `revision` is appended: empty text is "none", a text is the token, and an old writer's record reads as none.
@@ -80,7 +80,7 @@ fn the_wire_field_is_empty_for_none_and_carries_the_token() {
     }
     let mut view = RecordView::default();
     assert_eq!(wire(&view), "");
-    view.revision = Some(RevisionToken::from_wire("42".into()));
+    view.revision = RevisionToken::from_wire_text("42");
     assert_eq!(wire(&view), "42");
 }
 
@@ -91,7 +91,7 @@ fn an_invocation_hands_out_its_expect_as_the_token_a_read_serves() {
     write.expect = RevisionToken::from_wire_text("7");
     assert_eq!(
         write.expected_revision(),
-        Some(RevisionToken::from_wire("7".into()))
+        RevisionToken::from_wire_text("7")
     );
     // The wire rule: empty text is none.
     write.expect = RevisionToken::from_wire_text("");
