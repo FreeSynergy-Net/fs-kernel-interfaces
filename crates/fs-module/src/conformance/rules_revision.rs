@@ -14,7 +14,7 @@ pub(crate) async fn revision_served(cx: &mut Cx<'_>) {
         .commands()
         .into_iter()
         .filter(|c| c.kind == CommandKind::Record && c.expect.is_required())
-        .map(|c| c.key)
+        .map(|c| c.key.to_string())
         .collect();
     if needing.is_empty() {
         return;

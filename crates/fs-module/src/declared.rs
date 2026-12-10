@@ -194,6 +194,7 @@ impl DeclaredCommand {
             human_only: false,
             reads: None,
             import: false,
+            expect: Expect::None,
         }
     }
 }

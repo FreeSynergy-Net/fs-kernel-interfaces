@@ -6,7 +6,7 @@ use fs_interfaces::module::{
     Actor, Caller, Context, Invocation, ModuleCore, ModuleRead, PageQuery, RecordView,
     RevisionToken,
 };
-use fs_interfaces::object::Command;
+use fs_interfaces::object::{CheckedName, Command, CommandKey, KindName};
 use fs_interfaces::owner::fake::person;
 use fs_types::Utc;
 use std::future::Future;
@@ -41,7 +41,12 @@ fn the_fake_serves_a_revision_that_moves_with_each_write() {
     );
     let at = Utc::from_millis(0);
     let write = |command: &str, kind: &str, record: Option<&str>| {
-        let mut c = Command::new("Note", kind, command).arg("text", "hello");
+        let mut c = Command::new(
+            KindName::parse("Note").expect("a kind name"),
+            kind,
+            &CommandKey::parse(command).expect("a command key"),
+        )
+        .arg("text", "hello");
         if let Some(r) = record {
             c = c.on(r);
         }

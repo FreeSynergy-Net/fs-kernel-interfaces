@@ -38,9 +38,8 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
                 facts = facts.for_import();
             }
             if c.expect.is_required() && c.kind != CommandKind::Record {
-                return Err(Refusal::of(
-                    "bad-arguments",
-                    400,
+                return Err(Refusal::saying(
+                    &kinds::BAD_ARGUMENTS,
                     &format!(
                         "command `{}`: `expect: required` is for a command on one record, not on a set",
                         c.key

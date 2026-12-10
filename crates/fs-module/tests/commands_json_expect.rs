@@ -1,5 +1,6 @@
 //! The `expect` key of a command in `commands.json` (additive in 0.6.12): read, default, refusals, and the declaration check.
 
+use fs_interfaces::object::Keyed as _;
 use fs_module::{CommandKind, CommandsJsonError, Expect, declaration, read_commands};
 
 fn record(_: &str) -> CommandKind {
@@ -44,7 +45,7 @@ fn required_is_for_a_record_command_only() {
     let on_set = read_commands(&json, |_| CommandKind::Set).unwrap();
     let refused = declaration(&on_set).unwrap_err();
     assert_eq!(
-        (refused.kind.as_str(), refused.status),
+        (refused.kind().key(), refused.status().code()),
         ("bad-arguments", 400)
     );
     // An unknown word reads as required, so it is held to the same rule.
