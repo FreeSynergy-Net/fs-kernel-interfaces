@@ -13,7 +13,7 @@ use fs_kernel_signing::Digest;
 
 use crate::proofs::NoProofs;
 use crate::registry::Keyed;
-use crate::{FileName, Proofs, Source};
+use crate::{FileName, Memory, Proofs, Source};
 
 /// What a catalog file says about itself, read by its kind's format BEFORE it is believed. The reader of these two
 /// values ([`Exchange::claims`](crate::Exchange::claims)) is the only code that touches unvouched bytes; it is small and bounded.
@@ -52,13 +52,14 @@ pub struct Fetched<'a> {
     /// What the source delivered beside the file, asked for by name (a `.asc`, the files of a TUF chain). Every
     /// answer is unvouched bytes; the object states a size limit with each question.
     pub proofs: &'a dyn Proofs,
-    /// The last file accepted from this source; `None` on first contact.
-    pub seen: Option<&'a Seen>,
+    /// What the module remembers of this source: first contact, the last accepted file, or a store that cannot be
+    /// read (which refuses every file, never counts as first contact).
+    pub memory: Memory<'a>,
 }
 
 impl<'a> Fetched<'a> {
-    /// A file from a source under its name there, with its own claims, at a moment; first contact and nothing
-    /// delivered with it ([`NoProofs`]).
+    /// A file from a source under its name there, with its own claims, at a moment, with the memory of the source
+    /// (named by the caller, never defaulted); nothing delivered with it ([`NoProofs`]).
     #[must_use]
     pub fn new(
         source: &'a Source,
@@ -66,6 +67,7 @@ impl<'a> Fetched<'a> {
         file: &'a [u8],
         claims: Claims,
         now: u64,
+        memory: Memory<'a>,
     ) -> Self {
         Self {
             source,
@@ -74,7 +76,7 @@ impl<'a> Fetched<'a> {
             claims,
             now,
             proofs: &NoProofs,
-            seen: None,
+            memory,
         }
     }
 
@@ -82,13 +84,6 @@ impl<'a> Fetched<'a> {
     #[must_use]
     pub fn with_proofs(mut self, proofs: &'a dyn Proofs) -> Self {
         self.proofs = proofs;
-        self
-    }
-
-    /// With the last accepted file of this source.
-    #[must_use]
-    pub fn with_seen(mut self, seen: &'a Seen) -> Self {
-        self.seen = Some(seen);
         self
     }
 }
@@ -120,7 +115,7 @@ impl Vouched {
         &self.by
     }
 
-    /// Serial and hash of the accepted file; the module stores it and hands it in as [`Fetched::seen`] next time.
+    /// Serial and hash of the accepted file; the module stores it and hands it in as [`Fetched::memory`] next time.
     #[must_use]
     pub fn seen(&self) -> &Seen {
         &self.seen
@@ -151,6 +146,8 @@ pub enum TrustRefusal {
     },
     /// The file says itself that it is no longer valid ([`Claims::expires`] is not after [`Fetched::now`]).
     Expired,
+    /// The file states no expiry ([`Claims::expires`] is `None`): it would be fresh for ever, so it is refused.
+    NoExpiry,
     /// The object has no root of trust for this source (no key, no TUF root). It refuses; it never answers "fine".
     NoRoot,
     /// The check itself failed; first error line.
@@ -160,8 +157,9 @@ pub enum TrustRefusal {
 /// Pattern: Strategy - Vouches for catalog files in ONE way. [`Keyed::key`] names the way; the registry is `Registry<dyn SourceTrust>`.
 pub trait SourceTrust: Keyed + Send + Sync {
     /// Checks the file, in this order: the proof over the bytes; then the claims – serial against
-    /// [`Fetched::seen`] (lower: [`TrustRefusal::Rollback`]; equal with another hash: [`TrustRefusal::Forked`];
-    /// equal with the same hash is the same file and is vouched for again), expiry against [`Fetched::now`].
+    /// [`Fetched::memory`] (lower: [`TrustRefusal::Rollback`]; equal with another hash: [`TrustRefusal::Forked`];
+    /// equal with the same hash is the same file and is vouched for again), expiry against [`Fetched::now`]; a memory that cannot be read ([`Memory::Unreadable`]) and a file without
+    /// expiry are refused.
     /// An object whose own proof carries a version and an expiry (TUF) uses the stricter of its own and the claims.
     /// The claims check is ONE function for every object: [`freshness`](crate::freshness).
     ///

@@ -30,7 +30,7 @@ pub use catalog::{Catalog, CatalogError, Imported};
 pub use delta::Delta;
 pub use entry::{Entry, EntryId};
 pub use exchange::{Exchange, Reading, Skipped};
-pub use fresh::{Floor, freshness};
+pub use fresh::{Floor, Memory, freshness};
 pub use kind::CatalogKind;
 pub use proofs::{FileName, NameRefusal, NoProofs, ProofFault, Proofs};
 pub use query::{Listing, Page, Query};
