@@ -35,6 +35,11 @@ pub struct Value {
     pub path: String,
     /// The value as text.
     pub text: String,
+    /// All languages of a name the system gave (`textMap` on the wire, the AS2 `nameMap`); empty = `text` is as written (a
+    /// person's own words). With entries, `text` stays filled with the untagged or English value, which an old reader shows.
+    /// Only a service fills it, in answers: in the arguments of an [`Invocation`] it is empty (the door refuses it,
+    /// `bad-arguments`), so [`Invocation::canonical`] does not read it.
+    pub text_map: fs_types::Line,
 }
 
 impl Value {
@@ -44,6 +49,7 @@ impl Value {
         Self {
             path: path.into(),
             text: text.into(),
+            text_map: fs_types::Line::default(),
         }
     }
 }
@@ -99,6 +105,9 @@ pub struct PageQuery {
     pub limit: u32,
     /// The `where` of the wire (level 3); `None` = every record. A module is never handed one: the wrapper applies it (`ModuleRead::filters`).
     pub filter: Option<ConditionSpec>,
+    /// The type of the source that asks (`type` of its entry in `catalog/forms.json`); `None` = not named (the wire field
+    /// is empty) and the form key alone decides, as before. Which entry answers: [`PageQuery::pick`].
+    pub source_type: Option<super::TargetType>,
 }
 
 impl PageQuery {
@@ -124,6 +133,9 @@ pub struct Page {
     pub may: Vec<String>,
     /// The cursor of the next page; empty = last page.
     pub next: String,
+    /// The echo for the wire field `type`: the type of the entry that answered ([`super::AnsweredType::of`] after
+    /// [`PageQuery::pick`]). A module that does not read `type` leaves it as it is (nothing).
+    pub answered: super::AnsweredType,
 }
 
 /// The bytes of a binary field.

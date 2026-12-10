@@ -4,7 +4,7 @@
 //! Pattern: Facade - a product half and a test half, split by cargo features that are OFF by default.
 //!
 //! - Always built (what a module needs at run time): [`read_commands`], [`declaration`], the declared values, [`read_kinds`],
-//!   [`check_sets`], [`check_param_fields`], [`check_kind_names`] and [`ParamSource`].
+//!   [`check_sets`], [`check_param_fields`], [`check_kind_names`], [`check_kind_objects`] and [`ParamSource`].
 //! - Feature `conformance` (test equipment): `FormSourceFixture` (what a service under test tells the suite), the module
 //!   `conformance` (the 22 rules, run against any fixture; level 2 adds the rules L2-2 to L2-11, level 3 the filter rows W0-W10
 //!   and the tree cursor rows TC1-TC6, the people-only revert rows HR0-HR6 with `PeopleOnlyCase`) and `check_leaf_maker`.
@@ -58,6 +58,7 @@ mod fixture;
 #[cfg(feature = "conformance")]
 mod fixture_values;
 mod kind_names;
+mod kind_objects;
 mod param_field;
 mod param_source;
 #[cfg(feature = "conformance")]
@@ -86,6 +87,7 @@ pub use fixture::{FilterCase, FormSourceFixture};
 #[cfg(feature = "conformance")]
 pub use fixture_values::{BlobSample, DeclaredForm, LaneCase, Ordered, Sample, ValueField, Verify};
 pub use kind_names::check_kind_names;
+pub use kind_objects::check_kind_objects;
 pub use param_field::{UnsaidField, check_param_fields};
 pub use param_source::ParamSource;
 #[cfg(feature = "conformance")]

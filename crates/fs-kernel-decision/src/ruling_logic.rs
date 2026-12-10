@@ -2,7 +2,7 @@
 //!
 //! Pattern: Result Object - the object that carries an answer also knows how two answers go together.
 
-use crate::{Contrary, Ruling};
+use crate::{Contrary, Reasons, Ruling};
 
 impl<Y, N> Ruling<Y, N> {
     /// AND. A no wins (the left one first); else a side with no say makes the whole nothing (waiting for the other one
@@ -68,5 +68,18 @@ impl<Y, N> Ruling<Y, N> {
 
     pub(crate) fn is_nothing(&self) -> bool {
         matches!(self, Self::Nothing)
+    }
+}
+
+impl<Y, N> Ruling<Y, Reasons<N>> {
+    /// The collecting AND: two no give one that carries every reason of both, the left ones first
+    /// ([`Reasons::join`]). Every other pair answers exactly as [`and`](Ruling::and), which keeps one reason only.
+    ///
+    /// Both sides have to be asked for this: a composite that stops at the first no has nothing to collect.
+    pub fn and_keeping(self, other: Self, join_yes: impl FnOnce(Y, Y) -> Y) -> Self {
+        match (self, other) {
+            (Self::No(left), Self::No(right)) => Self::No(left.join(right)),
+            (left, right) => left.and(right, join_yes),
+        }
     }
 }

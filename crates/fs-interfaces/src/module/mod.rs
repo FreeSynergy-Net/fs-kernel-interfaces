@@ -15,6 +15,7 @@
 //! of [`values`] are plain data that the wrapper and the modules build. The Cap'n Proto conversion is not part of this module: the
 //! receiving end (`fs_rpc`) turns the wire into these values, which mirror `schema/formsource.capnp`.
 
+mod candidate;
 mod change;
 mod context;
 mod core;
@@ -25,17 +26,21 @@ pub mod kinds;
 mod named;
 mod named_kind;
 mod origin;
+mod program;
 mod provider_kind;
 mod refusal;
 mod revert;
 mod rules;
 mod sees;
+mod served;
+mod target;
 mod values;
 mod words;
 
 #[cfg(feature = "fake")]
 pub mod fake;
 
+pub use self::candidate::{AbsentReason, Candidate, CandidatePage, Rest};
 pub use self::change::{ChangeKind, ChangePage, ChangeRef, ChangesQuery, Conflict, FieldClash};
 pub use self::context::{Actor, Caller, Claimed, Connection, ConnectionMark, Context};
 pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore, ModuleRead};
@@ -44,11 +49,14 @@ pub use self::follow::Follow;
 pub use self::named::Named;
 pub use self::named_kind::NamedKind;
 pub use self::origin::Origin;
+pub use self::program::{PROGRAM_NAME_MAX, ProgramName};
 pub use self::provider_kind::{ProviderKind, SAMPLE_PROVIDER};
 pub use self::refusal::Refusal;
 pub use self::revert::{ClearedRevert, admit_revert};
 pub use self::rules::{Ask, HiddenReason, RightsRules, Verdict};
 pub use self::sees::Sees;
+pub use self::served::{AnsweredType, ServedKey};
+pub use self::target::{RecordId, TargetType};
 pub use self::values::{
     Applied, Blob, HiddenField, Invocation, Page, PageQuery, RecordView, StepRef, Value,
 };

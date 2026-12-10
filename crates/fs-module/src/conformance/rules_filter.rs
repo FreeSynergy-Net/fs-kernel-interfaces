@@ -13,7 +13,7 @@ use crate::FilterCase;
 pub(crate) async fn never_ignored(cx: &mut Cx<'_>) {
     let mut unknown = ConditionSpec::default();
     unknown.kind = NOWHERE.into();
-    for form in cx.fx.forms() {
+    for form in cx.forms() {
         let r = page_of(&cx.src, (&form.key, &form.scope), &[], 100, Some(&unknown)).await;
         let ok = cx.names(&r, "bad-arguments") || cx.names(&r, "unsupported");
         cx.ensure(ok, &format!("W0 {}: a `where` is never ignored", form.key));

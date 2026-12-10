@@ -145,7 +145,7 @@ fn a_rule_that_keeps_the_standard_passes_every_row() {
     let report = report(Flaw::None, |_| {});
     assert_eq!(failed(&report), []);
     assert_eq!(report.skipped.len(), 0);
-    assert_eq!(report.checked, 10);
+    assert_eq!(report.checked, 11);
 }
 
 #[test]
@@ -200,7 +200,7 @@ fn a_partial_run_lists_it_as_skipped_not_passed() {
     assert_eq!(failed(&report), []);
     let skipped: Vec<RuleId> = report.skipped.iter().map(|s| s.rule).collect();
     assert_eq!(skipped, NEEDING);
-    assert_eq!(report.checked, 7);
+    assert_eq!(report.checked, 8);
 }
 
 #[test]
@@ -214,5 +214,5 @@ fn the_codes_are_listed_once_each() {
     let mut names: Vec<&str> = KitCode::ALL.iter().map(|code| code.as_str()).collect();
     names.sort_unstable();
     names.dedup();
-    assert_eq!(names.len(), 12);
+    assert_eq!(names.len(), 13);
 }

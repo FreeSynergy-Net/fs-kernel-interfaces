@@ -71,6 +71,7 @@ package.uninstall | Uninstall a package | planned | Uninstalling a package. Only
 package.restore | Put a package back | planned | Putting back the version that was active before a failed install or update (none: taking the half-installed one away). Only a person may do this
 package.commit | Apply the collected packages | planned | Applying everything that was collected under one transaction name (the record) in ONE run of the system: all of it or nothing, one confirmation. Only a person may do this
 package.running | Is a program of the package running | planned | Asking the backend that has the package whether one of its programs runs right now (yes, no or unknown; unknown counts as yes). Asked before an update or a removal
+package.state | What the system has under a package name | planned | Asking a backend whether the package is installed (absent, present with its version, or unknown; unknown never counts as absent). Asked before an install or an update and again right before the change
 source.add | Add a source | planned | Adding a catalog source by its address (https, ssh or file). Only a person may do this
 source.enable | Enable a source | planned | Switching a catalog source on or off. Only a person may do this
 source.remove | Remove a source | planned | Removing a catalog source; the built-in reference source stays. Only a person may do this
@@ -128,3 +129,14 @@ set.values | Values | stable | Function set: get, set, reset on a kind that hold
 # open.*: a command group without a schema of its own (like value.*): the two questions of the format directory, served by Scaffold for every program (cut "format directory", F-1c; values in fs-kernel-catalogs `open`). Checked against this list before adding (function-set cut, section 10): no key with the same effect; loading is `package.install`, there is no `open.load`. Level: own (of Scaffold).
 open.ask | Can this be opened | planned | One question for a file, dropped data or an address: it opens (with what), it would open after loading one package, or nobody opens it and why. A read: nothing is loaded
 open.raw | Show raw | planned | What nobody understands, shown as plain text or bytes under the fixed mark "not understood, shown raw"; read only, bounded, nothing in it is interpreted
+# people.get, people.list, people.search: read command keys of the person module (`reads` = get, list, search of the set `records.read`) over its forms of type `Person`.
+people.get | Read a person | stable | Reading one person by id
+people.list | List persons | stable | Listing the persons the asking person may see
+people.search | Search persons | stable | Searching the persons the asking person may see
+# place.create, place.update, place.delete, place.get, place.list, place.search: command keys of the place module (FormSource commands, commands.json of the module, kind `place` joined to the sets `records` and `records.read`, type `Location`); a place is a named place kept once (AS2 Place: name, postal address, `geo:` coordinates, radius, where it was taken from with attribution and licence). `place` is no topic (the topic is `places`). Planned: the module is not served yet.
+place.create | Create a place | planned | Creating a named place of the person with a name and optionally an address, coordinates and a radius; the answer is the id of the new place
+place.update | Change a place | planned | Changing the given fields of a place (name, address, coordinates, radius); the others stay
+place.delete | Delete a place | planned | Deleting a place; what refers to it shows it as a deleted place
+place.get | Read a place | planned | Reading one place by id
+place.list | List places | planned | Listing the places the asking person may see, one page at a time
+place.search | Search places | planned | Searching the places the asking person may see by name (capital letters do not matter)

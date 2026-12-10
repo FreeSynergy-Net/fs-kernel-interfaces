@@ -133,10 +133,7 @@ impl ModuleRead for OwnerOnlyModule {
             .iter()
             .map(|(id, text)| RecordView {
                 id: id.clone(),
-                values: vec![Value {
-                    path: "text".into(),
-                    text: text.clone(),
-                }],
+                values: vec![Value::new("text", text)],
                 ..RecordView::default()
             })
             .collect();

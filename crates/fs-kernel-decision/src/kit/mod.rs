@@ -15,12 +15,13 @@
 //! | D7 | [`LAW_KLEENE`] | `and`, `or`, `not` project onto the logic of [`Answer`](crate::Answer) for every pair |
 //! | D8 | [`LAW_SILENCE`] | only `FirstSays` passes silence on; empty lists are refused |
 //! | D9 | [`NOT_YET`] | an input promised as not-yet is answered with a not-yet that names what to wait on |
+//! | D10 | [`LAW_KEEPING`] | `and_keeping` keeps every reason of two no, in order; every other pair is as `and` |
 //! | A1 | [`READY`] | `Ready(rule)` gives the ruling of `rule` (only [`ReadySuite`]) |
 //!
 //! In the laws a nothing is "no say" and never a yes: without a no, an AND with a silent part is nothing; an OR with a
 //! silent part and no yes is not-yet if a part still waits, else nothing - never no.
 //!
-//! The laws D6 to D8 replay the answers of the implementor's own samples, plus a nothing and a not-yet; a yes or a no
+//! The laws D6 to D8 and D10 replay the answers of the implementor's own samples, plus a nothing and a not-yet; a yes or a no
 //! the rule never gives is not in its table (the crate runs them with all four).
 //!
 //! D3, D5 and D9 need an input of their kind. A missing one is a failure (`capability-missing`) unless the run is
@@ -41,7 +42,7 @@ mod suite;
 pub use code::KitCode;
 pub use fixture::{Case, Fixture};
 pub use fs_conformance::{Need, Options, Report, RuleId, run};
-pub use laws::{LAW_KLEENE, LAW_SILENCE, LAW_TABLE};
+pub use laws::{LAW_KEEPING, LAW_KLEENE, LAW_SILENCE, LAW_TABLE};
 pub use ready_row::READY;
 pub use rows::{DETERMINISTIC, FAIL_CLOSED, NOT_YET, PROMISED, QUERY_ONLY, REASON};
 pub use suite::{DecisionSuite, ReadySuite};

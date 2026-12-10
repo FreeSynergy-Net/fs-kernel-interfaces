@@ -8,7 +8,7 @@
 use crate::module::kinds;
 use fs_types::Utc;
 
-use crate::module::{Context, Invocation, Refusal, Value};
+use crate::module::{Context, Invocation, ProgramName, Refusal, Value};
 
 use super::{
     CheckedName, CommandKey, KindName, PROOFS_MAX, ProfileRef, Proof, Proven, Trail, not_shown,
@@ -156,6 +156,13 @@ impl Stamped {
     #[must_use]
     pub fn profile(&self) -> Option<&ProfileRef> {
         self.who.run()
+    }
+
+    /// The calling program, read from the connection ([`Context::program`]: ONE place); `None` = no program is known, and
+    /// whoever decides by the program treats that as read only.
+    #[must_use]
+    pub fn program(&self) -> Option<&ProgramName> {
+        self.who.program()
     }
 
     /// What was asked.

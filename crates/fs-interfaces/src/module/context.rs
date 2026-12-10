@@ -3,18 +3,20 @@
 //! Pattern: Context Object - who, over which way, with which program, on which device; built ONLY on the module side from
 //! the connection. Deviation: never a parameter of the caller; what the program says about itself (`Claimed`, from
 //! `introduce`) counts for history and undo, never for rights. Which living connection it is says [`ConnectionMark`], made by the
-//! layer that owns the connection ([`Connection`]).
+//! layer that owns the connection ([`Connection`]). Which program the connection belongs to is [`Context::program`], written
+//! by that same layer; it is not `Claimed::program`.
 
 use std::sync::{Arc, Weak};
 
 use fs_types::PersonRef;
 
+use super::ProgramName;
 use crate::object::ProfileRef;
 
 /// Pattern: Context Object - who asks, for ONE connection until it ends.
 ///
 /// The fields are private: they are read with the functions below and written only by the makers [`Context::from_connection`],
-/// [`Context::over`], [`Context::in_run`] and [`Context::with_claimed`]. Whoever holds a context (or a clone) cannot turn
+/// [`Context::over`], [`Context::in_run`], [`Context::of_program`] and [`Context::with_claimed`]. Whoever holds a context (or a clone) cannot turn
 /// a bot into a person or take a run off it:
 ///
 /// ```compile_fail,E0616
@@ -27,6 +29,12 @@ use crate::object::ProfileRef;
 /// ```compile_fail,E0616
 /// fn forge(cx: &mut fs_interfaces::module::Context) {
 ///     cx.run = None;
+/// }
+/// ```
+///
+/// ```compile_fail,E0616
+/// fn forge(cx: &mut fs_interfaces::module::Context) {
+///     cx.program = None;
 /// }
 /// ```
 ///
@@ -43,6 +51,7 @@ pub struct Context {
     person: PersonRef,
     claimed: Claimed,
     run: Option<ProfileRef>,
+    program: Option<ProgramName>,
     link: ConnectionMark,
 }
 
@@ -56,6 +65,7 @@ impl Context {
             person,
             claimed: Claimed::default(),
             run: None,
+            program: None,
             link: ConnectionMark::default(),
         }
     }
@@ -124,6 +134,29 @@ impl Context {
     pub fn in_run(mut self, profile: ProfileRef) -> Self {
         self.run.get_or_insert(profile);
         self
+    }
+
+    /// The same connection as the one of the program `program`. Only the layer that owns the connection calls this, with
+    /// what IT knows about the host that holds the connection (the program identity the host was started with). It is never
+    /// copied from a call argument of the sender: [`Claimed::program`] is such an argument and is not this. A door that
+    /// cannot tell does not call it. A context that already names a program KEEPS it, as at [`Context::in_run`].
+    #[must_use]
+    pub fn of_program(mut self, program: ProgramName) -> Self {
+        self.program.get_or_insert(program);
+        self
+    }
+
+    /// The calling program, as the door wrote it; `None` = no program is known.
+    ///
+    /// **`None` is never "any program" and never "all programs": whoever decides by the program treats `None` as READ
+    /// ONLY.** `Some` says for which program a value is meant; by itself it grants nothing (what a program may do beyond
+    /// its own is decided elsewhere, and never for a run or a bot because of this name).
+    ///
+    /// Honest limit: it is the attestation of the host. Every process of one system user could open the same data without
+    /// asking; it is not a wall between programs of one person.
+    #[must_use]
+    pub fn program(&self) -> Option<&ProgramName> {
+        self.program.as_ref()
     }
 
     /// Whether a person acts here THEMSELVES: the actor is a person AND the connection belongs to no run (a workflow step on a

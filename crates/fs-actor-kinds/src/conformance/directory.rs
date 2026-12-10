@@ -13,7 +13,8 @@ use crate::{AbilityKey, ActorFilter, ActorKindKey, KindDirectory, KindRulings};
 /// Rows of a [`KindDirectory`] over `known` kinds, one `unknown` kind and one `ability`: `unknown` (no kind, and every
 /// question about it is `Open`), `known` (resolves under its own key), `graph-node`, `ancestor-known`, `edge-ends`,
 /// `edge-ancestor` (a parent is among the ancestors of the child), `ancestor-once`, `top-is-ancestor` and `home-known`
-/// (both for every kind but the top) and `ability-known` (every ability a kind grants is known, under its own key).
+/// (both for every kind but the top) and `ability-known` (every ability a kind grants or never has is known,
+/// under its own key).
 #[must_use]
 pub fn check_directory(
     directory: &dyn KindDirectory,
@@ -45,13 +46,13 @@ pub fn check_directory(
             );
             rows.check(kind.home().is_some(), "home-known", key);
         }
-        for granted in kind.granted() {
+        for named in kind.granted().chain(kind.never()) {
             rows.check(
                 directory
-                    .ability(granted)
-                    .is_some_and(|a| a.ability_key() == granted && a.key() == granted.as_str()),
+                    .ability(named)
+                    .is_some_and(|a| a.ability_key() == named && a.key() == named.as_str()),
                 "ability-known",
-                granted,
+                named,
             );
         }
         let mut seen = BTreeSet::new();

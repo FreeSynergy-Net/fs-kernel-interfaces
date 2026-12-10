@@ -1,4 +1,4 @@
-//! Rule 22 of `module_v1`: values in the form of the standard (`description`, `color`, `estimated`, `column-limit`, `priority`, `state`, `time-zone`, `assignee`, and the module's own).
+//! Rule 22 of `module_v1`: values in the form of the standard (`description`, `color`, `estimated`, `column-limit`, `priority`, `state`, `time-zone`, `assignee`, `mark`, and the module's own).
 //!
 //! Pattern: Template Method (a fixed rule; the fixture says which field of which form carries which value, the check is a [`super::value_checks::ValueCheck`]).
 
@@ -18,7 +18,7 @@ pub(crate) async fn standard_values(cx: &mut Cx<'_>) {
             &format!("22 every value check of the fixture has a free word ({fault})"),
         );
     }
-    let forms = cx.fx.forms();
+    let forms = cx.forms();
     for v in fields {
         let Some(check) = checks.get(&v.check) else {
             cx.ensure(

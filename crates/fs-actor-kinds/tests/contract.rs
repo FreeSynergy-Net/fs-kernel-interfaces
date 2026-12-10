@@ -7,10 +7,10 @@ use fs_actor_kinds::conformance::{
 };
 use fs_actor_kinds::{
     Ability, AbilityKey, ActorFacts, ActorKind, ActorKindKey, Consequence, KindDirectory,
-    KindGraph, KindRule, KindRuling, Lacking, MemberCount, Missing, ResolvedKind, StateHeld, Step,
-    TextKey, Warnings,
+    KindGraph, KindRule, KindRuling, MemberCount, Missing, ResolvedKind, StateHeld, Step, TextKey,
+    Warnings,
 };
-use fs_kernel_decision::{ReasonCode, Ruling};
+use fs_kernel_decision::{ReasonCode, Reasons, Ruling};
 use fs_kernel_registry::Keyed;
 use fs_types::TypeProblem;
 use fs_types::contract_name::{CheckedName, CommandKey};
@@ -91,8 +91,8 @@ fn text(key: &str) -> TextKey {
     TextKey::parse(key).expect("sample key")
 }
 
-fn lack(code: &'static str) -> Lacking {
-    Lacking::of(Missing::named(ReasonCode::fixed(code)))
+fn lack(code: &'static str) -> Reasons<Missing> {
+    Reasons::one(Missing::named(ReasonCode::fixed(code)))
 }
 
 struct Someone(ActorKindKey);
@@ -141,7 +141,7 @@ fn every_rule_is_asked_and_nothing_is_lost() {
     assert_eq!(yes_only.try_step(&actor, &step), warn);
     assert_eq!(
         refusing.try_step(&actor, &step),
-        Ruling::No(lack("lack.one").and(Missing::named(ReasonCode::fixed("lack.two"))))
+        Ruling::No(lack("lack.one").join(lack("lack.two")))
     );
     assert_eq!(check_try_step(&yes_only, &actor, &step), []);
     assert_eq!(check_try_step(&refusing, &actor, &step), []);

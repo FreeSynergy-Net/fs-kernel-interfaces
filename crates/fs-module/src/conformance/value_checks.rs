@@ -3,8 +3,10 @@
 //! Pattern: Strategy (+ Registry) - a new standard is one new object plus one registration; a module brings the check of its own
 //! standard through `FormSourceFixture::value_checks`, with no change here.
 
+use fs_interfaces::forms::MarkKey;
 use fs_interfaces::object::{Keyed, Registry};
 use fs_jscalendar::time::Zone;
+use fs_types::contract_name::CheckedName;
 use fs_types::{BasicValue, Duration};
 
 use super::css_names::NAMES;
@@ -174,9 +176,24 @@ impl ValueCheck for Assignee {
     }
 }
 
+/// `mark` (channel `mark` of `rows@1.1.0` and `single-record@1.3.0`): the key of a kind of actor, [`MarkKey`].
+struct Mark;
+
+impl Keyed for Mark {
+    fn key(&self) -> &'static str {
+        "mark"
+    }
+}
+
+impl ValueCheck for Mark {
+    fn holds(&self, text: &str) -> bool {
+        MarkKey::parse(text).is_ok()
+    }
+}
+
 /// The shipped checks, then the fixture's own ones. A word that is taken (or empty) is never replaced: it comes back as a fault.
 pub(crate) fn registry(own: Vec<Box<dyn ValueCheck>>) -> (Registry<dyn ValueCheck>, Vec<String>) {
-    let shipped: [Box<dyn ValueCheck>; 8] = [
+    let shipped: [Box<dyn ValueCheck>; 9] = [
         Box::new(Description),
         Box::new(Color),
         Box::new(Estimated),
@@ -185,6 +202,7 @@ pub(crate) fn registry(own: Vec<Box<dyn ValueCheck>>) -> (Registry<dyn ValueChec
         Box::new(State),
         Box::new(TimeZone),
         Box::new(Assignee),
+        Box::new(Mark),
     ];
     let mut checks = Registry::new();
     let faults = shipped
@@ -193,4 +211,20 @@ pub(crate) fn registry(own: Vec<Box<dyn ValueCheck>>) -> (Registry<dyn ValueChec
         .filter_map(|c| checks.insert(c).err().map(|e| e.to_string()))
         .collect();
     (checks, faults)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::registry;
+
+    #[test]
+    fn the_shipped_mark_check_takes_a_key_and_nothing_else() {
+        let (checks, faults) = registry(Vec::new());
+        assert_eq!(faults, Vec::<String>::new());
+        let mark = checks.get("mark").expect("shipped");
+        assert!(mark.holds("core.ai") && !mark.repeats());
+        for bad in ["", "true", "KI", "Assistant"] {
+            assert!(!mark.holds(bad), "{bad}");
+        }
+    }
 }

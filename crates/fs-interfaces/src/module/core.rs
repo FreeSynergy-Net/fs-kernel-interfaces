@@ -79,6 +79,12 @@ pub trait ModuleRead: 'static {
         None
     }
 
+    /// [`filters`](ModuleRead::filters) of the entry that answers `query` (type and form, [`PageQuery::pick`]). The wrapper
+    /// asks THIS one. The default asks by the form alone; a module that serves one form for several types overrides it.
+    fn filters_for(&self, query: &PageQuery) -> Option<&Registry<dyn ConditionMaker>> {
+        self.filters(&query.form)
+    }
+
     /// One page of records of a form, unfiltered: [`PageQuery::filter`] is always `None` here. The wrapper cuts the
     /// page (read right, hidden fields) and filters what is left.
     ///

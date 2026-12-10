@@ -83,6 +83,6 @@ fn the_kit_holds_for_judged_all_any_and_not_of_conditions() {
         let report = now(run(&DecisionSuite, &mut bench, &Options::default()));
         assert!(report.failures.is_empty(), "{:?}", report.failures);
         assert_eq!(report.skipped.len(), 0);
-        assert_eq!(report.checked, 9);
+        assert_eq!(report.checked, 10);
     }
 }

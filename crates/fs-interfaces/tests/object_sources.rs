@@ -187,7 +187,8 @@ fn the_commit_and_the_running_question_are_command_keys_of_their_own() {
             "package.uninstall",
             "package.restore",
             "package.commit",
-            "package.running"
+            "package.running",
+            "package.state"
         ]
     );
 }

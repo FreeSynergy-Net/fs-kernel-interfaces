@@ -4,15 +4,14 @@ mod common;
 
 use common::{Actor, actor, directory, kind};
 use fs_actor_kinds::{
-    ActorKindKey, KindChange, KindRefused, KindRulings, Lacking, Missing, StateHeld, StateKey,
-    TrackKey,
+    ActorKindKey, KindChange, KindRefused, KindRulings, Missing, StateHeld, StateKey, TrackKey,
 };
-use fs_kernel_decision::{Ruling, Why};
+use fs_kernel_decision::{Reasons, Ruling, Why};
 use fs_kernel_registry::Keyed;
 use fs_types::contract_name::CheckedName;
 use fs_types::{BasicValue, Date};
 
-fn reasons(ruling: Ruling<KindChange, Lacking>) -> Vec<(String, String)> {
+fn reasons(ruling: Ruling<KindChange, Reasons<Missing>>) -> Vec<(String, String)> {
     let Ruling::No(lacking) = ruling else {
         panic!("not a no: {ruling:?}");
     };
@@ -107,7 +106,7 @@ fn a_silent_rule_is_no_yes() {
 
 #[test]
 fn a_no_is_a_reason_of_the_standard() {
-    let lacking = Lacking::of(Missing::named(Missing::OTHER_HOME));
+    let lacking = Reasons::one(Missing::named(Missing::OTHER_HOME));
     assert_eq!(lacking.code(), Missing::OTHER_HOME);
     assert_eq!(lacking.kind().key(), KindRefused.key());
     assert_eq!(lacking.kind().status().code(), 409);

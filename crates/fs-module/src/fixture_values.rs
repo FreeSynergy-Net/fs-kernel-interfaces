@@ -45,9 +45,9 @@ impl Ordered {
     }
 }
 
-/// A declared form: key `name@x.y.z`, the scope to read it with (empty = all) and the field names (dotted paths) its records may carry.
+/// A declared form: key `name@x.y.z`, the type of its source, the scope to read it with (empty = all) and the field names (dotted paths) its records may carry.
 ///
-/// Pattern: Parameter Object - build it with [`DeclaredForm::new`]; `scope` is set by name.
+/// Pattern: Parameter Object - build it with [`DeclaredForm::new`]; `scope` and `source_type` are set by name.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct DeclaredForm {
@@ -57,6 +57,9 @@ pub struct DeclaredForm {
     pub scope: String,
     /// The field names of the module.
     pub fields: Vec<String>,
+    /// The `type` of the entry in `forms.json` (the type of the source); `None` = not told, rows T skip it. Forms are
+    /// listed in the order of the declaration: of two types under one form the first answers a caller that names none.
+    pub source_type: Option<fs_interfaces::module::TargetType>,
 }
 
 impl DeclaredForm {
@@ -67,6 +70,7 @@ impl DeclaredForm {
             key: key.into(),
             scope: String::new(),
             fields: fields.into_iter().map(Into::into).collect(),
+            source_type: None,
         }
     }
 }
@@ -150,7 +154,7 @@ impl LaneCase {
 /// One field with a value of a standard: the form, the path of the field and the word of its check ([`crate::ValueCheck`]).
 /// Shipped words, each with its standard (JSCalendar = RFC 8984): `description` (4.2.2), `color` (4.2.11), `estimated`
 /// (`estimatedDuration`, 5.2.3), `column-limit` (no standard), `priority` (4.4.1), `state` (`progress`, 5.2.5), `time-zone`
-/// (`timeZone`, 4.7.1), `assignee` (an IRI, RFC 3987; the only one that repeats at one card).
+/// (`timeZone`, 4.7.1), `assignee` (an IRI, RFC 3987; the only one that repeats at one card), `mark` (no standard: a key of a kind of actor).
 ///
 /// Pattern: Parameter Object - build it with [`ValueField::new`].
 #[derive(Clone, Debug)]

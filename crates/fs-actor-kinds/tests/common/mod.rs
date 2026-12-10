@@ -5,10 +5,10 @@ use std::sync::Arc;
 
 use fs_actor_kinds::{
     Ability, AbilityKey, ActorFacts, ActorKindKey, Binding, Consequence, Home, KindDirectory,
-    KindGraph, KindRule, KindRuling, Lacking, MemberCount, Missing, ResolvedKind, StateHeld, Step,
-    TextKey, TrackKey, Warnings,
+    KindGraph, KindRule, KindRuling, MemberCount, Missing, ResolvedKind, StateHeld, Step, TextKey,
+    TrackKey, Warnings,
 };
-use fs_kernel_decision::{ReasonCode, Ruling};
+use fs_kernel_decision::{ReasonCode, Reasons, Ruling};
 use fs_kernel_registry::Keyed;
 use fs_types::contract_name::{CheckedName, CommandKey};
 
@@ -64,7 +64,7 @@ pub fn warn(text: &str) -> KindRuling {
 }
 
 pub fn no(code: &'static str) -> KindRuling {
-    Ruling::No(Lacking::of(Missing::named(ReasonCode::fixed(code))))
+    Ruling::No(Reasons::one(Missing::named(ReasonCode::fixed(code))))
 }
 
 pub struct Directory {
@@ -116,6 +116,7 @@ pub fn directory() -> Directory {
             .granting([ability("is-human"), ability("nobody-knows")])
             .ruled_by([rule(&enter, no("lack.one")), rule(&enter, no("lack.two"))]),
         of("xx.quiet", Home::Person).ruled_by([rule(&enter, Ruling::Nothing)]),
+        of("xx.typo", Home::Person).never_having([ability("can-sgin")]),
     ];
     Directory {
         kinds: kinds.into_iter().map(|k| (k.key().clone(), k)).collect(),

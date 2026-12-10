@@ -4,12 +4,13 @@
 
 use std::collections::BTreeSet;
 
-use fs_kernel_decision::{Answer, ReasonCode, Ruling};
+use fs_kernel_decision::{Answer, ReasonCode, Reasons, Ruling};
 
 use super::{Fault, Rows};
+use crate::rulings::known;
 use crate::{
     Ability, AbilityKey, ActorFacts, ActorKindKey, Binding, KindDirectory, KindRuling, KindRulings,
-    Lacking, Missing, Step,
+    Missing, Step,
 };
 
 /// Rows of [`KindRulings::change`](crate::KindRulings::change) for `actor` becoming `to`: `change-unknown` (an unknown kind is a no),
@@ -26,7 +27,7 @@ pub fn check_change(
     let mut rows = Rows::default();
     let from = actor.kind();
     let whole = directory.change(actor, to);
-    let lacking: Option<&Lacking> = match &whole {
+    let lacking: Option<&Reasons<Missing>> = match &whole {
         Ruling::No(lacking) => Some(lacking),
         _ => None,
     };
@@ -36,10 +37,10 @@ pub fn check_change(
                 .any(|m| *m.code() == code && m.kind() == kind && m.ability() == ability)
         })
     };
-    let (old, new) = (directory.resolve(from), directory.resolve(to));
+    let (old, new) = (known(directory, from), known(directory, to));
     let mut refused = false;
-    for (key, known) in [(from, old), (to, new)] {
-        if known.is_none() {
+    for (key, found) in [(from, old), (to, new)] {
+        if found.is_none() {
             refused = true;
             rows.check(
                 names(Missing::KIND_UNKNOWN, Some(key), None),
