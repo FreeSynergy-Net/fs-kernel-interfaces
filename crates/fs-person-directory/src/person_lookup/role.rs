@@ -16,7 +16,8 @@ pub trait PersonLookup: Send + Sync {
     async fn find_by_address(&self, address: &ContactAddress) -> Result<AddressMatch>;
 
     /// Enter an unknown person as `Proposed` (never a free name in the consumer). A known address returns the
-    /// existing reference and creates nothing.
+    /// existing reference and creates nothing; an address that more than one entry has is refused with
+    /// `Error::AmbiguousAddress` (nothing is picked, nothing is created).
     async fn propose(&self, entry: &ProposeEntry) -> Result<PersonRef>;
 
     /// The name and second line to show now (current, not frozen); `None` when the directory has nothing to show

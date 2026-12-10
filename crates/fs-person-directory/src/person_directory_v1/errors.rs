@@ -4,7 +4,7 @@
 //!
 //! Pattern: Error Enum (typisierte Ursache + Zusatzfelder), `Display` nur zur Anzeige.
 
-use super::{BasicValue, ObjectId, PersonRef, Problem, TypeProblem};
+use super::{BasicValue, ContactAddress, ObjectId, PersonRef, Problem, TypeProblem};
 use std::fmt;
 
 /// Warum der Anbieter gerade nicht antwortet.
@@ -52,6 +52,9 @@ pub enum Error {
     /// `propose` an einen Stapel, der nicht (mehr) offen ist; auch eine nie geöffnete oder von einem anderen Anbieter
     /// ausgegebene Id.
     BatchClosed(ObjectId),
+    /// `PersonLookup::propose` at an address that more than one entry has: nothing is picked and nothing is created
+    /// (see `AddressMatch::Ambiguous`); the caller asks the human.
+    AmbiguousAddress(ContactAddress),
     /// Der Anbieter ist nicht erreichbar (Dienst, Zeitlimit, gesperrter oder defekter Speicher); ein
     /// `CompositeDirectory` fragt dann den nächsten Anbieter, am Ende bleibt `Unavailable`.
     Unavailable(Unreachable),
@@ -75,6 +78,9 @@ impl fmt::Display for Error {
                 write!(f, "no excerpt for {} ({reason:?})", person.id.canonical())
             }
             Self::BatchClosed(_) => write!(f, "proposal batch is closed"),
+            Self::AmbiguousAddress(a) => {
+                write!(f, "more than one entry at {}", a.canonical())
+            }
             Self::Unavailable(u) => write!(f, "directory unavailable: {u:?}"),
         }
     }

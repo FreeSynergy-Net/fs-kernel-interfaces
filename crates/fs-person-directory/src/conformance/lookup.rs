@@ -3,7 +3,7 @@
 //! Pattern: Template method (rules as plain checks collected in a `Report`).
 
 use super::{ConformanceFixture, Report, Seeds, entry};
-use crate::person_directory_v1::{PersonArt, PersonDirectory, PersonRef};
+use crate::person_directory_v1::{Error, PersonArt, PersonDirectory, PersonRef};
 use crate::person_lookup::{AddressMatch, PersonLookup};
 use fs_types::{BasicValue, ContactAddress, Reference};
 
@@ -26,6 +26,17 @@ pub(super) async fn rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut Report) 
     r.ensure(
         again.as_ref().is_ok_and(|p| p.id == s.a.id),
         "lookup: propose of a known address returns the existing reference",
+    );
+    let fresh = entry("Zzconf Fresh", Some("mailto:zzconf.fresh@example.org"));
+    let created = PersonLookup::propose(dir, &fresh).await;
+    let fresh_address = fresh.address.clone();
+    let after = match &fresh_address {
+        Some(a) => PersonLookup::find_by_address(dir, a).await.ok(),
+        None => None,
+    };
+    r.ensure(
+        matches!((&created, &after), (Ok(p), Some(AddressMatch::Found(f))) if p.id == f.id && p.id != s.a.id),
+        "lookup: propose of an unknown address creates one new entry",
     );
     let shown = PersonLookup::display(dir, &s.a).await;
     r.ensure(
@@ -60,9 +71,21 @@ pub(super) async fn ambiguous_rule(fx: &dyn ConformanceFixture, r: &mut Report) 
         r.skip("lookup: fixture cannot add two entries with one address");
         return;
     };
-    let both = PersonLookup::find_by_address(fx.directory(), &address).await;
+    let dir = fx.directory();
+    let both = PersonLookup::find_by_address(dir, &address).await;
     r.ensure(
         matches!(both, Ok(AddressMatch::Ambiguous)),
         "lookup: two entries with one address are Ambiguous, never the first",
+    );
+    let before = dir.views_at_address(&address).await.map_or(0, |v| v.len());
+    let refused = PersonLookup::propose(dir, &entry("Zzconf Twice Three", Some(text))).await;
+    let after = dir.views_at_address(&address).await.map_or(0, |v| v.len());
+    r.ensure(
+        matches!(refused, Err(Error::AmbiguousAddress(_))),
+        "lookup: propose at an ambiguous address is refused, never the first",
+    );
+    r.ensure(
+        before == 2 && after == 2,
+        "lookup: a refused propose creates nothing",
     );
 }

@@ -10,7 +10,7 @@ mod sample;
 mod state;
 mod store;
 
-pub use fixture::FakeFixture;
+pub use fixture::{CompositeFixture, FakeFixture, SharedDirectory};
 pub use sample::{SAMPLE_NAMES, sample, sample_address, sample_card, sample_name, sample_ref};
 pub use state::FakeDirectory;
 pub(crate) use state::Inner;

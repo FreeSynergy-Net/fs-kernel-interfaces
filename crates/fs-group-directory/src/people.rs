@@ -203,22 +203,19 @@ impl PersonLookup for FakePeople {
     ) -> fs_person_directory::Result<AddressMatch> {
         let wanted = address.canonical();
         let book = self.lock();
-        let mut hits = book
-            .persons
-            .values()
-            .filter(|e| e.address.as_deref() == Some(wanted.as_str()));
-        Ok(match (hits.next(), hits.next()) {
-            (None, _) => AddressMatch::NotKnown,
-            (Some(e), None) => AddressMatch::Found(e.person.clone()),
-            (Some(_), Some(_)) => AddressMatch::Ambiguous,
-        })
+        Ok(AddressMatch::from_persons(
+            book.persons
+                .values()
+                .filter(|e| e.address.as_deref() == Some(wanted.as_str()))
+                .map(|e| e.person.clone())
+                .collect(),
+        ))
     }
 
     async fn propose(&self, entry: &ProposeEntry) -> fs_person_directory::Result<PersonRef> {
-        if let Some(AddressMatch::Found(found)) = match &entry.address {
-            Some(address) => Some(self.find_by_address(address).await?),
-            None => None,
-        } {
+        if let Some(address) = &entry.address
+            && let Some(found) = self.find_by_address(address).await?.existing_for(address)?
+        {
             return Ok(found);
         }
         let address = entry

@@ -46,3 +46,42 @@ fn the_other_people_stay_invented_here() {
     let gina = s.person("Gina Guest").expect("person");
     assert!((1..=12).filter_map(sample_ref).all(|p| p.id != gina.id));
 }
+
+#[tokio::test]
+async fn propose_follows_the_lookup_rule_in_the_fake_too() {
+    use fs_group_directory::FakePeople;
+    use fs_person_directory::{AddressMatch, ContactAddress, Error, ProposeEntry};
+    let people = FakePeople::new();
+    let one = people.human("Twin Person");
+    let address = ContactAddress::parse("mailto:twin.person@example.org").expect("address");
+    let entry = |hint: &str| ProposeEntry {
+        display_hint: hint.to_owned(),
+        address: Some(address.clone()),
+        origin: None,
+    };
+    // Known and unique: the existing reference, nothing created.
+    assert_eq!(people.propose(&entry("x")).await.expect("known"), one);
+    // Unknown: a new entry.
+    let other = ContactAddress::parse("mailto:new.one@example.org").expect("address");
+    let fresh = people
+        .propose(&ProposeEntry {
+            display_hint: "New One".to_owned(),
+            address: Some(other.clone()),
+            origin: None,
+        })
+        .await
+        .expect("new");
+    assert_eq!(
+        people.find_by_address(&other).await.expect("find"),
+        AddressMatch::Found(fresh)
+    );
+    // Ambiguous: refused, nothing created.
+    let second = people.human("Twin Person");
+    assert_ne!(one, second);
+    let got = people.propose(&entry("x")).await;
+    assert!(matches!(got, Err(Error::AmbiguousAddress(_))), "{got:?}");
+    assert_eq!(
+        people.find_by_address(&address).await.expect("find"),
+        AddressMatch::Ambiguous
+    );
+}

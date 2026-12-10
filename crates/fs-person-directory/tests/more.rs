@@ -24,6 +24,38 @@ async fn fixture_rules_run_against_the_fake_without_skips() {
 }
 
 #[tokio::test]
+async fn fixture_rules_run_against_a_composite_without_skips() {
+    let report = run_fixture_conformance(&fs_person_directory::CompositeFixture::new()).await;
+    assert_eq!(report.failures, Vec::<String>::new());
+    // The chain can add two entries at one address: the ambiguity rules ran (they are not in the skipped list).
+    assert!(
+        !report.skipped.iter().any(|s| s.starts_with("lookup:")),
+        "{:?}",
+        report.skipped
+    );
+}
+
+#[tokio::test]
+async fn a_fixture_that_cannot_add_says_so_in_the_output() {
+    struct Cannot(FakeDirectory);
+    #[async_trait::async_trait]
+    impl fs_person_directory::conformance::ConformanceFixture for Cannot {
+        fn directory(&self) -> &dyn PersonDirectory {
+            &self.0
+        }
+    }
+    let report = run_fixture_conformance(&Cannot(FakeDirectory::new())).await;
+    assert!(
+        report
+            .skipped
+            .iter()
+            .any(|s| s == "lookup: fixture cannot add two entries with one address"),
+        "{:?}",
+        report.skipped
+    );
+}
+
+#[tokio::test]
 async fn composite_is_conformant_too() {
     let one = CompositeDirectory::new(vec![Box::new(FakeDirectory::new())]);
     assert_eq!(run_conformance(&one).await, Vec::<String>::new());

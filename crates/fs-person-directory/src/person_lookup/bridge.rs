@@ -28,14 +28,22 @@ pub async fn find_by_address_of<D: PersonDirectory + ?Sized>(
     ))
 }
 
-/// `PersonLookup::propose` on top of `PersonDirectory::propose_in` (no batch).
+/// `PersonLookup::propose` on top of `PersonDirectory::propose_in` (no batch). A known unique address returns its
+/// person, an unknown one is proposed, an ambiguous one is refused (nothing is picked, nothing is created).
 ///
 /// # Errors
-/// The error of the directory.
+/// `Error::AmbiguousAddress`, or the error of the directory.
 pub async fn propose_of<D: PersonDirectory + ?Sized>(
     dir: &D,
     entry: &ProposeEntry,
 ) -> Result<PersonRef> {
+    if let Some(address) = &entry.address
+        && let Some(person) = find_by_address_of(dir, address)
+            .await?
+            .existing_for(address)?
+    {
+        return Ok(person);
+    }
     dir.propose_in(entry, None).await
 }
 
