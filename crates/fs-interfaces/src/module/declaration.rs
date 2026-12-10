@@ -10,7 +10,9 @@
 use crate::module::kinds;
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{Context, Refusal, Sees};
+use fs_kernel_decision::Decide;
+
+use super::{Context, HasAudience, Refusal, Sees};
 use crate::function_sets::FunctionSets;
 use crate::object::{CheckedName, CommandKey, KindName, PROOFS_MAX};
 
@@ -187,7 +189,7 @@ impl Declaration {
         let Some(facts) = self.commands.get(key) else {
             return Err(Refusal::saying(&kinds::UNKNOWN_COMMAND, &shown(key)));
         };
-        if facts.human_only && !who.in_person() {
+        if facts.audience().decide(who).granted().is_none() {
             return Err(Refusal::forbidden("human-only"));
         }
         Ok(facts)

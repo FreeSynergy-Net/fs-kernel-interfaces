@@ -44,6 +44,7 @@ mod proof_secret;
 mod registry;
 mod trail;
 mod tree;
+mod typed_names;
 
 pub use self::asked::{Asked, Cleared};
 pub use self::at_edge::AtEdge;

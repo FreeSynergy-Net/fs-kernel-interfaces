@@ -97,6 +97,30 @@ pub mod name {
     pub const PERSON_UPDATE: &str = "person.update";
     /// Deleting a profile, never the anchor (delete).
     pub const PERSON_DELETE: &str = "person.delete";
+    /// Creating a group (write).
+    pub const GROUP_CREATE: &str = "group.create";
+    /// Changing the given fields of a group, also renaming it (write).
+    pub const GROUP_UPDATE: &str = "group.update";
+    /// Moving a group into the trash for 30 days (delete).
+    pub const GROUP_DELETE: &str = "group.delete";
+    /// Bringing a group back from the trash (write).
+    pub const GROUP_RESTORE: &str = "group.restore";
+    /// Adding a person to a group as member or manager (write).
+    pub const GROUP_MEMBER_ADD: &str = "group.member.add";
+    /// Changing the role of a current member to member or manager (write).
+    pub const GROUP_MEMBER_ROLE: &str = "group.member.role";
+    /// A member leaves the group (delete).
+    pub const GROUP_MEMBER_REMOVE: &str = "group.member.remove";
+    /// Listing the members of a group one page at a time, current, former or all (read).
+    pub const GROUP_MEMBER_LIST: &str = "group.member.list";
+    /// Looking up one group by its id (read).
+    pub const GROUP_GET: &str = "group.get";
+    /// Listing the groups of the asking person one page at a time (read).
+    pub const GROUP_LIST: &str = "group.list";
+    /// Searching groups by text (read).
+    pub const GROUP_SEARCH: &str = "group.search";
+    /// Setting or changing the kind of an actor, a person in a human session only (write).
+    pub const ACTOR_KIND_CHANGE: &str = "actor.kind.change";
     /// Creating an appointment in the own calendar (write).
     pub const EVENT_CREATE: &str = "event.create";
     /// Changing the given fields of an appointment (write).

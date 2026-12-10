@@ -7,6 +7,7 @@
 use super::Result;
 use super::shared::PersonRef;
 use async_trait::async_trait;
+use fs_actor_kinds::{ActorKindKey, HasActorKind};
 
 /// Name einer Gruppe für die Anzeige beim Verbraucher.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -17,6 +18,12 @@ pub struct GroupCard {
     pub effective_members: Option<u32>,
     /// `true`, wenn die Gruppe im Papierkorb liegt (Anzeige "gelöschte Gruppe").
     pub deleted: bool,
+}
+
+impl HasActorKind for GroupCard {
+    fn actor_kind(&self) -> ActorKindKey {
+        ActorKindKey::group()
+    }
 }
 
 /// Pattern: Facade - Gruppen auflösen. Anbieter: `LocalGroups`/`RemoteGroups` (Facade über `Groups`). Der Kalender ruft es zur

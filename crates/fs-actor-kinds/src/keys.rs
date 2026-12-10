@@ -96,6 +96,30 @@ impl ActorKindKey {
     /// The text of the top kind.
     const TOP: &'static str = "core.actor";
 
+    /// The key of the core kind `person`. Only the KEY stands here; what the kind is, its package says.
+    #[must_use]
+    pub fn person() -> Self {
+        Self("core.person".to_owned())
+    }
+
+    /// The key of the core kind `ai`.
+    #[must_use]
+    pub fn ai() -> Self {
+        Self("core.ai".to_owned())
+    }
+
+    /// The key of the core kind `profile` (a written-down person).
+    #[must_use]
+    pub fn profile() -> Self {
+        Self("core.profile".to_owned())
+    }
+
+    /// The key of the core kind `group`.
+    #[must_use]
+    pub fn group() -> Self {
+        Self("core.group".to_owned())
+    }
+
     /// The one top kind; every other kind extends it, directly or through its parents.
     #[must_use]
     pub fn top() -> Self {

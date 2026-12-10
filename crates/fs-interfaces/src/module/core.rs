@@ -14,11 +14,12 @@
 //! Condition for both halves: a module runs in the `LocalSet` of the wrapper (capnp-rpc, `spawn_local`); its futures
 //! are not `Send` and it must not `tokio::spawn` its own work that needs `&self`.
 
-use fs_types::Utc;
+use fs_types::contract_name::{CheckedName, ProviderName};
+use fs_types::{TypeProblem, Utc};
 
 use super::{
     Applied, Blob, ChangePage, ChangeRef, ChangesQuery, ClearedRevert, Context, Declaration,
-    Follow, Page, PageQuery, Refusal, RightsRules, StepRef,
+    Follow, Page, PageQuery, Refusal, RightsRules, SourceLevel, StepRef,
 };
 use crate::object::{ConditionMaker, Registry, Stamped};
 
@@ -61,6 +62,19 @@ pub trait ModuleRead: 'static {
 
     /// The id of the module as provider (`AppStream` id).
     fn provider(&self) -> &str;
+
+    /// [`ModuleRead::level`] as an object; new code asks this one.
+    fn source_level(&self) -> SourceLevel {
+        SourceLevel::from_wire(self.level())
+    }
+
+    /// [`ModuleRead::provider`] as a checked name; new code asks this one.
+    ///
+    /// # Errors
+    /// The module's id is no [`ProviderName`]. Whoever asks refuses; it never falls back to another name.
+    fn provider_name(&self) -> Result<ProviderName, TypeProblem> {
+        ProviderName::parse(self.provider())
+    }
 
     /// The rules of this module.
     fn rules(&self) -> &dyn RightsRules;
