@@ -93,7 +93,7 @@ pub mod name {
     pub const ME_CREATE: &str = "me.create";
     /// Creating a profile, a contact without an account (write).
     pub const PERSON_PROFILE_CREATE: &str = "person.profile.create";
-    /// Changing a profile, or the one person without an id (write).
+    /// Changing one profile named by its record id, with the revision the dialog read (write).
     pub const PERSON_UPDATE: &str = "person.update";
     /// Deleting a profile, never the anchor (delete).
     pub const PERSON_DELETE: &str = "person.delete";
