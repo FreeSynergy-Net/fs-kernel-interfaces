@@ -235,6 +235,8 @@ interface FormSource {
            -> (failed :Bool, problem :Common.Problem, result :WriteResult, conflict :Conflict);
   # Pattern: Command - a write command with an expectation (compare-and-set) and a step; the answer names the change.
   # expect = objects.rev of the record as decimal text; empty = any. If it does not match: failed, form-source-conflict 409, `conflict` filled.
+  # A form source below level 2 MAY serve `invokeIf` for the commands that declare `expect`; the host tries it once, without a session. If the source refuses
+  # or says `unimplemented`, the host answers with the notice `host-notice-invoke-expect-unsupported` and NEVER falls back to a plain invoke.
   # The same non-empty step: no second effect, the same answer (same ChangeRef), also after a restart of the module.
 
   revert @5 (change :Common.Uuid, step :StepRef)
