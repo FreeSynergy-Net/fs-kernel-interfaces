@@ -133,6 +133,8 @@ pub struct Param {
     pub sees: Option<String>,
     /// `field`: the type field of the command's kind this parameter sets (`allDay` for the parameter `all-day`): the ONE declared mapping parameter -> stored fact. The host fills a dialog through the fact, never by comparing spellings; a parameter without `field` is filled by equal name. `None` = it sets nothing stored, or its name is the field's ([`crate::check_param_fields`] turns red where that is not true).
     pub field: Option<String>,
+    /// DEPRECATED, kept until 0.7.0: revisions travel in `Invocation.expect` (declared by `DeclaredCommand::expect`) and `RecordView.revision`; removed in 0.7.0 if no module uses it.
+    ///
     /// `carried`: the value is read by the host WITH the record (from `path`, the name of the value the module serves) and sent back unchanged as this argument of the command; it is never drawn and never asked by a dialog, and it has no `field`. The host knows neither its name nor its meaning (a revision token is the module's word). `false` when not declared = as before; the reader refuses `carried` together with `field`.
     pub carried: bool,
 }
