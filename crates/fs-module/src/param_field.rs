@@ -30,7 +30,7 @@ fn folded(name: &str) -> String {
 
 /// Every parameter WITHOUT `field` whose name, folded, equals a type field of the command's kind (`object`) while its
 /// spelling differs. `fields_of(kind)` gives the type fields of a kind (from the module's type description). A parameter
-/// spelled exactly like the field needs no `field`; a carried parameter is no stored fact and is skipped; a command without `object` is not this row's business
+/// spelled exactly like the field needs no `field`; a command without `object` is not this row's business
 /// ([`crate::declaration`] refuses it). Empty = green.
 #[must_use]
 pub fn check_param_fields(
@@ -46,7 +46,7 @@ pub fn check_param_fields(
         for param in command
             .params
             .iter()
-            .filter(|p| p.field.is_none() && !p.is_carried())
+            .filter(|p| p.field.is_none())
         {
             let hit = fields
                 .iter()
