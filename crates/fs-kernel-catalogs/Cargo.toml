@@ -7,18 +7,18 @@ license.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 repository.workspace = true
-publish = false
+publish = ["freesynergy"]
 
 # The contract holds descriptions only: no XML reader, no network, no database. Those come with the kind's implementation.
 [dependencies]
 # The checked basic types (text, language): no second text type here. Same pin as fs-interfaces.
 fs-types = { version = "0.1.7", registry = "freesynergy" }
-fs-kernel-signing = { path = "../fs-kernel-signing" }
-fs-kernel-registry = { path = "../fs-kernel-registry" }
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.7.0", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.0", registry = "freesynergy" }
 # The leaf of the format contract: what a package declares about formats and services (no parser, no I/O).
-fs-kernel-formats = { path = "../fs-kernel-formats" }
+fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.7.0", registry = "freesynergy" }
 # Only for the feature `link`: the ONE link standard (`Dispatch`, `Node`) that offers travel over.
-fs-interfaces = { path = "../fs-interfaces", optional = true }
+fs-interfaces = { path = "../fs-interfaces", version = "0.7.0", registry = "freesynergy", optional = true }
 
 [features]
 # The shared conformance rules. Test equipment (it makes a `Vouched` for a named hash), so off by default.

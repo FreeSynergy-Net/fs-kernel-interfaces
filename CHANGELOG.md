@@ -4,7 +4,7 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## 0.7.0
 
-- Decided breaks of 0.7.0 against `v0.6.8` (each one is on purpose; the 0.6.x line stays as it was published, its additions are all in this line):
+- Decided breaks of 0.7.0 against `v0.6.8` (each one is on purpose; the 0.6.x line stays as it was published, its additions, up to 0.6.10, are all in this line):
   - `fs-interfaces`, `fs-module`: `module::Refusal` has private fields, no `Default` and no `or_internal`; it is built from a `Why`, from the wire (`from_wire`) or from a `Pending`; readers `kind()`, `status()`, `detail()`, `clash()`; the deprecated fields of 0.6.7 are gone. The readers of the former `refusal_read` module now live in `refusal.rs`. Cut: `.scratch/ideen/CUT-decision-standard.md` (package DC-5a).
   - `fs-interfaces`, `fs-module`, `fs-kernel-formats`, `fs-kernel-scene-stage`: the kind of an object is a `KindName`, the key of a command a `CommandKey` and the key of a kind a `KindKey` (objects, not text) in `Command`, `Dispatch::page`, `TreeAsk`, `ObjectRef`, `DeclaredKind`, `DeclaredCommand` and others; `KindKey` moved to `fs_types::contract_name`. Cut: `.scratch/ideen/CUT-reference-names-rest.md`.
   - `fs-interfaces`, `fs-module`: `unknown-scope` is 404 only; `not-shown`, `internal` and every 500 carry no detail; `UNKNOWN_PART` is gone (`bad-arguments`, detail `unknown-part`). Cut: `.scratch/ideen/CUT-decision-standard.md` (DC-5a fix round).
@@ -19,6 +19,14 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): BRUCH: der Schluessel eines Befehls (`CommandKey`) und einer Art (`KindKey`, jetzt in fs-types) sind Objekte statt Text; `Invocation.command` bleibt Text, weil es das ist, was ein Aufrufer geschickt hat.
 - `fs-interfaces`, `fs-module`, `fs-kernel-scene-stage`, BREAKING (the kind of an object is a `KindName`, not text; written with AI help, Claude Sonnet 5.5): `object::{CheckedName, KindName, KIND_NAME_MAX}` (re-exports of `fs_types::contract_name`; needs fs-types 0.1.3; with feature `conformance` also `check_name`, `NameFault`) and the new `object::AtEdge` (`at_edge`: a bad name is `bad-arguments`, the text is not repeated). `Object::kind`, `ObjectRef::new`, `Command` and `CommandFacts`, `Dispatch::page`, `Link::kinds`, `Router`, `Sight`, `ProofScene`, `DeclaredKind::object`/`for_object` and `OnSignal::of` take a `KindName`. `TreeAsk::new(root: &ObjectRef, form, depth, asked)` and `Sight::new(of: &ObjectRef, word)`. `Command`, `TreeAsk` and `OnSignal` lose `Default`. A `commands.json` whose `object` is no kind name is refused (`read_kinds`, `declaration`). Generated MCP files follow the two basic types appended in fs-types 0.1.2.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): BRUCH: die Art eines Objekts ist ein `KindName` statt Text; `object::AtEdge` lehnt einen falschen Namen als `bad-arguments` ab, ohne den Text zu wiederholen; `TreeAsk::new` und `Sight::new` nehmen ein `ObjectRef`; `Command`, `TreeAsk` und `OnSignal` haben kein `Default` mehr; braucht fs-types 0.1.3.
+
+## 0.6.10
+
+- `fs-kernel-signing` and `fs-kernel-catalogs`, now publishable (first registry version; additive, no code change; written with AI help, Claude Sonnet 5.5): `publish = ["freesynergy"]`, and their workspace path dependencies carry `version` and `registry = "freesynergy"`. WORKING VERSION, lightly tested: signing and catalogs are contract crates (traits, stage, digest via optional sha2, descriptions only; no key handling, no crypto implementation); the contracts are drafts and will change, and the full security test comes before V1. Known coming breaks: `Digest` moves to `fs-kernel-types` (re-exported here, additive), and `Signer` moves to `Keyed` in 0.7.0. Review: `REVIEW-catalogs-signing-contract.md` (07.12.) and the later rows.
+
+## 0.6.9
+
+- `fs-interfaces`, appended (written with AI help, Claude Sonnet 5.5): capability `person.facts` (stable) in `data/capabilities.txt`, the command key of the person module for the group module's `PersonFacts` client: whether a person is an agent and whether it is supervised (`agent=`, `supervised=` yes|no|unknown). Additive: one capability line, nothing else changes.
 
 ## 0.6.8
 

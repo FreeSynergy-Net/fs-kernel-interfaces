@@ -5,7 +5,7 @@
 
 use std::task::{Context as Waking, Poll, Waker};
 
-use fs_interfaces::module::{Actor, Applied, Caller, Context, Refusal};
+use fs_interfaces::module::{Actor, Applied, Caller, Context, Refusal, kinds};
 use fs_interfaces::object::{
     CheckedName, Command, CommandKey, Host, Keyed, KindName, OsBackend, PACKAGE_STATE, Presence,
     Reply, Stamped, StateCase, check_package_state, check_state_unaskable,
@@ -35,7 +35,7 @@ impl OsBackend for Backend {
         Box::pin(async move {
             let what = &sent.command().what;
             if self.0 && !what.args.is_empty() {
-                return Err(Refusal::from_wire("invalid", 400, "unknown-argument", None));
+                return Err(Refusal::saying(&kinds::INVALID, "unknown-argument"));
             }
             let there = self.0 && what.record.as_deref() == Some("there");
             let mut reply = Applied::default();
