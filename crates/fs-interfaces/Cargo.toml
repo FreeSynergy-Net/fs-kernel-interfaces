@@ -16,11 +16,11 @@ semver = "1.0.28"
 # 0.1.3 is the first with `contract_name::CheckedName`; 0.1.7 is the floor for `Line` in `module::Value::text_map`.
 fs-types = { version = "0.1.7", registry = "freesynergy" }
 # The one registry type, a leaf (std only); re-exported as `object::registry`.
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.15", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.16", registry = "freesynergy" }
 # What a format package declares (media type, direction, shape): a leaf too; the trait `object::Format` returns it.
-fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.6.15", registry = "freesynergy" }
+fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.6.16", registry = "freesynergy" }
 # The decision standard, a leaf (registry key and fs-types); re-exported as `decision`, `Answer` also as `object::Answer`.
-fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.15", registry = "freesynergy" }
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.16", registry = "freesynergy" }
 
 [dev-dependencies]
 # Our own pure-Rust schema compiler (ADR 0040), 0.2.3 from crates.io (enum fallback).
@@ -29,7 +29,7 @@ capnpc = "0.27"
 # ... and the official compiler (as WASM) is the oracle in tests/generated_matches_official.rs.
 capnpc-embedded = "0.2"
 # The conformance kit of the decision standard, run over the bridge to `Condition` (tests/object_decision_bridge.rs).
-fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.15", registry = "freesynergy", features = ["kit"] }
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.16", registry = "freesynergy", features = ["kit"] }
 
 [features]
 # Test sources of the local owner (`owner::fake`: FixedOwner, NoOwner, `check`); not for production.

@@ -12,7 +12,7 @@ publish = ["freesynergy"]
 [dependencies]
 async-trait = "0.1"
 # The ids (`PositionId`, `Key`), `Terms`, the one error type, `Adjustment` and `PaymentTerms` live there: reused, not copied.
-fs-proposal-directory = { path = "../fs-proposal-directory", version = "0.6.15", registry = "freesynergy" }
+fs-proposal-directory = { path = "../fs-proposal-directory", version = "0.6.16", registry = "freesynergy" }
 # Same fs-types as fs-proposal-directory: ONE fs-types in the lock.
 fs-types = { version = "0.1.1", registry = "freesynergy" }
 

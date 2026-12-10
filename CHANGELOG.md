@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.6.16
 
 - `fs-person-directory`, behaviour fix, no API removed (written with AI help, Claude Sonnet 5.5): `PersonLookup::propose` (the blanket impl for every `PersonDirectory`) no longer returns the first of two entries at one address. It asks `find_by_address` first: a known unique address returns its person, an unknown one is proposed (one new entry), an ambiguous one is refused with the new variant `Error::AmbiguousAddress(ContactAddress)` (`Error` is `#[non_exhaustive]`) and nothing is created. New `AddressMatch::from_persons` (the one place that counts matches; `from_views` uses it) and `AddressMatch::existing_for`. Kit rules: an unknown address creates exactly one entry, an ambiguous address is refused, a refused propose creates nothing. Check-then-propose is two calls; a real store must refuse inside its own `propose` under one transaction.
 
