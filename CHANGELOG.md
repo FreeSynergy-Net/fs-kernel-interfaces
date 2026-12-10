@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.6.15
 
 - `fs-person-directory`, appended, nothing changes for existing callers (written with AI help, Claude Sonnet 5.5): the module `person_lookup` with the trait `PersonLookup` (Role Interface: `find_by_address(&ContactAddress) -> AddressMatch`, `propose(&ProposeEntry) -> PersonRef`, `display(&PersonRef) -> Option<DisplayExcerpt>`), the answer object `AddressMatch` (`Found(PersonRef)` / `NotKnown` / `Ambiguous`; more than one match is `Ambiguous`, the first is never picked) and `DisplayExcerpt` (name and optional second line, read from the current view). Every `PersonDirectory` is a `PersonLookup` through a blanket impl. The conformance kit gained the `lookup:` rules. The supertrait step and the removal of the group and events stand-ins come with 0.7.0.
 
