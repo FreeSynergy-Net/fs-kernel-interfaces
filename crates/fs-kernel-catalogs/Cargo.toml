@@ -13,12 +13,12 @@ publish = ["freesynergy"]
 [dependencies]
 # The checked basic types (text, language): no second text type here. Same pin as fs-interfaces.
 fs-types = { version = "0.1.7", registry = "freesynergy" }
-fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.6.12", registry = "freesynergy" }
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.12", registry = "freesynergy" }
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.6.13", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.13", registry = "freesynergy" }
 # The leaf of the format contract: what a package declares about formats and services (no parser, no I/O).
-fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.6.12", registry = "freesynergy" }
+fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.6.13", registry = "freesynergy" }
 # Only for the feature `link`: the ONE link standard (`Dispatch`, `Node`) that offers travel over.
-fs-interfaces = { path = "../fs-interfaces", version = "0.6.12", registry = "freesynergy", optional = true }
+fs-interfaces = { path = "../fs-interfaces", version = "0.6.13", registry = "freesynergy", optional = true }
 
 [features]
 # The shared conformance rules. Test equipment (it makes a `Vouched` for a named hash), so off by default.

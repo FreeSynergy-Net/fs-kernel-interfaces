@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "fs-actor-kinds"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "fs-actor-kinds",
  "fs-kernel-decision",
@@ -535,7 +535,7 @@ dependencies = [
 
 [[package]]
 name = "fs-agreement-directory"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "async-trait",
  "fs-proposal-directory",
@@ -555,7 +555,7 @@ dependencies = [
 
 [[package]]
 name = "fs-events"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "async-trait",
  "chrono",
@@ -569,7 +569,7 @@ dependencies = [
 
 [[package]]
 name = "fs-group-directory"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "async-trait",
  "fs-actor-kinds",
@@ -580,7 +580,7 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "capnp",
  "capnp-compiler",
@@ -612,7 +612,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-catalogs"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "fs-interfaces",
  "fs-kernel-catalogs",
@@ -625,7 +625,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "async-trait",
  "fs-conformance",
@@ -636,7 +636,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "fs-kernel-formats",
  "fs-kernel-registry",
@@ -644,18 +644,18 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.6.12"
+version = "0.6.13"
 
 [[package]]
 name = "fs-kernel-scene-frame"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-kernel-scene-stage"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "fs-interfaces",
  "fs-kernel-registry",
@@ -663,7 +663,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-signing"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "fs-kernel-registry",
  "fs-kernel-signing",
@@ -672,7 +672,7 @@ dependencies = [
 
 [[package]]
 name = "fs-mcp"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "capnp",
  "capnp-compiler",
@@ -687,7 +687,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -702,7 +702,7 @@ dependencies = [
 
 [[package]]
 name = "fs-person-directory"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "async-trait",
  "fs-actor-kinds",
@@ -712,7 +712,7 @@ dependencies = [
 
 [[package]]
 name = "fs-proposal-directory"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -732,7 +732,7 @@ dependencies = [
 
 [[package]]
 name = "fs-storage"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -1684,7 +1684,7 @@ dependencies = [
 
 [[package]]
 name = "regenerate"
-version = "0.6.12"
+version = "0.6.13"
 dependencies = [
  "capnp-compiler",
  "capnpc",
