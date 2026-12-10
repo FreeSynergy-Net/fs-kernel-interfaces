@@ -43,11 +43,7 @@ pub fn check_param_fields(
             continue;
         };
         let fields = fields_of(kind);
-        for param in command
-            .params
-            .iter()
-            .filter(|p| p.field.is_none())
-        {
+        for param in command.params.iter().filter(|p| p.field.is_none()) {
             let hit = fields
                 .iter()
                 .find(|f| **f != param.name && folded(f) == folded(&param.name));

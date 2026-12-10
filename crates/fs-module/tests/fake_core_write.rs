@@ -8,7 +8,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use common::{FORM, call, cx, page_query, sent, take_back, with_step};
-use fs_interfaces::module::{ChangeKind, ChangesQuery, ModuleCore, ModuleRead, RevisionToken, StepRef};
+use fs_interfaces::module::{
+    ChangeKind, ChangesQuery, ModuleCore, ModuleRead, RevisionToken, StepRef,
+};
 use fs_module::{FakeCore, Mode};
 
 // 10-14: writing, steps, conflict, undo.
