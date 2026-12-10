@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template method (a fixed list of rules, each checked against the provider under test).
 
-use super::{ConformanceFixture, extra, fixture_rules, read, write};
+use super::{ConformanceFixture, extra, fixture_rules, lookup, read, write};
 use crate::person_directory_v1::{CAPABILITIES, Error, PersonDirectory, PersonRef, ProposeEntry};
 use fs_types::{BasicValue, ContactAddress};
 
@@ -69,6 +69,7 @@ pub(crate) async fn base(dir: &dyn PersonDirectory, r: &mut Report) -> Option<Se
     read::find_rules(dir, &seeds, r).await;
     read::excerpt_rules(dir, &seeds, r).await;
     extra::rules(dir, &seeds, r).await;
+    lookup::rules(dir, &seeds, r).await;
     write::changes_rules(dir, r).await;
     r.ensure(dir.asker().await.is_ok(), "asker: answers without an error");
     Some(seeds)
@@ -88,6 +89,7 @@ pub async fn run_fixture_conformance(fixture: &dyn ConformanceFixture) -> Report
     let mut r = Report::default();
     if let Some(seeds) = base(fixture.directory(), &mut r).await {
         fixture_rules::rules(fixture, &seeds, &mut r).await;
+        lookup::ambiguous_rule(fixture, &mut r).await;
     }
     r
 }

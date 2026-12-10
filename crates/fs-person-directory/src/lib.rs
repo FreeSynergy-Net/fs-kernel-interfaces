@@ -14,6 +14,7 @@ pub mod composite;
 pub mod conformance;
 pub mod doubles;
 pub mod fake;
+pub mod person_lookup;
 
 pub use composite::CompositeDirectory;
 pub use doubles::{FailingDirectory, Gate, SlowDirectory};
@@ -24,3 +25,5 @@ pub use fake::{
 /// What kind of actor a view is: the trait the views of this crate implement.
 pub use fs_actor_kinds::{ActorKindKey, HasActorKind};
 pub use person_directory_v1::*;
+/// The consumer role: find by address, propose, display (every `PersonDirectory` is one).
+pub use person_lookup::{AddressMatch, DisplayExcerpt, PersonLookup};
