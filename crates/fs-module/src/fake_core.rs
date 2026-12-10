@@ -243,7 +243,7 @@ impl ModuleCore for FakeCore {
                 || self.src.effect(&c.command, &record, &args),
                 &record,
                 &args,
-                c.expect.as_deref().unwrap_or_default(),
+                c.expect.as_ref(),
                 &who,
                 (&step.run, &step.step),
             );

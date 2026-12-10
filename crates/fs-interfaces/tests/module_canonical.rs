@@ -1,6 +1,6 @@
 //! `Invocation::canonical` (the request fingerprint input) and `Refusal::step_reused`.
 
-use fs_interfaces::module::{Invocation, Refusal, StepRef, Value};
+use fs_interfaces::module::{Invocation, Refusal, RevisionToken, StepRef, Value};
 use fs_interfaces::object::Keyed as _;
 
 fn base() -> Invocation {
@@ -8,7 +8,7 @@ fn base() -> Invocation {
     c.command = "card.move".into();
     c.record = Some("r1".into());
     c.args = vec![Value::new("a", "1"), Value::new("b", "2")];
-    c.expect = Some("rev1".into());
+    c.expect = Some(RevisionToken::from_wire("rev1".into()));
     c
 }
 
@@ -36,7 +36,7 @@ fn each_asked_part_changes_it() {
     c.args[0] = Value::new("a", "9");
     assert_ne!(b, c.canonical());
     let mut c = base();
-    c.expect = Some("rev2".into());
+    c.expect = Some(RevisionToken::from_wire("rev2".into()));
     assert_ne!(b, c.canonical());
     let mut c = base();
     c.expect = None;

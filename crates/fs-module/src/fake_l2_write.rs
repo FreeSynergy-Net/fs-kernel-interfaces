@@ -4,6 +4,7 @@
 
 use crate::fake::{FakeRefusal, refuse};
 use crate::fake_l2::{Outcome, Shared, Who};
+use fs_interfaces::module::RevisionToken;
 
 impl Shared {
     /// `invokeIf`: compare-and-set, then the command of level 1, then the log.
@@ -12,14 +13,14 @@ impl Shared {
         run_command: impl FnOnce() -> Result<(String, &'static str), FakeRefusal>,
         record: &str,
         args: &[(String, String)],
-        expect: &str,
+        expect: Option<&RevisionToken>,
         who: &Who,
         step: (&str, &str),
     ) -> Outcome {
-        let stale = !expect.is_empty()
-            && self
-                .rev_of(record)
-                .is_some_and(|rev| rev.to_string() != expect);
+        let stale = expect.is_some_and(|want| {
+            self.rev_of(record)
+                .is_some_and(|rev| rev.to_string() != want.wire())
+        });
         if stale {
             let cur = self.image(record);
             let fields = args

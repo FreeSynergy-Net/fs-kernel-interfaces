@@ -88,12 +88,12 @@ fn the_wire_field_is_empty_for_none_and_carries_the_token() {
 fn an_invocation_hands_out_its_expect_as_the_token_a_read_serves() {
     let mut write = Invocation::default();
     assert_eq!(write.expected_revision(), None);
-    write.expect = Some("7".into());
+    write.expect = RevisionToken::from_wire_text("7");
     assert_eq!(
         write.expected_revision(),
         Some(RevisionToken::from_wire("7".into()))
     );
     // The wire rule: empty text is none.
-    write.expect = Some(String::new());
+    write.expect = RevisionToken::from_wire_text("");
     assert_eq!(write.expected_revision(), None);
 }

@@ -5,6 +5,7 @@
 
 use fs_interfaces::common_capnp::problem;
 use fs_interfaces::formsource_capnp::{form_source, value};
+use fs_interfaces::module::RevisionToken;
 use std::rc::Rc;
 
 use crate::fake::{FakeSource, Mode, refuse};
@@ -151,11 +152,12 @@ impl form_source::Server for FakeSource {
             Outcome::Done(done)
         } else {
             let who = self.who.borrow().clone();
+            let expect = RevisionToken::from_wire_text(p.get_expect()?.to_str()?);
             let out = self.sh.write_if(
                 || self.run(command, record, &args),
                 record,
                 &args,
-                p.get_expect()?.to_str()?,
+                expect.as_ref(),
                 &who,
                 (run, key),
             );

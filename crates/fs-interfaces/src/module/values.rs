@@ -162,20 +162,17 @@ pub struct Invocation {
     /// Arguments, by field name of the module.
     pub args: Vec<Value>,
     /// The revision the caller saw (compare-and-set); `None` = no check.
-    pub expect: Option<String>,
+    pub expect: Option<RevisionToken>,
     /// Idempotency key; `None` = no run.
     pub step: Option<StepRef>,
 }
 
 impl Invocation {
-    /// The revision the caller saw, as the same object a read serves ([`RecordView::revision`]); `None` = no check, and empty text is none too (the wire rule). The field
-    /// [`Invocation::expect`] stays the wire text; this hands it out as the token (a module compares it, the host never does).
+    /// The revision the caller saw, as the same object a read serves ([`RecordView::revision`]); `None` = no check. The wire text becomes the token once, at the
+    /// wire edge ([`RevisionToken::from_wire_text`], empty = none); a module compares it, the host never does.
     #[must_use]
     pub fn expected_revision(&self) -> Option<RevisionToken> {
-        self.expect
-            .clone()
-            .filter(|t| !t.is_empty())
-            .map(RevisionToken::from_wire)
+        self.expect.clone()
     }
 
     /// Pattern: Request Fingerprint (IETF draft-ietf-httpapi-idempotency-key-header 2.7, Stripe) - the bytes of WHAT was asked, so a
@@ -208,7 +205,7 @@ impl Invocation {
             put(&mut out, &v.path);
             put(&mut out, &v.text);
         }
-        put_opt(&mut out, self.expect.as_deref());
+        put_opt(&mut out, self.expect.as_ref().map(RevisionToken::wire));
         out
     }
 }

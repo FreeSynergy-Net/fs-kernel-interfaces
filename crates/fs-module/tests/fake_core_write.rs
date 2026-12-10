@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use common::{FORM, call, cx, page_query, sent, take_back, with_step};
-use fs_interfaces::module::{ChangeKind, ChangesQuery, ModuleCore, ModuleRead, StepRef};
+use fs_interfaces::module::{ChangeKind, ChangesQuery, ModuleCore, ModuleRead, RevisionToken, StepRef};
 use fs_module::{FakeCore, Mode};
 
 // 10-14: writing, steps, conflict, undo.
@@ -64,7 +64,7 @@ async fn stale_expect_is_a_conflict_with_the_change_in_between() {
         .await
         .unwrap();
     let mut stale = call("card.move", "c1", &[("column", "todo")]);
-    stale.expect = Some("1".into());
+    stale.expect = Some(RevisionToken::from_wire("1".into()));
     let e = core.apply(&sent(&c, stale)).await.unwrap_err();
     assert_eq!((e.kind().key(), e.status().code()), ("conflict", 409));
     let conflict = e.clash().cloned().expect("typed conflict");
