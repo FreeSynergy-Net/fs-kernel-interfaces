@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.6.10
+
+- `fs-kernel-signing` and `fs-kernel-catalogs`, now publishable (first registry version; additive, no code change; written with AI help, Claude Sonnet 5.5): `publish = ["freesynergy"]`, and their workspace path dependencies carry `version` and `registry = "freesynergy"`. WORKING VERSION, lightly tested: signing and catalogs are contract crates (traits, stage, digest via optional sha2, descriptions only; no key handling, no crypto implementation); the contracts are drafts and will change, and the full security test comes before V1. Known coming breaks: `Digest` moves to `fs-kernel-types` (re-exported here, additive), and `Signer` moves to `Keyed` in 0.7.0. Review: `REVIEW-catalogs-signing-contract.md` (07.12.) and the later rows.
+
 ## 0.6.9
 
 - `fs-interfaces`, appended (written with AI help, Claude Sonnet 5.5): capability `person.facts` (stable) in `data/capabilities.txt`, the command key of the person module for the group module's `PersonFacts` client: whether a person is an agent and whether it is supervised (`agent=`, `supervised=` yes|no|unknown). Additive: one capability line, nothing else changes.
