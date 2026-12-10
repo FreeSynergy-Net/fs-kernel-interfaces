@@ -3,7 +3,7 @@
 //! Pattern: Value Object - data without behaviour, equal values are equal. Deviation: the structs are `#[non_exhaustive]` (fields
 //! may be appended later), so code outside this crate builds them with `Default` plus assignment or a constructor, not a literal.
 
-use super::ChangeRef;
+use super::{ChangeRef, RevisionToken};
 use crate::object::ConditionSpec;
 
 /// Pattern: Idempotent Receiver - the same non-empty key acts once; both empty = no run.
@@ -89,6 +89,9 @@ pub struct RecordView {
     pub hidden: Vec<HiddenField>,
     /// The values.
     pub values: Vec<Value>,
+    /// The revision of the record (`revision` on the wire, empty = none): the token a caller sends back as `Invocation.expect`.
+    /// A module fills it on every row where a command of the type declares `expect: required`; otherwise `None`.
+    pub revision: Option<RevisionToken>,
 }
 
 /// What `page` asks.
