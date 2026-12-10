@@ -168,6 +168,13 @@ pub struct Invocation {
 }
 
 impl Invocation {
+    /// The revision the caller saw, as the same object a read serves ([`RecordView::revision`]); `None` = no check. The field
+    /// [`Invocation::expect`] stays the wire text; this hands it out as the token (a module compares it, the host never does).
+    #[must_use]
+    pub fn expected_revision(&self) -> Option<RevisionToken> {
+        self.expect.clone().map(RevisionToken::from_wire)
+    }
+
     /// Pattern: Request Fingerprint (IETF draft-ietf-httpapi-idempotency-key-header 2.7, Stripe) - the bytes of WHAT was asked, so a
     /// store can tell a real repeat of a `step` from another request under the same key. Each part is length-prefixed (u64 LE, so
     /// `("ab","c")` and `("a","bc")` differ): `command`, `record` (a presence byte, then the text), the arguments sorted by

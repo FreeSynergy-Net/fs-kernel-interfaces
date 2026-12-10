@@ -3,7 +3,8 @@
 
 use fs_interfaces::module::fake::{CREATE, OwnerOnlyModule, SET};
 use fs_interfaces::module::{
-    Actor, Caller, Context, ModuleCore, ModuleRead, PageQuery, RecordView, RevisionToken,
+    Actor, Caller, Context, Invocation, ModuleCore, ModuleRead, PageQuery, RecordView,
+    RevisionToken,
 };
 use fs_interfaces::object::Command;
 use fs_interfaces::owner::fake::person;
@@ -76,4 +77,15 @@ fn the_wire_field_is_empty_for_none_and_carries_the_token() {
     assert_eq!(wire(&view), "");
     view.revision = Some(RevisionToken::from_wire("42".into()));
     assert_eq!(wire(&view), "42");
+}
+
+#[test]
+fn an_invocation_hands_out_its_expect_as_the_token_a_read_serves() {
+    let mut write = Invocation::default();
+    assert_eq!(write.expected_revision(), None);
+    write.expect = Some("7".into());
+    assert_eq!(
+        write.expected_revision(),
+        Some(RevisionToken::from_wire("7".into()))
+    );
 }
