@@ -9,6 +9,7 @@
 mod extra;
 mod fixture;
 mod fixture_rules;
+mod lookup;
 mod read;
 mod run;
 mod write;
