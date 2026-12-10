@@ -28,7 +28,6 @@ impl<'a> From<&'a Seen> for Floor<'a> {
 /// What the module remembers of a source. Three states, closed: "first contact" and "my memory is lost" must never
 /// be the same input, or a deleted store would let any old signed file in and make it the new floor.
 #[derive(Debug, Clone, Copy)]
-#[non_exhaustive]
 pub enum Memory<'a> {
     /// The source was added and nothing was accepted from it yet. Only the module that has just added the source
     /// says this, explicitly; it is never a default of a missing value.

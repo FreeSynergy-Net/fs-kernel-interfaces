@@ -21,7 +21,7 @@ use crate::{FileName, Memory, Proofs, Source};
 pub struct Claims {
     /// The serial written into the file; counts up with every publish.
     pub serial: u64,
-    /// Until when the file says it is valid, in seconds since the Unix epoch (UTC); `None` when the format has no expiry.
+    /// Until when the file says it is valid, in seconds since the Unix epoch (UTC); `None` when the format has no expiry; such a file is refused (`NoExpiry`), so a format that cannot state an expiry cannot be a catalog source.
     pub expires: Option<u64>,
 }
 

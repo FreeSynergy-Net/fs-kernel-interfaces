@@ -83,7 +83,9 @@ impl Staged {
         &self.verified
     }
 
-    /// The bytes; they are the proved ones (checked when the stage was made).
+    /// The bytes; they are the proved ones (checked when the stage was made). A backend that writes them to disk writes
+    /// to a fresh private directory only the installing user can write (or hands over an fd), never to a shared or
+    /// world-writable path: the OS tool reads the file later.
     #[must_use]
     pub fn bytes(&self) -> &[u8] {
         &self.bytes

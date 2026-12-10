@@ -8,7 +8,7 @@
 //! A command is text. What is not text comes another way, and no backend takes it out of an argument:
 //! - the bytes of a package and the proof that they were checked wait in the stage of the contract `signing`
 //!   (`fs_kernel_signing::Stage`); `package.install` and `package.update` name the SHA-256 of the checked file, the
-//!   backend asks the stage for it, measures the bytes against the proof and refuses when nothing waits there;
+//!   backend asks the stage for it (the stage guarantees the bytes match the proof) and refuses when nothing waits there;
 //! - cancelling is the withdrawal of what was staged; the backend asks between its steps and leaves the system as it was;
 //! - the way back is a command of its own, `package.restore` (the record, and the version that was active before or
 //!   none): the module sends it when a later step of an update fails. It is the way back of the SAME run, sent under
