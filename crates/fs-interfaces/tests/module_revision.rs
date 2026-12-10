@@ -88,4 +88,7 @@ fn an_invocation_hands_out_its_expect_as_the_token_a_read_serves() {
         write.expected_revision(),
         Some(RevisionToken::from_wire("7".into()))
     );
+    // The wire rule: empty text is none.
+    write.expect = Some(String::new());
+    assert_eq!(write.expected_revision(), None);
 }
