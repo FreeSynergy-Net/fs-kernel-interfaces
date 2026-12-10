@@ -26,59 +26,59 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-actor-kinds
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-kernel-decision
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-decision
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-kernel-formats
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-formats
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-person-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-person-directory
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-interfaces
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-interfaces
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-module
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-module
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-events
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-events
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-group-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-group-directory
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-proposal-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-proposal-directory
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-agreement-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-agreement-directory
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-kernel-signing
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-signing
-          version: "0.6.10"
+          version: "0.6.11"
       - name: semver fs-kernel-catalogs
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-catalogs
-          version: "0.6.10"
+          version: "0.6.11"
