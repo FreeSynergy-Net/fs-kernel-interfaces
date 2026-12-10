@@ -10,6 +10,9 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
   - `fs-interfaces`, `fs-module`: `unknown-scope` is 404 only; `not-shown`, `internal` and every 500 carry no detail; `UNKNOWN_PART` is gone (`bad-arguments`, detail `unknown-part`). Cut: `.scratch/ideen/CUT-decision-standard.md` (DC-5a fix round).
   - `fs-interfaces`, `fs-module`: `Invocation.expect` is `Option<RevisionToken>` (was `Option<String>`); the wire stays text and becomes the token once at the wire edge (`RevisionToken::from_wire_text`, empty text = none).
   - `fs-module`: `Param.carried`, `Param::carried()`, `Param::is_carried()` and the `commands.json` key `carried` are removed (no module used it); a `carried` key on a parameter refuses the file.
+  - `fs-kernel-signing`: `Staged::new` now returns `Result<Staged, Unmatched>` and needs the feature `measure`: it measures the bytes itself and refuses bytes that do not match the verified digest (review MUST M1); a build without the feature can read a stage, never fill one.
+  - `fs-kernel-catalogs`: `Fetched.seen` (`Option<&Seen>`) is now `Fetched.memory: Memory` with `FirstContact`, `Kept(Floor)` and `Unreadable`; `Fetched::new` takes the memory, `with_seen` is removed and `freshness` takes `Memory`. `Unreadable` is refused as `TrustRefusal::Failed` (review MUST M3).
+  - `fs-kernel-catalogs`: new variant `TrustRefusal::NoExpiry`: a file without an expiry is refused (review MUST M2, first half; see CHECKLIST.md for the open half). Adding a variant breaks exhaustive matches.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): die beschlossenen Brueche der Linie 0.7.0 gegen `v0.6.8`: `Refusal` (DC-5a), die Namen als Objekte (`KindName`, `CommandKey`, `KindKey`), engere Statuswoerter; alles andere aus 0.6.1 bis 0.6.8 ist in dieser Linie enthalten.
 
 
