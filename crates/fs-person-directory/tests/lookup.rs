@@ -3,8 +3,8 @@
 //! Pattern: Contract test (the bridge from `PersonDirectory`, the decision over several matches).
 
 use fs_person_directory::{
-    AddressMatch, ContactAddress, FakeDirectory, PersonArt, PersonLookup, ProposeEntry, sample,
-    sample_ref,
+    AddressMatch, ContactAddress, FakeDirectory, PersonArt, PersonDirectory, PersonLookup,
+    ProposeEntry, sample, sample_ref,
 };
 
 fn addr(text: &str) -> ContactAddress {
@@ -99,4 +99,34 @@ async fn works_through_a_trait_object() {
     let dir: &dyn fs_person_directory::PersonDirectory = &d;
     let got = PersonLookup::find_by_address(dir, &addr("mailto:tariq.lindqvist@example.org")).await;
     assert!(matches!(got, Ok(AddressMatch::Found(_))));
+}
+
+#[tokio::test]
+async fn propose_at_an_ambiguous_address_is_refused_and_creates_nothing() {
+    let d = sample();
+    let amara = addr("mailto:amara@example.org");
+    let before = PersonDirectory::find_by_address(&d, &amara)
+        .await
+        .expect("views")
+        .len();
+    assert!(before > 1, "the sample has more than one entry here");
+    let got = PersonLookup::propose(&d, &entry("Dup", "mailto:amara@example.org")).await;
+    assert!(
+        matches!(got, Err(fs_person_directory::Error::AmbiguousAddress(_))),
+        "{got:?}"
+    );
+    let after = PersonDirectory::find_by_address(&d, &amara)
+        .await
+        .expect("views")
+        .len();
+    assert_eq!(before, after, "nothing was created");
+}
+
+#[tokio::test]
+async fn propose_at_an_unknown_address_creates_one_entry() {
+    let d = FakeDirectory::new();
+    let got = PersonLookup::propose(&d, &entry("New", "mailto:new@example.org")).await;
+    let person = got.expect("created");
+    let again = PersonLookup::find_by_address(&d, &addr("mailto:new@example.org")).await;
+    assert_eq!(again.expect("answer"), AddressMatch::Found(person));
 }

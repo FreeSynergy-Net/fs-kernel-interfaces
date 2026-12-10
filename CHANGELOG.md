@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `fs-person-directory`, behaviour fix, no API removed (written with AI help, Claude Sonnet 5.5): `PersonLookup::propose` (the blanket impl for every `PersonDirectory`) no longer returns the first of two entries at one address. It asks `find_by_address` first: a known unique address returns its person, an unknown one is proposed (one new entry), an ambiguous one is refused with the new variant `Error::AmbiguousAddress(ContactAddress)` (`Error` is `#[non_exhaustive]`) and nothing is created. New `AddressMatch::from_persons` (the one place that counts matches; `from_views` uses it) and `AddressMatch::existing_for`. Kit rules: an unknown address creates exactly one entry, an ambiguous address is refused, a refused propose creates nothing. Check-then-propose is two calls; a real store must refuse inside its own `propose` under one transaction.
+
 ## 0.6.15
 
 - `fs-person-directory`, appended, nothing changes for existing callers (written with AI help, Claude Sonnet 5.5): the module `person_lookup` with the trait `PersonLookup` (Role Interface: `find_by_address(&ContactAddress) -> AddressMatch`, `propose(&ProposeEntry) -> PersonRef`, `display(&PersonRef) -> Option<DisplayExcerpt>`), the answer object `AddressMatch` (`Found(PersonRef)` / `NotKnown` / `Ambiguous`; more than one match is `Ambiguous`, the first is never picked) and `DisplayExcerpt` (name and optional second line, read from the current view). Every `PersonDirectory` is a `PersonLookup` through a blanket impl. The conformance kit gained the `lookup:` rules. The supertrait step and the removal of the group and events stand-ins come with 0.7.0.

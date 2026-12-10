@@ -16,6 +16,14 @@ impl<T: PersonDirectory + ?Sized> PersonLookup for T {
     }
 
     async fn propose(&self, entry: &ProposeEntry) -> Result<PersonRef> {
+        // Check first, create only on NotKnown (two calls; the real store must refuse inside one transaction).
+        if let Some(address) = &entry.address
+            && let Some(person) = PersonLookup::find_by_address(self, address)
+                .await?
+                .existing_for(address)?
+        {
+            return Ok(person);
+        }
         PersonDirectory::propose(self, entry, None).await
     }
 
