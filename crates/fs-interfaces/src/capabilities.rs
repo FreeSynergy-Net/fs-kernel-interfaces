@@ -119,6 +119,8 @@ pub mod name {
     pub const GROUP_LIST: &str = "group.list";
     /// Searching groups by text (read).
     pub const GROUP_SEARCH: &str = "group.search";
+    /// Setting or changing the kind of an actor, a person in a human session only (write).
+    pub const ACTOR_KIND_CHANGE: &str = "actor.kind.change";
     /// Creating an appointment in the own calendar (write).
     pub const EVENT_CREATE: &str = "event.create";
     /// Changing the given fields of an appointment (write).

@@ -4,6 +4,7 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## 0.6.14
 
+- Capability list, `actor.kind.change` (`crates/fs-interfaces/data/capabilities.txt`, appended only, additive; written with AI help, Claude Sonnet 5.5 as builder): the command key that sets or changes the kind of an actor is on the list as `stable`, with the constant `capabilities::name::ACTOR_KIND_CHANGE`; a first assignment is allowed, a change between fixed abilities is refused, only a person in a human session may do it.
 - `FormSource`, one doc line, appended (schema comment at `invokeIf` in `schema/formsource.capnp` and a pointer in `DESIGN.md`; no wire change, no new type, `FORM_SOURCE_LEVEL` unchanged; written with AI help, Claude Sonnet 5.5): a form source below level 2 MAY serve `invokeIf` for the commands that declare `expect`; the host tries it once, without a session; if the source refuses or says `unimplemented`, the host answers with the notice `host-notice-invoke-expect-unsupported` and never falls back to a plain invoke.
 
 ## 0.6.13

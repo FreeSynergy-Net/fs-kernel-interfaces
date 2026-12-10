@@ -154,3 +154,5 @@ group.member.list | List members | stable | Listing the members of a group one p
 group.get | Read a group | stable | Looking up one group by its id; a group in the trash is not found
 group.list | List groups | stable | Listing the groups of the asking person one page at a time, sorted by name, with a trash filter
 group.search | Search groups | stable | Searching groups by text (name or kind; capital letters do not matter), with the trash filter, paged like group.list
+# actor.kind.change: command key of the actor-kind module (FormSource command): setting or changing the kind of an actor.
+actor.kind.change | Change an actor kind | stable | Setting or changing the kind of an actor (person or group) that stands for it (core.human, core.ai, ...); a first assignment from nothing is allowed, a change between fixed abilities is refused; only a person in a human session, never a bot or run
