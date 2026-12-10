@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/fs-interfaces", "crates/regenerate", "crates/fs-mcp", "crates/fs-person-directory", "crates/fs-events", "crates/fs-group-directory", "crates/fs-storage", "crates/fs-module", "crates/fs-proposal-directory", "crates/fs-agreement-directory", "crates/fs-kernel-registry", "crates/fs-kernel-decision", "crates/fs-kernel-formats", "crates/fs-kernel-signing", "crates/fs-kernel-catalogs", "crates/fs-kernel-scene-frame", "crates/fs-kernel-scene-stage", "crates/fs-actor-kinds"]
 
 [workspace.package]
-version = "0.6.11"
+version = "0.6.12"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 edition = "2024"
 license = "MIT OR Apache-2.0"

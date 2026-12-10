@@ -2,6 +2,16 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.6.12
+
+All additive (written with AI help, Claude Sonnet 5.5). Revisions travel in one place: a read serves the token in `RecordView.revision`, a write sends it in `Invocation.expect`; a stale one is refused 409 `form-source-conflict`.
+
+- `fs-interfaces`: the opaque object `module::RevisionToken` (`from_wire(String)`, `wire()`; Memento / optimistic lock token, the host never parses it, the module alone does). Not `fs_types::Revision`: a module may use any text.
+- `fs-interfaces`: `RecordView.revision: Option<RevisionToken>` on every row (a module fills it where a command of the type declares `expect: required`), and on the wire `RecordView.revision @4 :Text` in `formsource.capnp` (appended; empty = none). Generated code regenerated. The owner-only fake serves a revision.
+- `fs-interfaces`: `Invocation::expected_revision() -> Option<RevisionToken>` hands out the existing field `Invocation.expect` (still `Option<String>`, becomes `Option<RevisionToken>` in 0.7.0) as the same token object a read serves.
+- `fs-module`: the object `Expect` (`None` = default, `Required`, `Other(String)`; same shape as `Access`; `Expect::is_required()` is true for `Required` and `Other`, so an unknown word fails closed) and `DeclaredCommand.expect`. `commands.json`: `"expect": "required"`; absent = `None`, an unknown word = `Other(word)`, a value that is no text refuses the file. `declaration` refuses `expect` required on a command on a set (`bad-arguments`). Kit rule 11c: a record that offers a required-expect command carries its `revision`.
+- `fs-module`: `Param.carried` stays until 0.7.0 with a doc deprecation line (revisions travel in `Invocation.expect` + `RecordView.revision`; removed in 0.7.0 if no module uses it).
+
 ## 0.6.11
 
 - `fs-module`, additive (written with AI help, Claude Sonnet 5.5): the `commands.json` parameter key `carried` (flag, `false` when missing) and `Param::carried` / `Param::is_carried()` (builder `Param::carried()`). A carried value keeps its `path`, has no `field`, and is read by the host with the record and sent back unchanged (the revision a write must carry); it is never drawn or asked by a dialog. The reader refuses `carried` together with `field` and `carried` that is no flag (fail closed); `check_param_fields` skips carried params. Not carried: unchanged.
