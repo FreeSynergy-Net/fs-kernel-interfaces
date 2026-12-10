@@ -68,6 +68,8 @@ pub(crate) struct Row {
     pub may: Vec<String>,
     pub values: Vec<(String, String)>,
     pub hidden: Vec<String>,
+    /// The wire `revision`, empty = none.
+    pub revision: String,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]

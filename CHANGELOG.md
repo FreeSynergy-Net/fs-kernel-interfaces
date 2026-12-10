@@ -4,7 +4,7 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## 0.7.0
 
-- Decided breaks of 0.7.0 against `v0.6.8` (each one is on purpose; the 0.6.x line stays as it was published, its additions, up to 0.6.10, are all in this line):
+- Decided breaks of 0.7.0 against `v0.6.8` (each one is on purpose; the 0.6.x line stays as it was published, its additions, up to 0.6.12, are all in this line):
   - `fs-interfaces`, `fs-module`: `module::Refusal` has private fields, no `Default` and no `or_internal`; it is built from a `Why`, from the wire (`from_wire`) or from a `Pending`; readers `kind()`, `status()`, `detail()`, `clash()`; the deprecated fields of 0.6.7 are gone. The readers of the former `refusal_read` module now live in `refusal.rs`. Cut: `.scratch/ideen/CUT-decision-standard.md` (package DC-5a).
   - `fs-interfaces`, `fs-module`, `fs-kernel-formats`, `fs-kernel-scene-stage`: the kind of an object is a `KindName`, the key of a command a `CommandKey` and the key of a kind a `KindKey` (objects, not text) in `Command`, `Dispatch::page`, `TreeAsk`, `ObjectRef`, `DeclaredKind`, `DeclaredCommand` and others; `KindKey` moved to `fs_types::contract_name`. Cut: `.scratch/ideen/CUT-reference-names-rest.md`.
   - `fs-interfaces`, `fs-module`: `unknown-scope` is 404 only; `not-shown`, `internal` and every 500 carry no detail; `UNKNOWN_PART` is gone (`bad-arguments`, detail `unknown-part`). Cut: `.scratch/ideen/CUT-decision-standard.md` (DC-5a fix round).
@@ -19,6 +19,21 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): BRUCH: der Schluessel eines Befehls (`CommandKey`) und einer Art (`KindKey`, jetzt in fs-types) sind Objekte statt Text; `Invocation.command` bleibt Text, weil es das ist, was ein Aufrufer geschickt hat.
 - `fs-interfaces`, `fs-module`, `fs-kernel-scene-stage`, BREAKING (the kind of an object is a `KindName`, not text; written with AI help, Claude Sonnet 5.5): `object::{CheckedName, KindName, KIND_NAME_MAX}` (re-exports of `fs_types::contract_name`; needs fs-types 0.1.3; with feature `conformance` also `check_name`, `NameFault`) and the new `object::AtEdge` (`at_edge`: a bad name is `bad-arguments`, the text is not repeated). `Object::kind`, `ObjectRef::new`, `Command` and `CommandFacts`, `Dispatch::page`, `Link::kinds`, `Router`, `Sight`, `ProofScene`, `DeclaredKind::object`/`for_object` and `OnSignal::of` take a `KindName`. `TreeAsk::new(root: &ObjectRef, form, depth, asked)` and `Sight::new(of: &ObjectRef, word)`. `Command`, `TreeAsk` and `OnSignal` lose `Default`. A `commands.json` whose `object` is no kind name is refused (`read_kinds`, `declaration`). Generated MCP files follow the two basic types appended in fs-types 0.1.2.
 - Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): BRUCH: die Art eines Objekts ist ein `KindName` statt Text; `object::AtEdge` lehnt einen falschen Namen als `bad-arguments` ab, ohne den Text zu wiederholen; `TreeAsk::new` und `Sight::new` nehmen ein `ObjectRef`; `Command`, `TreeAsk` und `OnSignal` haben kein `Default` mehr; braucht fs-types 0.1.3.
+
+## 0.6.12
+
+All additive (written with AI help, Claude Sonnet 5.5). Revisions travel in one place: a read serves the token in `RecordView.revision`, a write sends it in `Invocation.expect`; a stale one is refused 409 `form-source-conflict`.
+
+- `fs-interfaces`: the opaque object `module::RevisionToken` (`from_wire(String)`, `wire()`; Memento / optimistic lock token, the host never parses it, the module alone does). Not `fs_types::Revision`: a module may use any text.
+- `fs-interfaces`: `RecordView.revision: Option<RevisionToken>` on every row (a module fills it where a command of the type declares `expect: required`), and on the wire `RecordView.revision @4 :Text` in `formsource.capnp` (appended; empty = none). Generated code regenerated. The owner-only fake serves a revision.
+- `fs-interfaces`: `Invocation::expected_revision() -> Option<RevisionToken>` hands out the existing field `Invocation.expect` (still `Option<String>`, becomes `Option<RevisionToken>` in 0.7.0) as the same token object a read serves.
+- `fs-module`: the object `Expect` (`None` = default, `Required`, `Other(String)`; same shape as `Access`; `Expect::is_required()` is true for `Required` and `Other`, so an unknown word fails closed) and `DeclaredCommand.expect`. `commands.json`: `"expect": "required"`; absent = `None`, an unknown word = `Other(word)`, a value that is no text refuses the file. `declaration` refuses `expect` required on a command on a set (`bad-arguments`). Kit rule 11c: a record that offers a required-expect command carries its `revision`.
+- `fs-module`: `Param.carried` stays until 0.7.0 with a doc deprecation line (revisions travel in `Invocation.expect` + `RecordView.revision`; removed in 0.7.0 if no module uses it).
+
+## 0.6.11
+
+- `fs-module`, additive (written with AI help, Claude Sonnet 5.5): the `commands.json` parameter key `carried` (flag, `false` when missing) and `Param::carried` / `Param::is_carried()` (builder `Param::carried()`). A carried value keeps its `path`, has no `field`, and is read by the host with the record and sent back unchanged (the revision a write must carry); it is never drawn or asked by a dialog. The reader refuses `carried` together with `field` and `carried` that is no flag (fail closed); `check_param_fields` skips carried params. Not carried: unchanged.
+- `fs-interfaces`, text only: the capability lines of `person.update` and `person.delete` now say that one profile is named by its record id and the command carries the revision (`rev`) the dialog read; no key changes.
 
 ## 0.6.10
 

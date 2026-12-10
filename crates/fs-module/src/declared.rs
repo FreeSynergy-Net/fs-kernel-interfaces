@@ -1,6 +1,7 @@
 //! The declarations a module makes in `catalog/commands.json`: commands, parameters, arts, access, and what the wrapper must know (object, activity, human-only, read word, import).
 //!
 //! Pattern: Value Object – each type is one plain declared fact (`DeclaredCommand`, `Param`, `Choice`, `ParamKind`, `Access`, `CommandKind`); re-exported from the crate root.
+use crate::expect::Expect;
 use crate::param_source::ParamSource;
 use fs_interfaces::forms::Art;
 use fs_interfaces::object::CommandKey;
@@ -59,6 +60,12 @@ impl Choice {
 }
 
 impl Param {
+    /// Is this a carried value: read with the record, sent back unchanged, never drawn or asked (see [`Param::carried`])?
+    #[must_use]
+    pub fn is_carried(&self) -> bool {
+        self.carried
+    }
+
     /// A parameter with a name; optional, no art, nothing else declared.
     pub fn new(name: impl Into<String>) -> Self {
         Self {
@@ -71,6 +78,13 @@ impl Param {
     #[must_use]
     pub fn with_context(mut self, scope: impl Into<String>) -> Self {
         self.context = Some(scope.into());
+        self
+    }
+
+    /// The same parameter, marked as carried (see [`Param::carried`]).
+    #[must_use]
+    pub fn carried(mut self) -> Self {
+        self.carried = true;
         self
     }
 
@@ -120,6 +134,10 @@ pub struct Param {
     pub sees: Option<String>,
     /// `field`: the type field of the command's kind this parameter sets (`allDay` for the parameter `all-day`): the ONE declared mapping parameter -> stored fact. The host fills a dialog through the fact, never by comparing spellings; a parameter without `field` is filled by equal name. `None` = it sets nothing stored, or its name is the field's ([`crate::check_param_fields`] turns red where that is not true).
     pub field: Option<String>,
+    /// DEPRECATED, kept until 0.7.0: revisions travel in `Invocation.expect` (declared by `DeclaredCommand::expect`) and `RecordView.revision`; removed in 0.7.0 if no module uses it.
+    ///
+    /// `carried`: the value is read by the host WITH the record (from `path`, the name of the value the module serves) and sent back unchanged as this argument of the command; it is never drawn and never asked by a dialog, and it has no `field`. The host knows neither its name nor its meaning (a revision token is the module's word). `false` when not declared = as before; the reader refuses `carried` together with `field`.
+    pub carried: bool,
 }
 
 /// A declared command by its contract key (`card.move`, not the host id).
@@ -154,6 +172,8 @@ pub struct DeclaredCommand {
     pub reads: Option<String>,
     /// An imported file may ask for this command (`"import"`); `false` when not declared = never from a file. A value that is no JSON flag refuses the file.
     pub import: bool,
+    /// Whether the caller must send the revision it saw (`"expect"`: `none`, `required`); [`Expect::None`] when not declared. Only a record command may say `required` ([`crate::declaration`] refuses it on a set command); the revision comes with the record (`RecordView.revision`) and goes back as `Invocation.expect`.
+    pub expect: Expect,
 }
 
 impl DeclaredCommand {

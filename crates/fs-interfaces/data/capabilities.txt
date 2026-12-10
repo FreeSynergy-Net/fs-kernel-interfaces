@@ -79,10 +79,10 @@ source.refresh | Refresh a source | planned | Reading a catalog source again; wi
 job.cancel | Cancel a job | planned | Cancelling a running job. Only a person may do this
 # me.create: command key of the person module (FormSource command `<record kind>.<verb>`, commands.json of the module); no argument, the one person of the installation (the anchor). `me` is no topic and has no schema.
 me.create | Create the person | stable | Creating the one person of this installation (the anchor); if it exists, the same person is answered and nothing is written
-# person.profile.create, person.update, person.delete: command keys of the person module (FormSource commands, commands.json of the module); a profile is a written-down contact (JSContact card), never a person. Create answers the new id; update changes fields of a profile (no id = the one person "me"); delete removes a profile, never "me".
+# person.profile.create, person.update, person.delete: command keys of the person module (FormSource commands, commands.json of the module); a profile is a written-down contact (JSContact card), never a person. Create answers the new id; update changes fields of one profile named by its record id, with the revision (`rev`) the dialog read; delete removes one profile named by its record id, with that revision, never "me".
 person.profile.create | Create a profile | stable | Creating a profile (a contact without an account) with a name and optional e-mail and phone; the answer is the id of the new profile
-person.update | Change a profile | stable | Changing the name, e-mail or phone of a profile or, without an id, of the one person of this installation
-person.delete | Delete a profile | stable | Deleting a profile; the one person of this installation (the anchor) is never deleted
+person.update | Change a profile | stable | Changing the name, e-mail, phone and the like of one profile, named by its record id, with the revision (`rev`) the dialog read
+person.delete | Delete a profile | stable | Deleting one profile, named by its record id, with the revision (`rev`) the dialog read; the one person of this installation (the anchor) is never deleted
 # person.facts (0.6.9, appended): command key of the person module; answers facts about a person for the group module (PersonFacts client).
 person.facts | Facts about a person | stable | Whether a person is an agent and whether it is supervised (agent=, supervised= yes|no|unknown)
 # event.create, event.update, event.delete: command keys of the event module (FormSource commands, commands.json of the module, contract `event`); an appointment is a JSCalendar Event (RFC 8984) in the own calendar of the one person of this installation. `event` is no topic (the topic is `events`).

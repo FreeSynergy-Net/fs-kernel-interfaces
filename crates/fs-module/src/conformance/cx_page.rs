@@ -68,6 +68,7 @@ pub(crate) async fn page_as(
             may: texts(r.get_may()?)?,
             values,
             hidden,
+            revision: r.get_revision()?.to_string()?,
         });
     }
     Ok(Page {

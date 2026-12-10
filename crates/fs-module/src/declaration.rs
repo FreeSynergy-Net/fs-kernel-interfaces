@@ -7,12 +7,12 @@ use fs_interfaces::module::kinds;
 use fs_interfaces::module::{CommandFacts, Declaration, Refusal};
 use fs_interfaces::object::{CheckedName, KindName};
 
-use crate::declared::DeclaredCommand;
+use crate::declared::{CommandKind, DeclaredCommand};
 
 /// The declaration of `commands` (`ModuleRead::declared`).
 ///
 /// # Errors
-/// `bad-arguments`: a command without `object` or without `activity`, an `object` that is no kind name, and everything [`Declaration::of`] refuses (a key
+/// `bad-arguments`: a command without `object` or without `activity`, an `object` that is no kind name, a command on a set that says `expect: required`, and everything [`Declaration::of`] refuses (a key
 /// twice, an empty activity). The declaration is refused as a whole: the module does not start.
 #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal> {
@@ -36,6 +36,16 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
             }
             if c.import {
                 facts = facts.for_import();
+            }
+            if c.expect.is_required() && c.kind != CommandKind::Record {
+                return Err(Refusal::of(
+                    "bad-arguments",
+                    400,
+                    &format!(
+                        "command `{}`: `expect: required` is for a command on one record, not on a set",
+                        c.key
+                    ),
+                ));
             }
             for param in &c.params {
                 if let Some(kind_in) = &param.sees {

@@ -1,15 +1,16 @@
 //! Reads the commands of a `catalog/commands.json` into [`DeclaredCommand`]s: the key, the optional title `label`, and the
-//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `label` (the field's name), `hint`, `default`, `repeats`, `order`, and per command `question` (the word of the confirm question), `access`, `revert`, `one_of`, and what the wrapper asks: `object`, `activity`, `human_only`, `reads`, `import`; per parameter also `sees` and `field`.
+//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `label` (the field's name), `hint`, `default`, `repeats`, `order`, and per command `question` (the word of the confirm question), `access`, `revert`, `one_of`, and what the wrapper asks: `object`, `activity`, `human_only`, `reads`, `import`, `expect`; per parameter also `sees`, `field` and `carried`.
 //!
 //! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `call`, ...) is ignored, a
-//! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` or `import` is `false` (`human_only` alone closes on an unclear word), an unknown art is
+//! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `expect` is [`Expect::None`], missing `repeats`, `carried` or `import` is `false` (`human_only` alone closes on an unclear word), an unknown art is
 //! [`ParamKind::Other`]. MISSING is tolerated; PRESENT with the wrong type (also `null`) REFUSES the file for what a check
-//! hangs on: `params`, `required`, `access`, `object`, `activity`, `reads`, `import`, `sees` and `kinds` with its `sets`, `absent`, `names` and `object`.
+//! hangs on: `params`, `required`, `access`, `object`, `activity`, `reads`, `import`, `expect`, `carried` (also refused together with `field`), `sees` and `kinds` with its `sets`, `absent`, `names` and `object`.
 //! A `capability` that is no [`CommandKey`] REFUSES the file; a `revert` that is none is read as missing (the host then asks
 //! before it fires). Any other field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` with the right types stays valid.
 
 use crate::declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
+use crate::expect::Expect;
 use crate::param_source::ParamSource;
 use fs_interfaces::object::{CheckedName, CommandKey};
 use serde_json::Value;
@@ -77,6 +78,8 @@ pub fn read_commands(
                 human_only: read_human_only(c),
                 reads: text_at(c, "reads", key)?,
                 import: flag_at(c, "import", key)?,
+                expect: text_at(c, "expect", key)?
+                    .map_or(Expect::None, |word| Expect::from_word(&word)),
             })
         })
         .collect()
@@ -86,6 +89,13 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
     let name = p.get("path").and_then(Value::as_str).ok_or_else(|| {
         CommandsJsonError::Shape(format!("{command}: a parameter without `path`"))
     })?;
+    let carried = flag_at(p, "carried", command)?;
+    let field = text_of(p, "field");
+    if carried && field.is_some() {
+        return Err(CommandsJsonError::Shape(format!(
+            "{command}: parameter `{name}` is `carried` and has a `field`; a carried value sets no stored fact"
+        )));
+    }
     Ok(Param {
         name: name.to_owned(),
         required: flag_at(p, "required", command)?,
@@ -105,7 +115,8 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         context: text_of(p, "context"),
         source: read_source(p),
         sees: read_sees(command, name, p)?,
-        field: text_of(p, "field"),
+        field,
+        carried,
     })
 }
 

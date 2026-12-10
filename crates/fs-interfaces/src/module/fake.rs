@@ -15,7 +15,7 @@ use fs_types::{PersonRef, Utc};
 use super::{
     Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, CommandFacts, Context,
     Declaration, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal,
-    RightsRules, StepRef, Value, Verdict,
+    RevisionToken, RightsRules, StepRef, Value, Verdict,
 };
 use crate::object::{CheckedName, CommandKey, KindName, Stamped};
 
@@ -68,6 +68,7 @@ pub struct OwnerOnlyModule {
     rules: OwnerOnly,
     declared: Declaration,
     texts: Mutex<HashMap<String, String>>,
+    revisions: Mutex<HashMap<String, u64>>,
     applied: AtomicUsize,
 }
 
@@ -87,6 +88,7 @@ impl OwnerOnlyModule {
             rules: OwnerOnly::default(),
             declared,
             texts: Mutex::default(),
+            revisions: Mutex::default(),
             applied: AtomicUsize::new(0),
         }
     }
@@ -129,11 +131,15 @@ impl ModuleRead for OwnerOnlyModule {
             ));
         }
         let texts = self.texts.lock().expect("texts");
+        let revisions = self.revisions.lock().expect("revisions");
         let mut records: Vec<RecordView> = texts
             .iter()
             .map(|(id, text)| RecordView {
                 id: id.clone(),
                 values: vec![Value::new("text", text)],
+                revision: revisions
+                    .get(id)
+                    .map(|n| RevisionToken::from_wire(n.to_string())),
                 ..RecordView::default()
             })
             .collect();
@@ -185,6 +191,12 @@ impl ModuleCore for OwnerOnlyModule {
             }
         };
         self.texts.lock().expect("texts").insert(id.clone(), text);
+        *self
+            .revisions
+            .lock()
+            .expect("revisions")
+            .entry(id.clone())
+            .or_insert(0) += 1;
         Ok(Applied {
             record: id,
             ..Applied::default()

@@ -28,6 +28,7 @@ struct RecordView {
   may    @1 :List(Text);                         # commands (own `commands.json` of the module) this person may run on it
   hidden @2 :List(HiddenField);
   values @3 :List(Value);  # one `Value` per field; a channel marked `repeats` in forms.txt may repeat its `path`, once per item (rule in `FormSource`)
+  revision @4 :Text;  # appended (0.6.12): the revision token of the record, opaque to the host; empty = none. A caller sends it back as `invokeIf.expect`; a module fills it where a command of the type declares `expect: required`
 }
 
 # What a write made or changed (appended with `invoke` in SW-1): the record it points at and a short text for people (a code, never a foreign sentence).

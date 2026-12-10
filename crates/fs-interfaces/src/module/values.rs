@@ -3,7 +3,7 @@
 //! Pattern: Value Object - data without behaviour, equal values are equal. Deviation: the structs are `#[non_exhaustive]` (fields
 //! may be appended later), so code outside this crate builds them with `Default` plus assignment or a constructor, not a literal.
 
-use super::ChangeRef;
+use super::{ChangeRef, RevisionToken};
 use crate::object::ConditionSpec;
 
 /// Pattern: Idempotent Receiver - the same non-empty key acts once; both empty = no run.
@@ -89,6 +89,9 @@ pub struct RecordView {
     pub hidden: Vec<HiddenField>,
     /// The values.
     pub values: Vec<Value>,
+    /// The revision of the record (`revision` on the wire, empty = none): the token a caller sends back as `Invocation.expect`.
+    /// A module fills it on every row where a command of the type declares `expect: required`; otherwise `None`.
+    pub revision: Option<RevisionToken>,
 }
 
 /// What `page` asks.
@@ -165,6 +168,16 @@ pub struct Invocation {
 }
 
 impl Invocation {
+    /// The revision the caller saw, as the same object a read serves ([`RecordView::revision`]); `None` = no check, and empty text is none too (the wire rule). The field
+    /// [`Invocation::expect`] stays the wire text; this hands it out as the token (a module compares it, the host never does).
+    #[must_use]
+    pub fn expected_revision(&self) -> Option<RevisionToken> {
+        self.expect
+            .clone()
+            .filter(|t| !t.is_empty())
+            .map(RevisionToken::from_wire)
+    }
+
     /// Pattern: Request Fingerprint (IETF draft-ietf-httpapi-idempotency-key-header 2.7, Stripe) - the bytes of WHAT was asked, so a
     /// store can tell a real repeat of a `step` from another request under the same key. Each part is length-prefixed (u64 LE, so
     /// `("ab","c")` and `("a","bc")` differ): `command`, `record` (a presence byte, then the text), the arguments sorted by
