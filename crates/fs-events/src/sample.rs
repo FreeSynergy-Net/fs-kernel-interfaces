@@ -9,7 +9,6 @@ use crate::draft::{
 };
 use crate::fake::FakeAppointments;
 use crate::ids::{object_id, person};
-use crate::people::{FakePeople, Known};
 use crate::sample_items::appointments;
 use crate::zone;
 
@@ -29,6 +28,17 @@ pub const COLOR_TRASH: &str = "#77767b";
 pub const CUSTOM_ZONE: &str = "/Custom/Aussenstelle";
 /// Its offset in seconds east of UTC.
 pub const CUSTOM_OFFSET: i32 = 5 * 3600 + 30 * 60;
+
+/// One known person of the sample.
+#[derive(Clone, Debug)]
+pub struct Known {
+    /// The reference appointments hold.
+    pub person: crate::draft::PersonRef,
+    /// Display name (the only place the name exists).
+    pub name: String,
+    /// Address as `mailto:...`.
+    pub address: String,
+}
 
 /// The whole sample.
 #[derive(Clone, Debug)]
@@ -67,10 +77,10 @@ impl Sample {
         fake
     }
 
-    /// A [`FakePeople`] with the sample's people.
+    /// The people directory of the sample: the one of `fs-person-directory` (the four sample people are its entries).
     #[must_use]
-    pub fn directory(&self) -> FakePeople {
-        FakePeople::new(self.people.clone())
+    pub fn directory(&self) -> fs_person_directory::FakeDirectory {
+        fs_person_directory::sample()
     }
 }
 
@@ -115,7 +125,11 @@ fn directory_known(n: u64) -> Known {
     let address = entry
         .and_then(fs_person_directory::sample_address)
         .unwrap_or("mailto:unknown@example.org");
-    FakePeople::known(n, name, address)
+    Known {
+        person: person(n),
+        name: name.to_owned(),
+        address: address.to_owned(),
+    }
 }
 
 /// A wall-clock time (helper for the sample and for tests).

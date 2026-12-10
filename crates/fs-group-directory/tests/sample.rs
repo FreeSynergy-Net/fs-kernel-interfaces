@@ -4,10 +4,11 @@
 use fs_group_directory::groups::shared::PersonArt;
 use fs_group_directory::groups::{
     FindingKind, GroupMembers, GroupQuery, InvitationState, MirrorStep, Mirroring, NestingMode,
-    NestingSide, ParentFilter, PersonDirectory, RequestSide, RequestState,
+    NestingSide, ParentFilter, RequestSide, RequestState,
 };
 use fs_group_directory::groups::{GroupInvitations, GroupMemberships, GroupNestings, GroupRecords};
 use fs_group_directory::{group_ref, sample};
+use fs_person_directory::PersonLookup;
 
 fn all() -> GroupQuery {
     GroupQuery {
@@ -155,7 +156,8 @@ async fn the_sample_people_have_their_names_and_an_address_on_example_org() {
     for name in ["Alice Chair", "Bob Deputy", "Gina Guest"] {
         let p = s.person(name).expect("person");
         assert_eq!(p.art, PersonArt::Person);
-        let (shown, address) = s.people.display(&p).await.expect("display").expect("known");
+        let excerpt = s.people.display(&p).await.expect("display").expect("known");
+        let (shown, address) = (excerpt.name(), excerpt.second_line());
         // Alice and Bob are entries of the directory sample (`fs-person-directory`): its names; Gina is invented here.
         let expected = match name {
             "Alice Chair" => "Amara Zolenko",

@@ -65,7 +65,7 @@ async fn form_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut Report) {
 
 async fn tel_rules(dir: &dyn PersonDirectory, r: &mut Report) {
     let Ok(spaced) = dir
-        .propose(&entry("Zzconf Tel", Some("tel:+49-30-999000111")), None)
+        .propose_in(&entry("Zzconf Tel", Some("tel:+49-30-999000111")), None)
         .await
     else {
         r.ensure(false, "propose: accepts a tel address");
@@ -73,12 +73,12 @@ async fn tel_rules(dir: &dyn PersonDirectory, r: &mut Report) {
     };
     let plain = ContactAddress::parse("tel:+4930999000111").ok();
     let hits = match plain {
-        Some(a) => dir.find_by_address(&a).await.unwrap_or_default(),
+        Some(a) => dir.views_at_address(&a).await.unwrap_or_default(),
         None => Vec::new(),
     };
     r.ensure(
         hits.iter().any(|v| v.person.id == spaced.id),
-        "find_by_address: tel numbers compare by their digits (E.164)",
+        "views_at_address: tel numbers compare by their digits (E.164)",
     );
 }
 
@@ -89,17 +89,17 @@ async fn cancel_rules(dir: &dyn PersonDirectory, r: &mut Report) {
     {
         // Polled once, then dropped: a time limit in the consumer.
         let mut cx = Context::from_waker(Waker::noop());
-        let mut fut = pin!(dir.propose(&e, None));
+        let mut fut = pin!(dir.propose_in(&e, None));
         let _ = fut.as_mut().poll(&mut cx);
     }
     let Some(wanted) = wanted else { return };
-    let after_drop = dir.find_by_address(&wanted).await.map_or(9, |v| v.len());
+    let after_drop = dir.views_at_address(&wanted).await.map_or(9, |v| v.len());
     r.ensure(
         after_drop <= 1,
         "propose: a dropped future leaves nothing half done",
     );
-    let again = dir.propose(&e, None).await;
-    let hits = dir.find_by_address(&wanted).await.map_or(0, |v| v.len());
+    let again = dir.propose_in(&e, None).await;
+    let hits = dir.views_at_address(&wanted).await.map_or(0, |v| v.len());
     r.ensure(
         again.is_ok() && hits == 1,
         "propose: after a dropped future the same proposal is whole, once",

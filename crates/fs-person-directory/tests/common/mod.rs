@@ -11,6 +11,8 @@ use fs_person_directory::{
 /// A provider with only the required methods: the optional ones keep their Null Object default.
 pub struct ReadOnly;
 
+fs_person_directory::impl_person_lookup!(ReadOnly);
+
 #[async_trait]
 impl PersonDirectory for ReadOnly {
     fn capabilities(&self) -> Capabilities {
@@ -34,7 +36,7 @@ impl PersonDirectory for ReadOnly {
             next: Some(Place("0".into())),
         })
     }
-    async fn find_by_address(&self, _: &ContactAddress) -> Result<Vec<PersonView>> {
+    async fn views_at_address(&self, _: &ContactAddress) -> Result<Vec<PersonView>> {
         Ok(vec![])
     }
     async fn suggest(&self, _: &Suggest) -> Result<Vec<Candidate>> {

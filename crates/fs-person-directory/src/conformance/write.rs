@@ -13,15 +13,15 @@ fn is_invalid(e: &Error) -> bool {
 pub(super) async fn seed(dir: &dyn PersonDirectory, r: &mut Report) -> Option<Seeds> {
     let a_text = "mailto:Conf.A@Example.ORG";
     let a = dir
-        .propose(&entry("Zzconf Alpha", Some(a_text)), None)
+        .propose_in(&entry("Zzconf Alpha", Some(a_text)), None)
         .await;
     let b = dir
-        .propose(
+        .propose_in(
             &entry("Zzconf Beta", Some("mailto:conf.b@example.org")),
             None,
         )
         .await;
-    let c = dir.propose(&entry("Zzconf Gamma", None), None).await;
+    let c = dir.propose_in(&entry("Zzconf Gamma", None), None).await;
     let (Ok(a), Ok(b), Ok(c), Some(a_address)) = (a, b, c, address(a_text)) else {
         r.ensure(false, "propose: three valid entries are accepted");
         return None;
@@ -32,7 +32,7 @@ pub(super) async fn seed(dir: &dyn PersonDirectory, r: &mut Report) -> Option<Se
 pub(super) async fn propose_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut Report) {
     // Idempotent: the same address (domain without case) returns the existing reference.
     let again = dir
-        .propose(
+        .propose_in(
             &entry("Other hint", Some("mailto:Conf.A@example.org")),
             None,
         )
@@ -41,14 +41,14 @@ pub(super) async fn propose_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut 
         again.as_ref().is_ok_and(|p| p.id == s.a.id),
         "propose: a known address returns the existing reference",
     );
-    let empty = dir.propose(&entry("  ", None), None).await;
+    let empty = dir.propose_in(&entry("  ", None), None).await;
     r.is_err(
         &empty,
         "propose: no hint and no address is Invalid",
         is_invalid,
     );
     let closed = dir
-        .propose(&entry("Zzconf Delta", None), Some(ObjectId([0xEE; 16])))
+        .propose_in(&entry("Zzconf Delta", None), Some(ObjectId([0xEE; 16])))
         .await;
     r.is_err(
         &closed,
@@ -66,7 +66,9 @@ pub(super) async fn propose_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut 
             b6 >> 4 == 7 && b8 >> 6 == 0b10,
             "open_batch: the batch id is a UUIDv7",
         );
-        let inside = dir.propose(&entry("Zzconf Epsilon", None), Some(id)).await;
+        let inside = dir
+            .propose_in(&entry("Zzconf Epsilon", None), Some(id))
+            .await;
         r.ensure(inside.is_ok(), "propose: accepted into an open batch");
     }
 }
@@ -87,7 +89,7 @@ pub(super) async fn changes_rules(dir: &dyn PersonDirectory, r: &mut Report) {
         "changes: next is Some even on an empty page",
     );
     let Some(cursor) = now.next else { return };
-    let created = dir.propose(&entry("Zzconf Zeta", None), None).await;
+    let created = dir.propose_in(&entry("Zzconf Zeta", None), None).await;
     r.ensure(created.is_ok(), "propose: a new entry for the change feed");
     let Ok(page) = dir.changes(Some(&cursor), 1).await else {
         r.ensure(false, "changes: continues from a cursor");

@@ -68,6 +68,8 @@ impl FailingDirectory {
     }
 }
 
+crate::impl_person_lookup!(FailingDirectory);
+
 #[async_trait]
 impl PersonDirectory for FailingDirectory {
     fn capabilities(&self) -> Capabilities {
@@ -85,7 +87,7 @@ impl PersonDirectory for FailingDirectory {
     async fn changes(&self, _: Option<&Place>, _: usize) -> Result<Page<DirectoryChange>> {
         self.fail()
     }
-    async fn find_by_address(&self, _: &ContactAddress) -> Result<Vec<PersonView>> {
+    async fn views_at_address(&self, _: &ContactAddress) -> Result<Vec<PersonView>> {
         self.fail()
     }
     async fn suggest(&self, _: &Suggest) -> Result<Vec<Candidate>> {
@@ -94,7 +96,7 @@ impl PersonDirectory for FailingDirectory {
     async fn open_batch(&self, _: &Reference) -> Result<ObjectId> {
         self.fail()
     }
-    async fn propose(&self, _: &ProposeEntry, _: Option<ObjectId>) -> Result<PersonRef> {
+    async fn propose_in(&self, _: &ProposeEntry, _: Option<ObjectId>) -> Result<PersonRef> {
         self.fail()
     }
     async fn excerpt(&self, _: &PersonRef, _: &[ExcerptField]) -> Result<Excerpt> {

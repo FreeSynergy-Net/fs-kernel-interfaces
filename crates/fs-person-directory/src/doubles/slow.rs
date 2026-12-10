@@ -92,6 +92,8 @@ impl<D: PersonDirectory> SlowDirectory<D> {
     }
 }
 
+crate::impl_person_lookup!([D: PersonDirectory] SlowDirectory<D>);
+
 #[async_trait]
 impl<D: PersonDirectory> PersonDirectory for SlowDirectory<D> {
     fn capabilities(&self) -> Capabilities {
@@ -113,9 +115,9 @@ impl<D: PersonDirectory> PersonDirectory for SlowDirectory<D> {
         self.hold().await;
         self.inner.changes(since, size).await
     }
-    async fn find_by_address(&self, address: &ContactAddress) -> Result<Vec<PersonView>> {
+    async fn views_at_address(&self, address: &ContactAddress) -> Result<Vec<PersonView>> {
         self.hold().await;
-        self.inner.find_by_address(address).await
+        self.inner.views_at_address(address).await
     }
     async fn suggest(&self, query: &Suggest) -> Result<Vec<Candidate>> {
         self.hold().await;
@@ -125,9 +127,9 @@ impl<D: PersonDirectory> PersonDirectory for SlowDirectory<D> {
         self.hold().await;
         self.inner.open_batch(origin).await
     }
-    async fn propose(&self, entry: &ProposeEntry, batch: Option<ObjectId>) -> Result<PersonRef> {
+    async fn propose_in(&self, entry: &ProposeEntry, batch: Option<ObjectId>) -> Result<PersonRef> {
         self.hold().await;
-        self.inner.propose(entry, batch).await
+        self.inner.propose_in(entry, batch).await
     }
     async fn excerpt(&self, person: &PersonRef, fields: &[ExcerptField]) -> Result<Excerpt> {
         self.hold().await;

@@ -1,12 +1,12 @@
-//! `FakePeople`: the consumed side of fs-people in memory (`PersonDirectory`, `PersonFacts`, `RoleBook` of the
-//! contract folder), shared by a `FakeGroups` and its tests.
+//! `FakePeople`: the consumed side of fs-people in memory (`PersonLookup`, `PersonFacts`, `RoleBook`), shared by a `FakeGroups` and its tests.
 //!
 //! Pattern: Fake (a test double with working behaviour) behind three small consumed traits (Adapter port).
 
 use crate::groups::shared::{PersonArt, PersonRef};
-use crate::groups::{PersonDirectory, PersonFacts, Result, RoleBook, RoleInfo, RoleRef};
+use crate::groups::{PersonFacts, Result, RoleBook, RoleInfo, RoleRef};
 use crate::ids::{key, object_id, reference_of};
 use async_trait::async_trait;
+use fs_person_directory::{AddressMatch, DisplayExcerpt, PersonLookup, ProposeEntry};
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard};
 
@@ -196,29 +196,47 @@ impl FakePeople {
 }
 
 #[async_trait]
-impl PersonDirectory for FakePeople {
-    async fn find_by_address(&self, uri: &str) -> Result<Option<PersonRef>> {
+impl PersonLookup for FakePeople {
+    async fn find_by_address(
+        &self,
+        address: &fs_person_directory::ContactAddress,
+    ) -> fs_person_directory::Result<AddressMatch> {
+        let wanted = address.canonical();
         let book = self.lock();
-        Ok(book
+        let mut hits = book
             .persons
             .values()
-            .find(|e| e.address.as_deref() == Some(uri))
-            .map(|e| e.person.clone()))
+            .filter(|e| e.address.as_deref() == Some(wanted.as_str()));
+        Ok(match (hits.next(), hits.next()) {
+            (None, _) => AddressMatch::NotKnown,
+            (Some(e), None) => AddressMatch::Found(e.person.clone()),
+            (Some(_), Some(_)) => AddressMatch::Ambiguous,
+        })
     }
 
-    async fn propose(&self, display_hint: &str, uri: &str) -> Result<PersonRef> {
-        if let Some(found) = self.find_by_address(uri).await? {
+    async fn propose(&self, entry: &ProposeEntry) -> fs_person_directory::Result<PersonRef> {
+        if let Some(AddressMatch::Found(found)) = match &entry.address {
+            Some(address) => Some(self.find_by_address(address).await?),
+            None => None,
+        } {
             return Ok(found);
         }
-        Ok(self.add(display_hint, Some(uri), None))
+        let address = entry
+            .address
+            .as_ref()
+            .map(fs_person_directory::ContactAddress::canonical);
+        Ok(self.add(&entry.display_hint, address.as_deref(), None))
     }
 
-    async fn display(&self, person: &PersonRef) -> Result<Option<(String, Option<String>)>> {
+    async fn display(
+        &self,
+        person: &PersonRef,
+    ) -> fs_person_directory::Result<Option<DisplayExcerpt>> {
         let book = self.lock();
         Ok(book
             .persons
             .get(&key(person))
-            .map(|e| (e.display.clone(), e.address.clone())))
+            .map(|e| DisplayExcerpt::new(&e.display, e.address.as_deref())))
     }
 }
 

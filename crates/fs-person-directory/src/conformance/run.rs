@@ -106,7 +106,7 @@ pub async fn run_unsupported(dir: &dyn PersonDirectory) -> Vec<String> {
         let opened = dir.open_batch(&origin).await;
         r.is_err(&opened, "open_batch: Unsupported", is_unsupported);
     }
-    let proposed = dir.propose(&entry("x", None), None).await;
+    let proposed = dir.propose_in(&entry("x", None), None).await;
     r.is_err(&proposed, "propose: Unsupported", is_unsupported);
     r.ensure(off("person.propose"), "capabilities: person.propose is off");
     r.failures

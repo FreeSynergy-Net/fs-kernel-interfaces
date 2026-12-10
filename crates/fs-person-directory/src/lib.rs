@@ -25,5 +25,5 @@ pub use fake::{
 /// What kind of actor a view is: the trait the views of this crate implement.
 pub use fs_actor_kinds::{ActorKindKey, HasActorKind};
 pub use person_directory_v1::*;
-/// The consumer role: find by address, propose, display (every `PersonDirectory` is one).
+/// The consumer role: find by address, propose, display (`PersonDirectory` extends it).
 pub use person_lookup::{AddressMatch, DisplayExcerpt, PersonLookup};

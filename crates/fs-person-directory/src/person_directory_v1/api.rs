@@ -7,6 +7,7 @@ use super::{
     ObjectId, Page, PersonRef, PersonView, Place, ProposeEntry, Reference, Resolved, Result,
     Suggest,
 };
+use crate::person_lookup::PersonLookup;
 use async_trait::async_trait;
 
 /// Das ausdrückliche "nicht möglich" einer nicht überschriebenen Methode.
@@ -31,14 +32,14 @@ pub const CAPABILITIES: &[&str] = &[
     "person.excerpt",
 ];
 
-/// Pattern: Repository (Null Object) - Personen-Verzeichnis: Verweise auflösen, die fragende Person nennen, Personen für eine Auswahl vorschlagen,
+/// Pattern: Repository (Null Object), extends the role interface [`PersonLookup`] (supertrait) - Personen-Verzeichnis: Verweise auflösen, die fragende Person nennen, Personen für eine Auswahl vorschlagen,
 /// Unbekannte als "vorgeschlagen" anlegen, Auszug für den Abzug liefern. Mitglieder von Gruppen liefert dieser Trait
 /// nicht (nur fs-groups, `GroupMembers::members_of`).
 ///
 /// Ziel v1 (ADR 0045). Wer fragt, ist Eigenschaft des Anbieters (die fragende Person), kein Parameter; `asker` macht
 /// sie lesbar.
 #[async_trait]
-pub trait PersonDirectory: Send + Sync {
+pub trait PersonDirectory: PersonLookup + Send + Sync {
     /// Was dieser Anbieter kann, je Kennung aus [`CAPABILITIES`].
     fn capabilities(&self) -> Capabilities;
 
@@ -56,10 +57,11 @@ pub trait PersonDirectory: Send + Sync {
     /// auch bei leerer Seite; anders als sonst bei `Page`);
     /// Wiederherstellen aus dem Papierkorb meldet `ChangeKind::Restored`.
     async fn changes(&self, since: Option<&Place>, size: usize) -> Result<Page<DirectoryChange>>;
-    /// `person.find`: Einträge mit genau dieser Adresse (Vergleich nach der Regel in `ContactAddress`); mehrere möglich
+    /// `person.find`: all entries at this address as views (`PersonLookup::find_by_address` is the consumer's
+    /// one-answer form built on this). Einträge mit genau dieser Adresse (Vergleich nach der Regel in `ContactAddress`); mehrere möglich
     /// (Profile derselben Person, ADR 0058). Reihenfolge: `Confirmed` vor `Proposed`, dann `Person` vor `Profile`,
     /// dann ältester zuerst. Gelöschte und nicht freigegebene Einträge fehlen.
-    async fn find_by_address(&self, address: &ContactAddress) -> Result<Vec<PersonView>>;
+    async fn views_at_address(&self, address: &ContactAddress) -> Result<Vec<PersonView>>;
     /// `person.pick`: Vorschläge für den Personenwähler; Reihenfolge = Rang. `limit == 0` oder über 50 ist `Invalid`.
     async fn suggest(&self, query: &Suggest) -> Result<Vec<Candidate>>;
 
@@ -71,10 +73,15 @@ pub trait PersonDirectory: Send + Sync {
     async fn open_batch(&self, _origin: &Reference) -> Result<ObjectId> {
         not_possible("person.propose")
     }
-    /// `person.propose`: Eintrag im Zustand `Proposed` anlegen, optional in einem offenen Stapel. Ist die Adresse
-    /// schon bekannt, kommt der vorhandene Verweis zurück (erster aus `find_by_address`) und nichts wird angelegt.
+    /// `person.propose`: propose into an open batch (`PersonLookup::propose` is the form without a batch).
+    /// Eintrag im Zustand `Proposed` anlegen, optional in einem offenen Stapel. Ist die Adresse
+    /// schon bekannt, kommt der vorhandene Verweis zurück (erster aus `views_at_address`) und nichts wird angelegt.
     /// Nie wird etwas ohne Rückfrage mit einer bestehenden Person verknüpft.
-    async fn propose(&self, _entry: &ProposeEntry, _batch: Option<ObjectId>) -> Result<PersonRef> {
+    async fn propose_in(
+        &self,
+        _entry: &ProposeEntry,
+        _batch: Option<ObjectId>,
+    ) -> Result<PersonRef> {
         not_possible("person.propose")
     }
     /// `person.excerpt`: Auszug der erbetenen Felder jetzt (ADR 0085 §3, Datensparsamkeit §4). Leere Feldliste:

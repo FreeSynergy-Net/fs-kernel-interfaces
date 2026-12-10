@@ -66,10 +66,10 @@ async fn fake_is_conformant() {
 }
 
 #[tokio::test]
-async fn find_by_address_orders_person_before_profile() {
+async fn views_at_address_orders_person_before_profile() {
     let d = seeded();
     let found = d
-        .find_by_address(&addr("mailto:amara@EXAMPLE.org"))
+        .views_at_address(&addr("mailto:amara@EXAMPLE.org"))
         .await
         .expect("find");
     // Confirmed before Proposed: the person (Confirmed) comes before the profile (Proposed, added first).
@@ -97,7 +97,7 @@ async fn trash_states_and_restored() {
         })
     ));
     assert!(
-        d.find_by_address(&addr("mailto:amara@example.org"))
+        d.views_at_address(&addr("mailto:amara@example.org"))
             .await
             .expect("find")
             .iter()
@@ -165,10 +165,10 @@ async fn closed_batch_is_refused() {
         address: None,
         origin: None,
     };
-    assert!(d.propose(&e, Some(b)).await.is_ok());
+    assert!(d.propose_in(&e, Some(b)).await.is_ok());
     d.close_batch(b);
     assert!(matches!(
-        d.propose(&e, Some(b)).await,
+        d.propose_in(&e, Some(b)).await,
         Err(Error::BatchClosed(_))
     ));
 }
@@ -239,10 +239,10 @@ async fn composite_chain_rules() {
         address: None,
         origin: None,
     };
-    assert!(chain.propose(&e, Some(b)).await.is_ok());
+    assert!(chain.propose_in(&e, Some(b)).await.is_ok());
     let foreign = fs_types::ObjectId([7; 16]);
     assert!(matches!(
-        chain.propose(&e, Some(foreign)).await,
+        chain.propose_in(&e, Some(foreign)).await,
         Err(Error::BatchClosed(_))
     ));
 }

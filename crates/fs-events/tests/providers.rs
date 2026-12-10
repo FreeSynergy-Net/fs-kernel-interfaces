@@ -16,8 +16,8 @@ use fs_events::draft::{
     Revision, SeriesScope, Trash,
 };
 use fs_events::ids::{object_id, person};
-use fs_events::people::{Directory, ProposeEntry};
 use fs_events::{DECISIONS, FailingAppointments, SlowAppointments, sample};
+use fs_person_directory::{AddressMatch, PersonDirectory, PersonLookup, ProposeEntry};
 
 #[tokio::test]
 async fn every_method_of_the_failing_provider_is_unavailable() {
@@ -127,20 +127,20 @@ fn address(text: &str) -> ContactAddress {
 #[tokio::test]
 async fn the_people_directory_finds_and_proposes_in_one_batch() {
     let dir = sample().directory();
-    let hits = dir
-        .find_by_address(&address("mailto:SOOJIN.MARCHETTI@example.org"))
+    let hit = dir
+        .find_by_address(&address("mailto:soojin.marchetti@EXAMPLE.org"))
         .await
         .unwrap();
-    assert_eq!(hits, vec![person(2)]);
+    assert_eq!(hit, AddressMatch::Found(person(2)));
     assert_eq!(
-        dir.display(&hits[0]).await.unwrap().unwrap().0,
+        dir.display(&person(2)).await.unwrap().unwrap().name(),
         "Soo-jin Marchetti"
     );
-    assert!(
+    assert_eq!(
         dir.find_by_address(&address("mailto:new@example.org"))
             .await
-            .unwrap()
-            .is_empty()
+            .unwrap(),
+        AddressMatch::NotKnown
     );
     let origin = fs_events::zone::reference(
         "urn:sha256:0000000000000000000000000000000000000000000000000000000000000002",
@@ -151,39 +151,15 @@ async fn the_people_directory_finds_and_proposes_in_one_batch() {
         address: Some(address("mailto:new@example.org")),
         origin: Some(origin.clone()),
     };
-    let p = dir.propose(&entry, Some(batch)).await.unwrap();
+    let p = dir.propose_in(&entry, Some(batch)).await.unwrap();
     assert_eq!(p.art, PersonArt::Profile);
     let again = ProposeEntry {
         display_hint: "andere".to_owned(),
         ..entry
     };
     assert_eq!(
-        dir.propose(&again, Some(batch)).await.unwrap(),
+        dir.propose_in(&again, Some(batch)).await.unwrap(),
         p,
         "no second entry for one address"
     );
-    let made = dir.proposed();
-    assert_eq!(made.len(), 1);
-    assert_eq!(
-        (made[0].batch, made[0].origin.clone()),
-        (Some(batch), Some(origin))
-    );
-}
-
-#[tokio::test]
-async fn an_asking_ai_gets_no_address_oracle_from_the_directory() {
-    let dir = sample().directory().with_ai();
-    assert!(matches!(
-        dir.find_by_address(&address("mailto:soojin.marchetti@example.org")).await,
-        Err(Error::Forbidden { capability }) if capability == "person.find"
-    ));
-    let entry = ProposeEntry {
-        display_hint: "X".to_owned(),
-        address: Some(address("mailto:x@example.org")),
-        origin: None,
-    };
-    assert!(matches!(
-        dir.propose(&entry, None).await,
-        Err(Error::Forbidden { capability }) if capability == "person.propose"
-    ));
 }

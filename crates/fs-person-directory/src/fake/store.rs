@@ -112,7 +112,7 @@ fn art_rank(art: PersonArt) -> u8 {
     }
 }
 
-/// Order of `find_by_address`: `Confirmed` before `Proposed`, `Person` before `Profile`, then oldest first.
+/// Order of `views_at_address`: `Confirmed` before `Proposed`, `Person` before `Profile`, then oldest first.
 #[must_use]
 pub fn find_order(a: &(usize, &Entry), b: &(usize, &Entry)) -> Ordering {
     let state = |e: &Entry| u8::from(e.state == EntryState::Proposed);

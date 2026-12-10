@@ -66,6 +66,8 @@ impl Inner {
     }
 }
 
+crate::impl_person_lookup!(FakeDirectory);
+
 #[async_trait]
 impl PersonDirectory for FakeDirectory {
     fn capabilities(&self) -> Capabilities {
@@ -107,7 +109,7 @@ impl PersonDirectory for FakeDirectory {
         Ok(Page { items, next })
     }
 
-    async fn find_by_address(&self, address: &ContactAddress) -> Result<Vec<PersonView>> {
+    async fn views_at_address(&self, address: &ContactAddress) -> Result<Vec<PersonView>> {
         Ok(self.lock().matching(address))
     }
 
@@ -152,7 +154,7 @@ impl PersonDirectory for FakeDirectory {
         Ok(id)
     }
 
-    async fn propose(&self, entry: &ProposeEntry, batch: Option<ObjectId>) -> Result<PersonRef> {
+    async fn propose_in(&self, entry: &ProposeEntry, batch: Option<ObjectId>) -> Result<PersonRef> {
         if self.foreign {
             return forbidden();
         }

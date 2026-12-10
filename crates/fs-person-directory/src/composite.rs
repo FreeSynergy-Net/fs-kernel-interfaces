@@ -43,6 +43,8 @@ fn unavailable(seen: Option<Unreachable>) -> Error {
     Error::Unavailable(seen.unwrap_or(Unreachable::NotRunning))
 }
 
+crate::impl_person_lookup!(CompositeDirectory);
+
 #[async_trait]
 impl PersonDirectory for CompositeDirectory {
     fn capabilities(&self) -> Capabilities {
@@ -137,12 +139,12 @@ impl PersonDirectory for CompositeDirectory {
         }
     }
 
-    async fn find_by_address(&self, address: &ContactAddress) -> Result<Vec<PersonView>> {
+    async fn views_at_address(&self, address: &ContactAddress) -> Result<Vec<PersonView>> {
         let mut out: Vec<PersonView> = Vec::new();
         let mut seen = None;
         let mut answered = false;
         for m in &self.members {
-            match m.find_by_address(address).await {
+            match m.views_at_address(address).await {
                 Ok(list) => {
                     answered = true;
                     for v in list {
@@ -212,7 +214,7 @@ impl PersonDirectory for CompositeDirectory {
         Ok(id)
     }
 
-    async fn propose(&self, entry: &ProposeEntry, batch: Option<ObjectId>) -> Result<PersonRef> {
+    async fn propose_in(&self, entry: &ProposeEntry, batch: Option<ObjectId>) -> Result<PersonRef> {
         let issuer = batch.map(|b| {
             let map = self.batches.lock().unwrap_or_else(PoisonError::into_inner);
             (b, map.get(&b).copied())
@@ -225,7 +227,7 @@ impl PersonDirectory for CompositeDirectory {
                 None => return not_possible("person.propose"),
             },
         };
-        self.members[target].propose(entry, batch).await
+        self.members[target].propose_in(entry, batch).await
     }
 
     async fn excerpt(&self, person: &PersonRef, fields: &[ExcerptField]) -> Result<Excerpt> {

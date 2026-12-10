@@ -1,4 +1,4 @@
-//! Conformance rules for the reading methods: `resolve`, `suggest`, `find_by_address`, `excerpt`.
+//! Conformance rules for the reading methods: `resolve`, `suggest`, `views_at_address`, `excerpt`.
 //!
 //! Pattern: Template method (rules as plain checks collected in a `Report`).
 
@@ -143,27 +143,27 @@ pub(super) async fn suggest_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut 
 }
 
 pub(super) async fn find_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut Report) {
-    let found = dir.find_by_address(&s.a_address).await.unwrap_or_default();
+    let found = dir.views_at_address(&s.a_address).await.unwrap_or_default();
     r.ensure(
         found.iter().any(|v| v.person.id == s.a.id),
-        "find_by_address: finds the entry (domain without case)",
+        "views_at_address: finds the entry (domain without case)",
     );
     let lower = address("mailto:Conf.A@example.org");
     let same = match lower {
-        Some(a) => dir.find_by_address(&a).await.unwrap_or_default(),
+        Some(a) => dir.views_at_address(&a).await.unwrap_or_default(),
         None => Vec::new(),
     };
     r.ensure(
         same.iter().any(|v| v.person.id == s.a.id),
-        "find_by_address: the domain compares without case",
+        "views_at_address: the domain compares without case",
     );
     let none = match address("mailto:nobody-zzconf@example.org") {
-        Some(a) => dir.find_by_address(&a).await,
+        Some(a) => dir.views_at_address(&a).await,
         None => Ok(vec![]),
     };
     r.ensure(
         none.is_ok_and(|v| v.is_empty()),
-        "find_by_address: no match is an empty list",
+        "views_at_address: no match is an empty list",
     );
     let states: Vec<bool> = found
         .iter()
@@ -171,7 +171,7 @@ pub(super) async fn find_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut Rep
         .collect();
     r.ensure(
         states.windows(2).all(|w| w[0] <= w[1]),
-        "find_by_address: Confirmed before Proposed",
+        "views_at_address: Confirmed before Proposed",
     );
 }
 

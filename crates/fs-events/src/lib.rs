@@ -5,7 +5,7 @@
 //!
 //! * [`FakeAppointments`]: in memory, every method, with a trash (period, retention), calendars, feeds; [`EmptyAppointments`] is the empty one (Z1).
 //! * [`SlowAppointments`]: any provider, delayed (Z2). [`FailingAppointments`]: always `Unavailable` (Z3).
-//! * [`FakePeople`]: the consumed person directory (the form of `person_directory_v1`, a small own port until fs-people has a tag).
+//! * [`Sample::directory`]: the person directory of the sample (`fs_person_directory::sample`, one source of names).
 //! * [`sample`]: the fixed set of appointments (every case of the plan, section 5).
 
 pub mod cal_feed;
@@ -19,7 +19,6 @@ pub mod freebusy;
 pub mod ids;
 pub mod instances;
 pub mod patch;
-pub mod people;
 pub mod provider;
 pub mod purge;
 pub mod read;
@@ -41,7 +40,6 @@ pub mod zone;
 
 pub use failing::FailingAppointments;
 pub use fake::{DECISIONS, EmptyAppointments, FakeAppointments};
-pub use people::FakePeople;
 pub use rule_problems::RuleProblems;
 pub use sample::{Sample, sample};
 pub use slow::SlowAppointments;

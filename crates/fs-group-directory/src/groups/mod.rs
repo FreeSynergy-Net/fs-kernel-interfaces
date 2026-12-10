@@ -8,8 +8,8 @@
 //! `nesting.rs` (Kante, Modus, Zustimmung, Regel der wirksamen Mitglieder), `members.rs`, `rights.rs`, `errors.rs`,
 //! `api.rs` (Fassade `Groups`) und `api_records.rs`, `api_nesting.rs`, `api_members.rs`, `api_invites.rs`, `api_rights.rs`, `api_log.rs` (die sechs schmalen Traits), `api_governance.rs` (Trait `GroupGovernance`), `level.rs` (Stufen, Rollen-IRIs, Bereich),
 //! `admin.rs` (Bereich, Eingriff), `operator.rs` (Betreiber, Bereich `Server`, nur lokal vergebbar), `addon.rs` (Zusätze), `mirror.rs` (Trait `Mirroring`, verbrauchter Trait
-//! `GroupDirectory`), `provided.rs` (Trait `GroupMembers` für Kalender und Tasks), `consumed.rs` (die Ports
-//! `PersonDirectory`, `PersonFacts`, `RoleBook`, die der Gruppen-Vertrag selbst führt).
+//! `GroupDirectory`), `provided.rs` (Trait `GroupMembers` für Kalender und Tasks), `consumed.rs` (the ports
+//! `PersonFacts`, `RoleBook` that the group contract holds itself).
 //!
 //! Pattern: Repository + Port (Trait), Composition (Zusätze hängen an der Gruppe, kein Typ darüber),
 //! Specification (Stufen und Schutz der letzten Eigentümerin sind in jedem Anbieter gleich, Konformitätstests).

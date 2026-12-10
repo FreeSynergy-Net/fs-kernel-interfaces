@@ -119,12 +119,12 @@ async fn gone_rules(fx: &dyn ConformanceFixture, which: &str, from: &Place, r: &
         &format!("suggest: {which} never appears"),
     );
     let found = match ContactAddress::parse(&address) {
-        Ok(a) => dir.find_by_address(&a).await.unwrap_or_default(),
+        Ok(a) => dir.views_at_address(&a).await.unwrap_or_default(),
         Err(_) => Vec::new(),
     };
     r.ensure(
         found.iter().all(|v| v.person.id != p.id),
-        &format!("find_by_address: {which} is missing"),
+        &format!("views_at_address: {which} is missing"),
     );
     let wanted = if which == "Deleted" {
         ChangeKind::Deleted
@@ -190,7 +190,7 @@ async fn merge_rules(fx: &dyn ConformanceFixture, from: &Place, r: &mut Report) 
     }
 }
 
-/// `find_by_address`: Confirmed before Proposed, Person before Profile, with entries that really tie.
+/// `views_at_address`: Confirmed before Proposed, Person before Profile, with entries that really tie.
 async fn order_rules(fx: &dyn ConformanceFixture, seeds: &Seeds, r: &mut Report) {
     let dir = fx.directory();
     let addr = seeds.a_address.canonical();
@@ -201,18 +201,18 @@ async fn order_rules(fx: &dyn ConformanceFixture, seeds: &Seeds, r: &mut Report)
         .add_confirmed(PersonArt::Profile, "Zzconf Order Profile", Some(&addr))
         .await;
     let (Some(person), Some(profile)) = (person, profile) else {
-        r.skip("find_by_address order: fixture cannot add_confirmed");
+        r.skip("views_at_address order: fixture cannot add_confirmed");
         return;
     };
     let hits = dir
-        .find_by_address(&seeds.a_address)
+        .views_at_address(&seeds.a_address)
         .await
         .unwrap_or_default();
     let at = |who: &PersonRef| hits.iter().position(|v| v.person.id == who.id);
     r.ensure(
         matches!((at(&person), at(&profile), at(&seeds.a)),
             (Some(first), Some(second), Some(third)) if first < second && second < third),
-        "find_by_address: Confirmed Person, Confirmed Profile, then Proposed",
+        "views_at_address: Confirmed Person, Confirmed Profile, then Proposed",
     );
 }
 
@@ -250,7 +250,7 @@ async fn forbidden_rules(fx: &dyn ConformanceFixture, r: &mut Report) {
         return;
     };
     let e = super::entry("Zzconf Foreign", None);
-    let result = foreign.propose(&e, None).await;
+    let result = foreign.propose_in(&e, None).await;
     r.is_err(
         &result,
         "propose: a foreign address book is Forbidden",

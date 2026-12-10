@@ -75,7 +75,7 @@ async fn the_address_of_the_shared_people_is_in_the_directory() {
     for n in [1_u8, 4, 10, 12] {
         let wanted = sample_address(n).expect("an address");
         let found = d
-            .find_by_address(&ContactAddress::parse(wanted).expect("address"))
+            .views_at_address(&ContactAddress::parse(wanted).expect("address"))
             .await
             .expect("find");
         let me = sample_ref(n).expect("entry");

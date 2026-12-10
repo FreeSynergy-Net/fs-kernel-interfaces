@@ -24,6 +24,15 @@ impl DisplayExcerpt {
         }
     }
 
+    /// Build from a name and an optional second line (for fakes and adapters that have no `PersonView`).
+    #[must_use]
+    pub fn new(name: &str, second_line: Option<&str>) -> Self {
+        Self {
+            name: name.to_owned(),
+            second_line: second_line.map(str::to_owned),
+        }
+    }
+
     /// The display name.
     #[must_use]
     pub fn name(&self) -> &str {

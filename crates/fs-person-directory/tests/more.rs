@@ -50,7 +50,7 @@ async fn sample_covers_every_state() {
     );
     let amara = fs_types::ContactAddress::parse("mailto:amara@example.org").expect("address");
     let ids: Vec<_> = d
-        .find_by_address(&amara)
+        .views_at_address(&amara)
         .await
         .expect("find")
         .into_iter()
@@ -79,7 +79,7 @@ async fn every_error_variant_is_reachable() {
             address: None,
             origin: None,
         };
-        assert!(f.propose(&e, None).await.is_err());
+        assert!(f.propose_in(&e, None).await.is_err());
     }
 }
 

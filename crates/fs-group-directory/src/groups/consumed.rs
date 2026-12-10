@@ -1,54 +1,43 @@
-//! VERBRAUCHT, nicht unser Thema: was fs-groups von fs-people braucht (ADR 0052, 0056, 0085). Eigentümer:
-//! fs-people. Stand-in der Form, die fs-groups braucht; die Brücke `fs-groups-people` (Adapter) setzt sie auf
-//! die echten Schnittstellen von fs-people um. Weicht fs-people ab, ändert sich nur die Brücke, nicht dieser
-//! Ordner, solange die Form hier erfüllbar bleibt.
+//! What fs-groups consumes from fs-people besides the person directory: the AI/supervision marks and the role book.
 //!
-//! Pattern: Adapter (Personenverzeichnis, Rollenbuch und KI-Markierung an der Grenze, hinter Traits).
+//! The person directory itself is NOT stood in for here any more: its consumer role is
+//! `fs_person_directory::PersonLookup` (find by address, propose, display).
+//!
+//! Pattern: Adapter (the AI mark and the role book at the border, behind traits).
 
 use super::shared::PersonRef;
 use super::{Result, RoleRef};
 use async_trait::async_trait;
 
-/// Pattern: Adapter - Personen-Verweis auflösen. GLEICHE Form wie `appointments_v1::PersonDirectory`, damit fs-people
-/// EINEN Anbieter für Kalender und Gruppen baut.
-#[async_trait]
-pub trait PersonDirectory: Send + Sync {
-    /// Person zu einer Adresse (`mailto:…`), wenn bekannt.
-    async fn find_by_address(&self, uri: &str) -> Result<Option<PersonRef>>;
-    /// Unbekannte Adresse: Eintrag in der lokalen Ablage im Zustand "vorgeschlagen" (nie freier Name).
-    async fn propose(&self, display_hint: &str, uri: &str) -> Result<PersonRef>;
-    /// Anzeigename und Adresse für die Oberfläche (aktuell, nicht eingefroren).
-    async fn display(&self, person: &PersonRef) -> Result<Option<(String, Option<String>)>>;
-}
-
-/// Pattern: Adapter - Ob eine Person eine KI ist (ADR 0054, 0076: Markierung in fs-people). `None` = unbekannt; dann zählt sie für
-/// Admin-Regeln wie eine KI (im Zweifel nein). `Some(false)` nur, wenn bekannt ist, dass es ein Mensch ist.
-/// Die Markierung setzt in fs-people nur ein Mensch, nie die markierte Person selbst, und jeder Wechsel löst
-/// eine Neubewertung aus (Mitgliedschaften der KI zählen dann nicht mehr, `InForce::KindMismatch`). Grenze
-/// (ADR 0054): eine Markierung schützt nur vor ehrlichen KIs; wer angreift, markiert sich nicht.
+/// Pattern: Adapter - whether a person is an AI (ADR 0054, 0076: the mark lives in fs-people). `None` = not known;
+/// then the person counts like an AI for admin rules (when in doubt, no). `Some(false)` only when it is known to be
+/// a human. In fs-people only a human sets the mark, never the marked person, and every change triggers a new
+/// evaluation (memberships of the AI no longer count, `InForce::KindMismatch`). Limit (ADR 0054): a mark protects
+/// only against honest AIs; an attacker does not mark itself.
 #[async_trait]
 pub trait PersonFacts: Send + Sync {
     async fn is_agent(&self, person: &PersonRef) -> Result<Option<bool>>;
-    /// Ob das Konto betreut ist (ADR 0095 Pkt. 14, Betreuung liefert fs-people). `None` = unbekannt oder nicht
-    /// lesbar: wird für Betreiber wie `Some(true)` behandelt (im Zweifel nein). Für Eigentümer fragt der Vertrag die Betreuung noch nicht ab (ADR 0095 Pkt. 14, `SupervisedCannotOwn`: offen).
+    /// Whether the account is supervised (ADR 0095 item 14, fs-people delivers the supervision). `None` = not known
+    /// or not readable: treated like `Some(true)` for operators (when in doubt, no). For owners the contract does not
+    /// ask for supervision yet (ADR 0095 item 14, `SupervisedCannotOwn`: open).
     async fn is_supervised(&self, person: &PersonRef) -> Result<Option<bool>>;
 }
 
-/// Eine Rolle aus dem Rollenbuch (SKOS / `org:Role`, ADR 0052).
+/// One role of the role book (SKOS / `org:Role`, ADR 0052).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RoleInfo {
     pub role: RoleRef,
-    /// Anzeigename in der Sprache der Person (fs-people liefert die Übersetzung, ADR 0057).
+    /// Display name in the person's language (fs-people delivers the translation, ADR 0057).
     pub label: String,
-    /// Admin-Rolle: nie für KI oder unbekannte Personen (ADR 0056).
+    /// Admin role: never for an AI or an unknown person (ADR 0056).
     pub admin: bool,
 }
 
-/// Pattern: Adapter - Rollen, die in Gruppen vergeben werden können (Definition in fs-people, ADR 0052).
+/// Pattern: Adapter - roles that can be given in groups (defined in fs-people, ADR 0052).
 #[async_trait]
 pub trait RoleBook: Send + Sync {
-    /// Alle Rollen für die Auswahl, in der Reihenfolge des Rollenbuchs.
+    /// All roles for the picker, in the order of the role book.
     async fn roles(&self) -> Result<Vec<RoleInfo>>;
-    /// Eine Rolle; `None`, wenn das Rollenbuch sie nicht (mehr) kennt (Anzeige: der Verweis selbst).
+    /// One role; `None` when the role book does not (or no longer) know it (shown as the reference itself).
     async fn role(&self, role: &RoleRef) -> Result<Option<RoleInfo>>;
 }
