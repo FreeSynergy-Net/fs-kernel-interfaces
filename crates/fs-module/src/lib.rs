@@ -23,6 +23,7 @@ mod condition_kit;
 pub mod conformance;
 mod declaration;
 mod declared;
+mod expect;
 #[cfg(feature = "fake")]
 mod fake;
 #[cfg(feature = "fake")]
@@ -74,6 +75,7 @@ pub use condition_kit::check_leaf_maker;
 pub use conformance::value_checks::ValueCheck;
 pub use declaration::declaration;
 pub use declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
+pub use expect::Expect;
 #[cfg(feature = "fake")]
 pub use fake::{FakeRefusal, FakeSource, IMAGE, Mode};
 #[cfg(feature = "fake")]

@@ -1,6 +1,7 @@
 //! The declarations a module makes in `catalog/commands.json`: commands, parameters, arts, access, and what the wrapper must know (object, activity, human-only, read word, import).
 //!
 //! Pattern: Value Object – each type is one plain declared fact (`DeclaredCommand`, `Param`, `Choice`, `ParamKind`, `Access`, `CommandKind`); re-exported from the crate root.
+use crate::expect::Expect;
 use crate::param_source::ParamSource;
 use fs_interfaces::forms::Art;
 
@@ -168,6 +169,8 @@ pub struct DeclaredCommand {
     pub reads: Option<String>,
     /// An imported file may ask for this command (`"import"`); `false` when not declared = never from a file. A value that is no JSON flag refuses the file.
     pub import: bool,
+    /// Whether the caller must send the revision it saw (`"expect"`: `none`, `required`); [`Expect::None`] when not declared. Only a record command may say `required` ([`crate::declaration`] refuses it on a set command); the revision comes with the record (`RecordView.revision`) and goes back as `Invocation.expect`.
+    pub expect: Expect,
 }
 
 impl DeclaredCommand {

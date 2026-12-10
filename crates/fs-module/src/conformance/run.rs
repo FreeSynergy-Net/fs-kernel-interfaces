@@ -5,7 +5,8 @@
 use super::cx::{Cx, Report};
 use super::{
     rules_blob, rules_errors, rules_filter, rules_level2, rules_limits, rules_order,
-    rules_people_only, rules_read, rules_rights, rules_shape, rules_tree, rules_type, rules_values,
+    rules_people_only, rules_read, rules_revision, rules_rights, rules_shape, rules_tree,
+    rules_type, rules_values,
 };
 use crate::FormSourceFixture;
 
@@ -24,6 +25,7 @@ pub async fn run_conformance(fx: &dyn FormSourceFixture) -> Report {
     rules_errors::unknown_record(&mut cx).await;
     rules_rights::may_and_forbidden(&mut cx).await;
     rules_rights::forbidden_set(&mut cx).await;
+    rules_revision::revision_served(&mut cx).await;
     rules_rights::blob(&mut cx).await;
     rules_blob::blob_bytes(&mut cx).await;
     rules_limits::limits(&mut cx).await;
