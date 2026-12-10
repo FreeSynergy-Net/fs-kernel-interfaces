@@ -5,8 +5,16 @@ use fs_interfaces::decision::{Decide, Ruling, Why};
 use fs_interfaces::module::{
     Actor, Audience, Caller, CommandFacts, Context, Declaration, HasAudience,
 };
-use fs_interfaces::object::ProfileRef;
+use fs_interfaces::object::{CheckedName, CommandKey, KindName, ProfileRef};
 use fs_interfaces::owner::fake::person;
+
+fn facts(key: &str) -> CommandFacts {
+    CommandFacts::new(
+        CommandKey::parse(key).expect("a command key"),
+        KindName::parse("A").expect("a kind name"),
+        "Update",
+    )
+}
 
 fn context(actor: Actor) -> Context {
     let caller = Caller::Connection {
@@ -33,7 +41,7 @@ fn senders() -> Vec<(&'static str, Context, bool)> {
 
 #[test]
 fn the_audience_of_a_declaration_is_the_flag() {
-    let open = CommandFacts::new("a.b", "A", "Update");
+    let open = facts("a.b");
     assert_eq!(open.audience(), Audience::anyone());
     assert_eq!(
         open.for_people_only().audience(),
@@ -43,10 +51,7 @@ fn the_audience_of_a_declaration_is_the_flag() {
 
 #[test]
 fn only_a_person_in_person_passes_people_only_and_the_door_says_the_same() {
-    let facts = vec![
-        CommandFacts::new("a.open", "A", "Update"),
-        CommandFacts::new("a.mine", "A", "Update").for_people_only(),
-    ];
+    let facts = vec![facts("a.open"), facts("a.mine").for_people_only()];
     let declared = Declaration::of(facts).expect("a declaration");
     for (name, sender, in_person) in senders() {
         assert!(

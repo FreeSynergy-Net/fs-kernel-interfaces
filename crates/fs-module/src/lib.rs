@@ -16,6 +16,7 @@
 //! It does not depend on `fs-rpc`: an RPC exception is checked by its text (`form-source-<kind>`); the full decoding of the
 //! problem is tested by the host.
 
+mod audience;
 mod commands_json;
 #[cfg(feature = "conformance")]
 mod condition_kit;
@@ -67,7 +68,6 @@ mod people_only_case;
 mod sets;
 #[cfg(feature = "conformance")]
 mod tree_case;
-mod typed_names;
 
 pub use commands_json::{CommandsJsonError, read_commands};
 #[cfg(feature = "conformance")]
