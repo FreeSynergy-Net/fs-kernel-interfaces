@@ -142,3 +142,15 @@ place.delete | Delete a place | planned | Deleting a place; what refers to it sh
 place.get | Read a place | planned | Reading one place by id
 place.list | List places | planned | Listing the places the asking person may see, one page at a time
 place.search | Search places | planned | Searching the places the asking person may see by name (capital letters do not matter)
+# group.create, group.update, group.delete, group.restore, group.member.add, group.member.role, group.member.remove, group.member.list, group.get, group.list, group.search: command keys of the group module (FormSource commands, commands.json of the module, contract `group`); a group has members with the roles member and manager and an owner. `group` is the topic of the module; these keys are its commands. Without them on the list the host refuses the module with `command-capability-unknown`.
+group.create | Create a group | stable | Creating a group with a name and optionally a kind, a description, whether it is sensitive, who may see it and how nested groups pass members on; the caller becomes its owner; the answer is the id of the new group
+group.update | Change a group | stable | Changing the given fields of a group, named by its id or its exact name (also renaming it); the others stay
+group.delete | Delete a group | stable | Moving a group into the trash for 30 days; its members stay with it; asked every time
+group.restore | Restore a group | stable | Bringing a group back from the trash; refused when the time in the trash is over
+group.member.add | Add a member | stable | Adding a person to a group as member or manager; the owner is never given by a call; the person must be known to the person module
+group.member.role | Change a member role | stable | Changing the role of a current member to member or manager; the role of the owner cannot be changed this way and a group keeps at least one manager
+group.member.remove | Remove a member | stable | A member leaves the group; the row stays as a former member with the day of leaving; the last manager cannot leave
+group.member.list | List members | stable | Listing the members of a group one page at a time, current, former or all
+group.get | Read a group | stable | Looking up one group by its id; a group in the trash is not found
+group.list | List groups | stable | Listing the groups of the asking person one page at a time, sorted by name, with a trash filter
+group.search | Search groups | stable | Searching groups by text (name or kind; capital letters do not matter), with the trash filter, paged like group.list

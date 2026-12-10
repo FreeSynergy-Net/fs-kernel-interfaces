@@ -183,3 +183,25 @@ fn the_people_reads_are_on_the_list_as_stable() {
         assert!(!capabilities::is_planned(key), "{key}");
     }
 }
+
+#[test]
+fn the_group_commands_are_on_the_list_as_stable() {
+    for (constant, key) in [
+        (name::GROUP_CREATE, "group.create"),
+        (name::GROUP_UPDATE, "group.update"),
+        (name::GROUP_DELETE, "group.delete"),
+        (name::GROUP_RESTORE, "group.restore"),
+        (name::GROUP_MEMBER_ADD, "group.member.add"),
+        (name::GROUP_MEMBER_ROLE, "group.member.role"),
+        (name::GROUP_MEMBER_REMOVE, "group.member.remove"),
+        (name::GROUP_MEMBER_LIST, "group.member.list"),
+        (name::GROUP_GET, "group.get"),
+        (name::GROUP_LIST, "group.list"),
+        (name::GROUP_SEARCH, "group.search"),
+    ] {
+        assert_eq!(constant, key);
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(!capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_well_formed(key), "{key}");
+    }
+}
