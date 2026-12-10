@@ -11,9 +11,9 @@ publish = ["freesynergy"]
 
 # A leaf: person and group contracts will name these types, so nothing of theirs may come in here.
 [dependencies]
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.8", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.9", registry = "freesynergy" }
 # The decision standard: `Ruling`, `Answer`, `Why`.
-fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.8", registry = "freesynergy" }
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.9", registry = "freesynergy" }
 # `CheckedName`, `CommandKey`, `Date`, `Text`, `Link`, `Whole`.
 fs-types = { version = "0.1.4", registry = "freesynergy" }
 # The version of the package a state was entered under.

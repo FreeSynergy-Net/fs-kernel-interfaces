@@ -11,5 +11,5 @@ publish = ["freesynergy"]
 
 [dependencies]
 # The object model (tree, renderer, command) and the value types; the key trait comes from the registry leaf. No engine, no toolkit, no GPU crate may appear here.
-fs-interfaces = { path = "../fs-interfaces", version = "0.6.8", registry = "freesynergy" }
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.8", registry = "freesynergy" }
+fs-interfaces = { path = "../fs-interfaces", version = "0.6.9", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.9", registry = "freesynergy" }
