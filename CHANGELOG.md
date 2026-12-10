@@ -2,6 +2,14 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased (breaking, for the next breaking version)
+
+Security fixes M1-M3 of the review of `fs-kernel-signing` and `fs-kernel-catalogs` (written with AI help, Claude Sonnet 5.5).
+
+- `fs-kernel-signing`: `Staged::new` measures the bytes and returns `Result<Staged, Unmatched>`; it needs the feature `measure` (a build without it can read a stage, never fill one). The "user measures" duty is gone.
+- `fs-kernel-catalogs`: `freshness` takes `Memory` (`FirstContact`, `Kept(Floor)`, `Unreadable`) instead of `Option<Floor>`; `Unreadable` is `TrustRefusal::Failed`. `Fetched.seen` becomes `Fetched.memory`; `Fetched::new` takes the memory (no default), `with_seen` is removed.
+- `fs-kernel-catalogs`: a file without an expiry is refused (`TrustRefusal::NoExpiry`, new variant).
+
 ## 0.6.12
 
 All additive (written with AI help, Claude Sonnet 5.5). Revisions travel in one place: a read serves the token in `RecordView.revision`, a write sends it in `Invocation.expect`; a stale one is refused 409 `form-source-conflict`.

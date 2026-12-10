@@ -13,10 +13,10 @@ use crate::{Digest, Verified};
 
 /// Bytes with the proof that they were checked, waiting to be used once.
 ///
-/// Who makes one: only the code that has just received this [`Verified`] from a [`Verifier`](crate::Verifier) for
-/// these very bytes. A reviewer says NO to any other maker. This crate measures nothing, so the USER of a `Staged`
-/// measures [`Staged::bytes`] against [`Verified::digest`] before the first byte is acted on, and works from that
-/// same buffer (no path is read again).
+/// The object holds the rule itself (tell, don't ask): a `Staged` exists only when the SHA-256 of its bytes IS the
+/// hash of its proof, checked in [`Staged::new`]. The bytes are owned and never change afterwards, so the user works
+/// from this one buffer and has nothing left to measure (no path is read again). A stage that was handed bytes of
+/// another file, or of a file swapped after the check, cannot be built.
 pub struct Staged {
     verified: Verified,
     bytes: Vec<u8>,
@@ -34,15 +34,47 @@ impl fmt::Debug for Staged {
     }
 }
 
+/// Why bytes were not staged: they are not the bytes the proof was made for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unmatched {
+    /// The hash the proof stands for.
+    pub proved: Digest,
+    /// The hash of the bytes that were offered.
+    pub offered: Digest,
+}
+
+impl fmt::Display for Unmatched {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "the bytes are not the proved ones: proof {}, bytes {}",
+            self.proved, self.offered
+        )
+    }
+}
+
+impl std::error::Error for Unmatched {}
+
 impl Staged {
-    /// The bytes with their proof.
-    #[must_use]
-    pub fn new(verified: Verified, bytes: Vec<u8>) -> Self {
-        Self {
+    /// The bytes with their proof, only when they are the proved bytes. Needs the feature `measure` (the one place
+    /// a hash is made); a build without it can read a stage but never fill one.
+    ///
+    /// # Errors
+    /// [`Unmatched`] when the SHA-256 of `bytes` is not [`Verified::digest`].
+    #[cfg(feature = "measure")]
+    pub fn new(verified: Verified, bytes: Vec<u8>) -> Result<Self, Unmatched> {
+        let offered = Digest::of(&bytes);
+        if &offered != verified.digest() {
+            return Err(Unmatched {
+                proved: verified.digest().clone(),
+                offered,
+            });
+        }
+        Ok(Self {
             verified,
             bytes,
             withdrawn: AtomicBool::new(false),
-        }
+        })
     }
 
     /// The proof. Its hash is the key under which the stage hands this out.
@@ -51,7 +83,7 @@ impl Staged {
         &self.verified
     }
 
-    /// The bytes; to be measured by whoever uses them.
+    /// The bytes; they are the proved ones (checked when the stage was made).
     #[must_use]
     pub fn bytes(&self) -> &[u8] {
         &self.bytes

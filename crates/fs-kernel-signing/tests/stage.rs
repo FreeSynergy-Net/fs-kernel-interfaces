@@ -35,24 +35,26 @@ fn digest(digit: char) -> Digest {
 
 #[test]
 fn what_waits_is_found_by_the_hash_of_its_proof_and_nothing_else() {
-    let verified = Verified::by(&Bench, digest('a'), "fp".into()).expect("a proof");
+    let bytes = b"bytes".to_vec();
+    let verified = Verified::by(&Bench, Digest::of(&bytes), "fp".into()).expect("a proof");
     let mut shelf = Shelf::default();
     shelf.0.insert(
         verified.digest().clone(),
-        Arc::new(Staged::new(verified, b"bytes".to_vec())),
+        Arc::new(Staged::new(verified, bytes.clone()).expect("the proved bytes")),
     );
-    let found = shelf.staged(&digest('a')).expect("it waits");
+    let key = Digest::of(&bytes);
+    let found = shelf.staged(&key).expect("it waits");
     assert_eq!(
         (found.bytes(), found.verified().digest()),
-        (&b"bytes"[..], &digest('a'))
+        (&b"bytes"[..], &key)
     );
     assert!(shelf.staged(&digest('b')).is_none());
 }
 
 #[test]
 fn a_withdrawal_is_seen_by_the_one_who_already_holds_the_bytes() {
-    let verified = Verified::by(&Bench, digest('a'), "fp".into()).expect("a proof");
-    let staged = Arc::new(Staged::new(verified, Vec::new()));
+    let verified = Verified::by(&Bench, Digest::of(&[]), "fp".into()).expect("a proof");
+    let staged = Arc::new(Staged::new(verified, Vec::new()).expect("the proved bytes"));
     let held = Arc::clone(&staged);
     assert!(!held.withdrawn());
     staged.withdraw();
@@ -61,10 +63,11 @@ fn a_withdrawal_is_seen_by_the_one_who_already_holds_the_bytes() {
 
 #[test]
 fn debug_shows_the_length_and_never_the_bytes() {
-    let verified = Verified::by(&Bench, digest('a'), "fp".into()).expect("a proof");
+    let bytes = b"SECRET-PACKAGE-BYTES".to_vec();
+    let verified = Verified::by(&Bench, Digest::of(&bytes), "fp".into()).expect("a proof");
     let shown = format!(
         "{:?}",
-        Staged::new(verified, b"SECRET-PACKAGE-BYTES".to_vec())
+        Staged::new(verified, bytes).expect("the proved bytes")
     );
     assert!(
         shown.contains("bytes: 20") && !shown.contains("SECRET") && !shown.contains("83"),
@@ -79,4 +82,15 @@ fn a_request_carries_the_callers_time_only_when_it_was_given() {
     let plain = fs_kernel_signing::VerifyRequest::new(path, &digest);
     assert_eq!(plain.now, None);
     assert_eq!(plain.at(1_800_000_000).now, Some(1_800_000_000));
+}
+
+#[test]
+fn bytes_that_are_not_the_proved_ones_cannot_be_staged() {
+    let proved = Digest::of(b"the checked package");
+    let verified = Verified::by(&Bench, proved.clone(), "fp".into()).expect("a proof");
+    let refused = Staged::new(verified, b"a swapped package".to_vec()).expect_err("other bytes");
+    assert_eq!(
+        (refused.proved, refused.offered),
+        (proved, Digest::of(b"a swapped package"))
+    );
 }
