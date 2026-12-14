@@ -171,5 +171,14 @@ nesting.remove | Dissolve a nesting | stable | Dissolving a nesting edge; the ri
 group.ancestors | List ancestor groups | stable | Listing every group above a group in all modes, each once, never the group itself; only groups the asker may read
 group.descendants | List descendant groups | stable | Listing every group below a group in all modes, each once, never the group itself; only groups the asker may read
 member.effective | List effective members | stable | Listing the effective members of a group, each person once: the direct members and those of the groups nested in it, with where they come from
+# files.*: command keys of the files module (FormSource commands, commands.json of the module, contract `files`); the module serves a tree of folders and files of one storage and takes these commands. `files` is the topic of the module. Without them on the list the host drops these commands.
+files.list | List entries | stable | Listing the entries of a folder (or of the root, or of the trash) one page at a time, sorted by name, date, size or type; only entries the asker may see
+files.get | Read one entry | stable | Looking up one folder or file by its id: name, kind, size, change date and type; an entry in the trash is found only by asking the trash
+files.folder.create | Create a folder | stable | Creating a folder with a name inside another folder or in the root; a name that is taken is refused, never replaced; the answer is the id of the new folder
+files.rename | Rename an entry | stable | Giving a folder or file a new name in the same folder; a name that is taken is refused; needs the revision of the row that was seen
+files.move | Move an entry | stable | Moving a folder or file into another folder; a move into the folder itself or one of its own sub-folders is refused; a name that is taken is refused
+files.trash | Move an entry to the trash | stable | Moving a folder or file, with everything in it, into the trash; it can be brought back until it is deleted for good
+files.restore | Restore an entry | stable | Bringing a folder or file back from the trash to its old place, or into another folder
+files.delete | Delete an entry for good | stable | Deleting a folder or file from the trash for good; only an entry that is in the trash can be deleted, and it cannot be brought back
 # actor.kind.change: command key of the actor-kind module (FormSource command): setting or changing the kind of an actor.
 actor.kind.change | Change an actor kind | stable | Setting or changing the kind of an actor (person or group) that stands for it (core.human, core.ai, ...); a first assignment from nothing is allowed, a change between fixed abilities is refused; only a person in a human session, never a bot or run

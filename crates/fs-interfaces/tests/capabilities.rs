@@ -234,6 +234,25 @@ fn the_nesting_invitation_and_tree_commands_are_on_the_list_as_stable() {
 }
 
 #[test]
+fn the_files_commands_are_on_the_list_as_stable() {
+    for (constant, key) in [
+        (name::FILES_LIST, "files.list"),
+        (name::FILES_GET, "files.get"),
+        (name::FILES_FOLDER_CREATE, "files.folder.create"),
+        (name::FILES_RENAME, "files.rename"),
+        (name::FILES_MOVE, "files.move"),
+        (name::FILES_TRASH, "files.trash"),
+        (name::FILES_RESTORE, "files.restore"),
+        (name::FILES_DELETE, "files.delete"),
+    ] {
+        assert_eq!(constant, key);
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(!capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_well_formed(key), "{key}");
+    }
+}
+
+#[test]
 fn the_actor_kind_change_is_on_the_list_as_stable() {
     assert_eq!(name::ACTOR_KIND_CHANGE, "actor.kind.change");
     assert!(capabilities::is_known("actor.kind.change"));

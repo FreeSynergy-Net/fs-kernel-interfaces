@@ -151,6 +151,22 @@ pub mod name {
     pub const GROUP_DESCENDANTS: &str = "group.descendants";
     /// Listing the effective members of a group, nested groups included (read).
     pub const MEMBER_EFFECTIVE: &str = "member.effective";
+    /// Listing the entries of a folder, the root or the trash (read).
+    pub const FILES_LIST: &str = "files.list";
+    /// Looking up one folder or file by its id (read).
+    pub const FILES_GET: &str = "files.get";
+    /// Creating a folder (write).
+    pub const FILES_FOLDER_CREATE: &str = "files.folder.create";
+    /// Giving a folder or file a new name (write).
+    pub const FILES_RENAME: &str = "files.rename";
+    /// Moving a folder or file into another folder (write).
+    pub const FILES_MOVE: &str = "files.move";
+    /// Moving a folder or file into the trash (delete).
+    pub const FILES_TRASH: &str = "files.trash";
+    /// Bringing a folder or file back from the trash (write).
+    pub const FILES_RESTORE: &str = "files.restore";
+    /// Deleting a folder or file from the trash for good (delete).
+    pub const FILES_DELETE: &str = "files.delete";
     /// Setting or changing the kind of an actor, a person in a human session only (write).
     pub const ACTOR_KIND_CHANGE: &str = "actor.kind.change";
     /// Creating an appointment in the own calendar (write).
