@@ -2,14 +2,14 @@
 //! Rows D1 and D2 as far as the value decides them, D5 (an incomplete declaration is refused whole) and D6 (declared = handled).
 #![cfg(feature = "fake")]
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Actor, Caller, CommandFacts, Context, Declaration, KEY_SHOWN_MAX, READ_SET,
 };
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::Keyed as _;
-use fs_interfaces::object::ProfileRef;
-use fs_interfaces::object::{CheckedName, KindName};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::ProfileRef;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::owner::fake::person;
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")
@@ -213,7 +213,7 @@ fn sees_is_kept_as_declared_and_a_fault_refuses_the_declaration() {
     );
 
     let base = || CommandFacts::new(ck("comment.create"), kn("Comment"), "Create");
-    let many = (0..=fs_interfaces::object::PROOFS_MAX)
+    let many = (0..=fs_kernel_interfaces::object::PROOFS_MAX)
         .fold(base(), |facts, n| facts.seeing(&format!("p{n}"), "kind"));
     let faults = [
         ("an empty parameter", base().seeing("", "kind")),

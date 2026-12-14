@@ -4,8 +4,8 @@
 mod board_common;
 
 use board_common::{CardsFx, ColumnsFx, now};
-use fs_interfaces::board::conformance::{run_cards, run_columns};
-use fs_interfaces::board::fake::{FakeCards, FakeColumns};
+use fs_kernel_interfaces::board::conformance::{run_cards, run_columns};
+use fs_kernel_interfaces::board::fake::{FakeCards, FakeColumns};
 
 #[test]
 fn the_fake_card_source_passes_every_rule() {
@@ -50,5 +50,5 @@ fn a_card_source_without_cards_fails() {
 
 #[test]
 fn an_empty_report_is_not_complete() {
-    assert!(!fs_interfaces::board::conformance::Report::default().is_complete());
+    assert!(!fs_kernel_interfaces::board::conformance::Report::default().is_complete());
 }

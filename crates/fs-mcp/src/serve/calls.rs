@@ -8,7 +8,7 @@ use std::pin::Pin;
 
 use capnp_compiler::cligen::rt::{CallError, Input, Outcome, Output};
 use capnp_compiler::mcpgen::rt::ToolSpec;
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::tasks_capnp::tasks;
 
 use super::access::Connection;
 use super::refused::Refused;

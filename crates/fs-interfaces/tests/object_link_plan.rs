@@ -1,12 +1,12 @@
-//! The object model base contract (`fs_interfaces::object`): the link mode as data (`LinkPlan`, `Way`).
+//! The object model base contract (`fs_kernel_interfaces::object`): the link mode as data (`LinkPlan`, `Way`).
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
-use fs_interfaces::module::kinds;
+use fs_kernel_interfaces::module::kinds;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::{
     Keyed, LINKED, LinkPlan, PLAN_PARTS_MAX, PLAN_TEXT_MAX, PLAN_WAYS_MAX, PROCESS, Registry,
     Reply, Way,
 };

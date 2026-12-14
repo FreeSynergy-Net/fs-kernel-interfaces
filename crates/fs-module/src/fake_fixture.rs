@@ -3,8 +3,8 @@
 //! Pattern: Template Method (the fixture of the suite: client, level, second connection and the tables of the fake board; see `FormSourceFixture`).
 //! Used by the own tests and, as the subject of the suite, by `fs-rpc` for `Guarded<FakeCore>` (the client is any `form_source::Client`).
 
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::object::CheckedName;
 
 use crate::{
     BlobSample, DeclaredCommand, DeclaredForm, FakeSource, FormSourceFixture, LaneCase, Ordered,
@@ -102,7 +102,7 @@ impl FormSourceFixture for FakeFixture {
         self.second.clone()
     }
     fn provider(&self) -> Option<&str> {
-        Some(fs_interfaces::module::SAMPLE_PROVIDER)
+        Some(fs_kernel_interfaces::module::SAMPLE_PROVIDER)
     }
     fn forms(&self) -> Vec<DeclaredForm> {
         FakeSource::forms()

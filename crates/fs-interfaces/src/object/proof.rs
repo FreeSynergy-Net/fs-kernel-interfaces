@@ -72,7 +72,7 @@ pub fn not_shown() -> Refusal {
 /// The fields are private: what [`Sight::new`] checked stays true, nobody writes another word into it afterwards.
 ///
 /// ```compile_fail,E0616
-/// fn widen(sight: &mut fs_interfaces::object::Sight) {
+/// fn widen(sight: &mut fs_kernel_interfaces::object::Sight) {
 ///     sight.word = "delete".into();
 /// }
 /// ```
@@ -176,7 +176,7 @@ impl ProofAsk {
 /// No `==`, like the [`Proof`] inside it, and read only: the fields are private.
 ///
 /// ```compile_fail,E0369
-/// fn same(a: &fs_interfaces::object::Redeem, b: &fs_interfaces::object::Redeem) -> bool {
+/// fn same(a: &fs_kernel_interfaces::object::Redeem, b: &fs_kernel_interfaces::object::Redeem) -> bool {
 ///     a == b
 /// }
 /// ```

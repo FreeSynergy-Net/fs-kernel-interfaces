@@ -1,15 +1,15 @@
 //! The rules of a reading (`Reading::breaches`), the way to its commands (`Reading::checked`), and the writer that
 //! holds a bound by construction.
 
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
 use std::io::Write;
 
-use fs_interfaces::module::{CommandFacts, Declaration};
-use fs_interfaces::object::{
+use fs_kernel_formats::KindKey;
+use fs_kernel_interfaces::module::{CommandFacts, Declaration};
+use fs_kernel_interfaces::object::{
     BoundedWriter, LeftOut, Made, NEVER_IMPORTED, ReadLimits, Reading, ReadingBreach,
 };
-use fs_kernel_formats::KindKey;
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")

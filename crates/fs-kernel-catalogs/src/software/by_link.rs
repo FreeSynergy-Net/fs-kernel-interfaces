@@ -9,8 +9,8 @@
 //! properties. What does NOT travel (empty after reading): summary, long text, release notes, screenshots,
 //! `provides`, formats, services - they are for showing and searching, which stays with the catalog.
 
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::{
     CheckedName, Disclosure, Dispatch, Keyed, KindName, ObjectRef, TreeAsk,
 };
 

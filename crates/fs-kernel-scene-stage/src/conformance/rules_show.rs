@@ -5,7 +5,7 @@
 use super::cx::{Cx, refused};
 use super::scenes::{bad_place, group, marker, unknown};
 use crate::SceneChange;
-use fs_interfaces::module::kinds;
+use fs_kernel_interfaces::module::kinds;
 
 fn remove(id: &str) -> [SceneChange; 1] {
     [SceneChange::Remove { id: id.to_owned() }]

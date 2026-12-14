@@ -5,7 +5,7 @@
 
 use super::cx::{Cx, Row};
 use crate::CommandKind;
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 
 /// Does the row serve a revision the host can send back as `Invocation.expect`? The wire text becomes the token through the ONE
 /// parse (`RevisionToken::from_wire_text`): an empty text is no token, so a module can never serve an empty revision as a token.

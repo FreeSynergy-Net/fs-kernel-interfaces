@@ -2,7 +2,7 @@
 //! Pattern: Specification of the wire rule "append only, read tolerantly".
 
 use capnp::traits::HasStructSize;
-use fs_interfaces::layouts_capnp::view;
+use fs_kernel_interfaces::layouts_capnp::view;
 
 fn round_trip(block: Option<&str>) -> String {
     let mut msg = capnp::message::Builder::new_default();

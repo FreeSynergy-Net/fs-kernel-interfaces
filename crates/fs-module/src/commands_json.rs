@@ -12,7 +12,7 @@
 use crate::declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 use crate::expect::Expect;
 use crate::param_source::ParamSource;
-use fs_interfaces::object::{CheckedName, CommandKey};
+use fs_kernel_interfaces::object::{CheckedName, CommandKey};
 use serde_json::Value;
 
 /// Why a `commands.json` could not be read.

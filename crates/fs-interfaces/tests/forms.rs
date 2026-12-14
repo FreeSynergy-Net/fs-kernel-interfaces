@@ -3,7 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use fs_interfaces::forms::{self, Art, Count, ErrorKind, Status, Version, parse, parse_version};
+use fs_kernel_interfaces::forms::{
+    self, Art, Count, ErrorKind, Status, Version, parse, parse_version,
+};
 
 const GOOD: &str = "a@1.0.0 | A | planned | text\n> items | records | ! | 1\n";
 
@@ -254,7 +256,7 @@ fn schema_dir() -> PathBuf {
 
 #[test]
 fn form_source_exists_and_the_handshake_is_a_plain_number() {
-    use fs_interfaces::formsource_capnp::form_source;
+    use fs_kernel_interfaces::formsource_capnp::form_source;
     assert!(std::any::type_name::<form_source::Client>().contains("form_source"));
     assert_eq!(forms::FORM_SOURCE_LEVEL, 2);
     assert_eq!(forms::FORM_SOURCE_MIN_LEVEL, 1);

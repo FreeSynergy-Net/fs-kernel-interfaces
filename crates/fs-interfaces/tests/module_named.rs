@@ -2,7 +2,7 @@
 //!
 //! Pattern: none (test).
 
-use fs_interfaces::module::Named;
+use fs_kernel_interfaces::module::Named;
 
 fn parts(named: &Named) -> (&str, Option<&str>, bool) {
     match named {

@@ -15,7 +15,7 @@ use crate::module::kinds;
 /// No `Clone`, no `Default`, no constructor, private fields. It cannot be written down outside this crate:
 ///
 /// ```compile_fail,E0451
-/// use fs_interfaces::module::{ClearedRevert, Context};
+/// use fs_kernel_interfaces::module::{ClearedRevert, Context};
 ///
 /// fn forged<'a>(cx: &'a Context, change: &'a str) -> ClearedRevert<'a> {
 ///     ClearedRevert {

@@ -1,8 +1,8 @@
 //! IB-4 / W-25: the pure registry traits cross threads, and the type behind `Channel::writes` has a name outside.
 #![allow(clippy::unwrap_used)]
 
-use fs_interfaces::forms::{Write, catalog};
-use fs_interfaces::object::{ConditionMaker, Registry, Renderer};
+use fs_kernel_interfaces::forms::{Write, catalog};
+use fs_kernel_interfaces::object::{ConditionMaker, Registry, Renderer};
 
 fn crosses_threads<T: Send + Sync + ?Sized>() {}
 

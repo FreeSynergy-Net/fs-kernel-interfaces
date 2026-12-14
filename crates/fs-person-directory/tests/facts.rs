@@ -1,7 +1,7 @@
 //! Kit rows of `PersonFactsAnswer`: typed value, wire round trip, the clamp, a bad word is refused.
 
-use fs_interfaces::people_capnp::{FactState, person_facts_answer};
 use fs_kernel_decision::Answer;
+use fs_kernel_interfaces::people_capnp::{FactState, person_facts_answer};
 use fs_kernel_person_directory::facts_wire::{decode, encode};
 use fs_kernel_person_directory::{PersonFactsAnswer, UnknownFactState};
 

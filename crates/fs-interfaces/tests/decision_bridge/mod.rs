@@ -2,15 +2,15 @@
 
 #![allow(dead_code)] // each of the two test binaries uses its part
 
-use fs_interfaces::module::kinds;
+use fs_kernel_interfaces::module::kinds;
 use std::cell::Cell;
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::decision::{Needed, Pending, Ruling};
-use fs_interfaces::module::{Applied, Page, PageQuery, Refusal};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::decision::{Needed, Pending, Ruling};
+use fs_kernel_interfaces::module::{Applied, Page, PageQuery, Refusal};
+use fs_kernel_interfaces::object::{
     All, Answer, Answering, Any, CheckedName, Command, Condition, Dispatch, Fulfilled, KindName,
     Node, Not, Reply, TreeAsk, Unfulfilled,
 };

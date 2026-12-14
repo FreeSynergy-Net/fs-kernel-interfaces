@@ -5,11 +5,11 @@ use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as TaskCx, Poll, Waker};
 
-use fs_interfaces::decision::kit::{Case, Fixture, NOT_YET, Options, ReadySuite, run};
-use fs_interfaces::decision::{Ready, Ruling};
-use fs_interfaces::module::fake::{CREATE, OwnerOnly, SET};
-use fs_interfaces::module::{Actor, Allowed, Ask, Caller, Context, Denied, Verdict};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::decision::kit::{Case, Fixture, NOT_YET, Options, ReadySuite, run};
+use fs_kernel_interfaces::decision::{Ready, Ruling};
+use fs_kernel_interfaces::module::fake::{CREATE, OwnerOnly, SET};
+use fs_kernel_interfaces::module::{Actor, Allowed, Ask, Caller, Context, Denied, Verdict};
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::Utc;
 
 const ALICE: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";

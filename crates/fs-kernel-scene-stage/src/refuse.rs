@@ -2,8 +2,8 @@
 //!
 //! The refusals of a stage, so every engine adapter and every proxy answers alike.
 
-use fs_interfaces::module::Refusal;
-use fs_interfaces::module::kinds;
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::module::kinds;
 
 /// The engine has no builder for this node kind or field (`detail` names it).
 #[must_use]

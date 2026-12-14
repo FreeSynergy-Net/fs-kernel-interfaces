@@ -4,7 +4,7 @@
 
 use crate::fake::{FakeRefusal, refuse};
 use crate::fake_l2::{Outcome, Shared, Who};
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::module::RevisionToken;
 
 impl Shared {
     /// `invokeIf`: compare-and-set, then the command of level 1, then the log.

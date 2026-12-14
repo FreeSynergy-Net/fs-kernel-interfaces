@@ -1,7 +1,7 @@
 //! Paket F: `bars-in-time@1.1.0`, `checklist@1.1.0`, the third kind of line (`= interval ...`, `= parent ...`, `forms::Relation`) and the reader that
 //! must not go silently empty (the catalog falls back to an EMPTY list when the built-in file does not parse, `catalog.rs`).
 
-use fs_interfaces::forms::{self, Art, ErrorKind, Relation};
+use fs_kernel_interfaces::forms::{self, Art, ErrorKind, Relation};
 
 fn writes(form: &forms::Form, command: &str) -> Vec<(String, bool)> {
     form.channel(command)

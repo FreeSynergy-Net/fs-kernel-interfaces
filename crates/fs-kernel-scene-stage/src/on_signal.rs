@@ -2,8 +2,8 @@
 //!
 //! Which signal becomes which command: data of a form description, not code.
 
-use fs_interfaces::module::Value;
-use fs_interfaces::object::{CheckedName, Command, CommandKey, KindName};
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::{CheckedName, Command, CommandKey, KindName};
 
 use crate::Signal;
 use crate::vocabulary::field;

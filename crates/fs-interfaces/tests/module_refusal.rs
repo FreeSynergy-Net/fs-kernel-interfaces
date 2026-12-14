@@ -1,12 +1,12 @@
 //! A refusal is built from a reason or read from the wire, and never says anything half-filled.
 
-use fs_interfaces::decision::{
+use fs_kernel_interfaces::decision::{
     ConditionHeld, NeedKey, Needed, Pending, ProblemKind, ReasonCode, Status, Why,
 };
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     ChangeKind, ChangeRef, Conflict, FieldClash, NamedKind, Origin, Refusal, kinds,
 };
-use fs_interfaces::object::{CheckedName, Keyed, KindName};
+use fs_kernel_interfaces::object::{CheckedName, Keyed, KindName};
 use fs_types::Utc;
 
 /// A kind of a module's own, with a key nothing checked yet.

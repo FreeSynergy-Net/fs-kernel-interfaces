@@ -6,7 +6,7 @@
 mod support;
 
 use capnp_compiler::mcpgen::rt::ToolSpec;
-use fs_interfaces::module::Context;
+use fs_kernel_interfaces::module::Context;
 use fs_kernel_mcp::conformance::calls::{ConformanceFixture, run_conformance};
 use fs_kernel_mcp::fake::{FAKE_TOOLS, FakeCallsFixture};
 use fs_kernel_mcp::serve::{BotSeat, Calls, PersonSeat, TasksCalls};

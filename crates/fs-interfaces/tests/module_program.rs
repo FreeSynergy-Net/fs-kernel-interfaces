@@ -2,9 +2,11 @@
 //! Needs feature `fake`.
 #![cfg(feature = "fake")]
 
-use fs_interfaces::module::{Actor, Caller, Claimed, Context, PROGRAM_NAME_MAX, ProgramName};
-use fs_interfaces::object::{Command, CommandKey, KindName};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::module::{
+    Actor, Caller, Claimed, Context, PROGRAM_NAME_MAX, ProgramName,
+};
+use fs_kernel_interfaces::object::{Command, CommandKey, KindName};
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::{CheckedName, TypeProblem, Utc};
 
 fn seat() -> Context {

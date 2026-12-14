@@ -5,9 +5,9 @@
 //! Pattern: none (test).
 #![deny(unreachable_patterns)]
 
-use fs_interfaces::capabilities;
-use fs_interfaces::forms::{Art, Status};
-use fs_interfaces::module::Named;
+use fs_kernel_interfaces::capabilities;
+use fs_kernel_interfaces::forms::{Art, Status};
+use fs_kernel_interfaces::module::Named;
 
 fn cap(s: capabilities::Status) -> &'static str {
     match s {

@@ -20,13 +20,13 @@ fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.0", regist
 # The leaf of the format contract: what a package declares about formats and services (no parser, no I/O).
 fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.7.0", registry = "freesynergy" }
 # Only for the feature `link`: the ONE link standard (`Dispatch`, `Node`) that offers travel over.
-fs-interfaces = { path = "../fs-interfaces", version = "0.7.0", registry = "freesynergy", optional = true }
+fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.7.0", registry = "freesynergy", optional = true }
 
 [features]
 # The shared conformance rules. Test equipment (it makes a `Vouched` for a named hash), so off by default.
 conformance = ["dep:fs-kernel-fixture-kit"]
 # `ByLink` and the mapping of an offer to the link standard.
-link = ["dep:fs-interfaces"]
+link = ["dep:fs-kernel-interfaces"]
 
 [dev-dependencies]
 # The crate itself with the rules, so `cargo test` always runs `tests/conformance.rs`.

@@ -109,8 +109,8 @@ impl CardPage {
 /// [`CardSource::cards`] reads for one asker. `serves` has no default body, so every source answers it itself:
 ///
 /// ```compile_fail,E0046
-/// use fs_interfaces::board::{CardAsk, CardPage, CardSource};
-/// use fs_interfaces::object::{Keyed, Reply};
+/// use fs_kernel_interfaces::board::{CardAsk, CardPage, CardSource};
+/// use fs_kernel_interfaces::object::{Keyed, Reply};
 /// struct Silent;
 /// impl Keyed for Silent {
 ///     fn key(&self) -> &str {

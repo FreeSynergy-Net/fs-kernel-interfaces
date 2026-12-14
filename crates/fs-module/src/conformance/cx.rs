@@ -3,10 +3,10 @@
 //! Pattern: Test helper (plain functions; a setup that fails is a failure of the rule, never a panic).
 
 use crate::fixture_values::DeclaredForm;
-use fs_interfaces::module::{AnsweredType, ServedKey, TargetType};
+use fs_kernel_interfaces::module::{AnsweredType, ServedKey, TargetType};
 use std::cell::RefCell;
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 
 use crate::FormSourceFixture;
 use fs_kernel_fixture_kit::Report;

@@ -5,8 +5,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::object::{CheckedName, CommandKey, KindKey};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::object::{CheckedName, CommandKey, KindKey};
 
 use crate::declared::Access;
 use crate::declared::{CommandKind, DeclaredCommand, Param};
@@ -56,7 +56,7 @@ pub struct FakeSource {
     pub(crate) blob: bool,
     pub(crate) boards: usize,
     /// `Some` = this connection is a bot's (see `fake_seat`).
-    pub(crate) bot: Option<Box<fs_interfaces::module::Context>>,
+    pub(crate) bot: Option<Box<fs_kernel_interfaces::module::Context>>,
 }
 
 impl FakeSource {
@@ -149,7 +149,7 @@ impl FakeSource {
                 "assignee",
             ],
         );
-        cards.source_type = fs_interfaces::module::TargetType::parse(CARD);
+        cards.source_type = fs_kernel_interfaces::module::TargetType::parse(CARD);
         vec![cards]
     }
 

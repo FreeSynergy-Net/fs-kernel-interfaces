@@ -1,14 +1,14 @@
 //! The runners shared by the suite tests (the fake in this process). The fixture itself is `fs_module::FakeFixture`.
 #![allow(dead_code)]
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Actor, Applied, Caller, Claimed, Context, Invocation, ModuleCore, PageQuery, Refusal, StepRef,
     Value, admit_revert,
 };
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{CheckedName, KindName};
-use fs_interfaces::object::{Command, Stamped};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::object::{Command, Stamped};
+use fs_kernel_interfaces::owner::fake::person;
 use fs_module::conformance::run_conformance;
 use fs_module::{FakeFixture, FakeSource, Mode};
 use fs_types::Utc;

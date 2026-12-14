@@ -2,8 +2,8 @@
 //!
 //! Pattern: Specification (one case per promise of a signature).
 
-use fs_interfaces::function_sets::FunctionSets;
-use fs_interfaces::object::{CheckedName, CommandKey, KindKey};
+use fs_kernel_interfaces::function_sets::FunctionSets;
+use fs_kernel_interfaces::object::{CheckedName, CommandKey, KindKey};
 use fs_module::{
     Access, CommandKind, DeclaredCommand, DeclaredKind, check_sets, read_commands, read_kinds,
 };

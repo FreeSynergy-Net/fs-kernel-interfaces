@@ -6,8 +6,8 @@
 //! output holds something back. The tools are composed with a seat that is not a person in person; a person's own seat is
 //! refused at startup, where the connection is known.
 
-use fs_interfaces::module::{Actor, Caller, Context};
-use fs_interfaces::object::ProfileRef;
+use fs_kernel_interfaces::module::{Actor, Caller, Context};
+use fs_kernel_interfaces::object::ProfileRef;
 use fs_types::BasicValue;
 
 use super::door::Counting;

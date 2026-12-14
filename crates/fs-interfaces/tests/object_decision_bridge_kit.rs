@@ -5,9 +5,9 @@ mod decision_bridge;
 use decision_bridge::{
     Built, Found, Part, Reads, Shape, World, all, any, not, now, waiting, world,
 };
-use fs_interfaces::decision::Ruling;
-use fs_interfaces::decision::kit::{Case, DecisionSuite, Fixture, Options, run};
-use fs_interfaces::object::{ConditionAsk, Fulfilled, Judged, Unfulfilled};
+use fs_kernel_interfaces::decision::Ruling;
+use fs_kernel_interfaces::decision::kit::{Case, DecisionSuite, Fixture, Options, run};
+use fs_kernel_interfaces::object::{ConditionAsk, Fulfilled, Judged, Unfulfilled};
 use fs_types::Utc;
 
 fn two_reads() -> Vec<Part> {

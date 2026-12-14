@@ -447,7 +447,7 @@ pub const GROUPS: &[Group] = &[
     Group { words: &["types"], key: "tasks/Tasks.types" },
 ];
 
-pub type Runner = for<'a> fn(&'a ::fs_interfaces::tasks_capnp::tasks::Client, &'a mut dyn Input, &'a mut dyn Output) -> ::core::pin::Pin<Box<dyn ::core::future::Future<Output = Result<Outcome, CallError>> + 'a>>;
+pub type Runner = for<'a> fn(&'a ::fs_kernel_interfaces::tasks_capnp::tasks::Client, &'a mut dyn Input, &'a mut dyn Output) -> ::core::pin::Pin<Box<dyn ::core::future::Future<Output = Result<Outcome, CallError>> + 'a>>;
 
 /// The function of a command, by its words; `None` if there is no such command.
 pub fn dispatch(words: &[&str]) -> Option<Runner> {
@@ -488,7 +488,7 @@ pub fn dispatch(words: &[&str]) -> Option<Runner> {
 /// word or value, 3 not reachable or a call of a watch could not be read. `wait` is what the program does while a
 /// watch runs (until the user stops it) and says why it ended: `Ok` if the user stopped it, an error if the connection
 /// was lost (`Disconnected` is 3); the code is made after it, from that and from what the listeners counted.
-pub async fn run_to_exit<W, F>(root: &::fs_interfaces::tasks_capnp::tasks::Client, words: &[&str], inp: &mut dyn Input, out: &mut dyn Output, wait: W) -> i32 where W: FnOnce() -> F, F: ::core::future::Future<Output = Result<(), CallError>> {
+pub async fn run_to_exit<W, F>(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, words: &[&str], inp: &mut dyn Input, out: &mut dyn Output, wait: W) -> i32 where W: FnOnce() -> F, F: ::core::future::Future<Output = Result<(), CallError>> {
     let result = match dispatch(words) {
         Some(go) => go(root, inp, out).await,
         None => Err(CallError::at("", ErrorKind::BadValue(format!("no command `{}`", words.join(" "))))),
@@ -501,7 +501,7 @@ pub async fn run_to_exit<W, F>(root: &::fs_interfaces::tasks_capnp::tasks::Clien
 }
 
 /// `tasks/Tasks.capabilities`
-pub async fn run_tasks_capabilities(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_tasks_capabilities(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let mut req = root.capabilities_request();
     set_tasks_capnp_tasks_capabilities_params(req.get(), inp, "")?;
     let resp = req.send().promise.await?;
@@ -510,7 +510,7 @@ pub async fn run_tasks_capabilities(root: &::fs_interfaces::tasks_capnp::tasks::
 }
 
 /// `tasks/Items.create` task.create
-pub async fn run_items_create(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_create(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.create_request();
     set_tasks_capnp_items_create_params(req.get(), inp, "")?;
@@ -520,7 +520,7 @@ pub async fn run_items_create(root: &::fs_interfaces::tasks_capnp::tasks::Client
 }
 
 /// `tasks/Items.edit` task.edit
-pub async fn run_items_edit(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_edit(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.edit_request();
     set_tasks_capnp_items_edit_params(req.get(), inp, "")?;
@@ -530,7 +530,7 @@ pub async fn run_items_edit(root: &::fs_interfaces::tasks_capnp::tasks::Client, 
 }
 
 /// `tasks/Items.assign` task.assign
-pub async fn run_items_assign(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_assign(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.assign_request();
     set_tasks_capnp_items_assign_params(req.get(), inp, "")?;
@@ -540,7 +540,7 @@ pub async fn run_items_assign(root: &::fs_interfaces::tasks_capnp::tasks::Client
 }
 
 /// `tasks/Items.createRelation` relation.create
-pub async fn run_items_create_relation(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_create_relation(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.create_relation_request();
     set_tasks_capnp_items_create_relation_params(req.get(), inp, "")?;
@@ -550,7 +550,7 @@ pub async fn run_items_create_relation(root: &::fs_interfaces::tasks_capnp::task
 }
 
 /// `tasks/Items.assignLabel` label.assign
-pub async fn run_items_assign_label(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_assign_label(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.assign_label_request();
     set_tasks_capnp_items_assign_label_params(req.get(), inp, "")?;
@@ -560,7 +560,7 @@ pub async fn run_items_assign_label(root: &::fs_interfaces::tasks_capnp::tasks::
 }
 
 /// `tasks/Items.get`
-pub async fn run_items_get(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_get(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.get_request();
     set_tasks_capnp_items_get_params(req.get(), inp, "")?;
@@ -570,7 +570,7 @@ pub async fn run_items_get(root: &::fs_interfaces::tasks_capnp::tasks::Client, i
 }
 
 /// `tasks/Items.getByUid`
-pub async fn run_items_get_by_uid(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_get_by_uid(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.get_by_uid_request();
     set_tasks_capnp_items_get_by_uid_params(req.get(), inp, "")?;
@@ -580,7 +580,7 @@ pub async fn run_items_get_by_uid(root: &::fs_interfaces::tasks_capnp::tasks::Cl
 }
 
 /// `tasks/Items.delete`
-pub async fn run_items_delete(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_delete(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.delete_request();
     set_tasks_capnp_items_delete_params(req.get(), inp, "")?;
@@ -590,7 +590,7 @@ pub async fn run_items_delete(root: &::fs_interfaces::tasks_capnp::tasks::Client
 }
 
 /// `tasks/Items.list`
-pub async fn run_items_list(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_list(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.list_request();
     set_tasks_capnp_items_list_params(req.get(), inp, "")?;
@@ -600,7 +600,7 @@ pub async fn run_items_list(root: &::fs_interfaces::tasks_capnp::tasks::Client, 
 }
 
 /// `tasks/Items.query` time range, status, label
-pub async fn run_items_query(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_query(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.query_request();
     set_tasks_capnp_items_query_params(req.get(), inp, "")?;
@@ -610,7 +610,7 @@ pub async fn run_items_query(root: &::fs_interfaces::tasks_capnp::tasks::Client,
 }
 
 /// `tasks/Items.importIcs` VTODO
-pub async fn run_items_import_ics(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_import_ics(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.import_ics_request();
     set_tasks_capnp_items_import_ics_params(req.get(), inp, "")?;
@@ -620,7 +620,7 @@ pub async fn run_items_import_ics(root: &::fs_interfaces::tasks_capnp::tasks::Cl
 }
 
 /// `tasks/Items.exportIcs`
-pub async fn run_items_export_ics(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_export_ics(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.export_ics_request();
     set_tasks_capnp_items_export_ics_params(req.get(), inp, "")?;
@@ -630,7 +630,7 @@ pub async fn run_items_export_ics(root: &::fs_interfaces::tasks_capnp::tasks::Cl
 }
 
 /// `tasks/Items.editIf` task.edit, only if the task still has `revision`; otherwise it fails with a reason starting `conflict:` and writes nothing (compare-and-set; atomic inside one provider process only)
-pub async fn run_items_edit_if(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_edit_if(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.edit_if_request();
     set_tasks_capnp_items_edit_if_params(req.get(), inp, "")?;
@@ -640,7 +640,7 @@ pub async fn run_items_edit_if(root: &::fs_interfaces::tasks_capnp::tasks::Clien
 }
 
 /// `tasks/Items.readiness` dependency.evaluate
-pub async fn run_items_readiness(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_readiness(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.readiness_request();
     set_tasks_capnp_items_readiness_params(req.get(), inp, "")?;
@@ -650,7 +650,7 @@ pub async fn run_items_readiness(root: &::fs_interfaces::tasks_capnp::tasks::Cli
 }
 
 /// `tasks/Items.blockedBy` dependency.evaluate; the unfinished tasks it waits for
-pub async fn run_items_blocked_by(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_blocked_by(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.blocked_by_request();
     set_tasks_capnp_items_blocked_by_params(req.get(), inp, "")?;
@@ -660,7 +660,7 @@ pub async fn run_items_blocked_by(root: &::fs_interfaces::tasks_capnp::tasks::Cl
 }
 
 /// `tasks/Items.dependents` dependency.evaluate; the tasks that wait for it (reverse edges)
-pub async fn run_items_dependents(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_dependents(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.dependents_request();
     set_tasks_capnp_items_dependents_params(req.get(), inp, "")?;
@@ -670,7 +670,7 @@ pub async fn run_items_dependents(root: &::fs_interfaces::tasks_capnp::tasks::Cl
 }
 
 /// `tasks/Items.createRelationWithGap` relation.create
-pub async fn run_items_create_relation_with_gap(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_create_relation_with_gap(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.create_relation_with_gap_request();
     set_tasks_capnp_items_create_relation_with_gap_params(req.get(), inp, "")?;
@@ -680,7 +680,7 @@ pub async fn run_items_create_relation_with_gap(root: &::fs_interfaces::tasks_ca
 }
 
 /// `tasks/Items.claim` task.claim
-pub async fn run_items_claim(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_claim(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.claim_request();
     set_tasks_capnp_items_claim_params(req.get(), inp, "")?;
@@ -690,7 +690,7 @@ pub async fn run_items_claim(root: &::fs_interfaces::tasks_capnp::tasks::Client,
 }
 
 /// `tasks/Items.release` task.claim (only the claimer lets go)
-pub async fn run_items_release(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_items_release(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.items_request().send().pipeline.get_items();
     let mut req = c0.release_request();
     set_tasks_capnp_items_release_params(req.get(), inp, "")?;
@@ -700,20 +700,20 @@ pub async fn run_items_release(root: &::fs_interfaces::tasks_capnp::tasks::Clien
 }
 
 /// `tasks/Tasks.subscribe`
-pub async fn run_tasks_subscribe(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_tasks_subscribe(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let mut req = root.subscribe_request();
     set_tasks_capnp_tasks_subscribe_params(req.get(), inp, "")?;
     let sink = out.sink().ok_or_else(|| CallError::at("", ErrorKind::Unsupported("watching needs a sink")))?;
     let lines_0 = ChangeListenerLines::new(sink);
     let errors_0 = lines_0.errors();
-    req.get().set_listener(::capnp_rpc::new_client::<::fs_interfaces::common_capnp::change_listener::Client, _>(lines_0));
+    req.get().set_listener(::capnp_rpc::new_client::<::fs_kernel_interfaces::common_capnp::change_listener::Client, _>(lines_0));
     let resp = req.send().promise.await?;
     out_tasks_capnp_tasks_subscribe_results(resp.get()?, "", out)?;
     Ok(Outcome::new(Held::new(resp), vec![errors_0]))
 }
 
 /// `tasks/Boards.create` board.create; the standard columns (to do, in progress, done, closed); empty label = every task
-pub async fn run_boards_create(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_boards_create(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.boards_request().send().pipeline.get_boards();
     let mut req = c0.create_request();
     set_tasks_capnp_boards_create_params(req.get(), inp, "")?;
@@ -723,7 +723,7 @@ pub async fn run_boards_create(root: &::fs_interfaces::tasks_capnp::tasks::Clien
 }
 
 /// `tasks/Boards.list` board.open; by name
-pub async fn run_boards_list(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_boards_list(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.boards_request().send().pipeline.get_boards();
     let mut req = c0.list_request();
     set_tasks_capnp_boards_list_params(req.get(), inp, "")?;
@@ -733,7 +733,7 @@ pub async fn run_boards_list(root: &::fs_interfaces::tasks_capnp::tasks::Client,
 }
 
 /// `tasks/Boards.layout` board.open; the columns with their cards now
-pub async fn run_boards_layout(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_boards_layout(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.boards_request().send().pipeline.get_boards();
     let mut req = c0.layout_request();
     set_tasks_capnp_boards_layout_params(req.get(), inp, "")?;
@@ -743,7 +743,7 @@ pub async fn run_boards_layout(root: &::fs_interfaces::tasks_capnp::tasks::Clien
 }
 
 /// `tasks/Boards.editColumns` column.create, column.limit
-pub async fn run_boards_edit_columns(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_boards_edit_columns(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.boards_request().send().pipeline.get_boards();
     let mut req = c0.edit_columns_request();
     set_tasks_capnp_boards_edit_columns_params(req.get(), inp, "")?;
@@ -753,7 +753,7 @@ pub async fn run_boards_edit_columns(root: &::fs_interfaces::tasks_capnp::tasks:
 }
 
 /// `tasks/Boards.moveCard` card.move
-pub async fn run_boards_move_card(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_boards_move_card(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.boards_request().send().pipeline.get_boards();
     let mut req = c0.move_card_request();
     set_tasks_capnp_boards_move_card_params(req.get(), inp, "")?;
@@ -763,7 +763,7 @@ pub async fn run_boards_move_card(root: &::fs_interfaces::tasks_capnp::tasks::Cl
 }
 
 /// `tasks/Tasks.supportReport` provider rule (ADR 0045)
-pub async fn run_tasks_support_report(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_tasks_support_report(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let mut req = root.support_report_request();
     set_tasks_capnp_tasks_support_report_params(req.get(), inp, "")?;
     let resp = req.send().promise.await?;
@@ -772,7 +772,7 @@ pub async fn run_tasks_support_report(root: &::fs_interfaces::tasks_capnp::tasks
 }
 
 /// `types/TypeCatalog.describe`
-pub async fn run_type_catalog_describe(root: &::fs_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
+pub async fn run_type_catalog_describe(root: &::fs_kernel_interfaces::tasks_capnp::tasks::Client, inp: &mut dyn Input, out: &mut dyn Output) -> Result<Outcome, CallError> {
     let c0 = root.types_request().send().pipeline.get_catalog();
     let mut req = c0.describe_request();
     set_types_capnp_type_catalog_describe_params(req.get(), inp, "")?;
@@ -798,15 +798,15 @@ impl<S: Sink> ChangeListenerLines<S> {
     }
 }
 
-impl<S: Sink> ::fs_interfaces::common_capnp::change_listener::Server for ChangeListenerLines<S> {
-    fn change(self: ::capnp::capability::Rc<Self>, params: ::fs_interfaces::common_capnp::change_listener::ChangeParams) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static {
+impl<S: Sink> ::fs_kernel_interfaces::common_capnp::change_listener::Server for ChangeListenerLines<S> {
+    fn change(self: ::capnp::capability::Rc<Self>, params: ::fs_kernel_interfaces::common_capnp::change_listener::ChangeParams) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static {
         match params.get() {
             Ok(p) => { if out_common_capnp_change_listener_change_params(p, "", &mut capnp_compiler::cligen::rt::Discard).is_err() { self.errors.set(self.errors.get() + 1); } self.sink.borrow_mut().line("change", &mut |out| out_common_capnp_change_listener_change_params(p, "", out)); }
             Err(e) => { self.errors.set(self.errors.get() + 1); let why = e.to_string(); self.sink.borrow_mut().line("change", &mut |_| Err(CallError::at("", ErrorKind::BadValue(why.clone())))); }
         }
         ::core::future::ready(Ok(()))
     }
-    fn ended(self: ::capnp::capability::Rc<Self>, params: ::fs_interfaces::common_capnp::change_listener::EndedParams, _results: ::fs_interfaces::common_capnp::change_listener::EndedResults) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static {
+    fn ended(self: ::capnp::capability::Rc<Self>, params: ::fs_kernel_interfaces::common_capnp::change_listener::EndedParams, _results: ::fs_kernel_interfaces::common_capnp::change_listener::EndedResults) -> impl ::core::future::Future<Output = Result<(), ::capnp::Error>> + 'static {
         match params.get() {
             Ok(p) => { if out_common_capnp_change_listener_ended_params(p, "", &mut capnp_compiler::cligen::rt::Discard).is_err() { self.errors.set(self.errors.get() + 1); } self.sink.borrow_mut().line("ended", &mut |out| out_common_capnp_change_listener_ended_params(p, "", out)); }
             Err(e) => { self.errors.set(self.errors.get() + 1); let why = e.to_string(); self.sink.borrow_mut().line("ended", &mut |_| Err(CallError::at("", ErrorKind::BadValue(why.clone())))); }
@@ -816,7 +816,7 @@ impl<S: Sink> ::fs_interfaces::common_capnp::change_listener::Server for ChangeL
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_common_capnp_cursor(mut b: ::fs_interfaces::common_capnp::cursor::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_common_capnp_cursor(mut b: ::fs_kernel_interfaces::common_capnp::cursor::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "opaque");
     if let Some(v) = inp.data(&p)? {
         b.set_opaque(&v);
@@ -825,7 +825,7 @@ fn set_common_capnp_cursor(mut b: ::fs_interfaces::common_capnp::cursor::Builder
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_common_capnp_timestamp(mut b: ::fs_interfaces::common_capnp::timestamp::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_common_capnp_timestamp(mut b: ::fs_kernel_interfaces::common_capnp::timestamp::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "unix-millis");
     if let Some(v) = inp.int(&p)? {
         b.set_unix_millis(i64::try_from(v).map_err(|_| CallError::out_of_range(&p, "i64"))?);
@@ -834,7 +834,7 @@ fn set_common_capnp_timestamp(mut b: ::fs_interfaces::common_capnp::timestamp::B
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_common_capnp_uuid(mut b: ::fs_interfaces::common_capnp::uuid::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_common_capnp_uuid(mut b: ::fs_kernel_interfaces::common_capnp::uuid::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "hi");
     if let Some(v) = inp.int(&p)? {
         b.set_hi(u64::try_from(v).map_err(|_| CallError::out_of_range(&p, "u64"))?);
@@ -847,7 +847,7 @@ fn set_common_capnp_uuid(mut b: ::fs_interfaces::common_capnp::uuid::Builder<'_>
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_board_column(mut b: ::fs_interfaces::tasks_capnp::board_column::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_board_column(mut b: ::fs_kernel_interfaces::tasks_capnp::board_column::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if let Some(v) = inp.text(&p)? {
         b.set_id(v.as_str());
@@ -874,7 +874,7 @@ fn set_tasks_capnp_board_column(mut b: ::fs_interfaces::tasks_capnp::board_colum
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_boards_create_params(mut b: ::fs_interfaces::tasks_capnp::boards::create_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_boards_create_params(mut b: ::fs_kernel_interfaces::tasks_capnp::boards::create_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "name");
     if let Some(v) = inp.text(&p)? {
         b.set_name(v.as_str());
@@ -887,7 +887,7 @@ fn set_tasks_capnp_boards_create_params(mut b: ::fs_interfaces::tasks_capnp::boa
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_boards_edit_columns_params(mut b: ::fs_interfaces::tasks_capnp::boards::edit_columns_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_boards_edit_columns_params(mut b: ::fs_kernel_interfaces::tasks_capnp::boards::edit_columns_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "revision");
@@ -914,19 +914,19 @@ fn set_tasks_capnp_boards_edit_columns_params(mut b: ::fs_interfaces::tasks_capn
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_boards_layout_params(mut b: ::fs_interfaces::tasks_capnp::boards::layout_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_boards_layout_params(mut b: ::fs_kernel_interfaces::tasks_capnp::boards::layout_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_boards_list_params(mut b: ::fs_interfaces::tasks_capnp::boards::list_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_boards_list_params(mut b: ::fs_kernel_interfaces::tasks_capnp::boards::list_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_boards_move_card_params(mut b: ::fs_interfaces::tasks_capnp::boards::move_card_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_boards_move_card_params(mut b: ::fs_kernel_interfaces::tasks_capnp::boards::move_card_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "uid");
@@ -945,7 +945,7 @@ fn set_tasks_capnp_boards_move_card_params(mut b: ::fs_interfaces::tasks_capnp::
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_assign_label_params(mut b: ::fs_interfaces::tasks_capnp::items::assign_label_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_assign_label_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::assign_label_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "label");
@@ -956,7 +956,7 @@ fn set_tasks_capnp_items_assign_label_params(mut b: ::fs_interfaces::tasks_capnp
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_assign_params(mut b: ::fs_interfaces::tasks_capnp::items::assign_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_assign_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::assign_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "name");
@@ -971,14 +971,14 @@ fn set_tasks_capnp_items_assign_params(mut b: ::fs_interfaces::tasks_capnp::item
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_blocked_by_params(mut b: ::fs_interfaces::tasks_capnp::items::blocked_by_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_blocked_by_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::blocked_by_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_claim_params(mut b: ::fs_interfaces::tasks_capnp::items::claim_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_claim_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::claim_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "revision");
@@ -991,7 +991,7 @@ fn set_tasks_capnp_items_claim_params(mut b: ::fs_interfaces::tasks_capnp::items
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_create_params(mut b: ::fs_interfaces::tasks_capnp::items::create_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_create_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::create_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "jscalendar");
     if let Some(v) = inp.text(&p)? {
         b.set_jscalendar(v.as_str());
@@ -1000,7 +1000,7 @@ fn set_tasks_capnp_items_create_params(mut b: ::fs_interfaces::tasks_capnp::item
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_create_relation_params(mut b: ::fs_interfaces::tasks_capnp::items::create_relation_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_create_relation_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::create_relation_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "other-uid");
@@ -1009,13 +1009,13 @@ fn set_tasks_capnp_items_create_relation_params(mut b: ::fs_interfaces::tasks_ca
     }
     let p = join(path, "relation");
     if let Some(ix) = inp.enumerant(&p, &["first", "next", "child", "parent", "depends-on", "finish-to-start", "finish-to-finish", "start-to-start", "start-to-finish"])? {
-        b.set_relation(match ix { 0 => ::fs_interfaces::tasks_capnp::Relation::First, 1 => ::fs_interfaces::tasks_capnp::Relation::Next, 2 => ::fs_interfaces::tasks_capnp::Relation::Child, 3 => ::fs_interfaces::tasks_capnp::Relation::Parent, 4 => ::fs_interfaces::tasks_capnp::Relation::DependsOn, 5 => ::fs_interfaces::tasks_capnp::Relation::FinishToStart, 6 => ::fs_interfaces::tasks_capnp::Relation::FinishToFinish, 7 => ::fs_interfaces::tasks_capnp::Relation::StartToStart, 8 => ::fs_interfaces::tasks_capnp::Relation::StartToFinish, _ => return Err(CallError::at(&p, ErrorKind::BadValue("enumerant".into()))) });
+        b.set_relation(match ix { 0 => ::fs_kernel_interfaces::tasks_capnp::Relation::First, 1 => ::fs_kernel_interfaces::tasks_capnp::Relation::Next, 2 => ::fs_kernel_interfaces::tasks_capnp::Relation::Child, 3 => ::fs_kernel_interfaces::tasks_capnp::Relation::Parent, 4 => ::fs_kernel_interfaces::tasks_capnp::Relation::DependsOn, 5 => ::fs_kernel_interfaces::tasks_capnp::Relation::FinishToStart, 6 => ::fs_kernel_interfaces::tasks_capnp::Relation::FinishToFinish, 7 => ::fs_kernel_interfaces::tasks_capnp::Relation::StartToStart, 8 => ::fs_kernel_interfaces::tasks_capnp::Relation::StartToFinish, _ => return Err(CallError::at(&p, ErrorKind::BadValue("enumerant".into()))) });
     }
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_create_relation_with_gap_params(mut b: ::fs_interfaces::tasks_capnp::items::create_relation_with_gap_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_create_relation_with_gap_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::create_relation_with_gap_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "other-uid");
@@ -1024,7 +1024,7 @@ fn set_tasks_capnp_items_create_relation_with_gap_params(mut b: ::fs_interfaces:
     }
     let p = join(path, "relation");
     if let Some(ix) = inp.enumerant(&p, &["first", "next", "child", "parent", "depends-on", "finish-to-start", "finish-to-finish", "start-to-start", "start-to-finish"])? {
-        b.set_relation(match ix { 0 => ::fs_interfaces::tasks_capnp::Relation::First, 1 => ::fs_interfaces::tasks_capnp::Relation::Next, 2 => ::fs_interfaces::tasks_capnp::Relation::Child, 3 => ::fs_interfaces::tasks_capnp::Relation::Parent, 4 => ::fs_interfaces::tasks_capnp::Relation::DependsOn, 5 => ::fs_interfaces::tasks_capnp::Relation::FinishToStart, 6 => ::fs_interfaces::tasks_capnp::Relation::FinishToFinish, 7 => ::fs_interfaces::tasks_capnp::Relation::StartToStart, 8 => ::fs_interfaces::tasks_capnp::Relation::StartToFinish, _ => return Err(CallError::at(&p, ErrorKind::BadValue("enumerant".into()))) });
+        b.set_relation(match ix { 0 => ::fs_kernel_interfaces::tasks_capnp::Relation::First, 1 => ::fs_kernel_interfaces::tasks_capnp::Relation::Next, 2 => ::fs_kernel_interfaces::tasks_capnp::Relation::Child, 3 => ::fs_kernel_interfaces::tasks_capnp::Relation::Parent, 4 => ::fs_kernel_interfaces::tasks_capnp::Relation::DependsOn, 5 => ::fs_kernel_interfaces::tasks_capnp::Relation::FinishToStart, 6 => ::fs_kernel_interfaces::tasks_capnp::Relation::FinishToFinish, 7 => ::fs_kernel_interfaces::tasks_capnp::Relation::StartToStart, 8 => ::fs_kernel_interfaces::tasks_capnp::Relation::StartToFinish, _ => return Err(CallError::at(&p, ErrorKind::BadValue("enumerant".into()))) });
     }
     let p = join(path, "gap");
     if let Some(v) = inp.text(&p)? {
@@ -1034,21 +1034,21 @@ fn set_tasks_capnp_items_create_relation_with_gap_params(mut b: ::fs_interfaces:
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_delete_params(mut b: ::fs_interfaces::tasks_capnp::items::delete_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_delete_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::delete_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_dependents_params(mut b: ::fs_interfaces::tasks_capnp::items::dependents_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_dependents_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::dependents_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_edit_if_params(mut b: ::fs_interfaces::tasks_capnp::items::edit_if_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_edit_if_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::edit_if_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "revision");
@@ -1063,7 +1063,7 @@ fn set_tasks_capnp_items_edit_if_params(mut b: ::fs_interfaces::tasks_capnp::ite
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_edit_params(mut b: ::fs_interfaces::tasks_capnp::items::edit_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_edit_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::edit_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "jscalendar");
@@ -1074,7 +1074,7 @@ fn set_tasks_capnp_items_edit_params(mut b: ::fs_interfaces::tasks_capnp::items:
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_export_ics_params(mut b: ::fs_interfaces::tasks_capnp::items::export_ics_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_export_ics_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::export_ics_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "ids");
     if let Some(n) = inp.count(&p)? {
         let mut l = b.reborrow().init_ids(n);
@@ -1087,7 +1087,7 @@ fn set_tasks_capnp_items_export_ics_params(mut b: ::fs_interfaces::tasks_capnp::
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_get_by_uid_params(mut b: ::fs_interfaces::tasks_capnp::items::get_by_uid_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_get_by_uid_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::get_by_uid_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "uid");
     if let Some(v) = inp.text(&p)? {
         b.set_uid(v.as_str());
@@ -1096,14 +1096,14 @@ fn set_tasks_capnp_items_get_by_uid_params(mut b: ::fs_interfaces::tasks_capnp::
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_get_params(mut b: ::fs_interfaces::tasks_capnp::items::get_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_get_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::get_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_import_ics_params(mut b: ::fs_interfaces::tasks_capnp::items::import_ics_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_import_ics_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::import_ics_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "text");
     if let Some(v) = inp.text(&p)? {
         b.set_text(v.as_str());
@@ -1112,14 +1112,14 @@ fn set_tasks_capnp_items_import_ics_params(mut b: ::fs_interfaces::tasks_capnp::
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_list_params(mut b: ::fs_interfaces::tasks_capnp::items::list_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_list_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::list_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "cursor");
     if inp.has(&p) { set_common_capnp_cursor(b.reborrow().init_cursor(), inp, &p)?; }
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_query_params(mut b: ::fs_interfaces::tasks_capnp::items::query_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_query_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::query_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "filter");
     if inp.has(&p) { set_tasks_capnp_task_filter(b.reborrow().init_filter(), inp, &p)?; }
     let p = join(path, "cursor");
@@ -1128,14 +1128,14 @@ fn set_tasks_capnp_items_query_params(mut b: ::fs_interfaces::tasks_capnp::items
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_readiness_params(mut b: ::fs_interfaces::tasks_capnp::items::readiness_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_readiness_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::readiness_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_items_release_params(mut b: ::fs_interfaces::tasks_capnp::items::release_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_items_release_params(mut b: ::fs_kernel_interfaces::tasks_capnp::items::release_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "id");
     if inp.has(&p) { set_common_capnp_uuid(b.reborrow().init_id(), inp, &p)?; }
     let p = join(path, "revision");
@@ -1146,7 +1146,7 @@ fn set_tasks_capnp_items_release_params(mut b: ::fs_interfaces::tasks_capnp::ite
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_placement(mut b: ::fs_interfaces::tasks_capnp::placement::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_placement(mut b: ::fs_kernel_interfaces::tasks_capnp::placement::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "column");
     if let Some(v) = inp.text(&p)? {
         b.set_column(v.as_str());
@@ -1165,7 +1165,7 @@ fn set_tasks_capnp_placement(mut b: ::fs_interfaces::tasks_capnp::placement::Bui
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_task_filter(mut b: ::fs_interfaces::tasks_capnp::task_filter::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_task_filter(mut b: ::fs_kernel_interfaces::tasks_capnp::task_filter::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     let p = join(path, "due-from");
     if inp.has(&p) { set_common_capnp_timestamp(b.reborrow().init_due_from(), inp, &p)?; }
     let p = join(path, "due-to");
@@ -1190,17 +1190,17 @@ fn set_tasks_capnp_task_filter(mut b: ::fs_interfaces::tasks_capnp::task_filter:
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_tasks_capabilities_params(mut b: ::fs_interfaces::tasks_capnp::tasks::capabilities_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_tasks_capabilities_params(mut b: ::fs_kernel_interfaces::tasks_capnp::tasks::capabilities_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_tasks_subscribe_params(mut b: ::fs_interfaces::tasks_capnp::tasks::subscribe_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_tasks_subscribe_params(mut b: ::fs_kernel_interfaces::tasks_capnp::tasks::subscribe_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_tasks_capnp_tasks_support_report_params(mut b: ::fs_interfaces::tasks_capnp::tasks::support_report_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_tasks_capnp_tasks_support_report_params(mut b: ::fs_kernel_interfaces::tasks_capnp::tasks::support_report_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     Ok(())
 }
 
@@ -1210,7 +1210,7 @@ fn set_types_capnp_type_catalog_describe_params(mut b: ::fs_types::types_capnp::
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_capability_list(r: ::fs_interfaces::common_capnp::capability_list::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_capability_list(r: ::fs_kernel_interfaces::common_capnp::capability_list::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "CapabilityList");
     out.field("contractVersion", Value::Text(r.get_contract_version()?.to_str()?));
     {
@@ -1226,16 +1226,16 @@ fn out_common_capnp_capability_list(r: ::fs_interfaces::common_capnp::capability
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_change(r: ::fs_interfaces::common_capnp::change::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_change(r: ::fs_kernel_interfaces::common_capnp::change::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Change");
     match r.which()? {
-        ::fs_interfaces::common_capnp::change::Which::Created(v) => {
+        ::fs_kernel_interfaces::common_capnp::change::Which::Created(v) => {
             out_common_capnp_envelope(v?, "created", out)?;
         }
-        ::fs_interfaces::common_capnp::change::Which::Updated(v) => {
+        ::fs_kernel_interfaces::common_capnp::change::Which::Updated(v) => {
             out_common_capnp_envelope(v?, "updated", out)?;
         }
-        ::fs_interfaces::common_capnp::change::Which::Deleted(v) => {
+        ::fs_kernel_interfaces::common_capnp::change::Which::Deleted(v) => {
             out_common_capnp_uuid(v?, "deleted", out)?;
         }
     }
@@ -1244,7 +1244,7 @@ fn out_common_capnp_change(r: ::fs_interfaces::common_capnp::change::Reader<'_>,
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_change_listener_change_params(r: ::fs_interfaces::common_capnp::change_listener::change_params::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_change_listener_change_params(r: ::fs_kernel_interfaces::common_capnp::change_listener::change_params::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_common_capnp_change(r.get_change()?, "change", out)?;
     out.end();
@@ -1252,7 +1252,7 @@ fn out_common_capnp_change_listener_change_params(r: ::fs_interfaces::common_cap
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_change_listener_ended_params(r: ::fs_interfaces::common_capnp::change_listener::ended_params::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_change_listener_ended_params(r: ::fs_kernel_interfaces::common_capnp::change_listener::ended_params::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_common_capnp_problem(r.get_problem()?, "problem", out)?;
     out.end();
@@ -1260,7 +1260,7 @@ fn out_common_capnp_change_listener_ended_params(r: ::fs_interfaces::common_capn
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_cursor(r: ::fs_interfaces::common_capnp::cursor::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_cursor(r: ::fs_kernel_interfaces::common_capnp::cursor::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Cursor");
     out.field("opaque", Value::Data(r.get_opaque()?));
     out.end();
@@ -1268,7 +1268,7 @@ fn out_common_capnp_cursor(r: ::fs_interfaces::common_capnp::cursor::Reader<'_>,
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_envelope(r: ::fs_interfaces::common_capnp::envelope::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_envelope(r: ::fs_kernel_interfaces::common_capnp::envelope::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Envelope");
     out_common_capnp_uuid(r.get_id()?, "id", out)?;
     out.field("iri", Value::Text(r.get_iri()?.to_str()?));
@@ -1335,7 +1335,7 @@ fn out_common_capnp_envelope(r: ::fs_interfaces::common_capnp::envelope::Reader<
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_extension(r: ::fs_interfaces::common_capnp::extension::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_extension(r: ::fs_kernel_interfaces::common_capnp::extension::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Extension");
     out.field("key", Value::Text(r.get_key()?.to_str()?));
     out.field("value", Value::Text(r.get_value()?.to_str()?));
@@ -1344,7 +1344,7 @@ fn out_common_capnp_extension(r: ::fs_interfaces::common_capnp::extension::Reade
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_problem(r: ::fs_interfaces::common_capnp::problem::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_problem(r: ::fs_kernel_interfaces::common_capnp::problem::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Problem");
     out.field("type", Value::Text(r.get_type()?.to_str()?));
     out.field("title", Value::Text(r.get_title()?.to_str()?));
@@ -1363,7 +1363,7 @@ fn out_common_capnp_problem(r: ::fs_interfaces::common_capnp::problem::Reader<'_
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_support(r: ::fs_interfaces::common_capnp::support::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_support(r: ::fs_kernel_interfaces::common_capnp::support::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Support");
     out.field("capability", Value::Text(r.get_capability()?.to_str()?));
     out.field("supported", Value::Bool(r.get_supported()));
@@ -1373,7 +1373,7 @@ fn out_common_capnp_support(r: ::fs_interfaces::common_capnp::support::Reader<'_
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_support_report(r: ::fs_interfaces::common_capnp::support_report::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_support_report(r: ::fs_kernel_interfaces::common_capnp::support_report::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "SupportReport");
     out.field("contractVersion", Value::Text(r.get_contract_version()?.to_str()?));
     out.field("provider", Value::Text(r.get_provider()?.to_str()?));
@@ -1391,7 +1391,7 @@ fn out_common_capnp_support_report(r: ::fs_interfaces::common_capnp::support_rep
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_timestamp(r: ::fs_interfaces::common_capnp::timestamp::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_timestamp(r: ::fs_kernel_interfaces::common_capnp::timestamp::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Timestamp");
     out.field("unixMillis", Value::Int(r.get_unix_millis()));
     out.end();
@@ -1399,7 +1399,7 @@ fn out_common_capnp_timestamp(r: ::fs_interfaces::common_capnp::timestamp::Reade
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_common_capnp_uuid(r: ::fs_interfaces::common_capnp::uuid::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_common_capnp_uuid(r: ::fs_kernel_interfaces::common_capnp::uuid::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Uuid");
     out.field("hi", Value::Uint(r.get_hi()));
     out.field("lo", Value::Uint(r.get_lo()));
@@ -1408,7 +1408,7 @@ fn out_common_capnp_uuid(r: ::fs_interfaces::common_capnp::uuid::Reader<'_>, nam
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_board(r: ::fs_interfaces::tasks_capnp::board::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_board(r: ::fs_kernel_interfaces::tasks_capnp::board::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Board");
     out_common_capnp_envelope(r.get_envelope()?, "envelope", out)?;
     out.field("name", Value::Text(r.get_name()?.to_str()?));
@@ -1435,7 +1435,7 @@ fn out_tasks_capnp_board(r: ::fs_interfaces::tasks_capnp::board::Reader<'_>, nam
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_board_column(r: ::fs_interfaces::tasks_capnp::board_column::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_board_column(r: ::fs_kernel_interfaces::tasks_capnp::board_column::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "BoardColumn");
     out.field("id", Value::Text(r.get_id()?.to_str()?));
     out.field("name", Value::Text(r.get_name()?.to_str()?));
@@ -1453,7 +1453,7 @@ fn out_tasks_capnp_board_column(r: ::fs_interfaces::tasks_capnp::board_column::R
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_board_layout(r: ::fs_interfaces::tasks_capnp::board_layout::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_board_layout(r: ::fs_kernel_interfaces::tasks_capnp::board_layout::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "BoardLayout");
     {
         let l = r.get_columns()?;
@@ -1468,7 +1468,7 @@ fn out_tasks_capnp_board_layout(r: ::fs_interfaces::tasks_capnp::board_layout::R
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_boards_create_results(r: ::fs_interfaces::tasks_capnp::boards::create_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_boards_create_results(r: ::fs_kernel_interfaces::tasks_capnp::boards::create_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_board(r.get_board()?, "board", out)?;
     out.end();
@@ -1476,7 +1476,7 @@ fn out_tasks_capnp_boards_create_results(r: ::fs_interfaces::tasks_capnp::boards
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_boards_edit_columns_results(r: ::fs_interfaces::tasks_capnp::boards::edit_columns_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_boards_edit_columns_results(r: ::fs_kernel_interfaces::tasks_capnp::boards::edit_columns_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_board(r.get_board()?, "board", out)?;
     out.end();
@@ -1484,7 +1484,7 @@ fn out_tasks_capnp_boards_edit_columns_results(r: ::fs_interfaces::tasks_capnp::
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_boards_layout_results(r: ::fs_interfaces::tasks_capnp::boards::layout_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_boards_layout_results(r: ::fs_kernel_interfaces::tasks_capnp::boards::layout_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_board_layout(r.get_layout()?, "layout", out)?;
     out.end();
@@ -1492,7 +1492,7 @@ fn out_tasks_capnp_boards_layout_results(r: ::fs_interfaces::tasks_capnp::boards
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_boards_list_results(r: ::fs_interfaces::tasks_capnp::boards::list_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_boards_list_results(r: ::fs_kernel_interfaces::tasks_capnp::boards::list_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     {
         let l = r.get_boards()?;
@@ -1507,7 +1507,7 @@ fn out_tasks_capnp_boards_list_results(r: ::fs_interfaces::tasks_capnp::boards::
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_boards_move_card_results(r: ::fs_interfaces::tasks_capnp::boards::move_card_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_boards_move_card_results(r: ::fs_kernel_interfaces::tasks_capnp::boards::move_card_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_board(r.get_board()?, "board", out)?;
     out.end();
@@ -1515,7 +1515,7 @@ fn out_tasks_capnp_boards_move_card_results(r: ::fs_interfaces::tasks_capnp::boa
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_column_layout(r: ::fs_interfaces::tasks_capnp::column_layout::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_column_layout(r: ::fs_kernel_interfaces::tasks_capnp::column_layout::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "ColumnLayout");
     out_tasks_capnp_board_column(r.get_column()?, "column", out)?;
     {
@@ -1532,7 +1532,7 @@ fn out_tasks_capnp_column_layout(r: ::fs_interfaces::tasks_capnp::column_layout:
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_import_report(r: ::fs_interfaces::tasks_capnp::import_report::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_import_report(r: ::fs_kernel_interfaces::tasks_capnp::import_report::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "ImportReport");
     {
         let l = r.get_created()?;
@@ -1571,7 +1571,7 @@ fn out_tasks_capnp_import_report(r: ::fs_interfaces::tasks_capnp::import_report:
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_assign_label_results(r: ::fs_interfaces::tasks_capnp::items::assign_label_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_assign_label_results(r: ::fs_kernel_interfaces::tasks_capnp::items::assign_label_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
     out.end();
@@ -1579,7 +1579,7 @@ fn out_tasks_capnp_items_assign_label_results(r: ::fs_interfaces::tasks_capnp::i
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_assign_results(r: ::fs_interfaces::tasks_capnp::items::assign_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_assign_results(r: ::fs_kernel_interfaces::tasks_capnp::items::assign_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
     out.end();
@@ -1587,7 +1587,7 @@ fn out_tasks_capnp_items_assign_results(r: ::fs_interfaces::tasks_capnp::items::
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_blocked_by_results(r: ::fs_interfaces::tasks_capnp::items::blocked_by_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_blocked_by_results(r: ::fs_kernel_interfaces::tasks_capnp::items::blocked_by_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     {
         let l = r.get_tasks()?;
@@ -1602,7 +1602,7 @@ fn out_tasks_capnp_items_blocked_by_results(r: ::fs_interfaces::tasks_capnp::ite
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_claim_results(r: ::fs_interfaces::tasks_capnp::items::claim_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_claim_results(r: ::fs_kernel_interfaces::tasks_capnp::items::claim_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
     out.end();
@@ -1610,7 +1610,7 @@ fn out_tasks_capnp_items_claim_results(r: ::fs_interfaces::tasks_capnp::items::c
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_create_relation_results(r: ::fs_interfaces::tasks_capnp::items::create_relation_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_create_relation_results(r: ::fs_kernel_interfaces::tasks_capnp::items::create_relation_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
     out.end();
@@ -1618,7 +1618,7 @@ fn out_tasks_capnp_items_create_relation_results(r: ::fs_interfaces::tasks_capnp
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_create_relation_with_gap_results(r: ::fs_interfaces::tasks_capnp::items::create_relation_with_gap_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_create_relation_with_gap_results(r: ::fs_kernel_interfaces::tasks_capnp::items::create_relation_with_gap_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
     out.end();
@@ -1626,7 +1626,7 @@ fn out_tasks_capnp_items_create_relation_with_gap_results(r: ::fs_interfaces::ta
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_create_results(r: ::fs_interfaces::tasks_capnp::items::create_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_create_results(r: ::fs_kernel_interfaces::tasks_capnp::items::create_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
     out.end();
@@ -1634,14 +1634,14 @@ fn out_tasks_capnp_items_create_results(r: ::fs_interfaces::tasks_capnp::items::
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_delete_results(r: ::fs_interfaces::tasks_capnp::items::delete_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_delete_results(r: ::fs_kernel_interfaces::tasks_capnp::items::delete_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out.end();
     Ok(())
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_dependents_results(r: ::fs_interfaces::tasks_capnp::items::dependents_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_dependents_results(r: ::fs_kernel_interfaces::tasks_capnp::items::dependents_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     {
         let l = r.get_tasks()?;
@@ -1656,7 +1656,7 @@ fn out_tasks_capnp_items_dependents_results(r: ::fs_interfaces::tasks_capnp::ite
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_edit_if_results(r: ::fs_interfaces::tasks_capnp::items::edit_if_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_edit_if_results(r: ::fs_kernel_interfaces::tasks_capnp::items::edit_if_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
     out.end();
@@ -1664,7 +1664,7 @@ fn out_tasks_capnp_items_edit_if_results(r: ::fs_interfaces::tasks_capnp::items:
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_edit_results(r: ::fs_interfaces::tasks_capnp::items::edit_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_edit_results(r: ::fs_kernel_interfaces::tasks_capnp::items::edit_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
     out.end();
@@ -1672,7 +1672,7 @@ fn out_tasks_capnp_items_edit_results(r: ::fs_interfaces::tasks_capnp::items::ed
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_export_ics_results(r: ::fs_interfaces::tasks_capnp::items::export_ics_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_export_ics_results(r: ::fs_kernel_interfaces::tasks_capnp::items::export_ics_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out.field("text", Value::Text(r.get_text()?.to_str()?));
     out.end();
@@ -1680,7 +1680,7 @@ fn out_tasks_capnp_items_export_ics_results(r: ::fs_interfaces::tasks_capnp::ite
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_get_by_uid_results(r: ::fs_interfaces::tasks_capnp::items::get_by_uid_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_get_by_uid_results(r: ::fs_kernel_interfaces::tasks_capnp::items::get_by_uid_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out.field("found", Value::Bool(r.get_found()));
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
@@ -1689,7 +1689,7 @@ fn out_tasks_capnp_items_get_by_uid_results(r: ::fs_interfaces::tasks_capnp::ite
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_get_results(r: ::fs_interfaces::tasks_capnp::items::get_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_get_results(r: ::fs_kernel_interfaces::tasks_capnp::items::get_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out.field("found", Value::Bool(r.get_found()));
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
@@ -1698,7 +1698,7 @@ fn out_tasks_capnp_items_get_results(r: ::fs_interfaces::tasks_capnp::items::get
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_import_ics_results(r: ::fs_interfaces::tasks_capnp::items::import_ics_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_import_ics_results(r: ::fs_kernel_interfaces::tasks_capnp::items::import_ics_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_import_report(r.get_report()?, "report", out)?;
     out.end();
@@ -1706,7 +1706,7 @@ fn out_tasks_capnp_items_import_ics_results(r: ::fs_interfaces::tasks_capnp::ite
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_list_results(r: ::fs_interfaces::tasks_capnp::items::list_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_list_results(r: ::fs_kernel_interfaces::tasks_capnp::items::list_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task_page(r.get_page()?, "page", out)?;
     out.end();
@@ -1714,7 +1714,7 @@ fn out_tasks_capnp_items_list_results(r: ::fs_interfaces::tasks_capnp::items::li
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_query_results(r: ::fs_interfaces::tasks_capnp::items::query_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_query_results(r: ::fs_kernel_interfaces::tasks_capnp::items::query_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task_page(r.get_page()?, "page", out)?;
     out.end();
@@ -1722,7 +1722,7 @@ fn out_tasks_capnp_items_query_results(r: ::fs_interfaces::tasks_capnp::items::q
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_readiness_results(r: ::fs_interfaces::tasks_capnp::items::readiness_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_readiness_results(r: ::fs_kernel_interfaces::tasks_capnp::items::readiness_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_readiness_report(r.get_report()?, "report", out)?;
     out.end();
@@ -1730,7 +1730,7 @@ fn out_tasks_capnp_items_readiness_results(r: ::fs_interfaces::tasks_capnp::item
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_items_release_results(r: ::fs_interfaces::tasks_capnp::items::release_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_items_release_results(r: ::fs_kernel_interfaces::tasks_capnp::items::release_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_tasks_capnp_task(r.get_task()?, "task", out)?;
     out.end();
@@ -1738,7 +1738,7 @@ fn out_tasks_capnp_items_release_results(r: ::fs_interfaces::tasks_capnp::items:
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_placement(r: ::fs_interfaces::tasks_capnp::placement::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_placement(r: ::fs_kernel_interfaces::tasks_capnp::placement::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Placement");
     out.field("column", Value::Text(r.get_column()?.to_str()?));
     {
@@ -1754,7 +1754,7 @@ fn out_tasks_capnp_placement(r: ::fs_interfaces::tasks_capnp::placement::Reader<
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_readiness_report(r: ::fs_interfaces::tasks_capnp::readiness_report::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_readiness_report(r: ::fs_kernel_interfaces::tasks_capnp::readiness_report::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "ReadinessReport");
     out.field("readiness", match r.get_readiness() { Ok(v) => enum_tasks_capnp_readiness(v), Err(x) => Value::UnknownEnum(x.0) });
     {
@@ -1770,7 +1770,7 @@ fn out_tasks_capnp_readiness_report(r: ::fs_interfaces::tasks_capnp::readiness_r
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_task(r: ::fs_interfaces::tasks_capnp::task::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_task(r: ::fs_kernel_interfaces::tasks_capnp::task::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "Task");
     out_common_capnp_envelope(r.get_envelope()?, "envelope", out)?;
     out.field("jscalendar", Value::Text(r.get_jscalendar()?.to_str()?));
@@ -1780,7 +1780,7 @@ fn out_tasks_capnp_task(r: ::fs_interfaces::tasks_capnp::task::Reader<'_>, name:
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_task_page(r: ::fs_interfaces::tasks_capnp::task_page::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_task_page(r: ::fs_kernel_interfaces::tasks_capnp::task_page::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "TaskPage");
     {
         let l = r.get_items()?;
@@ -1796,7 +1796,7 @@ fn out_tasks_capnp_task_page(r: ::fs_interfaces::tasks_capnp::task_page::Reader<
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_tasks_capabilities_results(r: ::fs_interfaces::tasks_capnp::tasks::capabilities_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_tasks_capabilities_results(r: ::fs_kernel_interfaces::tasks_capnp::tasks::capabilities_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_common_capnp_capability_list(r.get_capabilities()?, "capabilities", out)?;
     out.end();
@@ -1804,7 +1804,7 @@ fn out_tasks_capnp_tasks_capabilities_results(r: ::fs_interfaces::tasks_capnp::t
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_tasks_subscribe_results(r: ::fs_interfaces::tasks_capnp::tasks::subscribe_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_tasks_subscribe_results(r: ::fs_kernel_interfaces::tasks_capnp::tasks::subscribe_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out.field("subscription", Value::Capability("Subscription"));
     out.end();
@@ -1812,7 +1812,7 @@ fn out_tasks_capnp_tasks_subscribe_results(r: ::fs_interfaces::tasks_capnp::task
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_tasks_capnp_tasks_support_report_results(r: ::fs_interfaces::tasks_capnp::tasks::support_report_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_tasks_capnp_tasks_support_report_results(r: ::fs_kernel_interfaces::tasks_capnp::tasks::support_report_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     out_common_capnp_support_report(r.get_report()?, "report", out)?;
     out.end();
@@ -1934,14 +1934,14 @@ fn out_types_capnp_type_description(r: ::fs_types::types_capnp::type_description
     Ok(())
 }
 
-fn enum_tasks_capnp_readiness(v: ::fs_interfaces::tasks_capnp::Readiness) -> Value<'static> {
+fn enum_tasks_capnp_readiness(v: ::fs_kernel_interfaces::tasks_capnp::Readiness) -> Value<'static> {
     match v {
-        ::fs_interfaces::tasks_capnp::Readiness::Ready => Value::Enum("ready"),
-        ::fs_interfaces::tasks_capnp::Readiness::Blocked => Value::Enum("blocked"),
-        ::fs_interfaces::tasks_capnp::Readiness::Done => Value::Enum("done"),
-        ::fs_interfaces::tasks_capnp::Readiness::Unknown => Value::Enum("unknown"),
-        ::fs_interfaces::tasks_capnp::Readiness::DependencyCancelled => Value::Enum("dependency-cancelled"),
-        ::fs_interfaces::tasks_capnp::Readiness::Conflict => Value::Enum("conflict"),
+        ::fs_kernel_interfaces::tasks_capnp::Readiness::Ready => Value::Enum("ready"),
+        ::fs_kernel_interfaces::tasks_capnp::Readiness::Blocked => Value::Enum("blocked"),
+        ::fs_kernel_interfaces::tasks_capnp::Readiness::Done => Value::Enum("done"),
+        ::fs_kernel_interfaces::tasks_capnp::Readiness::Unknown => Value::Enum("unknown"),
+        ::fs_kernel_interfaces::tasks_capnp::Readiness::DependencyCancelled => Value::Enum("dependency-cancelled"),
+        ::fs_kernel_interfaces::tasks_capnp::Readiness::Conflict => Value::Enum("conflict"),
         #[allow(unreachable_patterns)]
         _ => Value::UnknownEnum(v as u16),
     }

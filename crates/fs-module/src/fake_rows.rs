@@ -2,7 +2,7 @@
 //!
 //! Pattern: Fake Object (see `fake_server`; the part of `page`/`blob` that both the wire server `FakeSource` and `FakeCore` use).
 
-use fs_interfaces::forms::parse_key;
+use fs_kernel_interfaces::forms::parse_key;
 
 use crate::fake::{FakeRefusal, FakeSource, LOCKED, Mode, refuse};
 use crate::fake_values::standard_values;

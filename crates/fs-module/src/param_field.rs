@@ -6,7 +6,7 @@
 //! the parameter that forgot to say it.
 
 use crate::declared::DeclaredCommand;
-use fs_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::CommandKey;
 
 /// One parameter that looks like a type field of its command's kind and does not say so.
 #[derive(Clone, Debug, PartialEq, Eq)]

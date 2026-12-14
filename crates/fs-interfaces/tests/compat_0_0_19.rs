@@ -1,8 +1,8 @@
 //! v0.0.19 only appends: the schema of v0.0.18 (kept as generated code in `compat/`) reads what the new one writes, and the
 //! new one reads what the old wrote. Plus roundtrips of the new types.
 
-use fs_interfaces::common_capnp;
-use fs_interfaces::store_capnp as new;
+use fs_kernel_interfaces::common_capnp;
+use fs_kernel_interfaces::store_capnp as new;
 
 #[path = "compat/store_v0_0_18_capnp.rs"]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
@@ -184,7 +184,7 @@ fn new_schema_reads_an_old_package_with_defaults() {
 
 #[test]
 fn readiness_report_roundtrips_every_state() {
-    use fs_interfaces::tasks_capnp::{Readiness, readiness_report};
+    use fs_kernel_interfaces::tasks_capnp::{Readiness, readiness_report};
     for state in [
         Readiness::Ready,
         Readiness::Blocked,
@@ -211,7 +211,7 @@ fn readiness_report_roundtrips_every_state() {
 
 #[test]
 fn comment_roundtrips_as_a_note_and_as_a_tombstone() {
-    use fs_interfaces::comments_capnp::comment;
+    use fs_kernel_interfaces::comments_capnp::comment;
     let mut msg = capnp::message::Builder::new_default();
     {
         let mut comm = msg.init_root::<comment::Builder<'_>>();

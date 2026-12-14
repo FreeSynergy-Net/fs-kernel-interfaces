@@ -1,16 +1,16 @@
-//! The object model base contract (`fs_interfaces::object`): the router, a link and the parent trait.
+//! The object model base contract (`fs_kernel_interfaces::object`): the router, a link and the parent trait.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 use std::future::Future;
 use std::pin::pin;
 use std::rc::Rc;
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::module::{Applied, Page, PageQuery};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::{Applied, Page, PageQuery};
+use fs_kernel_interfaces::object::{
     Command, Disclosure, Dispatch, Keyed, Link, Node, Object, ObjectRef, Reply, Router, TreeAsk,
 };
 

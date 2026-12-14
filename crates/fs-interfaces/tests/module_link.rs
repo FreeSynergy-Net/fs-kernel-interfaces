@@ -1,11 +1,11 @@
 //! The mark of the connection in a `Context` (`module::ConnectionMark`): same connection, living connection, nothing else. Needs feature `fake`.
 #![cfg(feature = "fake")]
 
-use fs_interfaces::module::{Actor, Caller, Connection, ConnectionMark, Context};
-use fs_interfaces::object::Command;
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{CheckedName, KindName};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::module::{Actor, Caller, Connection, ConnectionMark, Context};
+use fs_kernel_interfaces::object::Command;
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::Utc;
 
 fn ck(text: &str) -> CommandKey {

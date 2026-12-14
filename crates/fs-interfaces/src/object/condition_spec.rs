@@ -91,7 +91,7 @@ impl ConditionSpec {
 /// one, so a stored description that was never asked cannot reach a maker.
 ///
 /// ```compile_fail
-/// let unasked = fs_interfaces::object::Bound::default();
+/// let unasked = fs_kernel_interfaces::object::Bound::default();
 /// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bound {

@@ -1,7 +1,7 @@
 //! Pattern: Data Mapper – the tree to [`Offered`]: parse, don't validate. What is cut, hidden, doubled or missing
 //! anywhere refuses the whole offer; nothing is defaulted. Deviation: none. Feature `link`.
 
-use fs_interfaces::object::Node;
+use fs_kernel_interfaces::object::Node;
 use fs_kernel_signing::{Digest, SignatureKind};
 use fs_types::{BasicValue, Text};
 

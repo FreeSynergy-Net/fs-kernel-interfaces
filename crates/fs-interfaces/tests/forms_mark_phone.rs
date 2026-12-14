@@ -1,7 +1,7 @@
 //! `rows@1.1.0` and `single-record@1.3.0` append the optional channel `mark` (a key of a kind of actor, `MarkKey`); the basic `Phone`
 //! fills a text channel as a value kind of its own.
 
-use fs_interfaces::forms::{self, Art, MARK_CHANNEL, MARK_KEY_MAX, MarkKey};
+use fs_kernel_interfaces::forms::{self, Art, MARK_CHANNEL, MARK_KEY_MAX, MarkKey};
 use fs_types::TypeProblem;
 use fs_types::contract_name::CheckedName;
 

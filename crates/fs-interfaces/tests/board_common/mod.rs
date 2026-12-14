@@ -3,11 +3,13 @@
 //! Pattern: Test data builder.
 #![allow(dead_code, clippy::missing_panics_doc, clippy::must_use_candidate)]
 
-use fs_interfaces::board::conformance::{CardFixture, CardWorld, ColumnFixture, ColumnWorld};
-use fs_interfaces::board::fake::Row;
-use fs_interfaces::board::{CardSource, Column, ColumnSource, Source};
-use fs_interfaces::module::{Actor, Caller, Context};
-use fs_interfaces::object::{CheckedName, KindName, ObjectRef};
+use fs_kernel_interfaces::board::conformance::{
+    CardFixture, CardWorld, ColumnFixture, ColumnWorld,
+};
+use fs_kernel_interfaces::board::fake::Row;
+use fs_kernel_interfaces::board::{CardSource, Column, ColumnSource, Source};
+use fs_kernel_interfaces::module::{Actor, Caller, Context};
+use fs_kernel_interfaces::object::{CheckedName, KindName, ObjectRef};
 use fs_types::BasicValue;
 use std::future::Future;
 use std::pin::pin;

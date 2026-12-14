@@ -3,11 +3,11 @@
 //!
 //! Pattern: none (test).
 
-use fs_interfaces::object::KindKey;
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::object::KindKey;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 
-use fs_interfaces::function_sets::FunctionSets;
+use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_module::{DeclaredKind, check_kind_names, check_sets, read_kinds};
 use fs_types::{BasicType, FieldDescription};
 

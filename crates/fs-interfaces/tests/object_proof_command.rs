@@ -1,18 +1,18 @@
 //! `object::proof`, the conditions of its review: a proof belongs to ONE parameter of a command and is never written
 //! down; the router believes a redeem only when the answer is exactly the sight that was expected.
 
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{CheckedName, KindName, ObjectRef};
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{CheckedName, KindName, ObjectRef};
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::module::{Actor, Applied, Page, PageQuery};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::{Actor, Applied, Page, PageQuery};
+use fs_kernel_interfaces::object::{
     Command, Dispatch, Keyed, Link, NOT_SHOWN, Node, PROOFS_MAX, Proof, Redeem, Reply, Router,
     Sight, TreeAsk,
 };
-use fs_interfaces::owner::fake::sample;
+use fs_kernel_interfaces::owner::fake::sample;
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")

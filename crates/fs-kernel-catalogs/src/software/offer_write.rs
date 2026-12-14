@@ -1,7 +1,7 @@
 //! Pattern: Data Mapper – [`Offered`] to the tree, one function per part. Deviation: none. Feature `link`.
 
-use fs_interfaces::module::Value;
-use fs_interfaces::object::Node;
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::Node;
 use fs_types::BasicValue;
 
 use super::{

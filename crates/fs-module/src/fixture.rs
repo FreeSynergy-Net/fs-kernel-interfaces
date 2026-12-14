@@ -6,8 +6,8 @@
 
 use crate::declared::DeclaredCommand;
 use crate::fixture_values::{BlobSample, DeclaredForm, LaneCase, Ordered, Sample, ValueField};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::object::ConditionSpec;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::object::ConditionSpec;
 
 /// Pattern: Template Method – die Regeln der Suite stehen fest, die Fixture liefert nur Client, erklärte Formen und gültige Beispielaufrufe.
 pub trait FormSourceFixture {

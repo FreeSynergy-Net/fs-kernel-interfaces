@@ -5,13 +5,13 @@
 mod board_common;
 
 use board_common::{CardsFx, ColumnsFx, now, obj, rows};
-use fs_interfaces::board::conformance::{run_cards, run_columns};
-use fs_interfaces::board::fake::{FakeCards, FakeColumns};
-use fs_interfaces::board::{
+use fs_kernel_interfaces::board::conformance::{run_cards, run_columns};
+use fs_kernel_interfaces::board::fake::{FakeCards, FakeColumns};
+use fs_kernel_interfaces::board::{
     Card, CardAsk, CardPage, CardSource, Column, ColumnAsk, ColumnSource, Source,
 };
-use fs_interfaces::module::{Refusal, Value};
-use fs_interfaces::object::{Keyed, Reply};
+use fs_kernel_interfaces::module::{Refusal, Value};
+use fs_kernel_interfaces::object::{Keyed, Reply};
 use std::cell::Cell;
 
 #[derive(Clone, Copy, Debug)]
@@ -65,7 +65,7 @@ impl CardSource for Cards {
                 ask
             };
             let given = if matches!(fault, CardFault::ValuesLeak) {
-                ask.asking(fs_interfaces::object::Disclosure::everything())
+                ask.asking(fs_kernel_interfaces::object::Disclosure::everything())
             } else {
                 ask
             };

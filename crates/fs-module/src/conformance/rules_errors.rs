@@ -2,8 +2,8 @@
 //!
 //! Pattern: Template Method (a fixed list of rules, each one checked against the service of the fixture).
 
-use fs_interfaces::forms::FORM_SOURCE_LEVEL;
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL;
+use fs_kernel_interfaces::object::CheckedName;
 
 use super::cx::{Cx, NOWHERE, refused};
 use super::cx_level2 as level2;

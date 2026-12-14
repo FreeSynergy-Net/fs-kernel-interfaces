@@ -1,7 +1,7 @@
 //! texts 0.2: the old methods keep their ordinals, the new ones only append. Golden: a change here is a contract
 //! change. (The typed conflict problem round-trip over the error text moved to `fs-rpc`.)
 
-use fs_interfaces::texts_capnp as t;
+use fs_kernel_interfaces::texts_capnp as t;
 
 const SCHEMA: &str = include_str!("../../../schema/texts.capnp");
 

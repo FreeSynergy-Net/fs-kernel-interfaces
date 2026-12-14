@@ -10,7 +10,7 @@
 
 use std::fmt;
 
-use fs_interfaces::module::Context;
+use fs_kernel_interfaces::module::Context;
 
 /// Proof that the connection of the tools is a bot or AI seat (or a run on a person's seat), not a person in person.
 #[derive(Clone, Copy, Debug)]

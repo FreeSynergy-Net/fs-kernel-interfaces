@@ -15,7 +15,7 @@ pub enum Named {
     /// The asking person is given the name. Build it with [`Named::shown`]; outside this crate there is no other way:
     ///
     /// ```compile_fail,E0639
-    /// let _ = fs_interfaces::module::Named::Shown { name: String::new(), detail: None, asker: false };
+    /// let _ = fs_kernel_interfaces::module::Named::Shown { name: String::new(), detail: None, asker: false };
     /// ```
     #[non_exhaustive]
     Shown {

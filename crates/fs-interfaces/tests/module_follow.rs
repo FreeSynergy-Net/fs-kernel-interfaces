@@ -1,15 +1,15 @@
 //! S4-B1: `ChangesQuery.scope`/`form` and `ModuleRead::follows` (appended; the default keeps the old behaviour). Needs feature `fake`.
 #![cfg(feature = "fake")]
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
-use fs_interfaces::module::fake::OwnerOnlyModule;
-use fs_interfaces::module::kinds;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::fake::OwnerOnlyModule;
+use fs_kernel_interfaces::module::kinds;
+use fs_kernel_interfaces::module::{
     Actor, Blob, Caller, ChangeFeed, ChangeKind, ChangePage, ChangeRef, ChangesQuery, Context,
     Declaration, Follow, ModuleRead, Origin, Page, PageQuery, Refusal, RightsRules,
 };
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::Utc;
 
 fn cx() -> Context {

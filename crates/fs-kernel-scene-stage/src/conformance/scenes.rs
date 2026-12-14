@@ -3,8 +3,8 @@
 //! Pattern: Test data builder.
 
 use crate::vocabulary::{field, kind};
-use fs_interfaces::module::Value;
-use fs_interfaces::object::Node;
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::Node;
 
 /// The identity of the root of every tree of the rules.
 pub(crate) const ROOT: &str = "zzconf-root";

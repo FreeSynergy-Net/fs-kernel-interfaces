@@ -15,7 +15,7 @@ fs-kernel-actor-kinds = { path = "../fs-actor-kinds", version = "0.7.0", registr
 # `Answer`: the three-way answer of the decision standard (a leaf).
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.0", registry = "freesynergy" }
 # The generated schema (`people_capnp`): the wire adapter of `PersonFactsAnswer` stands beside the value (not circular: fs-interfaces does not depend on this crate).
-fs-interfaces = { path = "../fs-interfaces", version = "0.7.0", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.7.0", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 async-trait = "0.1"
 # The one `Report` of every conformance kit.

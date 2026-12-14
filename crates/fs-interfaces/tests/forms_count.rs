@@ -1,7 +1,7 @@
 //! The count of a channel (draft form catalog): no `?` anywhere, the reader refuses it with the line, and `Count::allows` is the check
 //! the matcher uses for how many fields a module maps onto a channel.
 
-use fs_interfaces::forms::{self, Count, ErrorKind, parse};
+use fs_kernel_interfaces::forms::{self, Count, ErrorKind, parse};
 
 const GOOD: &str = "a@1.0.0 | A | planned | text\n> items | records | ! | 1\n";
 

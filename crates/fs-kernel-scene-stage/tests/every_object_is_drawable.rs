@@ -1,8 +1,8 @@
 //! The three promises of the renderer: every object is drawable, what is not given is not shown, a graph ends.
 
-use fs_interfaces::module::Value;
-use fs_interfaces::object::{CheckedName, CommandKey, KindName};
-use fs_interfaces::object::{Node, Renderer};
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::{CheckedName, CommandKey, KindName};
+use fs_kernel_interfaces::object::{Node, Renderer};
 use fs_kernel_scene_stage::vocabulary::{field, kind, signal};
 use fs_kernel_scene_stage::{OnSignal, Scene3d, Signal};
 

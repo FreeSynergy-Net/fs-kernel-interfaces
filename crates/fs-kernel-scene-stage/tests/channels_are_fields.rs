@@ -1,7 +1,7 @@
 //! Pattern: Specification - every channel of `scene@1.0.0` is a field of the vocabulary and the other way round.
 //! The rule: field = `scene.` + channel with every `-` read as `.`.
 
-use fs_interfaces::forms;
+use fs_kernel_interfaces::forms;
 use fs_kernel_scene_stage::vocabulary::{FORM, field};
 
 /// Read from the source of the vocabulary, so a new constant cannot be forgotten here.

@@ -8,7 +8,7 @@
 //! Pattern: Null Object - a default method answering [`Unsupported`] is the explicit "not possible".
 //!
 //! ```
-//! use fs_interfaces::{Capabilities, Unsupported};
+//! use fs_kernel_interfaces::{Capabilities, Unsupported};
 //!
 //! /// Topic interface "messages". Every provider offers every method.
 //! trait Messages {

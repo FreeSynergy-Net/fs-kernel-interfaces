@@ -8,9 +8,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use fs_interfaces::forms::FORM_SOURCE_LEVEL;
-use fs_interfaces::formsource_capnp::change_sink;
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL;
+use fs_kernel_interfaces::formsource_capnp::change_sink;
+use fs_kernel_interfaces::object::CheckedName;
 
 use super::cx::Cx;
 use super::cx_level2::{self as cx, Change, IfAnswer, is_v7};

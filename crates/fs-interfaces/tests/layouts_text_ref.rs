@@ -3,7 +3,7 @@
 //! guard that only the end of `LayoutDoc` grows, which is what lets an old reader ignore the list.
 
 use capnp::traits::HasStructSize;
-use fs_interfaces::layouts_capnp::{layout_doc, text_ref};
+use fs_kernel_interfaces::layouts_capnp::{layout_doc, text_ref};
 
 /// A `LayoutDoc` in the shape BEFORE `texts` (1 data word, 12 pointers, all null), `format` 3.
 fn old_bytes() -> Vec<u8> {

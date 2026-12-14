@@ -5,8 +5,8 @@
 //! module's `command_of` and then the declaration (`admit_revert`): HR1-HR3 hold that over the wire, HR4-HR6 hold the
 //! answer of `command_of` itself.
 
-use fs_interfaces::forms::FORM_SOURCE_LEVEL;
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL;
+use fs_kernel_interfaces::object::CheckedName;
 
 use super::cx::Cx;
 use super::cx_level2::{self as l2, Change, IfAnswer};

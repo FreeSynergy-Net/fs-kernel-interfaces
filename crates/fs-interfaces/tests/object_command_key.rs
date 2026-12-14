@@ -3,15 +3,17 @@
 //!
 //! Pattern: Specification (one case per promise of a signature).
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
-use fs_interfaces::module::{Actor, Caller, CommandFacts, Context, Declaration, KEY_SHOWN_MAX};
-use fs_interfaces::object::{
+use fs_kernel_formats::{FormatSpec, MediaType};
+use fs_kernel_interfaces::module::{
+    Actor, Caller, CommandFacts, Context, Declaration, KEY_SHOWN_MAX,
+};
+use fs_kernel_interfaces::object::{
     Budget, CheckedName, Command, CommandKey, KindKey, KindName, Made, Object, Permit, ReadLimits,
     Reading, ReadingBreach,
 };
-use fs_interfaces::owner::fake::person;
-use fs_kernel_formats::{FormatSpec, MediaType};
+use fs_kernel_interfaces::owner::fake::person;
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")

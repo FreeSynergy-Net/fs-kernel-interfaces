@@ -1,7 +1,7 @@
 //! `read_commands`: `label` and `"type"` are read; the old format (neither) stays valid; an unknown art is kept.
 
-use fs_interfaces::forms::Art;
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::forms::Art;
+use fs_kernel_interfaces::object::CheckedName;
 use fs_module::{Access, Choice, CommandKind, ParamKind, read_commands};
 
 fn set(_: &str) -> CommandKind {

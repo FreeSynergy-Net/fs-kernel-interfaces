@@ -3,7 +3,7 @@
 #![cfg(feature = "fake")]
 #![allow(clippy::unused_async_trait_impl)] // the test module has nothing to await; the trait is async
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
 use std::cell::Cell;
 use std::future::Future;
@@ -11,13 +11,13 @@ use std::pin::pin;
 use std::rc::Rc;
 use std::task::{Context as TaskCx, Poll, Waker};
 
-use fs_interfaces::module::fake::OwnerOnlyModule;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::fake::OwnerOnlyModule;
+use fs_kernel_interfaces::module::{
     Actor, Blob, Caller, ChangeFeed, ChangeKind, ChangePage, ChangeRef, ChangesQuery, Context,
     Declaration, FeedBreak, FeedLoss, FieldClash, Follow, ModuleRead, Origin, Page, PageQuery,
     Refusal, RightsRules,
 };
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::Utc;
 
 fn cx() -> Context {

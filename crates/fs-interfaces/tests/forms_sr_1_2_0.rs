@@ -1,7 +1,7 @@
 //! V1: `single-record@1.2.0` is appended: the channels of 1.1.0 and the marker `repeats: fields`; 1.0.0 and 1.1.0 stay as they were.
 //! Pattern: Projection – the catalog names the channels in standard values; sections and labels belong to the type catalog of the module.
 
-use fs_interfaces::forms::{self, Art};
+use fs_kernel_interfaces::forms::{self, Art};
 
 #[test]
 fn version_1_2_0_has_the_channels_of_1_1_0_unchanged() {

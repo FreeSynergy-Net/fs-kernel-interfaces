@@ -4,8 +4,8 @@
 
 use std::rc::Rc;
 
-use fs_interfaces::common_capnp::subscription;
-use fs_interfaces::formsource_capnp::{change_ref, conflict, form_source, origin};
+use fs_kernel_interfaces::common_capnp::subscription;
+use fs_kernel_interfaces::formsource_capnp::{change_ref, conflict, form_source, origin};
 
 use crate::fake::{FakeRefusal, FakeSource, refuse};
 use crate::fake_l2::{self, Entry, Field, Outcome};
@@ -50,12 +50,12 @@ pub(crate) fn fill_conflict(mut out: conflict::Builder<'_>, by: Option<&Entry>, 
     }
 }
 
-fn set_uuid(mut u: fs_interfaces::common_capnp::uuid::Builder<'_>, id: u128) {
+fn set_uuid(mut u: fs_kernel_interfaces::common_capnp::uuid::Builder<'_>, id: u128) {
     u.set_hi(u64::try_from(id >> 64).unwrap_or(0));
     u.set_lo(u64::try_from(id & u128::from(u64::MAX)).unwrap_or(0));
 }
 
-pub(crate) fn uuid_of(u: fs_interfaces::common_capnp::uuid::Reader<'_>) -> u128 {
+pub(crate) fn uuid_of(u: fs_kernel_interfaces::common_capnp::uuid::Reader<'_>) -> u128 {
     (u128::from(u.get_hi()) << 64) | u128::from(u.get_lo())
 }
 /// The subscription of `watch`: dropping it ends it.

@@ -2,9 +2,9 @@
 //! What travels comes back; whatever is cut, hidden, doubled, missing or out of place refuses the whole offer.
 //! Feature `link`.
 
-use fs_interfaces::forms::{self, Relation};
-use fs_interfaces::module::{HiddenField, HiddenReason, Value};
-use fs_interfaces::object::Node;
+use fs_kernel_interfaces::forms::{self, Relation};
+use fs_kernel_interfaces::module::{HiddenField, HiddenReason, Value};
+use fs_kernel_interfaces::object::Node;
 
 use crate::conformance::Report;
 use crate::software::{

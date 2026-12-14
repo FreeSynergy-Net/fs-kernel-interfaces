@@ -1,7 +1,7 @@
 //! The parse rules of the values of a reference by name, and who may become a candidate (RN-3). Written with AI help
 //! (Claude Sonnet 5.5).
 
-use fs_interfaces::module::{AbsentReason, Candidate, Named, RecordId, TargetType};
+use fs_kernel_interfaces::module::{AbsentReason, Candidate, Named, RecordId, TargetType};
 
 #[test]
 fn a_target_type_is_the_word_as_written_and_never_empty() {

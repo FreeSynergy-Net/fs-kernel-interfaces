@@ -1,7 +1,7 @@
 //! `scene@1.0.0` is appended: module objects as a 3D scene; only `nodes` is required.
 //! Pattern: Projection – the catalog names the channels, the module maps its fields onto them.
 
-use fs_interfaces::forms::{self, Art};
+use fs_kernel_interfaces::forms::{self, Art};
 
 #[test]
 fn scene_has_its_channels_and_only_nodes_is_required() {

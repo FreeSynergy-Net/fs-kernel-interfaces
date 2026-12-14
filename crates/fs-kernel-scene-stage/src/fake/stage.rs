@@ -5,8 +5,8 @@
 use super::check::check;
 use crate::vocabulary::field;
 use crate::{Anchor, SceneChange, Signal, Stage, refuse};
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::Node;
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::Node;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 

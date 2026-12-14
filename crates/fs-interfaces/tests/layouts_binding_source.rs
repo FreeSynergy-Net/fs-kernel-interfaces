@@ -2,7 +2,7 @@
 //! `Source.scope` is a free text token. Old writer, new reader and new writer, old reader must both read.
 
 use capnp::traits::HasStructSize;
-use fs_interfaces::layouts_capnp::{binding, source};
+use fs_kernel_interfaces::layouts_capnp::{binding, source};
 
 fn words(msg: &capnp::message::Builder<capnp::message::HeapAllocator>) -> Vec<u8> {
     capnp::serialize::write_message_to_words(msg)

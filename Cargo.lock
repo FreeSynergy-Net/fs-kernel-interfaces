@@ -533,22 +533,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-interfaces"
-version = "0.7.0"
-dependencies = [
- "capnp",
- "capnp-compiler",
- "capnpc",
- "capnpc-embedded",
- "fs-kernel-decision",
- "fs-kernel-fixture-kit",
- "fs-kernel-formats",
- "fs-kernel-registry",
- "fs-types",
- "semver",
-]
-
-[[package]]
 name = "fs-jscalendar"
 version = "0.1.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -591,10 +575,10 @@ dependencies = [
 name = "fs-kernel-catalogs"
 version = "0.7.0"
 dependencies = [
- "fs-interfaces",
  "fs-kernel-catalogs",
  "fs-kernel-fixture-kit",
  "fs-kernel-formats",
+ "fs-kernel-interfaces",
  "fs-kernel-registry",
  "fs-kernel-signing",
  "fs-types",
@@ -658,6 +642,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-interfaces"
+version = "0.7.0"
+dependencies = [
+ "capnp",
+ "capnp-compiler",
+ "capnpc",
+ "capnpc-embedded",
+ "fs-kernel-decision",
+ "fs-kernel-fixture-kit",
+ "fs-kernel-formats",
+ "fs-kernel-registry",
+ "fs-types",
+ "semver",
+]
+
+[[package]]
 name = "fs-kernel-interfaces-regenerate"
 version = "0.7.0"
 dependencies = [
@@ -687,8 +687,8 @@ dependencies = [
  "capnp",
  "capnp-compiler",
  "capnp-rpc",
- "fs-interfaces",
  "fs-kernel-fixture-kit",
+ "fs-kernel-interfaces",
  "fs-types",
  "futures",
  "jsonschema",
@@ -702,10 +702,10 @@ version = "0.7.0"
 dependencies = [
  "async-trait",
  "capnp",
- "fs-interfaces",
  "fs-kernel-actor-kinds",
  "fs-kernel-decision",
  "fs-kernel-fixture-kit",
+ "fs-kernel-interfaces",
  "fs-types",
  "tokio",
 ]
@@ -735,8 +735,8 @@ dependencies = [
 name = "fs-kernel-scene-stage"
 version = "0.7.0"
 dependencies = [
- "fs-interfaces",
  "fs-kernel-fixture-kit",
+ "fs-kernel-interfaces",
  "fs-kernel-registry",
 ]
 
@@ -768,9 +768,9 @@ version = "0.7.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-interfaces",
  "fs-jscalendar",
  "fs-kernel-fixture-kit",
+ "fs-kernel-interfaces",
  "fs-module",
  "fs-types",
  "serde_json",

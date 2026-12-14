@@ -4,8 +4,10 @@
 mod decision_bridge;
 
 use decision_bridge::{Built, Found, Part, Reads, Shape, all, any, now, waiting, world};
-use fs_interfaces::decision::{self as rules, Abstain, Decide, DecideAsync, Ready, Ruling, Why};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::decision::{
+    self as rules, Abstain, Decide, DecideAsync, Ready, Ruling, Why,
+};
+use fs_kernel_interfaces::object::{
     Answer, Answering, CheckedName, Condition, ConditionAsk, Dispatch, Fulfilled, Fulfils, Judged,
     Unfulfilled,
 };

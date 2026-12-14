@@ -1,8 +1,8 @@
 //! The function sets (`data/function-sets.txt`): the shipped file reads, a kind sees the composed functions, a broken file
 //! is refused as a whole.
 
-use fs_interfaces::capabilities;
-use fs_interfaces::function_sets::{self, FunctionSets};
+use fs_kernel_interfaces::capabilities;
+use fs_kernel_interfaces::function_sets::{self, FunctionSets};
 
 fn words(sets: &FunctionSets, name: &str, version: u32) -> Vec<String> {
     sets.functions_of(name, version)

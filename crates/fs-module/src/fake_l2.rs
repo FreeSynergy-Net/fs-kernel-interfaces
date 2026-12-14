@@ -6,8 +6,8 @@
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
 
-use fs_interfaces::formsource_capnp::change_sink;
-use fs_interfaces::module::ChangeFeed;
+use fs_kernel_interfaces::formsource_capnp::change_sink;
+use fs_kernel_interfaces::module::ChangeFeed;
 
 use crate::fake::{FORM, FakeRefusal, Mode};
 

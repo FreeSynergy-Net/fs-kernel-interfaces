@@ -2,7 +2,7 @@
 //!
 //! What the engine reports.
 
-use fs_interfaces::module::Value;
+use fs_kernel_interfaces::module::Value;
 
 /// Something that happened on the stage. It states a fact of the simulation, never a meaning: "the ball touches the goal sensor",
 /// not "goal".

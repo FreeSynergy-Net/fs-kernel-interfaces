@@ -7,8 +7,8 @@ use std::future::Future;
 use std::pin::Pin;
 use std::rc::Rc;
 
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Context, ModuleCore, Refusal};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{Context, ModuleCore, Refusal};
 
 use crate::Sample;
 

@@ -2,7 +2,7 @@
 //! required ones and the count are pinned, so a missing channel such as `label` or a wrong version notation turns the test red. The standards of the
 //! channels (RFC 3339 for times, RFC 9253 for `depends`) stand in the comment lines of `data/forms.txt` and are pinned as text, so they cannot silently go.
 
-use fs_interfaces::forms::{self, Art, Count, parse};
+use fs_kernel_interfaces::forms::{self, Art, Count, parse};
 
 fn names<'a>(it: impl Iterator<Item = &'a forms::Channel>) -> Vec<&'a str> {
     it.map(|c| c.name.as_str()).collect()

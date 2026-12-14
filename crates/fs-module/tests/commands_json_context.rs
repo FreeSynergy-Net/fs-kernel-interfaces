@@ -4,7 +4,7 @@
 //!
 //! Pattern: none (test).
 
-use fs_interfaces::object::{CheckedName, CommandKey};
+use fs_kernel_interfaces::object::{CheckedName, CommandKey};
 use fs_module::{CommandKind, read_commands};
 
 fn set(_: &str) -> CommandKind {

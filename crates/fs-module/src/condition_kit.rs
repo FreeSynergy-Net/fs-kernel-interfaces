@@ -6,8 +6,8 @@
 //!
 //! Behind the cargo feature `conformance`. It follows the ROWS, not semver: a new row is meant to break every fixture.
 
-use fs_interfaces::module::Value;
-use fs_interfaces::object::{ConditionMaker, ConditionSpec, Makers};
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::{ConditionMaker, ConditionSpec, Makers};
 
 /// What a leaf maker did wrong; empty = green. `good` is a stored description the maker takes (its own kind, no `about.`
 /// argument); the maker gets it asked about nothing (`about(&[])`).

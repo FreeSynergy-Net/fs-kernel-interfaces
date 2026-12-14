@@ -1,4 +1,4 @@
-//! The object model base contract (`fs_interfaces::object`): where profiles come from besides the store
+//! The object model base contract (`fs_kernel_interfaces::object`): where profiles come from besides the store
 //! (`ProfileSubject::shipped`), what a stored condition is asked about (`ConditionSpec::about`), and the argument
 //! names of the package commands.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
@@ -7,8 +7,8 @@ use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::module::{Refusal, Value};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::{Refusal, Value};
+use fs_kernel_interfaces::object::{
     ABOUT, ABOUT_KIND, ABOUT_RECORD, ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Bound,
     ConditionSpec, Keyed, Node, ProfileSubject, Reply,
 };

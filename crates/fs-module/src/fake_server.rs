@@ -3,9 +3,9 @@
 //! Pattern: Fake Object (the server side of the fake: the rules of level 1 in one place).
 #![allow(clippy::unused_async_trait_impl)] // the generated server trait is async
 
-use fs_interfaces::common_capnp::problem;
-use fs_interfaces::formsource_capnp::{form_source, value};
-use fs_interfaces::module::RevisionToken;
+use fs_kernel_interfaces::common_capnp::problem;
+use fs_kernel_interfaces::formsource_capnp::{form_source, value};
+use fs_kernel_interfaces::module::RevisionToken;
 use std::rc::Rc;
 
 use crate::fake::{FakeSource, Mode, refuse};
@@ -24,7 +24,7 @@ impl form_source::Server for FakeSource {
     ) -> Reply {
         let mut out = r.get();
         out.set_level(self.level); // its OWN level (a plain number); never the constant
-        out.set_provider(fs_interfaces::module::SAMPLE_PROVIDER);
+        out.set_provider(fs_kernel_interfaces::module::SAMPLE_PROVIDER);
         Ok(())
     }
 

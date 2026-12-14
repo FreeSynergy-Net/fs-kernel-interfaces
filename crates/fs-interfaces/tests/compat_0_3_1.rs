@@ -3,8 +3,8 @@
 //! every old value `@0` to `@4` unchanged, and the numbers of all values stay fixed.
 
 #[allow(unused_imports)] // the frozen generated code below refers to `crate::common_capnp`
-use fs_interfaces::common_capnp;
-use fs_interfaces::store_capnp as new;
+use fs_kernel_interfaces::common_capnp;
+use fs_kernel_interfaces::store_capnp as new;
 
 #[path = "compat/store_v0_3_0_capnp.rs"]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Adapter (a log `Entry` of the fake as the value `ChangeRef` of the module contract; the id as UUID text).
 
-use fs_interfaces::module::{ChangeKind, ChangeRef, Origin};
+use fs_kernel_interfaces::module::{ChangeKind, ChangeRef, Origin};
 use fs_types::Utc;
 
 use crate::fake_l2::Entry;

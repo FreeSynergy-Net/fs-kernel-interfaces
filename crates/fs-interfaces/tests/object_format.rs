@@ -2,15 +2,15 @@
 //! formats that break one rule each - among them one that tries to delete.
 #![cfg(feature = "conformance")]
 
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
 use std::io::{Read, Write};
 
-use fs_interfaces::module::{CommandFacts, Declaration};
-use fs_interfaces::object::{
+use fs_kernel_formats::{FormatSpec, KindKey, MediaType, Openness};
+use fs_kernel_interfaces::module::{CommandFacts, Declaration};
+use fs_kernel_interfaces::object::{
     Format, FormatProblem, Keyed, LeftOut, Made, Node, ReadLimits, Reading, Written, run_format,
 };
-use fs_kernel_formats::{FormatSpec, KindKey, MediaType, Openness};
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")

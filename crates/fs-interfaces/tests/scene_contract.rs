@@ -2,8 +2,8 @@
 //! the default reader of the library. Pattern: none (tests).
 
 use capnp::message::{Builder, ReaderOptions};
-use fs_interfaces::formsource_capnp::node;
-use fs_interfaces::scene_capnp::{
+use fs_kernel_interfaces::formsource_capnp::node;
+use fs_kernel_interfaces::scene_capnp::{
     MAX_TREE_DEPTH, engine, frame_answer, frame_error, open_answer, scene_change,
 };
 

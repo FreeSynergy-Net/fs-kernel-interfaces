@@ -1,6 +1,6 @@
 //! CIC-A: `cards-in-columns@1.3.0` is appended: five optional channels in standard values (RFC 8984); 1.2.0 stays as it was.
 
-use fs_interfaces::forms::{self, Art};
+use fs_kernel_interfaces::forms::{self, Art};
 
 #[test]
 fn version_1_3_0_adds_five_optional_channels_and_keeps_1_2_0() {

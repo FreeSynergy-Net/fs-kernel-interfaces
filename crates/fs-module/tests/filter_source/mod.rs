@@ -5,10 +5,10 @@
 
 use std::rc::Rc;
 
-use fs_interfaces::common_capnp::condition_spec;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::Value;
-use fs_interfaces::object::{ABOUT_KIND, ABOUT_RECORD, Answer, Bound, ConditionSpec};
+use fs_kernel_interfaces::common_capnp::condition_spec;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::{ABOUT_KIND, ABOUT_RECORD, Answer, Bound, ConditionSpec};
 
 pub const FORM: &str = "single-record@1.2.0";
 pub const PLAIN: &str = "cards-in-columns@1.0.0";

@@ -4,7 +4,7 @@
 
 use capnp::message::{Builder, ReaderOptions};
 use capnp::traits::HasTypeId;
-use fs_interfaces::tasks_capnp::{
+use fs_kernel_interfaces::tasks_capnp::{
     Readiness, Relation, board, board_column, board_layout, boards, column_layout, items,
     placement, task, task_page, tasks,
 };

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template Method (fixed rows; the fixture's [`TreeCase`] supplies the tree and the second asker).
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 
 use super::cx::Cx;
 use crate::TreeCase;

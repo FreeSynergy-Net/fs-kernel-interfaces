@@ -63,7 +63,7 @@ fn regenerate_does_not_depend_on_fs_interfaces() {
         "{tree}{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    for forbidden in ["fs-interfaces ", "capnp-rpc "] {
+    for forbidden in ["fs-kernel-interfaces ", "capnp-rpc "] {
         assert!(
             !tree.lines().any(|l| l.starts_with(forbidden)),
             "regenerate must not depend on `{}` (its output would be built before it ran):\n{tree}",

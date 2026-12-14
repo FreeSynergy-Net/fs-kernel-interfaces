@@ -1,5 +1,5 @@
 //! The capability list (ADR 0068): one file, read here; the names are well formed, unique and the constants are on it.
-use fs_interfaces::capabilities::{self, name};
+use fs_kernel_interfaces::capabilities::{self, name};
 
 #[test]
 fn the_list_is_well_formed_and_unique() {

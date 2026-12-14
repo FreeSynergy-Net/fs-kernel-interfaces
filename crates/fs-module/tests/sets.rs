@@ -1,8 +1,8 @@
 //! Rule 23, offer or declare away: `check_sets` over what a kind declares, and the reader of `"kinds"`.
 
-use fs_interfaces::function_sets::FunctionSets;
-use fs_interfaces::object::KindKey;
-use fs_interfaces::object::{CheckedName, CommandKey};
+use fs_kernel_interfaces::function_sets::FunctionSets;
+use fs_kernel_interfaces::object::KindKey;
+use fs_kernel_interfaces::object::{CheckedName, CommandKey};
 use fs_module::{Access, CommandKind, DeclaredCommand, DeclaredKind, check_sets, read_kinds};
 
 fn ck(text: &str) -> CommandKey {

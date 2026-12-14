@@ -1,7 +1,7 @@
 //! S1 E3 (SCHNITT-move-position): `cards-in-columns@1.2.0` is appended; the place of a card is never an integer.
 //! `order` stays a read-only number, `move` writes the neighbours `after` and `before` (record ids).
 
-use fs_interfaces::forms::{self, Art};
+use fs_kernel_interfaces::forms::{self, Art};
 
 fn writes(form: &forms::Form, command: &str) -> Vec<(String, bool)> {
     form.channel(command)

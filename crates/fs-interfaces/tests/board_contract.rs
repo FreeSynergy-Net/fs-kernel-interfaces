@@ -2,17 +2,17 @@
 //!
 //! Pattern: none (test).
 
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::object::{CheckedName, KindName};
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as Poll, Poll as State, Waker};
 
-use fs_interfaces::board::{
+use fs_kernel_interfaces::board::{
     Card, CardAsk, CardPage, CardSource, Column, ColumnAsk, ColumnSource, Source,
 };
-use fs_interfaces::board_capnp::source;
-use fs_interfaces::module::{Actor, Caller, Context, Refusal};
-use fs_interfaces::object::{Keyed, ObjectRef, Registry, Reply};
+use fs_kernel_interfaces::board_capnp::source;
+use fs_kernel_interfaces::module::{Actor, Caller, Context, Refusal};
+use fs_kernel_interfaces::object::{Keyed, ObjectRef, Registry, Reply};
 use fs_types::BasicValue;
 
 /// The kind `word`, checked.

@@ -37,8 +37,8 @@ pub fn write(import_path: &Path) {
     std::fs::create_dir_all(OUT_DIR).expect("create the output directory");
     let mut cli = cligen::GenerationCommand::new();
     cli.crates_provide_map(HashMap::from([
-        (TASKS_FILE_ID, "fs_interfaces".to_owned()),
-        (COMMON_FILE_ID, "fs_interfaces".to_owned()),
+        (TASKS_FILE_ID, "fs_kernel_interfaces".to_owned()),
+        (COMMON_FILE_ID, "fs_kernel_interfaces".to_owned()),
         (TYPES_FILE_ID, "fs_types".to_owned()),
     ]))
     .marks(Box::new(marks()))

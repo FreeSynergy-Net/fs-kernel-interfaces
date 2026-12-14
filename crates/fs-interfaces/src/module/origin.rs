@@ -9,13 +9,13 @@
 /// call it (the change values of `fs-kernel-service-kit`).
 ///
 /// ```compile_fail,E0616
-/// fn forge(origin: &mut fs_interfaces::module::Origin) {
+/// fn forge(origin: &mut fs_kernel_interfaces::module::Origin) {
 ///     origin.person = "urn:uuid:other".into();
 /// }
 /// ```
 ///
 /// ```compile_fail,E0599
-/// let nobody = fs_interfaces::module::Origin::default();
+/// let nobody = fs_kernel_interfaces::module::Origin::default();
 /// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -43,7 +43,7 @@ impl Origin {
     /// It names nobody and takes nothing, so no caller can put a person into it.
     ///
     /// ```
-    /// let untold = fs_interfaces::module::Origin::untold();
+    /// let untold = fs_kernel_interfaces::module::Origin::untold();
     /// assert_eq!([untold.person(), untold.program(), untold.instance(), untold.device()], [""; 4]);
     /// ```
     #[must_use]

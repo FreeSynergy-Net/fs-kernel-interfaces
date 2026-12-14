@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 
 /// A change as the module names it (`ChangeRef`).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -29,9 +29,9 @@ pub(crate) struct IfAnswer {
 }
 
 pub(crate) fn read_change(
-    c: fs_interfaces::formsource_capnp::change_ref::Reader<'_>,
+    c: fs_kernel_interfaces::formsource_capnp::change_ref::Reader<'_>,
 ) -> capnp::Result<Change> {
-    let uuid = |u: fs_interfaces::common_capnp::uuid::Reader<'_>| {
+    let uuid = |u: fs_kernel_interfaces::common_capnp::uuid::Reader<'_>| {
         (u128::from(u.get_hi()) << 64) | u128::from(u.get_lo())
     };
     Ok(Change {
@@ -50,16 +50,16 @@ pub(crate) fn is_v7(id: u128) -> bool {
     (id >> 76) & 0xf == 7 && (id >> 62) & 0b11 == 0b10
 }
 
-fn put_uuid(mut u: fs_interfaces::common_capnp::uuid::Builder<'_>, id: u128) {
+fn put_uuid(mut u: fs_kernel_interfaces::common_capnp::uuid::Builder<'_>, id: u128) {
     u.set_hi(u64::try_from(id >> 64).unwrap_or(0));
     u.set_lo(u64::try_from(id & u128::from(u64::MAX)).unwrap_or(0));
 }
 
 fn read_if(
     failed: bool,
-    p: fs_interfaces::common_capnp::problem::Reader<'_>,
-    w: fs_interfaces::formsource_capnp::write_result::Reader<'_>,
-    by: Option<fs_interfaces::formsource_capnp::change_ref::Reader<'_>>,
+    p: fs_kernel_interfaces::common_capnp::problem::Reader<'_>,
+    w: fs_kernel_interfaces::formsource_capnp::write_result::Reader<'_>,
+    by: Option<fs_kernel_interfaces::formsource_capnp::change_ref::Reader<'_>>,
 ) -> capnp::Result<IfAnswer> {
     Ok(IfAnswer {
         failed,
@@ -162,7 +162,7 @@ pub(crate) async fn watch_in(
     form: &str,
     scope: &str,
 ) -> capnp::Result<()> {
-    let sink: fs_interfaces::formsource_capnp::change_sink::Client =
+    let sink: fs_kernel_interfaces::formsource_capnp::change_sink::Client =
         capnp_rpc::new_client(Heard(std::rc::Rc::default()));
     let mut req = src.watch_request();
     {
@@ -196,10 +196,10 @@ pub(crate) async fn introduce(
 pub(crate) struct Heard(pub std::rc::Rc<RefCell<Vec<Change>>>);
 
 #[allow(clippy::unused_async_trait_impl)] // the generated server trait is async
-impl fs_interfaces::formsource_capnp::change_sink::Server for Heard {
+impl fs_kernel_interfaces::formsource_capnp::change_sink::Server for Heard {
     async fn changed(
         self: std::rc::Rc<Self>,
-        p: fs_interfaces::formsource_capnp::change_sink::ChangedParams,
+        p: fs_kernel_interfaces::formsource_capnp::change_sink::ChangedParams,
     ) -> Result<(), capnp::Error> {
         self.0
             .borrow_mut()

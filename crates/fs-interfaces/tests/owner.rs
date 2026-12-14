@@ -5,8 +5,8 @@
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use fs_interfaces::owner::fake::{FixedOwner, NoOwner, check, person, sample};
-use fs_interfaces::owner::{LocalOwner, OwnerProblem};
+use fs_kernel_interfaces::owner::fake::{FixedOwner, NoOwner, check, person, sample};
+use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_types::{PersonArt, PersonRef};
 
 #[test]

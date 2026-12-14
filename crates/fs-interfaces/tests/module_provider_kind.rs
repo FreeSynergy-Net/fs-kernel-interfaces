@@ -1,6 +1,6 @@
 //! `ProviderKind`: sample data is told by the text of `hello` (`provider == "fake"`), the wire stays text.
 
-use fs_interfaces::module::{ProviderKind, SAMPLE_PROVIDER};
+use fs_kernel_interfaces::module::{ProviderKind, SAMPLE_PROVIDER};
 
 #[test]
 fn only_the_sample_word_is_sample_data() {

@@ -7,8 +7,8 @@ use std::future::{Future, ready};
 use std::rc::Rc;
 
 use capnp_compiler::mcpgen::rt::Switch;
-use fs_interfaces::module::{Actor, Caller, Context};
-use fs_interfaces::tasks_capnp::{items, tasks};
+use fs_kernel_interfaces::module::{Actor, Caller, Context};
+use fs_kernel_interfaces::tasks_capnp::{items, tasks};
 use fs_kernel_mcp::serve::{
     BotSeat, Connection, ConnectionKey, DenyAll, Server, ServerInfo, Started, TasksCalls,
 };
@@ -61,7 +61,7 @@ impl items::Server for FakeItems {
         mut results: items::ReadinessResults,
     ) -> impl Future<Output = Result<(), capnp::Error>> + 'static {
         let mut report = results.get().init_report();
-        report.set_readiness(fs_interfaces::tasks_capnp::Readiness::DependencyCancelled);
+        report.set_readiness(fs_kernel_interfaces::tasks_capnp::Readiness::DependencyCancelled);
         report.init_by(1).set(0, "u1");
         ready(Ok(()))
     }

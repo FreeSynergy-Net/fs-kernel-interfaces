@@ -6,14 +6,14 @@
 #![allow(clippy::unused_async_trait_impl, clippy::unnecessary_literal_bound)] // the fake has nothing to await; the trait is async
 #![allow(clippy::result_large_err)] // `module::Refusal` is the error type of the contract `ModuleCore`
 
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::object::CheckedName;
 use std::sync::Mutex;
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
     Follow, ModuleCore, ModuleRead, Page, PageQuery, RecordView, RightsRules, StepRef, Value,
 };
-use fs_interfaces::object::Stamped;
+use fs_kernel_interfaces::object::Stamped;
 use fs_types::Utc;
 
 use crate::declared::CommandKind;
@@ -107,7 +107,7 @@ impl ModuleRead for FakeCore {
     }
 
     fn provider(&self) -> &str {
-        fs_interfaces::module::SAMPLE_PROVIDER
+        fs_kernel_interfaces::module::SAMPLE_PROVIDER
     }
 
     fn rules(&self) -> &dyn RightsRules {
@@ -122,7 +122,7 @@ impl ModuleRead for FakeCore {
         &self,
         _cx: &Context,
         q: PageQuery,
-    ) -> Result<Page, fs_interfaces::module::Refusal> {
+    ) -> Result<Page, fs_kernel_interfaces::module::Refusal> {
         if q.filter.is_some() {
             return Err(refusal(&crate::fake::refuse(
                 "unsupported",
@@ -157,7 +157,7 @@ impl ModuleRead for FakeCore {
         _cx: &Context,
         record: &str,
         field: &str,
-    ) -> Result<Blob, fs_interfaces::module::Refusal> {
+    ) -> Result<Blob, fs_kernel_interfaces::module::Refusal> {
         self.src
             .check_blob(record, field)
             .map_err(|why| refusal(&why))?;
@@ -171,7 +171,7 @@ impl ModuleRead for FakeCore {
         &self,
         cx: &Context,
         q: ChangesQuery,
-    ) -> Result<ChangePage, fs_interfaces::module::Refusal> {
+    ) -> Result<ChangePage, fs_kernel_interfaces::module::Refusal> {
         let (skip, limit) = window(q.cursor.as_bytes(), q.limit).map_err(|why| refusal(&why))?;
         let all = self.src.sh.changes(&q.run, &cx.claimed().program);
         let end = skip.saturating_add(limit).min(all.len());
@@ -199,11 +199,11 @@ impl ModuleRead for FakeCore {
         _cx: &Context,
         _form: &str,
         scope: &str,
-    ) -> Result<String, fs_interfaces::module::Refusal> {
+    ) -> Result<String, fs_kernel_interfaces::module::Refusal> {
         if scope.is_empty() || self.src.mode == Mode::LaxScope {
             return Ok(scope.to_owned());
         }
-        Err(fs_interfaces::module::Refusal::unknown_scope(
+        Err(fs_kernel_interfaces::module::Refusal::unknown_scope(
             "the fake has no scopes",
         ))
     }
@@ -215,13 +215,16 @@ impl ModuleRead for FakeCore {
         _cx: &Context,
         _form: &str,
         scope: &str,
-    ) -> Result<Follow, fs_interfaces::module::Refusal> {
+    ) -> Result<Follow, fs_kernel_interfaces::module::Refusal> {
         Ok(Follow::in_scope(scope))
     }
 }
 
 impl ModuleCore for FakeCore {
-    async fn apply(&self, sent: &Stamped) -> Result<Applied, fs_interfaces::module::Refusal> {
+    async fn apply(
+        &self,
+        sent: &Stamped,
+    ) -> Result<Applied, fs_kernel_interfaces::module::Refusal> {
         *self
             .sent
             .lock()
@@ -258,7 +261,7 @@ impl ModuleCore for FakeCore {
         cleared: ClearedRevert<'_>,
         step: StepRef,
         _at: Utc,
-    ) -> Result<Applied, fs_interfaces::module::Refusal> {
+    ) -> Result<Applied, fs_kernel_interfaces::module::Refusal> {
         let Some(id) = uuid_number(cleared.change()) else {
             return Err(refusal(&crate::fake::refuse(
                 "unknown-change",
@@ -284,7 +287,7 @@ impl ModuleCore for FakeCore {
         &self,
         cx: &Context,
         change: &str,
-    ) -> Result<Option<String>, fs_interfaces::module::Refusal> {
+    ) -> Result<Option<String>, fs_kernel_interfaces::module::Refusal> {
         Ok(self.src.sh.command_for(&cx.claimed().program, change))
     }
 }

@@ -1,6 +1,6 @@
 //! The `expect` key of a command in `commands.json` (additive in 0.6.12): read, default, refusals, and the declaration check.
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 use fs_module::{CommandKind, CommandsJsonError, Expect, declaration, read_commands};
 
 fn record(_: &str) -> CommandKind {

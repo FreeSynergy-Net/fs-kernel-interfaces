@@ -11,7 +11,7 @@ use crate::conformance::calls::{ConformanceFixture, SensitiveTool};
 use crate::serve::Connection;
 use crate::serve::calls::{Call, Calls};
 use crate::serve::{BotSeat, PersonSeat, Refused};
-use fs_interfaces::module::Context;
+use fs_kernel_interfaces::module::Context;
 
 const GREET_OUT: &str = r#"{"type":"object","properties":{"title":{"type":"string"}}}"#;
 const DIARY_OUT: &str = r#"{"type":"object","properties":{"title":{"type":"string"},"line":{"type":"string","x-fs-sensitive":true}}}"#;

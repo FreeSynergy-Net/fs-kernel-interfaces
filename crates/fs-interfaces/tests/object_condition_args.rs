@@ -1,7 +1,7 @@
 //! CS-1: a `ConditionSpec` as flat pairs (command arguments, table rows) and back.
 
-use fs_interfaces::module::Value;
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::{
     ConditionSpec, SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX,
 };
 

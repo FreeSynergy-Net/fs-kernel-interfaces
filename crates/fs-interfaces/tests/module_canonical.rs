@@ -1,7 +1,7 @@
 //! `Invocation::canonical` (the request fingerprint input) and `Refusal::step_reused`.
 
-use fs_interfaces::module::{Invocation, Refusal, RevisionToken, StepRef, Value};
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::module::{Invocation, Refusal, RevisionToken, StepRef, Value};
+use fs_kernel_interfaces::object::Keyed as _;
 
 fn base() -> Invocation {
     let mut c = Invocation::default();

@@ -1,7 +1,7 @@
 //! The three answers of a condition.
 //!
 //! Pattern: Value Object with Kleene logic - a closed set of three, and the logic over it stands ONLY here. It lives in
-//! this leaf because [`Ruling::answer`](crate::Ruling::answer) projects onto it; `fs_interfaces::object::Answer` is this type.
+//! this leaf because [`Ruling::answer`](crate::Ruling::answer) projects onto it; `fs_kernel_interfaces::object::Answer` is this type.
 
 /// The three answers. The logic over them stands ONLY here (`and`, `or`, `not`).
 ///

@@ -1,23 +1,23 @@
 //! Stufe 4, part 1: the fake module "only the owner may change" under the rules of the contract (needs feature `fake`).
 #![cfg(feature = "fake")]
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
-use fs_interfaces::module::fake::{CREATE, KIND, OwnerOnlyModule, SET};
-use fs_interfaces::object::CheckedName;
-use fs_interfaces::object::CommandKey;
+use fs_kernel_interfaces::module::fake::{CREATE, KIND, OwnerOnlyModule, SET};
+use fs_kernel_interfaces::object::CheckedName;
+use fs_kernel_interfaces::object::CommandKey;
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as TaskCx, Poll, Waker};
 
-use fs_interfaces::decision::Ruling;
-use fs_interfaces::module::Allowed;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::decision::Ruling;
+use fs_kernel_interfaces::module::Allowed;
+use fs_kernel_interfaces::module::{
     Actor, Ask, Caller, ChangeKind, ChangeRef, Claimed, Conflict, Context, Denied, FieldClash,
     HiddenField, HiddenReason, ModuleCore, ModuleRead, Origin, Refusal, StepRef, admit_revert,
 };
-use fs_interfaces::object::Command;
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::object::Command;
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::Utc;
 
 fn ck(text: &str) -> CommandKey {

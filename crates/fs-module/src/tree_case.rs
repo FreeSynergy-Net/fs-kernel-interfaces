@@ -4,7 +4,7 @@
 //!
 //! Behind the cargo feature `conformance`. It follows the ROWS, not semver: a new row is meant to break every fixture.
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 
 /// A tree whose root has more children than the service gives at once, asked with "everything". Build it with
 /// [`TreeCase::new`].

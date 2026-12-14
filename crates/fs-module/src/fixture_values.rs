@@ -59,7 +59,7 @@ pub struct DeclaredForm {
     pub fields: Vec<String>,
     /// The `type` of the entry in `forms.json` (the type of the source); `None` = not told, rows T skip it. Forms are
     /// listed in the order of the declaration: of two types under one form the first answers a caller that names none.
-    pub source_type: Option<fs_interfaces::module::TargetType>,
+    pub source_type: Option<fs_kernel_interfaces::module::TargetType>,
 }
 
 impl DeclaredForm {

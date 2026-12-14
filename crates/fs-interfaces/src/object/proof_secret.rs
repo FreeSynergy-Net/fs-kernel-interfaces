@@ -13,14 +13,14 @@ use super::PROOF_MAX;
 /// finds a proof by a hash of [`Proof::expose`]):
 ///
 /// ```compile_fail,E0369
-/// fn same(a: &fs_interfaces::object::Proof, b: &fs_interfaces::object::Proof) -> bool {
+/// fn same(a: &fs_kernel_interfaces::object::Proof, b: &fs_kernel_interfaces::object::Proof) -> bool {
 ///     a == b
 /// }
 /// ```
 ///
 /// ```compile_fail,E0277
 /// fn key<T: std::hash::Hash>() {}
-/// key::<fs_interfaces::object::Proof>();
+/// key::<fs_kernel_interfaces::object::Proof>();
 /// ```
 #[derive(Clone)]
 pub struct Proof(String);
@@ -52,7 +52,7 @@ impl fmt::Debug for Proof {
 /// No `==` and no hash, like the [`Proof`] inside it:
 ///
 /// ```compile_fail,E0369
-/// fn same(a: &fs_interfaces::object::Proven, b: &fs_interfaces::object::Proven) -> bool {
+/// fn same(a: &fs_kernel_interfaces::object::Proven, b: &fs_kernel_interfaces::object::Proven) -> bool {
 ///     a == b
 /// }
 /// ```

@@ -1,9 +1,9 @@
 //! A kind name at the edge of this contract. The form of the name itself is tested where it lives
 //! (`fs_types::contract_name`).
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
-use fs_interfaces::object::{AtEdge, CheckedName, KIND_NAME_MAX, KindName};
+use fs_kernel_interfaces::object::{AtEdge, CheckedName, KIND_NAME_MAX, KindName};
 
 #[test]
 fn at_edge_keeps_a_good_name_as_written() {
@@ -34,6 +34,6 @@ fn at_edge_refuses_without_repeating_the_text() {
 #[cfg(feature = "conformance")]
 #[test]
 fn the_check_of_checked_names_is_reachable_from_here() {
-    use fs_interfaces::object::check_name;
+    use fs_kernel_interfaces::object::check_name;
     assert_eq!(check_name::<KindName>(&["Person"], &[]), []);
 }

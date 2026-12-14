@@ -1,8 +1,8 @@
 //! The kit row of a condition leaf (`check_leaf_maker`) against a strict maker and three careless ones.
 
-use fs_interfaces::module::kinds;
-use fs_interfaces::module::{Refusal, Value};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::kinds;
+use fs_kernel_interfaces::module::{Refusal, Value};
+use fs_kernel_interfaces::object::{
     Answer, Answering, Bound, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed, Makers,
     Registry,
 };

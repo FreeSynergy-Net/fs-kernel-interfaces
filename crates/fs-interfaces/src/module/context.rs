@@ -20,20 +20,20 @@ use crate::object::ProfileRef;
 /// a bot into a person or take a run off it:
 ///
 /// ```compile_fail,E0616
-/// use fs_interfaces::module::{Actor, Context};
+/// use fs_kernel_interfaces::module::{Actor, Context};
 /// fn forge(cx: &mut Context) {
 ///     cx.actor = Actor::Person;
 /// }
 /// ```
 ///
 /// ```compile_fail,E0616
-/// fn forge(cx: &mut fs_interfaces::module::Context) {
+/// fn forge(cx: &mut fs_kernel_interfaces::module::Context) {
 ///     cx.run = None;
 /// }
 /// ```
 ///
 /// ```compile_fail,E0616
-/// fn forge(cx: &mut fs_interfaces::module::Context) {
+/// fn forge(cx: &mut fs_kernel_interfaces::module::Context) {
 ///     cx.program = None;
 /// }
 /// ```

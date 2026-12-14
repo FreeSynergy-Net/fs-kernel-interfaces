@@ -1,7 +1,7 @@
 //! `me@1.0.0` is appended: the anchor of the installation (`id`, `type`) and the optional command `create` (`me.create`).
 //! Pattern: Projection – the catalog names the channels in standard values; the module maps its fields onto them.
 
-use fs_interfaces::forms::{self, Art};
+use fs_kernel_interfaces::forms::{self, Art};
 
 #[test]
 fn me_has_its_four_channels() {

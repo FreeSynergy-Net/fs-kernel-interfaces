@@ -4,9 +4,9 @@
 
 use super::fixture::ConformanceFixture;
 use crate::Stage;
-use fs_interfaces::module::{NamedKind, Refusal};
-use fs_interfaces::object::Node;
 use fs_kernel_fixture_kit::{Report, Supported};
+use fs_kernel_interfaces::module::{NamedKind, Refusal};
+use fs_kernel_interfaces::object::Node;
 
 /// Fixture and report of one run.
 pub(crate) struct Cx<'a> {

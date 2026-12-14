@@ -4,8 +4,6 @@ use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::module::{Applied, Page, PageQuery, Refusal};
-use fs_interfaces::object::{CheckedName, Command, Dispatch, KindName, Node, Reply, TreeAsk};
 use fs_kernel_catalogs::conformance::{run_offer_codec, run_offer_link, run_offers};
 use fs_kernel_catalogs::registry::Keyed;
 use fs_kernel_catalogs::software::{
@@ -14,6 +12,10 @@ use fs_kernel_catalogs::software::{
     REFUSED_UNKNOWN, Release, Released, Requirement, SignatureRef, TargetId, TrustName,
 };
 use fs_kernel_catalogs::{Fetched, Line, Seen, SourceId, SourceTrust, TrustRefusal, Vouched};
+use fs_kernel_interfaces::module::{Applied, Page, PageQuery, Refusal};
+use fs_kernel_interfaces::object::{
+    CheckedName, Command, Dispatch, KindName, Node, Reply, TreeAsk,
+};
 use fs_kernel_signing::{Digest, SignatureKind};
 use fs_types::{BasicValue, Text};
 

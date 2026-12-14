@@ -1,7 +1,7 @@
 //! V-2 (ENTSCHEID-schnitt): `Range` of `layouts.capnp` carries the third number of both bounds (`minPatch @6`, `belowPatch @7`), appended only.
 //! A range like `>=0.0.1, <0.1.0` must pass the wire without a silent cut, and the old fields keep their place in the message.
 
-use fs_interfaces::layouts_capnp::{requires, source};
+use fs_kernel_interfaces::layouts_capnp::{requires, source};
 
 const TEXT: &str = "tasks@>=0.0.1, <0.1.0";
 
@@ -98,7 +98,7 @@ fn a_message_of_an_old_writer_reads_patch_zero() {
 #[test]
 fn the_old_fields_keep_their_place_and_only_the_end_grows() {
     use capnp::traits::HasStructSize;
-    let size = <fs_interfaces::layouts_capnp::range::Owned as capnp::traits::OwnedStruct>::Builder::STRUCT_SIZE;
+    let size = <fs_kernel_interfaces::layouts_capnp::range::Owned as capnp::traits::OwnedStruct>::Builder::STRUCT_SIZE;
     assert_eq!((size.data, size.pointers), (3, 2));
 
     let bytes = write(true);

@@ -15,9 +15,15 @@ fn inside(name: &str) -> std::path::PathBuf {
 #[test]
 fn the_included_tables_lie_inside_the_crate_folder() {
     for (name, source) in [
-        ("capabilities.txt", fs_interfaces::capabilities::SOURCE),
-        ("function-sets.txt", fs_interfaces::function_sets::SOURCE),
-        ("forms.txt", fs_interfaces::forms::SOURCE),
+        (
+            "capabilities.txt",
+            fs_kernel_interfaces::capabilities::SOURCE,
+        ),
+        (
+            "function-sets.txt",
+            fs_kernel_interfaces::function_sets::SOURCE,
+        ),
+        ("forms.txt", fs_kernel_interfaces::forms::SOURCE),
     ] {
         let on_disk = std::fs::read_to_string(inside(name))
             .expect("the file lies in crates/fs-interfaces/data");

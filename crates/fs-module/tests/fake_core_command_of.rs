@@ -6,13 +6,13 @@
 
 mod common;
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
 use common::{bot_cx, call, cx, sent, take_back};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Applied, ChangeKind, Context, ModuleCore, Refusal, StepRef, admit_revert,
 };
-use fs_interfaces::object::ProfileRef;
+use fs_kernel_interfaces::object::ProfileRef;
 use fs_module::{FakeCore, Mode};
 
 const NEVER: &str = "00000000-0000-7000-8000-000000000000";

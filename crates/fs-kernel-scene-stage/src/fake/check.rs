@@ -4,8 +4,8 @@
 
 use crate::refuse;
 use crate::vocabulary::{field, kind};
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::Node;
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::Node;
 
 const KINDS: [&str; 7] = [
     kind::GROUP,

@@ -3,9 +3,9 @@
 //!
 //! Pattern: Specification (one check, run by every module's own test), like [`crate::check_param_fields`].
 
-use fs_interfaces::function_sets::FunctionSets;
-use fs_interfaces::module::READ_SET;
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::function_sets::FunctionSets;
+use fs_kernel_interfaces::module::READ_SET;
+use fs_kernel_interfaces::object::CheckedName;
 use fs_types::{BasicType, FieldDescription};
 
 use crate::sets::{DeclaredKind, SetFault};

@@ -1,13 +1,13 @@
 //! The fixture of the fake: what fs-rpc writes for its real table.
 
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use fs_interfaces::module::{Actor, Refusal};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::{Actor, Refusal};
+use fs_kernel_interfaces::object::{
     Command, Dispatch, Link, Pending, ProofFixture, ProofScene, ProofSeat, ProofWorld, Redeem,
     Reply, Router, Sight, SocketSide, SocketWorlds, WrittenDown, not_shown,
 };
@@ -123,19 +123,22 @@ struct AskAll<'a> {
 }
 
 impl Dispatch for AskAll<'_> {
-    fn send(&self, command: Command) -> Reply<'_, fs_interfaces::module::Applied> {
+    fn send(&self, command: Command) -> Reply<'_, fs_kernel_interfaces::module::Applied> {
         self.owner.send(command)
     }
 
     fn page<'a>(
         &'a self,
         kind: &'a KindName,
-        query: fs_interfaces::module::PageQuery,
-    ) -> Reply<'a, fs_interfaces::module::Page> {
+        query: fs_kernel_interfaces::module::PageQuery,
+    ) -> Reply<'a, fs_kernel_interfaces::module::Page> {
         self.owner.page(kind, query)
     }
 
-    fn tree(&self, ask: fs_interfaces::object::TreeAsk) -> Reply<'_, fs_interfaces::object::Node> {
+    fn tree(
+        &self,
+        ask: fs_kernel_interfaces::object::TreeAsk,
+    ) -> Reply<'_, fs_kernel_interfaces::object::Node> {
         self.owner.tree(ask)
     }
 
@@ -187,7 +190,7 @@ impl ProofWorld for World {
         let proof = if self.flaw == Flaw::TakesAnyProof {
             let first = command.proofs.first();
             first
-                .map(fs_interfaces::object::Proven::proof)
+                .map(fs_kernel_interfaces::object::Proven::proof)
                 .ok_or_else(not_shown)
         } else {
             command.proof_for(param)

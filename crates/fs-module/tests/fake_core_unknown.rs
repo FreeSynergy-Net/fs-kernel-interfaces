@@ -5,10 +5,10 @@
 
 mod common;
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
 use common::{bot_cx, call, cx, sent};
-use fs_interfaces::module::{ModuleCore, admit_revert};
+use fs_kernel_interfaces::module::{ModuleCore, admit_revert};
 use fs_module::{FakeCore, Mode};
 
 async fn refused_to_everyone(made_by: Option<&str>, refusal: (&str, u16)) {

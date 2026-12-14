@@ -2,9 +2,9 @@
 //!
 //! Pattern: Template Method (a fixed list of rules, each one checked against the service of the fixture).
 
-use fs_interfaces::decision::ProblemKind as _;
-use fs_interfaces::module::{NamedKind, kinds};
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::decision::ProblemKind as _;
+use fs_kernel_interfaces::module::{NamedKind, kinds};
+use fs_kernel_interfaces::object::Keyed as _;
 
 use super::cx::{Cx, Seen, has_word};
 
@@ -112,7 +112,7 @@ pub(crate) fn function_sets(cx: &mut Cx<'_>) {
         cx.skip("23 function sets (the fixture declares no kinds)");
         return;
     }
-    let sets = fs_interfaces::function_sets::FunctionSets::shipped();
+    let sets = fs_kernel_interfaces::function_sets::FunctionSets::shipped();
     let faults = crate::check_sets(&kinds, &cx.fx.commands(), &sets);
     cx.ensure(
         faults.is_empty(),

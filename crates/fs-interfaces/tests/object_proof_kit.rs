@@ -9,8 +9,8 @@ use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::object::{LINKED, LinkMode, PROCESS};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::object::{LINKED, LinkMode, PROCESS};
+use fs_kernel_interfaces::object::{
     NO_SOCKET, PROOF_ROWS, ProofFixture, ProofReport, ProofSkip, run_proofs,
 };
 

@@ -1,14 +1,14 @@
 //! CS-2: the makers of the four combinators build a description with parts through ONE registry.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
-use fs_interfaces::module::kinds;
+use fs_kernel_interfaces::module::kinds;
 use std::future::Future;
 use std::pin::pin;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::module::{Refusal, Value};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::{Refusal, Value};
+use fs_kernel_interfaces::object::{
     Answer, Answering, Bound, COMBINATORS, Condition, ConditionMaker, ConditionSpec, Dispatch,
     Keyed, Makers, Registry, Router, SPEC_DEPTH_MAX, SPEC_NODES_MAX, register_combinators,
 };

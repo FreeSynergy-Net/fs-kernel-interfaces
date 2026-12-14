@@ -9,7 +9,7 @@
 use capnp_compiler::mcpgen::rt::ToolSpec;
 use serde_json::{Value, json};
 
-use fs_interfaces::module::Context;
+use fs_kernel_interfaces::module::Context;
 
 use super::door::{Door, RealDoor};
 use crate::serve::{Calls, PersonSeat};

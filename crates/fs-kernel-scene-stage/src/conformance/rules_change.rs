@@ -5,9 +5,9 @@
 use super::cx::{Cx, refused};
 use super::scenes::{bad_place, group, marker};
 use crate::SceneChange;
-use fs_interfaces::module::kinds;
+use fs_kernel_interfaces::module::kinds;
 
-fn put(parent: &str, node: fs_interfaces::object::Node) -> SceneChange {
+fn put(parent: &str, node: fs_kernel_interfaces::object::Node) -> SceneChange {
     SceneChange::Put {
         parent: parent.to_owned(),
         node,

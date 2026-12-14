@@ -2,13 +2,13 @@
 
 mod common;
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use common::{FORM, call, cx, page_query, sent, take_back, with_step};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     ChangeKind, ChangesQuery, ModuleCore, ModuleRead, RevisionToken, StepRef,
 };
 use fs_module::{FakeCore, Mode};
@@ -95,7 +95,7 @@ async fn revert_makes_a_new_undo_change_and_a_second_revert_is_refused() {
         (ChangeKind::Undo, Some(id.as_str()))
     );
     let page = core.page(&c, page_query(FORM, "", "", 0)).await.unwrap();
-    let col = |r: &fs_interfaces::module::RecordView| {
+    let col = |r: &fs_kernel_interfaces::module::RecordView| {
         r.values
             .iter()
             .find(|v| v.path == "column")

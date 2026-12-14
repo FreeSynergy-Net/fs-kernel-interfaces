@@ -1,13 +1,13 @@
 //! `RecordView.revision`: the token a read serves, as the fake module serves it (needs feature `fake`).
 #![cfg(feature = "fake")]
 
-use fs_interfaces::module::fake::{CREATE, OwnerOnlyModule, SET};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::fake::{CREATE, OwnerOnlyModule, SET};
+use fs_kernel_interfaces::module::{
     Actor, Caller, Context, Invocation, ModuleCore, ModuleRead, PageQuery, RecordView,
     RevisionToken,
 };
-use fs_interfaces::object::{CheckedName, Command, CommandKey, KindName};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::object::{CheckedName, Command, CommandKey, KindName};
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::Utc;
 use std::future::Future;
 use std::pin::pin;
@@ -68,7 +68,7 @@ fn the_fake_serves_a_revision_that_moves_with_each_write() {
 /// The wire field `revision` is appended: empty text is "none", a text is the token, and an old writer's record reads as none.
 #[test]
 fn the_wire_field_is_empty_for_none_and_carries_the_token() {
-    use fs_interfaces::formsource_capnp::record_view;
+    use fs_kernel_interfaces::formsource_capnp::record_view;
     fn wire(of: &RecordView) -> String {
         let mut msg = capnp::message::Builder::new_default();
         let mut w = msg.init_root::<record_view::Builder<'_>>();

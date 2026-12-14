@@ -3,11 +3,11 @@
 
 mod common;
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
 use common::{FORM, call, cx, page_query, sent};
-use fs_interfaces::decision::{Decide as _, Ruling};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::decision::{Decide as _, Ruling};
+use fs_kernel_interfaces::module::{
     Allowed, Ask, Denied, HiddenReason, ModuleCore, ModuleRead, Refusal, RightsRules,
 };
 use fs_module::{FakeCore, FakeRules, FakeSource, Mode};
@@ -140,7 +140,10 @@ async fn page_gives_rows_total_cursor_and_values_like_the_wire_fake() {
 #[tokio::test(flavor = "current_thread")]
 async fn page_refusals_are_values_with_the_bare_kind() {
     let (core, c) = (FakeCore::new(Mode::Strict), cx("p"));
-    let kind = |r: Result<_, Refusal>| r.map(|_: fs_interfaces::module::Page| ()).unwrap_err();
+    let kind = |r: Result<_, Refusal>| {
+        r.map(|_: fs_kernel_interfaces::module::Page| ())
+            .unwrap_err()
+    };
     assert_eq!(
         kind(core.page(&c, page_query("nope@1.0.0", "", "", 0)).await)
             .kind()
@@ -196,7 +199,7 @@ async fn core_speaks_level_2_as_provider_fake() {
 // Stufe 4 V1: `FakeCore` overrides `follows` with `Follow::in_scope` (S4-B1 had the default of the trait).
 #[test]
 fn core_follows_by_scope() {
-    use fs_interfaces::module::{ChangeKind, ChangeRef, Origin};
+    use fs_kernel_interfaces::module::{ChangeKind, ChangeRef, Origin};
     let (core, c) = (FakeCore::new(Mode::Strict), cx("p"));
     let change = ChangeRef::new(
         "a1",

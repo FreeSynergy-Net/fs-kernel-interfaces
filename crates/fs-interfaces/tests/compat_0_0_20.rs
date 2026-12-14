@@ -2,8 +2,8 @@
 //! as "not in my schema" (no crash, the rest of the package is intact), and the new schema reads every old value unchanged.
 
 #[allow(unused_imports)] // the frozen generated code below refers to `crate::common_capnp`
-use fs_interfaces::common_capnp;
-use fs_interfaces::store_capnp as new;
+use fs_kernel_interfaces::common_capnp;
+use fs_kernel_interfaces::store_capnp as new;
 
 #[path = "compat/store_v0_0_19_capnp.rs"]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]

@@ -2,7 +2,7 @@
 //!
 //! Pattern: none (test).
 
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::object::CheckedName;
 use fs_module::{CommandKind, ParamSource, read_commands};
 
 fn set(_: &str) -> CommandKind {

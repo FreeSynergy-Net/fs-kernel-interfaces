@@ -3,14 +3,14 @@
 
 use std::path::{Path, PathBuf};
 
-use fs_interfaces::capabilities::{self, name};
-use fs_interfaces::formsource_capnp as new;
+use fs_kernel_interfaces::capabilities::{self, name};
+use fs_kernel_interfaces::formsource_capnp as new;
 
 #[path = "compat/formsource_v0_0_32_capnp.rs"]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
 mod formsource_capnp;
 #[allow(unused_imports)]
-use fs_interfaces::common_capnp;
+use fs_kernel_interfaces::common_capnp;
 
 fn schema(name: &str) -> String {
     let dir: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schema");

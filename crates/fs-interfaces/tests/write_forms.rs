@@ -1,7 +1,7 @@
 //! SW-1 (Schreibweg, ENTSCHEID-schnitt section 3), part 1: the column `writes` of `forms.txt` and the form `cards-in-columns@1.1.0`.
 //! Everything is appended: the old form `cards-in-columns@1.0.0` stays as it was. Part 2 (capnp, capabilities, claim): `write_path.rs`.
 
-use fs_interfaces::forms::{self, ErrorKind, parse};
+use fs_kernel_interfaces::forms::{self, ErrorKind, parse};
 
 const HEAD: &str = "a@1.0.0 | A | planned | text\n> items | records | ! | 1\n> title | text | ! | 1\n> facts | text|number | - | 0..4\n";
 

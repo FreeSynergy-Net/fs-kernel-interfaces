@@ -1,8 +1,8 @@
 //! Pattern: Template Method – a fixed list of rows: here the rows of [`ByLink`], what a refusal of the link means
 //! and that only the asked offer is given. Feature `link`.
 
-use fs_interfaces::module::{Applied, Page, PageQuery, Refusal};
-use fs_interfaces::object::{Command, Dispatch, KindName, Node, Reply, TreeAsk};
+use fs_kernel_interfaces::module::{Applied, Page, PageQuery, Refusal};
+use fs_kernel_interfaces::object::{Command, Dispatch, KindName, Node, Reply, TreeAsk};
 
 use crate::SourceId;
 use crate::conformance::Report;

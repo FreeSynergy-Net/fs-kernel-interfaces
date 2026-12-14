@@ -3,10 +3,10 @@
 //! Pattern: Fake Object (see `fake_server`; the rules of level 1 in one place, kept apart from the server trait).
 #![allow(clippy::unused_async_trait_impl)] // the generated server trait is async
 
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::object::CheckedName;
 use std::rc::Rc;
 
-use fs_interfaces::common_capnp::blob;
+use fs_kernel_interfaces::common_capnp::blob;
 
 use crate::declared::CommandKind;
 use crate::fake::{FakeRefusal, FakeSource, LOCKED, SET_LOCKED, refuse};

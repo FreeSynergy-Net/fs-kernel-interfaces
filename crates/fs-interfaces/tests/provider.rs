@@ -1,6 +1,6 @@
 //! Wire round trips of the provider-rule types.
 
-use fs_interfaces::{Capabilities, Unsupported, common_capnp};
+use fs_kernel_interfaces::{Capabilities, Unsupported, common_capnp};
 
 #[test]
 fn unsupported_round_trip() {
@@ -42,6 +42,6 @@ fn capabilities_round_trip() {
 fn problem_type_constant_matches_schema() {
     assert_eq!(
         common_capnp::UNSUPPORTED_PROBLEM_TYPE,
-        fs_interfaces::UNSUPPORTED_PROBLEM_TYPE
+        fs_kernel_interfaces::UNSUPPORTED_PROBLEM_TYPE
     );
 }

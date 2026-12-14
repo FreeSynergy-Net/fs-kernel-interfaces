@@ -1,7 +1,7 @@
 //! CIC-B: `cards-in-columns@1.4.0` is appended: three optional channels (state, assignee, time-zone); 1.0.0 to 1.3.0 stay as they were.
 //! Pattern: Projection – the catalog names the channels in standard values; grouping and labels belong to the frontend.
 
-use fs_interfaces::forms::{self, Art};
+use fs_kernel_interfaces::forms::{self, Art};
 
 const OLDER: [&str; 4] = [
     "cards-in-columns@1.0.0",

@@ -3,8 +3,8 @@
 //! Pattern: Value Object – each type is one plain declared fact (`DeclaredCommand`, `Param`, `Choice`, `ParamKind`, `Access`, `CommandKind`); re-exported from the crate root.
 use crate::expect::Expect;
 use crate::param_source::ParamSource;
-use fs_interfaces::forms::Art;
-use fs_interfaces::object::CommandKey;
+use fs_kernel_interfaces::forms::Art;
+use fs_kernel_interfaces::object::CommandKey;
 
 /// On what a command works.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -17,7 +17,7 @@ pub enum CommandKind {
     Set,
 }
 
-/// The art of a parameter, as `commands.json` writes it (`"type"`): the one list of arts of `forms.txt` ([`fs_interfaces::forms::Art`]; `Art::allowed_basics()` gives the basic types that may fill it).
+/// The art of a parameter, as `commands.json` writes it (`"type"`): the one list of arts of `forms.txt` ([`fs_kernel_interfaces::forms::Art`]; `Art::allowed_basics()` gives the basic types that may fill it).
 ///
 /// Pattern: Value Object – wraps the existing [`Art`] and adds one open case, so a new word in a module never breaks an old reader.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -117,7 +117,7 @@ pub struct Param {
     pub context: Option<String>,
     /// Where the answers come from (`source`, a form of the same module plus a scope template with `{param}` of the same command, see [`ParamSource`]), e.g. the columns of the chosen board. A source that answers wins over static `choices`; without a value for a variable, an error or an empty list the field stays free input. `None` = not declared.
     pub source: Option<ParamSource>,
-    /// `sees`: this parameter names an object of ANOTHER module that the caller must be able to see; the value is the name of the parameter of the same command that carries the KIND of that object (an id names no kind). The caller's router asks the owner of that kind for a proof of sight and attaches it (`fs_interfaces::object::Proof`); the module redeems it and refuses the command without one. Not `context` (that word fills a value from a scope). A reader that does not know `sees` attaches nothing, and the command is refused: fail closed.
+    /// `sees`: this parameter names an object of ANOTHER module that the caller must be able to see; the value is the name of the parameter of the same command that carries the KIND of that object (an id names no kind). The caller's router asks the owner of that kind for a proof of sight and attaches it (`fs_kernel_interfaces::object::Proof`); the module redeems it and refuses the command without one. Not `context` (that word fills a value from a scope). A reader that does not know `sees` attaches nothing, and the command is refused: fail closed.
     pub sees: Option<String>,
     /// `field`: the type field of the command's kind this parameter sets (`allDay` for the parameter `all-day`): the ONE declared mapping parameter -> stored fact. The host fills a dialog through the fact, never by comparing spellings; a parameter without `field` is filled by equal name. `None` = it sets nothing stored, or its name is the field's ([`crate::check_param_fields`] turns red where that is not true).
     pub field: Option<String>,

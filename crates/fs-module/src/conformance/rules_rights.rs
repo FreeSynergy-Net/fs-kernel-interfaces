@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::object::CheckedName;
 
 use super::cx::{Cx, NOWHERE, first_record, refused};
 use crate::{CommandKind, Verify};

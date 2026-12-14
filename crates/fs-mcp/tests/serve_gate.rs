@@ -3,7 +3,7 @@
 
 mod support;
 
-use fs_interfaces::module::{Actor, Caller, Context};
+use fs_kernel_interfaces::module::{Actor, Caller, Context};
 use fs_kernel_mcp::serve::{BotSeat, DenyAll, PersonSeat, Refused, Server, Started, TasksCalls};
 use fs_kernel_mcp::tasks_mcp;
 use fs_types::BasicValue;
@@ -102,7 +102,7 @@ fn a_person_in_person_has_no_bot_seat() {
 
 #[test]
 fn a_run_on_a_persons_seat_is_accepted() {
-    let run = fs_interfaces::object::ProfileRef::named("sealed").unwrap();
+    let run = fs_kernel_interfaces::object::ProfileRef::named("sealed").unwrap();
     let seat = seat_of(Actor::Person).in_run(run);
     assert!(!seat.in_person());
     assert!(BotSeat::of(&seat).is_ok());

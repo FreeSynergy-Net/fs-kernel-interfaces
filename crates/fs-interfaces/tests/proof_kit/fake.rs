@@ -2,18 +2,18 @@
 //!
 //! Pattern: Fake Object. NOT the real table (fs-rpc `Guarded`): counted proof texts, no random, a clock by hand.
 
-use fs_interfaces::module::kinds;
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::module::kinds;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use fs_interfaces::module::{Actor, Applied, Page, PageQuery, Refusal};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::{Actor, Applied, Page, PageQuery, Refusal};
+use fs_kernel_interfaces::object::{
     Command, Dispatch, Keyed, Link, Node, Proof, ProofAsk, ProofSeat, Redeem, Reply, Sight,
     TreeAsk, not_shown,
 };
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::PersonRef;
 
 /// The kind `word`, checked.

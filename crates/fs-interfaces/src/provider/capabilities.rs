@@ -9,7 +9,7 @@ use super::Unsupported;
 /// `#[non_exhaustive]`: build it with `Capabilities::supported` / `unsupported`.
 ///
 /// ```compile_fail,E0639
-/// let _ = fs_interfaces::Support { capability: String::new(), supported: true, reason: String::new() };
+/// let _ = fs_kernel_interfaces::Support { capability: String::new(), supported: true, reason: String::new() };
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]

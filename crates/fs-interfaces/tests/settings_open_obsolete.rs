@@ -1,7 +1,7 @@
 //! `SettingsHub.open` of `settings.capnp`: the 0.6 `program` slot stays but is never a scope.
 //! Pattern: Specification of the wire rule "the stamp decides; a word in the old slot decides nothing".
 
-use fs_interfaces::settings_capnp::settings_hub;
+use fs_kernel_interfaces::settings_capnp::settings_hub;
 
 #[test]
 fn the_old_program_slot_is_kept_and_is_only_text() {

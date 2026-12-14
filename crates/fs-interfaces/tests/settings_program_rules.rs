@@ -1,7 +1,7 @@
 //! `Store.programRules` of `settings.capnp`: what is left unset is never "allowed" and never "no rules".
 //! Pattern: Specification of the wire rule "ordinal 0 is the strict answer".
 
-use fs_interfaces::settings_capnp::{ProgramRule, program_rule_entry, program_rules};
+use fs_kernel_interfaces::settings_capnp::{ProgramRule, program_rule_entry, program_rules};
 
 #[test]
 fn an_unfilled_answer_is_unknown_not_an_empty_list() {

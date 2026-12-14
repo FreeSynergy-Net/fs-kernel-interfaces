@@ -1,11 +1,11 @@
-//! The object model base contract (`fs_interfaces::object`): the values - trail, disclosure, command.
+//! The object model base contract (`fs_kernel_interfaces::object`): the values - trail, disclosure, command.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{CheckedName, KindName};
-use fs_interfaces::object::{Command, Disclosure, Frame, Trail};
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::object::{Command, Disclosure, Frame, Trail};
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")

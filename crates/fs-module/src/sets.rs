@@ -1,14 +1,14 @@
 //! What a kind of a module says about function sets in `catalog/commands.json` (`"kinds"`), and the rule that checks it.
 //!
 //! Pattern: Value Object (the declaration) + Specification (the check: one pure function over declarations and the data of
-//! `fs_interfaces::function_sets`). Rule of the house: **offer or declare away, never silent** – for every set a kind joins,
+//! `fs_kernel_interfaces::function_sets`). Rule of the house: **offer or declare away, never silent** – for every set a kind joins,
 //! each function is a declared command or is listed as absent with a reason. Null Object: the absent function is shown
 //! locked with that reason, it is never just missing.
 //!
 //! The check says nothing about rights. A set states that a function exists; who may is the module's rules, as before.
 
-use fs_interfaces::function_sets::FunctionSets;
-use fs_interfaces::object::{CheckedName, CommandKey, KindKey, KindName};
+use fs_kernel_interfaces::function_sets::FunctionSets;
+use fs_kernel_interfaces::object::{CheckedName, CommandKey, KindKey, KindName};
 use fs_types::{TypeProblem, ValueKindName};
 use serde_json::Value;
 
@@ -208,7 +208,7 @@ pub fn check_sets(
         // The functions of the kind: per word the statement of the set that includes the other sets stating it.
         let mut functions: std::collections::BTreeMap<
             &str,
-            (&str, &fs_interfaces::function_sets::Function),
+            (&str, &fs_kernel_interfaces::function_sets::Function),
         > = std::collections::BTreeMap::new();
         for joined in &kind.sets {
             let Some(set) = sets.get(&joined.name) else {

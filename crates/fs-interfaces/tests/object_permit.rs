@@ -1,15 +1,15 @@
-//! The object model base contract (`fs_interfaces::object`): permit, budget and the profile on the stamp. Needs feature `fake`.
+//! The object model base contract (`fs_kernel_interfaces::object`): permit, budget and the profile on the stamp. Needs feature `fake`.
 #![cfg(feature = "fake")]
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
-use fs_interfaces::module::{Actor, Caller, Context, Refusal};
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::{Actor, Caller, Context, Refusal};
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{
     Answer, Asked, Budget, Command, ConditionSpec, DEPTH, Permit, ProfileRef, STEPS, Stamped, Used,
     refuse_profile_write,
 };
-use fs_interfaces::object::{CheckedName, KindName};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::Utc;
 
 fn ck(text: &str) -> CommandKey {

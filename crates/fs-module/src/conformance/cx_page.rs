@@ -2,10 +2,10 @@
 //!
 //! Pattern: Facade (the rows ask for a page, the wire builder stays here).
 
-use fs_interfaces::common_capnp::condition_spec;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{AnsweredType, TargetType};
-use fs_interfaces::object::ConditionSpec;
+use fs_kernel_interfaces::common_capnp::condition_spec;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{AnsweredType, TargetType};
+use fs_kernel_interfaces::object::ConditionSpec;
 
 use super::cx::{Page, Row};
 

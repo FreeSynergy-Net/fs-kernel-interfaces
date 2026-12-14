@@ -4,8 +4,8 @@
 //! `FactState` <-> `Answer` mapping stands only here (no hand-copied ordinals, the generated enum is matched by name).
 
 use crate::facts::{PersonFactsAnswer, UnknownFactState};
-use fs_interfaces::people_capnp::{FactState, person_facts_answer};
 use fs_kernel_decision::Answer;
+use fs_kernel_interfaces::people_capnp::{FactState, person_facts_answer};
 
 /// Write the value into the schema struct. `supervised` is ALWAYS written as `open`: the seat rule is not in force
 /// (CHECKLIST C-1/C-2b), so no value of the type can carry another one; this is the writer's own floor as well.

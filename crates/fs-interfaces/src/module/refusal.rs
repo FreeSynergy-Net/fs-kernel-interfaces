@@ -19,12 +19,12 @@ const HINTS_MAX: usize = 16;
 /// what it carried, and `internal`, every 500 and `not-shown` never carry anything - fail closed, decided here once.
 ///
 /// ```compile_fail
-/// let mut no = fs_interfaces::module::Refusal::forbidden("why");
-/// no.status = fs_interfaces::decision::Status::fixed(404);
+/// let mut no = fs_kernel_interfaces::module::Refusal::forbidden("why");
+/// no.status = fs_kernel_interfaces::decision::Status::fixed(404);
 /// ```
 ///
 /// ```compile_fail
-/// let no = fs_interfaces::module::Refusal::default();
+/// let no = fs_kernel_interfaces::module::Refusal::default();
 /// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Refusal {

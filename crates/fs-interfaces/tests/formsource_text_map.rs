@@ -2,13 +2,13 @@
 //! Pattern: Specification of the wire rule "append only, read tolerantly". Round trip (none, one, several languages), an old
 //! reader that ignores the list, and old bytes read by the new reader.
 
-use fs_interfaces::formsource_capnp::value;
+use fs_kernel_interfaces::formsource_capnp::value;
 
 #[path = "compat/formsource_v0_0_32_capnp.rs"]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
 mod formsource_capnp;
 #[allow(unused_imports)]
-use fs_interfaces::common_capnp;
+use fs_kernel_interfaces::common_capnp;
 
 const NAMES: [(&str, &str); 3] = [("en", "Calendar"), ("de", "Kalender"), ("fr", "Agenda")];
 
@@ -86,10 +86,10 @@ fn an_old_value_has_no_languages() {
 
 #[test]
 fn the_rust_value_starts_without_a_text_map() {
-    let value = fs_interfaces::module::Value::new("kind", "Holiday");
+    let value = fs_kernel_interfaces::module::Value::new("kind", "Holiday");
     assert_eq!(value.text_map, fs_types::Line::default());
     assert_eq!(
         value.text_map,
-        fs_interfaces::module::Value::default().text_map
+        fs_kernel_interfaces::module::Value::default().text_map
     );
 }

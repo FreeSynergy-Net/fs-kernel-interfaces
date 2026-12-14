@@ -2,8 +2,8 @@
 //!
 //! The engine side: what is on the stage.
 
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::Node;
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::Node;
 
 use crate::{Anchor, Signal};
 

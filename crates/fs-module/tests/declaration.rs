@@ -3,12 +3,12 @@
 
 mod common;
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
 use common::{at, call, cx};
-use fs_interfaces::module::{ModuleCore, ModuleRead};
-use fs_interfaces::object::CheckedName;
-use fs_interfaces::object::{Command, Frame, Trail};
+use fs_kernel_interfaces::module::{ModuleCore, ModuleRead};
+use fs_kernel_interfaces::object::CheckedName;
+use fs_kernel_interfaces::object::{Command, Frame, Trail};
 use fs_module::{
     CommandKind, FakeCore, FakeSource, Mode, UnsaidField, check_param_fields, declaration,
     read_commands,
@@ -21,7 +21,7 @@ const JSON: &str = r#"{ "commands": [
   { "capability": "event.list", "object": "Event", "activity": "View", "reads": "list" }
 ] }"#;
 
-fn bot() -> fs_interfaces::module::Context {
+fn bot() -> fs_kernel_interfaces::module::Context {
     common::bot_cx("p")
 }
 

@@ -3,9 +3,9 @@
 //! Pattern: Factory Method (one way in) - a module reads its INSTALLED `commands.json` ([`crate::read_commands`]) and makes its
 //! [`Declaration`] here, once, at the start; it never fills a [`CommandFacts`] by hand, so the file stays the one source.
 
-use fs_interfaces::module::kinds;
-use fs_interfaces::module::{CommandFacts, Declaration, Refusal};
-use fs_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::module::kinds;
+use fs_kernel_interfaces::module::{CommandFacts, Declaration, Refusal};
+use fs_kernel_interfaces::object::{CheckedName, KindName};
 
 use crate::declared::{CommandKind, DeclaredCommand};
 

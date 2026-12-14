@@ -3,9 +3,9 @@
 //! Pattern: Strategy (+ Registry) - a new standard is one new object plus one registration; a module brings the check of its own
 //! standard through `FormSourceFixture::value_checks`, with no change here.
 
-use fs_interfaces::forms::MarkKey;
-use fs_interfaces::object::{Keyed, Registry};
 use fs_jscalendar::time::Zone;
+use fs_kernel_interfaces::forms::MarkKey;
+use fs_kernel_interfaces::object::{Keyed, Registry};
 use fs_types::contract_name::CheckedName;
 use fs_types::{BasicValue, Duration};
 

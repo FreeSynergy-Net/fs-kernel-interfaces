@@ -2,9 +2,9 @@
 //!
 //! Pattern: Decorator (a stage around the fake that breaks one thing) + Strategy (each mutant is a `Fault`).
 //! Red when the rules stop noticing a broken rule.
-use fs_interfaces::module::{Refusal, kinds};
-use fs_interfaces::object::Node;
 use fs_kernel_fixture_kit::Supported;
+use fs_kernel_interfaces::module::{Refusal, kinds};
+use fs_kernel_interfaces::object::Node;
 use fs_kernel_scene_stage::conformance::{ConformanceFixture, run_conformance};
 use fs_kernel_scene_stage::fake::FakeStageFixture;
 use fs_kernel_scene_stage::{Anchor, SceneChange, Signal, Stage};

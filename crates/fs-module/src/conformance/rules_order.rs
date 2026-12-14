@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template Method (a fixed list of rules, each one checked against the service of the fixture).
 
-use fs_interfaces::object::CheckedName;
+use fs_kernel_interfaces::object::CheckedName;
 
 use super::cx::{Cx, refused};
 use crate::{CommandKind, Verify};

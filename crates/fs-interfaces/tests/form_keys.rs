@@ -1,6 +1,6 @@
 //! Form keys: `name@x.y.z` is the one spelling a writer sends, a reader also takes `x.y` (tolerant reader).
 
-use fs_interfaces::forms::{self, Version};
+use fs_kernel_interfaces::forms::{self, Version};
 #[test]
 fn form_keys_read_both_spellings_and_write_one() {
     let (name, v) = forms::parse_key("cards-in-columns@1.1.0").unwrap();

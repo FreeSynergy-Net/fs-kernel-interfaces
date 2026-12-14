@@ -2,8 +2,8 @@
 //!
 //! Pattern: Template Method (fixed rows; the fixture's [`FilterCase`] supplies askers and filter leaves).
 
-use fs_interfaces::module::Value;
-use fs_interfaces::object::ConditionSpec;
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::ConditionSpec;
 
 use super::cx::{Cx, NOWHERE, Page, page_of};
 use crate::FilterCase;

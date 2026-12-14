@@ -8,7 +8,7 @@ mod broken;
 
 use broken::Broken;
 use capnp_compiler::mcpgen::rt::ToolSpec;
-use fs_interfaces::module::{Actor, Context};
+use fs_kernel_interfaces::module::{Actor, Context};
 use fs_kernel_mcp::conformance::calls::{ConformanceFixture, Door, SensitiveTool, run_conformance};
 use fs_kernel_mcp::fake::{FAKE_TOOLS, FakeCalls, FakeCallsFixture};
 use fs_kernel_mcp::serve::{BotSeat, Calls, PersonSeat};

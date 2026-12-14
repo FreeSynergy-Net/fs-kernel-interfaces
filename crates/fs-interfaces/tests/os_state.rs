@@ -5,12 +5,12 @@
 
 use std::task::{Context as Waking, Poll, Waker};
 
-use fs_interfaces::module::{Actor, Applied, Caller, Context, Refusal, kinds};
-use fs_interfaces::object::{
+use fs_kernel_interfaces::module::{Actor, Applied, Caller, Context, Refusal, kinds};
+use fs_kernel_interfaces::object::{
     CheckedName, Command, CommandKey, Host, Keyed, KindName, OsBackend, PACKAGE_STATE, Presence,
     Reply, Stamped, StateCase, check_package_state, check_state_unaskable,
 };
-use fs_interfaces::owner::fake::sample;
+use fs_kernel_interfaces::owner::fake::sample;
 use fs_types::Utc;
 
 /// `true`: keeps the rules. `false`: calls everything absent and takes arguments.

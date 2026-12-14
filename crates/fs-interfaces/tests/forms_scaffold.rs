@@ -1,7 +1,7 @@
 //! The four scaffold forms (24.11.2026, ENTSCHEID-formen-scaffold): `tiles@1.1.0`, `rows@1.0.0`, `single-record@1.0.0` and `fields-in-groups@1.0.0`.
 //! The channels, their arts, the required ones and the version are pinned; `tiles@1.0.0` and `members@1.0.0` stay (tags of fs-components bind them).
 
-use fs_interfaces::forms::{self, Art, Count, Status};
+use fs_kernel_interfaces::forms::{self, Art, Count, Status};
 
 const ANY: [Art; 5] = [Art::Text, Art::Number, Art::Time, Art::Flag, Art::Reference];
 

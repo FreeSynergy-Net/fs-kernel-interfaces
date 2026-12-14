@@ -3,7 +3,7 @@
 //!
 //! Pattern: Template Method (a fixed list of rows, each one checked against the service of the fixture).
 
-use fs_interfaces::module::{AnsweredType, PageQuery, ServedKey, TargetType};
+use fs_kernel_interfaces::module::{AnsweredType, PageQuery, ServedKey, TargetType};
 
 use super::cx::{Cx, NOWHERE, page_as, served_key};
 use crate::fixture_values::DeclaredForm;

@@ -67,7 +67,7 @@ pub enum ErrorKind {
 /// `#[non_exhaustive]`: only the reader of the catalog builds it.
 ///
 /// ```compile_fail,E0639
-/// let _ = fs_interfaces::forms::ParseError { line: 1, kind: todo!() };
+/// let _ = fs_kernel_interfaces::forms::ParseError { line: 1, kind: todo!() };
 /// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template Method (a fixed list of rules, each one checked against the service of the fixture).
 
-use fs_interfaces::forms::parse_key;
+use fs_kernel_interfaces::forms::parse_key;
 
 use super::cx::Cx;
 

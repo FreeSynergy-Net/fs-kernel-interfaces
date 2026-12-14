@@ -4,16 +4,16 @@
 
 #![allow(clippy::result_large_err)] // `module::Refusal` is the error type of the contract
 
-use fs_interfaces::module::{Applied, Conflict, FieldClash};
+use fs_kernel_interfaces::module::{Applied, Conflict, FieldClash};
 
 use crate::fake::FakeRefusal;
 use crate::fake_core_ids::change_ref;
 use crate::fake_l2::{Entry, Outcome};
 
 /// The refusal of the fake as the value of the module contract (`form-source-` is the problem type, the module says the bare kind).
-pub(crate) fn refusal(why: &FakeRefusal) -> fs_interfaces::module::Refusal {
+pub(crate) fn refusal(why: &FakeRefusal) -> fs_kernel_interfaces::module::Refusal {
     let word = why.kind.strip_prefix("form-source-").unwrap_or(&why.kind);
-    fs_interfaces::module::Refusal::from_wire(word, why.status, &why.detail, None)
+    fs_kernel_interfaces::module::Refusal::from_wire(word, why.status, &why.detail, None)
 }
 
 fn applied(e: &Entry) -> Applied {
@@ -26,7 +26,7 @@ fn applied(e: &Entry) -> Applied {
     a
 }
 
-pub(crate) fn outcome(out: Outcome) -> Result<Applied, fs_interfaces::module::Refusal> {
+pub(crate) fn outcome(out: Outcome) -> Result<Applied, fs_kernel_interfaces::module::Refusal> {
     match out {
         Outcome::Done(e) => Ok(applied(&e)),
         Outcome::Refused(why) => Err(refusal(&why)),
@@ -37,7 +37,7 @@ pub(crate) fn outcome(out: Outcome) -> Result<Applied, fs_interfaces::module::Re
                     .iter()
                     .map(|(p, c, m)| FieldClash::new(p, c, m).on(&by.object))
                     .collect();
-                r = fs_interfaces::module::Refusal::conflict(
+                r = fs_kernel_interfaces::module::Refusal::conflict(
                     r.detail(),
                     Conflict::new(change_ref(&by), fields),
                 );

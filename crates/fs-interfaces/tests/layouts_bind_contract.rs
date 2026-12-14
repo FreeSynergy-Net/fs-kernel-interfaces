@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use fs_interfaces::bind_capnp::bind;
-use fs_interfaces::capabilities;
-use fs_interfaces::layouts_capnp::{layout_admin, layouts};
+use fs_kernel_interfaces::bind_capnp::bind;
+use fs_kernel_interfaces::capabilities;
+use fs_kernel_interfaces::layouts_capnp::{layout_admin, layouts};
 
 /// The final ids; the copies in `fs-rpc` carried provisional ones (`0xbf2feddf75510ad3`, `0xd1a5c3e7b9f20468`).
 const LAYOUTS_ID: &str = "@0x92216eab3844e15f;";
@@ -85,7 +85,7 @@ fn the_instance_contract_is_there() {
     // draft, owner fs-starter (ADR 0097): the file id is final, the module exists
     assert_eq!(file_id("instance.capnp"), "@0xa36ccf61f34f0d59;");
     assert!(
-        std::any::type_name::<fs_interfaces::instance_capnp::instance::Client>()
+        std::any::type_name::<fs_kernel_interfaces::instance_capnp::instance::Client>()
             .contains("instance")
     );
 }

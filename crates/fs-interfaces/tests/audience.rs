@@ -1,13 +1,13 @@
 //! The audience answers exactly what the flag `human_only` answered, for every sort of sender.
 #![cfg(feature = "fake")]
 
-use fs_interfaces::decision::{Decide, Ruling, Why};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::decision::{Decide, Ruling, Why};
+use fs_kernel_interfaces::module::{
     Actor, Audience, AudienceFlags, Caller, CommandFacts, Context, Declaration, HasAudience,
 };
-use fs_interfaces::module::{ModuleSeat, ProviderName};
-use fs_interfaces::object::{CheckedName, CommandKey, KindName, ProfileRef};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::module::{ModuleSeat, ProviderName};
+use fs_kernel_interfaces::object::{CheckedName, CommandKey, KindName, ProfileRef};
+use fs_kernel_interfaces::owner::fake::person;
 
 fn facts(key: &str) -> CommandFacts {
     CommandFacts::new(

@@ -1,10 +1,10 @@
 //! What the door and the contract both say, in one place: the wrapper's words, the borders of a `where`.
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     PageQuery, READ_COMMAND, REVERT_COMMAND, START_COMMAND, Value, WATCH_COMMAND,
 };
-use fs_interfaces::object::Keyed as _;
-use fs_interfaces::object::{
+use fs_kernel_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::{
     ConditionSpec, SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX,
 };
 

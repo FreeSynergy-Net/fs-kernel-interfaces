@@ -2,8 +2,8 @@
 //!
 //! Pattern: Strategy (test variant of `RightsRules`) - the rule itself is `FakeSource::locked`, the same the level 1 server asks.
 
-use fs_interfaces::decision::{Decide, Ruling};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::module::{
     Allowed, Ask, Context, Denied, HiddenReason, REVERT_COMMAND, RightsRules, Verdict,
     WATCH_COMMAND,
 };

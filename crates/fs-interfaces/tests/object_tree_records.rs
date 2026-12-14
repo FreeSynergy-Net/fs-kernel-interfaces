@@ -1,7 +1,7 @@
-//! The object model base contract (`fs_interfaces::object`): a node made of a record, and the grouping of a flat set.
+//! The object model base contract (`fs_kernel_interfaces::object`): a node made of a record, and the grouping of a flat set.
 
-use fs_interfaces::module::{HiddenField, HiddenReason, RecordView, Value};
-use fs_interfaces::object::Node;
+use fs_kernel_interfaces::module::{HiddenField, HiddenReason, RecordView, Value};
+use fs_kernel_interfaces::object::Node;
 
 fn record(id: &str) -> RecordView {
     let mut record = RecordView::default();

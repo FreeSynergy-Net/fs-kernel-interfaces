@@ -5,8 +5,8 @@
 //! `admit_revert` over the same module; who may SEND a people-only command is not asked here. The context of the bot
 //! comes from the test: a fake makes none.
 
-use fs_interfaces::module::{Context, admit_revert};
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::module::{Context, admit_revert};
+use fs_kernel_interfaces::object::Keyed;
 
 use crate::fake::{FakeRefusal, FakeSource, Mode, refuse};
 use crate::fake_core::FakeCore;

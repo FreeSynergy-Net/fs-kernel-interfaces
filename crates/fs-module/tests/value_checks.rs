@@ -1,7 +1,7 @@
 //! Rule 22 with the checks as objects: a module's own check runs, an unknown word and a taken word fail.
 
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::object::Keyed;
 use fs_module::conformance::run_conformance;
 use fs_module::{
     DeclaredCommand, DeclaredForm, FakeSource, FormSourceFixture, Mode, Sample, ValueCheck,

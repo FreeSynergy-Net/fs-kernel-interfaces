@@ -3,7 +3,7 @@
 //! a writer loses `at`.
 
 use capnp::traits::HasStructSize;
-use fs_interfaces::layouts_capnp::action;
+use fs_kernel_interfaces::layouts_capnp::action;
 
 /// Bytes written by the writer BEFORE `at` existed (pointers 6, data 1 word): elem, n 1, trigger drop, command card.move, confirm.
 const OLD_BYTES: &[u8] = &[

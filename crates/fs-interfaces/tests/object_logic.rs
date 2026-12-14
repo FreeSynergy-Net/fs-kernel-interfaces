@@ -1,4 +1,4 @@
-//! The object model base contract (`fs_interfaces::object`): the registry and the three-valued conditions.
+//! The object model base contract (`fs_kernel_interfaces::object`): the registry and the three-valued conditions.
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
 use std::cell::Cell;
@@ -7,7 +7,7 @@ use std::pin::{Pin, pin};
 use std::rc::Rc;
 use std::task::{Context, Poll, Waker};
 
-use fs_interfaces::object::{
+use fs_kernel_interfaces::object::{
     All, Answer, Any, Condition, Dispatch, Keyed, Not, One, Refused, Registry, Router,
 };
 use fs_types::Utc;

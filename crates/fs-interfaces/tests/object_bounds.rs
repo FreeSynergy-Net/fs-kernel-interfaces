@@ -1,14 +1,16 @@
-//! The bounds of the object model (`fs_interfaces::object`): what a go-ahead is for, and the key of a profile. Needs
+//! The bounds of the object model (`fs_kernel_interfaces::object`): what a go-ahead is for, and the key of a profile. Needs
 //! feature `fake`.
 #![cfg(feature = "fake")]
 
-use fs_interfaces::object::Keyed as _;
+use fs_kernel_interfaces::object::Keyed as _;
 
-use fs_interfaces::module::{Actor, Caller, Context};
-use fs_interfaces::object::CommandKey;
-use fs_interfaces::object::{Budget, Command, PROFILE_NAME_MAX, Permit, ProfileRef, Stamped, Used};
-use fs_interfaces::object::{CheckedName, KindName};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::module::{Actor, Caller, Context};
+use fs_kernel_interfaces::object::CommandKey;
+use fs_kernel_interfaces::object::{
+    Budget, Command, PROFILE_NAME_MAX, Permit, ProfileRef, Stamped, Used,
+};
+use fs_kernel_interfaces::object::{CheckedName, KindName};
+use fs_kernel_interfaces::owner::fake::person;
 use fs_types::Utc;
 
 fn ck(text: &str) -> CommandKey {
