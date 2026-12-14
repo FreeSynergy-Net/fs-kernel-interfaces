@@ -74,7 +74,7 @@ fn windows_unsafe_names_are_refused() {
     ] {
         match validate_name(bad) {
             Err(Error::InvalidName { reason, .. }) => {
-                assert_eq!(reason, NameProblem::Windows, "{bad:?}")
+                assert_eq!(reason, NameProblem::Windows, "{bad:?}");
             }
             other => panic!("{bad:?}: {other:?}"),
         }

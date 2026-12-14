@@ -93,7 +93,7 @@ impl<'a> Cx<'a> {
                 );
             }
             Supported::Failed(why) => {
-                self.ensure(false, &format!("{rule}: the clock move failed: {why}"))
+                self.ensure(false, &format!("{rule}: the clock move failed: {why}"));
             }
         }
     }
