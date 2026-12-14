@@ -60,3 +60,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 14.12. A3 N3: the `OwnerOnly` fake tells unknown-record from not-owner (an existence oracle): fake only, never copy it into a real module
 - [ ] 14.12. A3 N4: the decision kit runs for EVERY `RightsRules` implementor through the module kit (fs-kernel-rights `OwnerOnly`, MK-1), not only the fake
 - [ ] 14.12. A3 N5: a module whose rules do wait must not copy the NOT_YET skip of `tests/module_rights_kit.rs`
+- [ ] 14.12. Gate before the 0.7.0 tag (kit review): ONE `Report` in `fs-fixture-kit` for all conformance kits (today four copies with four shapes: agreement, events, group, and the new kits), with the failed rule as a named object, not a bare `String`
+- [ ] 14.12. Gate KP-1 before the 0.7.0 tag (proposal kit rows, tests only): (a) a draft of one person is NotFound for another and absent from his search; (b) no existence oracle: edit, set_state or delete of a proposal the asker may NOT read is NotFound, not Forbidden; (c) closed and withdrawn are terminal, paused to closed or withdrawn is allowed, draft to paused, closed or withdrawn is WrongState; (d) delete_draft of a draft with an agreement is WrongState (or a named skip)
+- [ ] 14.12. Card KP-2: split `rules_write.rs` of the proposal kit (about 230 lines) into smaller files
