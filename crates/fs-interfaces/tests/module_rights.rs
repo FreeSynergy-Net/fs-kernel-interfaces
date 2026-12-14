@@ -10,9 +10,11 @@ use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as TaskCx, Poll, Waker};
 
+use fs_interfaces::decision::Ruling;
+use fs_interfaces::module::Allowed;
 use fs_interfaces::module::{
-    Actor, Ask, Caller, ChangeKind, ChangeRef, Claimed, Conflict, Context, FieldClash, HiddenField,
-    HiddenReason, ModuleCore, ModuleRead, Origin, Refusal, StepRef, Verdict, admit_revert,
+    Actor, Ask, Caller, ChangeKind, ChangeRef, Claimed, Conflict, Context, Denied, FieldClash,
+    HiddenField, HiddenReason, ModuleCore, ModuleRead, Origin, Refusal, StepRef, admit_revert,
 };
 use fs_interfaces::object::Command;
 use fs_interfaces::owner::fake::person;
@@ -36,18 +38,16 @@ fn create_is_free_unknown_record_denied() {
     let alice = cx("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01");
     let bob = cx("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e02");
     let at = Utc::from_millis(0);
-    assert!(
-        module
-            .rules()
-            .may(&Ask::new(&bob, CREATE, None, at))
-            .is_allowed()
+    assert_eq!(
+        module.rules().decide(&Ask::new(&bob, CREATE, None, at)),
+        Ruling::Yes(Allowed::new())
     );
     // Unknown record: denied for everybody.
     assert_eq!(
         module
             .rules()
-            .may(&Ask::new(&alice, SET, Some("note-1"), at)),
-        Verdict::deny("unknown-record")
+            .decide(&Ask::new(&alice, SET, Some("note-1"), at)),
+        Ruling::No(Denied::fixed("unknown-record"))
     );
 }
 
@@ -82,14 +82,16 @@ fn non_owner_is_denied_owner_is_allowed() {
     let gone = run(admit_revert(&module, &alice, "a-1")).expect_err("the fake keeps no log");
     assert_eq!(gone.kind().key(), "unknown-change");
     assert_eq!(
-        module.rules().may(&Ask::new(&bob, SET, Some("note-1"), at)),
-        Verdict::deny("not-owner")
+        module
+            .rules()
+            .decide(&Ask::new(&bob, SET, Some("note-1"), at)),
+        Ruling::No(Denied::fixed("not-owner"))
     );
     assert_eq!(
         module
             .rules()
-            .may(&Ask::new(&alice, SET, Some("note-1"), at)),
-        Verdict::Allow
+            .decide(&Ask::new(&alice, SET, Some("note-1"), at)),
+        Ruling::Yes(Allowed::new())
     );
     assert_eq!(module.rules().hidden(&bob, "note-1", "text"), None);
 }

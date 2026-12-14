@@ -56,3 +56,7 @@ required-features = ["fake"]
 [[test]]
 name = "object_proof_kit"
 required-features = ["conformance", "fake"]
+
+[[test]]
+name = "module_rights_kit"
+required-features = ["fake"]

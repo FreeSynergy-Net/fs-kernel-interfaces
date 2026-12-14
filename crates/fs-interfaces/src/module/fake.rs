@@ -13,11 +13,12 @@ use std::sync::{Arc, Mutex};
 use fs_types::{PersonRef, Utc};
 
 use super::{
-    Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, CommandFacts, Context,
-    Declaration, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal,
-    RevisionToken, RightsRules, StepRef, Value, Verdict,
+    Allowed, Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, CommandFacts,
+    Context, Declaration, Denied, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery,
+    RecordView, Refusal, RevisionToken, RightsRules, StepRef, Value, Verdict,
 };
 use crate::object::{CheckedName, CommandKey, KindName, Stamped};
+use fs_kernel_decision::{Decide, Ruling};
 
 type Owners = Arc<Mutex<HashMap<String, PersonRef>>>;
 
@@ -44,19 +45,44 @@ pub struct OwnerOnly {
     owners: Owners,
 }
 
-impl RightsRules for OwnerOnly {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
+/// Why a non-owner may not change a record.
+const NOT_OWNER: Denied = Denied::fixed("not-owner");
+/// Why nobody may change a record that is not there.
+const UNKNOWN_RECORD: Denied = Denied::fixed("unknown-record");
+
+impl OwnerOnly {
+    /// The same rules with `record` owned by `owner` (for a test of the rules alone, without the module that makes records).
+    ///
+    /// # Panics
+    /// The table of owners is poisoned.
+    #[must_use]
+    pub fn owning(self, record: &str, owner: PersonRef) -> Self {
+        self.owners
+            .lock()
+            .expect("owners")
+            .insert(record.into(), owner);
+        self
+    }
+}
+
+impl Decide<Ask<'_>> for OwnerOnly {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, ask: &Ask<'_>) -> Verdict {
         if ask.command == CREATE {
-            return Verdict::Allow;
+            return Ruling::Yes(Allowed::new());
         }
         let owners = self.owners.lock().expect("owners");
         match ask.record.and_then(|r| owners.get(r)) {
-            Some(owner) if owner == ask.who.person() => Verdict::Allow,
-            Some(_) => Verdict::deny("not-owner"),
-            None => Verdict::deny("unknown-record"),
+            Some(owner) if owner == ask.who.person() => Ruling::Yes(Allowed::new()),
+            Some(_) => Ruling::No(NOT_OWNER),
+            None => Ruling::No(UNKNOWN_RECORD),
         }
     }
+}
 
+impl RightsRules for OwnerOnly {
     fn hidden(&self, _who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
         None
     }

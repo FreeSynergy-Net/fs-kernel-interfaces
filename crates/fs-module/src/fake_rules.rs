@@ -2,8 +2,10 @@
 //!
 //! Pattern: Strategy (test variant of `RightsRules`) - the rule itself is `FakeSource::locked`, the same the level 1 server asks.
 
+use fs_interfaces::decision::{Decide, Ruling};
 use fs_interfaces::module::{
-    Ask, Context, HiddenReason, REVERT_COMMAND, RightsRules, Verdict, WATCH_COMMAND,
+    Allowed, Ask, Context, Denied, HiddenReason, REVERT_COMMAND, RightsRules, Verdict,
+    WATCH_COMMAND,
 };
 
 use crate::declared::CommandKind;
@@ -24,15 +26,23 @@ pub(crate) fn offered(kind: CommandKind) -> Vec<String> {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FakeRules;
 
-impl RightsRules for FakeRules {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
+/// Why the locked card and the locked set command are refused.
+const LOCKED: Denied = Denied::fixed("locked");
+
+impl Decide<Ask<'_>> for FakeRules {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, ask: &Ask<'_>) -> Verdict {
         match ask.command {
-            REVERT_COMMAND | WATCH_COMMAND => Verdict::Allow,
-            c if FakeSource::locked(c, ask.record.unwrap_or_default()) => Verdict::deny("locked"),
-            _ => Verdict::Allow,
+            REVERT_COMMAND | WATCH_COMMAND => Ruling::Yes(Allowed::new()),
+            c if FakeSource::locked(c, ask.record.unwrap_or_default()) => Ruling::No(LOCKED),
+            _ => Ruling::Yes(Allowed::new()),
         }
     }
+}
 
+impl RightsRules for FakeRules {
     fn hidden(&self, _who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
         None
     }

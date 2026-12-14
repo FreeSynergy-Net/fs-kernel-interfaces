@@ -6,8 +6,9 @@ mod common;
 use fs_interfaces::object::Keyed as _;
 
 use common::{FORM, call, cx, page_query, sent};
+use fs_interfaces::decision::{Decide as _, Ruling};
 use fs_interfaces::module::{
-    Ask, HiddenReason, ModuleCore, ModuleRead, Refusal, RightsRules, Verdict,
+    Allowed, Ask, Denied, HiddenReason, ModuleCore, ModuleRead, Refusal, RightsRules,
 };
 use fs_module::{FakeCore, FakeRules, FakeSource, Mode};
 use fs_types::Utc;
@@ -19,8 +20,9 @@ async fn core_acts_without_asking_rights_the_rules_deny_the_same_call() {
     let (core, c) = (FakeCore::new(Mode::Strict), cx("p"));
     let at = Utc::from_millis(0);
     assert_eq!(
-        core.rules().may(&Ask::new(&c, "card.move", Some("c3"), at)),
-        Verdict::deny("locked")
+        core.rules()
+            .decide(&Ask::new(&c, "card.move", Some("c3"), at)),
+        Ruling::No(Denied::fixed("locked"))
     );
     // The same call on the core itself runs: a module never checks rights (the wrapper asks the rules first).
     let done = core
@@ -34,16 +36,26 @@ async fn core_acts_without_asking_rights_the_rules_deny_the_same_call() {
 fn rules_deny_the_locked_card_and_the_locked_set_command_and_allow_the_rest() {
     let (rules, c) = (FakeRules, cx("p"));
     let at = Utc::from_millis(0);
-    let may = |cmd: &str, rec: Option<&str>| rules.may(&Ask::new(&c, cmd, rec, at));
-    assert_eq!(may("card.move", Some("c3")), Verdict::deny("locked"));
-    assert_eq!(may("card.delete", Some("c3")), Verdict::deny("locked"));
-    assert_eq!(may("card.clear", None), Verdict::deny("locked"));
-    assert!(may("card.move", Some("c1")).is_allowed());
-    assert!(may("card.create", None).is_allowed());
-    assert!(may("change.revert", Some("c3")).is_allowed());
-    assert!(may("change.watch", None).is_allowed());
-    assert!(
-        may("no.such.command", Some("c3")).is_allowed(),
+    let may = |cmd: &str, rec: Option<&str>| rules.decide(&Ask::new(&c, cmd, rec, at));
+    assert_eq!(
+        may("card.move", Some("c3")),
+        Ruling::No(Denied::fixed("locked"))
+    );
+    assert_eq!(
+        may("card.delete", Some("c3")),
+        Ruling::No(Denied::fixed("locked"))
+    );
+    assert_eq!(may("card.clear", None), Ruling::No(Denied::fixed("locked")));
+    assert_eq!(may("card.move", Some("c1")), Ruling::Yes(Allowed::new()));
+    assert_eq!(may("card.create", None), Ruling::Yes(Allowed::new()));
+    assert_eq!(
+        may("change.revert", Some("c3")),
+        Ruling::Yes(Allowed::new())
+    );
+    assert_eq!(may("change.watch", None), Ruling::Yes(Allowed::new()));
+    assert_eq!(
+        may("no.such.command", Some("c3")),
+        Ruling::Yes(Allowed::new()),
         "unknown = allow, the core refuses it"
     );
 }
