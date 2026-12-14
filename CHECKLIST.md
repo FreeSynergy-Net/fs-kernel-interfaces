@@ -32,3 +32,5 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] C-LC3 (license, trait review part A): re-check `typesec-odrl` at each LC step (it may grow the license vocabulary); if so, swap behind the `Constraint` / `Policy` traits.
 - [ ] LC-1 follow-up: `Term` is checked for its form only; membership in the ODRL 2.2 common vocabulary is data of the table (LC-2) and a check of the loader.
 - [ ] LC-1 follow-up: the kit rows ask the actions `reproduce`, `distribute`, `derive`, `commercialize`; add `shareAlike`-bearing actions and a constraint row (`Until`, `Purpose` compared against each other) once LC-2 brings real rows.
+- [ ] P5-5 (not-set-up-yet, frontends): frontends read `Page.notice` (`not-set-up-yet`, text `common.not-set-up-yet`) and open the form `me` (forms/starter); change in the frontend repos, not here.
+- [ ] fs-kernel-license is `publish = false` until `fs-types` 0.1.10 is served and `stand_in.rs` is replaced (review MUST 4); then set `publish = ["freesynergy"]` again (see C-LC2).

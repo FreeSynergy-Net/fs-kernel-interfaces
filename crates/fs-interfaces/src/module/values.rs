@@ -139,6 +139,19 @@ pub struct Page {
     /// The echo for the wire field `type`: the type of the entry that answered ([`super::AnsweredType::of`] after
     /// [`PageQuery::pick`]). A module that does not read `type` leaves it as it is (nothing).
     pub answered: super::AnsweredType,
+    /// Why the page is empty although nothing failed (`not-set-up-yet`); `None` = an ordinary page. Appended (0.6.17).
+    pub notice: Option<super::Notice>,
+}
+
+impl Page {
+    /// The empty last page that says why it is empty.
+    #[must_use]
+    pub fn noticed(notice: super::Notice) -> Self {
+        Self {
+            notice: Some(notice),
+            ..Self::default()
+        }
+    }
 }
 
 /// The bytes of a binary field.

@@ -35,6 +35,10 @@ struct RecordView {
 # Both empty = the command made or changed no record (for example a delete).
 struct WriteResult { record @0 :Text; text @1 :Text; change @2 :ChangeRef; }   # @2 appended (level 2); an old service leaves it empty
 
+# Pattern: Value Object - why a page is empty although nothing failed: a problem kind word and the NAME of a shared text
+# (`common.not-set-up-yet`); a frontend keys on `kind` and shows the text it knows by that name. Appended (0.6.17).
+struct Notice { kind @0 :Text; text @1 :Text; }
+
 struct RecordPage {
   records        @0 :List(RecordView);
   total          @1 :UInt64;                     # exact total; read `hasTotal`
@@ -42,6 +46,7 @@ struct RecordPage {
   totalEstimated @3 :UInt64;                     # estimated total; read `hasEstimate`
   hasEstimate    @4 :Bool;
   may            @5 :List(Text);                 # commands the asking person may run on the SET (not on one record), e.g. `task.create`: whether a "new card" control is open
+  notice         @6 :Notice;                     # appended (0.6.17): unset = an ordinary page; set = the page is empty on purpose (kind, e.g. `not-set-up-yet`)
 }
 
 # Stufe 3 (level 2), appended: who changed what, the compare-and-set conflict, undo and the push of changes.
@@ -156,6 +161,7 @@ interface FormSource {
   #   - What is counted as examined are records THIS asker may see. A record the asker may not see never shapes a page:
   #     not its length, not its cursor, not the number of pages.
   #   - A service's maximum of examined records is not below its maximum page size.
+  #   - A service that waits for its owner answers every page empty with `notice.kind = not-set-up-yet` and refuses every other call `form-source-not-set-up-yet` 503.
   #   - A refused write (`failed = true`) leaves `result` empty: it names no record and carries no text.
   #
   #   Values: a value of art `time` (in `page` records, also a `facts` field of art time, and in `invoke` args; for example `due`) is an RFC 3339
