@@ -9,8 +9,9 @@ use serde_json::{Value, json};
 
 use crate::conformance::calls::{ConformanceFixture, SensitiveTool};
 use crate::serve::Connection;
-use crate::serve::Refused;
 use crate::serve::calls::{Call, Calls};
+use crate::serve::{BotSeat, PersonSeat, Refused};
+use fs_interfaces::module::Context;
 
 const GREET_OUT: &str = r#"{"type":"object","properties":{"title":{"type":"string"}}}"#;
 const DIARY_OUT: &str = r#"{"type":"object","properties":{"title":{"type":"string"},"line":{"type":"string","x-fs-sensitive":true}}}"#;
@@ -112,6 +113,9 @@ impl ConformanceFixture for FakeCallsFixture {
     }
     fn declared(&self) -> Vec<ToolSpec> {
         FAKE_TOOLS.to_vec()
+    }
+    fn compose(&self, seat: &Context) -> Option<Result<Box<dyn Calls>, PersonSeat>> {
+        Some(BotSeat::of(seat).map(|_| Box::new(self.0.clone()) as Box<dyn Calls>))
     }
     fn malformed_arguments(&self, _tool: &ToolSpec) -> Option<Value> {
         Some(json!({"name": 5, "count": "many"}))

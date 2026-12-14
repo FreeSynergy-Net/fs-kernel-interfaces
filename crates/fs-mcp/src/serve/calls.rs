@@ -12,6 +12,7 @@ use fs_interfaces::tasks_capnp::tasks;
 
 use super::access::Connection;
 use super::refused::Refused;
+use super::seat::BotSeat;
 use crate::tasks_mcp;
 
 /// A call in progress.
@@ -34,9 +35,36 @@ pub trait Calls {
     ) -> Result<Call<'a>, Refused>;
 }
 
-/// The commands of `tasks.capnp` against a client of the root interface (a connection of the program). A command is found by
-/// the name AND the command words of a table entry, both.
-pub struct TasksCalls(pub tasks::Client);
+/// Calls through a reference are the calls behind it.
+impl<C: Calls + ?Sized> Calls for &C {
+    fn call<'a>(
+        &'a self,
+        tool: &ToolSpec,
+        who: &Connection,
+        input: &'a mut dyn Input,
+        output: &'a mut dyn Output,
+    ) -> Result<Call<'a>, Refused> {
+        (**self).call(tool, who, input, output)
+    }
+}
+
+/// The commands of `tasks.capnp` against a client of the root interface. A command is found by the name AND the command
+/// words of a table entry, both.
+///
+/// **The client is a door connection with a bot or AI seat, never `in_person`.** `TasksCalls` does not ask who is calling: the
+/// server has refused a connection without a key before (`Refused::NoKey`), and what the tool may do is decided by the door of
+/// the program behind the client, once per write. That works only if the client is not a person's own connection (there the
+/// door lets through whatever the person may do); the composition says so by handing in a [`BotSeat`], which it can only
+/// get from the context of a connection that is not a person in person (`BotSeat::of`, refused at startup).
+pub struct TasksCalls(tasks::Client);
+
+impl TasksCalls {
+    /// The commands against `client`, which the composition has checked to be a bot or AI seat (`seat` is the proof).
+    #[must_use]
+    pub const fn new(client: tasks::Client, _seat: BotSeat) -> Self {
+        Self(client)
+    }
+}
 
 impl Calls for TasksCalls {
     fn call<'a>(

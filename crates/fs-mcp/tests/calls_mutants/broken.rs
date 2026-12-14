@@ -6,9 +6,12 @@ use std::cell::Cell;
 
 use capnp_compiler::cligen::rt::{Input, Outcome, Output, Value as V};
 use capnp_compiler::mcpgen::rt::ToolSpec;
+use fs_mcp::conformance::calls::{Door, RealDoor};
 use fs_mcp::fake::{FAKE_TOOLS, FakeCalls};
 use fs_mcp::serve::calls::{Call, Calls};
-use fs_mcp::serve::{Connection, Refused};
+use fs_mcp::serve::rpc::RpcError;
+use fs_mcp::serve::{Connection, ConnectionKey, Refused};
+use serde_json::Value;
 
 use super::Fault;
 
@@ -104,5 +107,21 @@ impl Calls for Broken {
             _ => {}
         }
         self.inner.call(&honest_tool, who, input, output)
+    }
+}
+
+/// A door without the gate: a call without a key is run as if it had one.
+pub(crate) struct NoGate;
+
+impl Door for NoGate {
+    fn tools_call(
+        &self,
+        calls: &dyn Calls,
+        tool: &ToolSpec,
+        _who: &Connection,
+        arguments: Value,
+    ) -> Result<Value, RpcError> {
+        let anyone = Connection::keyed(&ConnectionKey::verified("anyone"));
+        RealDoor.tools_call(calls, tool, &anyone, arguments)
     }
 }

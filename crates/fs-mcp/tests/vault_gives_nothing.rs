@@ -253,7 +253,8 @@ fn the_vault_gives_nothing_out_not_in_the_list_not_in_a_call_not_in_an_error() {
             version: "0".into(),
         },
     )
-    .expect("the test server starts");
+    .expect("the test server starts")
+    .with_access(support::serve::keyed(), Box::new(fs_mcp::serve::DenyAll));
     assert!(server.tool_names().is_empty(), "{:?}", server.tool_names());
 
     let mut said = ask(&server, 1, "tools/list", json!({}));

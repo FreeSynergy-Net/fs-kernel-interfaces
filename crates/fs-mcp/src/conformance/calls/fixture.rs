@@ -9,7 +9,10 @@
 use capnp_compiler::mcpgen::rt::ToolSpec;
 use serde_json::{Value, json};
 
-use crate::serve::Calls;
+use fs_interfaces::module::Context;
+
+use super::door::{Door, RealDoor};
+use crate::serve::{Calls, PersonSeat};
 
 /// A tool whose result holds a sensitive place (`x-fs-sensitive` in its output schema) and the text that stands there.
 #[derive(Clone, Debug)]
@@ -37,6 +40,18 @@ pub trait ConformanceFixture: Send + Sync {
 
     /// Arguments of the wrong shape for `tool` (a text where a number is expected ...). `None`: the rule is skipped.
     fn malformed_arguments(&self, _tool: &ToolSpec) -> Option<Value> {
+        None
+    }
+
+    /// The path a `tools/call` takes to the calls. The default is the server's own; a fixture offers another one only to
+    /// show that the rules notice a door that lets a call without a key through.
+    fn door(&self) -> Box<dyn Door> {
+        Box::new(RealDoor)
+    }
+
+    /// The calls as the composition of a program makes them on the connection `seat`: the program refuses a person's own seat
+    /// ([`PersonSeat`]). `None`: the fixture cannot compose the program, the rules of the seat are skipped.
+    fn compose(&self, _seat: &Context) -> Option<Result<Box<dyn Calls>, PersonSeat>> {
         None
     }
 

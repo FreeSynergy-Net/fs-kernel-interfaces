@@ -55,8 +55,15 @@ fn a_without_a_key_nothing_leaves_in_any_answer_or_export_even_if_everybody_is_r
     for t in SENSITIVE_TOOLS {
         assert!(!leaks(&w, &ask(&default, t, None)), "{t}");
     }
-    // what is not sensitive works
+    // without a key nothing runs, not even what is not sensitive; with a key (and no release) it works
     let plain = ask(&s, "diary.plain", None);
+    assert!(is_error(&plain) && !plain.contains("my diary"), "{plain}");
+    let keyed = server(
+        &w,
+        Connection::keyed(&key("A")),
+        Box::new(Released::default()),
+    );
+    let plain = ask(&keyed, "diary.plain", None);
     assert!(!is_error(&plain) && plain.contains("my diary"), "{plain}");
 }
 

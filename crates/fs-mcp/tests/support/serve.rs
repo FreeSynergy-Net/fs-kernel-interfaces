@@ -7,9 +7,13 @@ use std::future::{Future, ready};
 use std::rc::Rc;
 
 use capnp_compiler::mcpgen::rt::Switch;
+use fs_interfaces::module::{Actor, Caller, Context};
 use fs_interfaces::tasks_capnp::{items, tasks};
-use fs_mcp::serve::{Server, ServerInfo, Started, TasksCalls};
+use fs_mcp::serve::{
+    BotSeat, Connection, ConnectionKey, DenyAll, Server, ServerInfo, Started, TasksCalls,
+};
 use fs_mcp::{Blocklist, Catalog, Generator, ToolGenerator, tasks_mcp};
+use fs_types::BasicValue;
 use futures::executor::LocalPool;
 use serde_json::{Value, json};
 
@@ -101,6 +105,25 @@ pub fn info() -> ServerInfo {
     }
 }
 
+/// The seat of a bot: the tools never run on a person's own connection.
+pub fn bot_seat() -> BotSeat {
+    let caller = Caller::Connection {
+        system_id: "1000".into(),
+        system_name: None,
+    };
+    let person = fs_types::PersonRef {
+        id: fs_types::Reference::parse("https://example.net/people/bot").unwrap(),
+        art: fs_types::PersonArt::Person,
+        abzug: None,
+    };
+    BotSeat::of(&Context::from_connection(caller, Actor::Bot, person)).expect("a bot seat")
+}
+
+/// The connection of a server of the tests: it has a verified key (a server without one refuses every call).
+pub fn keyed() -> Connection {
+    Connection::keyed(&ConnectionKey::verified("test-bot"))
+}
+
 /// A client of the fake program (for the calls under test), and the log of what the program was asked.
 pub fn client() -> (tasks::Client, Log) {
     let log = Log::default();
@@ -115,13 +138,13 @@ pub fn server_with(
     let log = Log::default();
     let client: tasks::Client = capnp_rpc::new_client(FakeTasks(log.clone()));
     Server::new(
-        TasksCalls(client),
+        TasksCalls::new(client, bot_seat()),
         tasks_mcp::TOOLS,
         catalog,
         switch,
         info(),
     )
-    .map(|s| (s, log))
+    .map(|s| (s.with_access(keyed(), Box::new(DenyAll)), log))
 }
 
 pub fn server() -> (Server<TasksCalls>, Log) {

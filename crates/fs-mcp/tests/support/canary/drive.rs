@@ -8,7 +8,7 @@ use std::rc::Rc;
 
 use capnp_compiler::mcpgen::rt::ToolSpec;
 use fs_mcp::canary::CanaryTable;
-use fs_mcp::serve::{Server, ServerInfo, Started};
+use fs_mcp::serve::{DenyAll, Server, ServerInfo, Started};
 use fs_mcp::{Catalog, tasks_mcp};
 use futures::executor::LocalPool;
 use serde_json::{Value, json};
@@ -79,6 +79,7 @@ pub fn server(p: &Prog, calls: StoreCalls) -> Server<StoreCalls> {
         },
     )
     .expect("the server starts")
+    .with_access(crate::support::serve::keyed(), Box::new(DenyAll))
 }
 
 /// Plant a canary in every place of every tool where a secret would sit.

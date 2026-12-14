@@ -289,5 +289,10 @@ pub fn production_server(
 
 /// The path of the TEST: MCP is on for the vault too, so that the screen alone is what keeps the secrets out.
 pub fn test_server(calls: StoreCalls, catalog: &Catalog) -> Result<Server<StoreCalls>, StartError> {
-    Server::new(calls, table(), catalog, &Started, info())
+    Server::new(calls, table(), catalog, &Started, info()).map(|s| {
+        s.with_access(
+            crate::support::serve::keyed(),
+            Box::new(fs_mcp::serve::DenyAll),
+        )
+    })
 }

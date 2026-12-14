@@ -6,9 +6,10 @@
 mod support;
 
 use capnp_compiler::mcpgen::rt::ToolSpec;
+use fs_interfaces::module::Context;
 use fs_mcp::conformance::calls::{ConformanceFixture, run_conformance};
 use fs_mcp::fake::{FAKE_TOOLS, FakeCallsFixture};
-use fs_mcp::serve::{Calls, TasksCalls};
+use fs_mcp::serve::{BotSeat, Calls, PersonSeat, TasksCalls};
 
 #[test]
 fn the_fake_passes_every_rule_except_the_named_skips() {
@@ -39,7 +40,15 @@ struct TasksFixture;
 
 impl ConformanceFixture for TasksFixture {
     fn calls(&self) -> Box<dyn Calls> {
-        Box::new(TasksCalls(support::serve::client().0))
+        Box::new(TasksCalls::new(
+            support::serve::client().0,
+            support::serve::bot_seat(),
+        ))
+    }
+    fn compose(&self, seat: &Context) -> Option<Result<Box<dyn Calls>, PersonSeat>> {
+        Some(BotSeat::of(seat).map(|bot| {
+            Box::new(TasksCalls::new(support::serve::client().0, bot)) as Box<dyn Calls>
+        }))
     }
     fn declared(&self) -> Vec<ToolSpec> {
         fs_mcp::tasks_mcp::TOOLS.to_vec()
@@ -80,7 +89,7 @@ impl ConformanceFixture for Bare {
 fn a_fixture_without_the_optional_hooks_is_skipped_never_passed() {
     let report = run_conformance(&Bare);
     assert!(report.failures().is_empty(), "{:#?}", report.failures());
-    for part in ["offers none", "no sensitive tool"] {
+    for part in ["offers none", "no sensitive tool", "cannot compose"] {
         assert!(
             report.skipped().iter().any(|s| s.contains(part)),
             "no skip names {part}: {:#?}",

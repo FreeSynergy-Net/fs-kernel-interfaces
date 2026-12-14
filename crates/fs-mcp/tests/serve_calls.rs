@@ -172,7 +172,8 @@ fn unreadable_calls_of_a_watch_and_an_empty_result_are_tool_errors() {
             &fs_mcp::serve::Started,
             support::serve::info(),
         )
-        .unwrap();
+        .unwrap()
+        .with_access(support::serve::keyed(), Box::new(fs_mcp::serve::DenyAll));
         let line = request(
             1,
             "tools/call",

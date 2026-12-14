@@ -8,9 +8,10 @@ mod broken;
 
 use broken::Broken;
 use capnp_compiler::mcpgen::rt::ToolSpec;
-use fs_mcp::conformance::calls::{ConformanceFixture, SensitiveTool, run_conformance};
+use fs_interfaces::module::Context;
+use fs_mcp::conformance::calls::{ConformanceFixture, Door, SensitiveTool, run_conformance};
 use fs_mcp::fake::{FAKE_TOOLS, FakeCalls, FakeCallsFixture};
-use fs_mcp::serve::Calls;
+use fs_mcp::serve::{BotSeat, Calls, PersonSeat};
 use serde_json::Value;
 
 /// The ways to break the calls, each with the rule that must catch it.
@@ -21,6 +22,8 @@ pub(crate) enum Fault {
     CaseInsensitiveWords,
     FoundByNameOnly,
     FoundByWordsOnly,
+    KeylessGate,
+    PersonSeatAccepted,
     ExtraWordsIgnored,
     MalformedAccepted,
     PanicsOnLongWord,
@@ -38,6 +41,8 @@ fn caught_by(fault: Fault) -> &'static str {
         | Fault::ExtraWordsIgnored
         | Fault::PanicsOnLongWord => "calls: a tool that is not declared has no command",
         Fault::FoundByWordsOnly => "calls: another name with the same words has no command",
+        Fault::KeylessGate => "calls: a connection without a key never reaches the command",
+        Fault::PersonSeatAccepted => "calls: a person's own seat is refused at startup",
         Fault::MalformedAccepted => "calls: malformed arguments are refused",
         Fault::LeaksIntoPlainPlace | Fault::LeaksToKeyless => {
             "calls: a sensitive place is held back without its grant"
@@ -46,12 +51,14 @@ fn caught_by(fault: Fault) -> &'static str {
     }
 }
 
-const ALL: [Fault; 11] = [
+const ALL: [Fault; 13] = [
     Fault::AnyToolRuns,
     Fault::FirstWordPrefix,
     Fault::CaseInsensitiveWords,
     Fault::FoundByNameOnly,
     Fault::FoundByWordsOnly,
+    Fault::KeylessGate,
+    Fault::PersonSeatAccepted,
     Fault::ExtraWordsIgnored,
     Fault::MalformedAccepted,
     Fault::PanicsOnLongWord,
@@ -69,6 +76,19 @@ impl ConformanceFixture for Mutant {
     }
     fn declared(&self) -> Vec<ToolSpec> {
         FAKE_TOOLS.to_vec()
+    }
+    fn door(&self) -> Box<dyn Door> {
+        match self.0 {
+            Fault::KeylessGate => Box::new(broken::NoGate),
+            _ => FakeCallsFixture::default().door(),
+        }
+    }
+    fn compose(&self, seat: &Context) -> Option<Result<Box<dyn Calls>, PersonSeat>> {
+        match self.0 {
+            // the check of the seat is gone: every seat is accepted
+            Fault::PersonSeatAccepted => Some(Ok(self.calls())),
+            _ => Some(BotSeat::of(seat).map(|_| self.calls())),
+        }
     }
     fn malformed_arguments(&self, tool: &ToolSpec) -> Option<Value> {
         FakeCallsFixture::default().malformed_arguments(tool)

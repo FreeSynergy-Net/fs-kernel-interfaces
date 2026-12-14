@@ -17,6 +17,7 @@ use super::input::JsonInput;
 use super::lifecycle::{Meta, ServerInfo, result_meta};
 use super::names::ToolName;
 use super::output::JsonOutput;
+use super::refused::Refused;
 use super::rpc::{INVALID_PARAMS, RpcError};
 
 /// A tool that may be listed and called, with its schemas read once.
@@ -124,6 +125,17 @@ pub async fn call<C: Calls>(
     who: &Connection,
     grants: &dyn Grants,
 ) -> Result<Value, RpcError> {
+    // No call without a verified key: this comes BEFORE anything that could run, so a write never happens first and is
+    // held back afterwards. The reason is the same for every tool, so a connection without a key learns nothing about them.
+    if who.recipient().is_none() {
+        return Ok(text_result(
+            info,
+            meta,
+            &Refused::NoKey.to_string(),
+            true,
+            None,
+        ));
+    }
     let name = params
         .get("name")
         .and_then(Value::as_str)

@@ -9,17 +9,24 @@
 //! grant, a grant of another recipient, tool or place: held back); a panic of the calls is a failure. A thing the fixture
 //! cannot offer makes the rules that need it SKIPPED, never passed.
 //!
-//! Where the contract is silent the kit asks for the weakest answer that is still safe and lists the point as a named
-//! skip: whether a call may refuse a connection without a key, and whether a command is found by the words or the name.
+//! The door of the tools: a connection without a key never reaches `Calls::call` (the refusal comes first, the server
+//! refuses with `Refused::NoKey`), and the program is composed on a bot or AI seat, never on a person's own (refused at
+//! startup, `BotSeat`).
 //!
-//! Files (each <= 300 lines): `fixture.rs`, `probes.rs` (look-alike tools), `rules.rs`, `run.rs`, `sensitive.rs`.
+//! Where the contract is silent the kit asks for the weakest answer that is still safe and lists the point as a named
+//! skip: whether a `Calls` of its own may refuse a connection without a key (the server does, before it).
+//!
+//! Files (each <= 300 lines): `fixture.rs`, `probes.rs` (look-alike tools), `door.rs` (the path of a call), `gate.rs`, `rules.rs`, `run.rs`, `sensitive.rs`.
 
+mod door;
 mod fixture;
+mod gate;
 mod probes;
 mod rules;
 mod run;
 mod sensitive;
 
+pub use door::{Door, RealDoor};
 pub use fixture::{ConformanceFixture, SensitiveTool};
 pub use fs_fixture_kit::Report;
 pub use run::run_conformance;
