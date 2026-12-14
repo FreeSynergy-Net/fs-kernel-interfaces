@@ -175,6 +175,12 @@ pub mod name {
     pub const DOCUMENT_CREATE: &str = "document.create";
     /// Replacing the text of a document at the revision that was seen (write).
     pub const DOCUMENT_EDIT: &str = "document.edit";
+    /// Listing recipes one page at a time (read).
+    pub const RECIPE_LIST: &str = "recipe.list";
+    /// Looking up one recipe by its id (read).
+    pub const RECIPE_GET: &str = "recipe.get";
+    /// Showing a recipe for another number of servings, nothing changed (read).
+    pub const RECIPE_SCALE: &str = "recipe.scale";
     /// Reading the display name and the agent mark of one person, nothing else (read).
     pub const PEOPLE_NAMES_GET: &str = "people.names.get";
     /// Finding display names by text one page at a time, nothing else (read).

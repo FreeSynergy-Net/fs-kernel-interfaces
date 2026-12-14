@@ -22,6 +22,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## 0.7.0
 
+- Capability list, the recipe module (appended only, additive; written with AI help, Claude Sonnet 5.5, worker): the topic key `recipe` and the command keys `recipe.list`, `recipe.get`, `recipe.scale` (all `stable`, all read), with the constants `capabilities::name::RECIPE_LIST` and so on. Reason: the starter keeps only known keys. No schema changes.
+
 - Capability list, the document module (appended only, additive; written with AI help, Claude Sonnet 5.5, worker): the topic key `document` and the command keys `document.list`, `document.get`, `document.create`, `document.edit` (all `stable`), with the constants `capabilities::name::DOCUMENT_LIST` and so on. The files keys `files.list`, `files.get`, `files.folder.create`, `files.rename`, `files.move`, `files.trash`, `files.restore`, `files.delete` were already on the list. Reason: the starter keeps only known keys. No schema changes.
 
 - Release notes (0.7.0, written with AI help, Claude Sonnet 5.5): (1) socket mode: no person facts yet. `person.facts` is `seat_only` and the per-service OS user (L5-P4, a V1 gate) is not built, so a group in socket mode gets no person facts (fail closed); link mode works. (2) The redeem path keeps a bot seat without module identity until L5-Q2 (see the fs-kernel-rpc CHANGELOG). (3) `Made::window` and `Composition::with_window_attested` (fs-kernel-rpc) are the window attestation the starter hands: `Attested::Program` only.

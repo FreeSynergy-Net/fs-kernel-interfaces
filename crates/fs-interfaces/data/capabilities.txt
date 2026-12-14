@@ -201,3 +201,8 @@ document.list | List documents | stable | Listing documents one page at a time, 
 document.get | Read a document | stable | Looking up one document by its id: its record and its whole text; an unknown id is refused; read only
 document.create | Create a document | stable | Creating a document with a name, a media type (text/markdown or text/plain) and its text; the answer is the id of the new document at its first revision
 document.edit | Edit a document | stable | Replacing the text of a document; needs the revision of the document that was seen, so an edit of a stale copy is refused
+# recipe.*: the topic and the command keys of the recipe module (FormSource commands, catalog/commands.json of the module, contract `recipe`); the module keeps recipes with amounts and servings. Without them on the list the host drops these commands.
+recipe | Recipes | stable | Recipes with amounts and a number of servings (fs-module-recipe)
+recipe.list | List recipes | stable | Listing recipes one page at a time, in the order they are kept; read only
+recipe.get | Read a recipe | stable | Looking up one recipe by its id: its record; an unknown id is refused; read only
+recipe.scale | Scale a recipe | stable | Showing a recipe for another number of servings: every amount is scaled exactly and keeps its unit; nothing is changed; read only
