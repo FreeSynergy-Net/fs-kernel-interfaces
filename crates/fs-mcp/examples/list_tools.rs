@@ -6,7 +6,7 @@
 //! ```
 //! Pattern: none (example). Stage 1 runs nothing: this only prints the lists.
 
-use fs_mcp::{Blocklist, CapnpcSource, ContractSource, Generator, MarkFiles, ToolGenerator};
+use fs_kernel_mcp::{Blocklist, CapnpcSource, ContractSource, Generator, MarkFiles, ToolGenerator};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);

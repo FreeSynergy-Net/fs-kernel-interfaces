@@ -2,7 +2,7 @@
 
 mod support;
 
-use fs_mcp::{RiskSource, Target, looks_free_format};
+use fs_kernel_mcp::{RiskSource, Target, looks_free_format};
 use support::real::{contracts, marks, real_catalog};
 
 #[test]

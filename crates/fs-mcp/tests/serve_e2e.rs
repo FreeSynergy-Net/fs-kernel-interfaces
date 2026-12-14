@@ -5,8 +5,8 @@
 
 mod support;
 
-use fs_mcp::serve::{DenyAll, Server, Started, TasksCalls};
-use fs_mcp::tasks_mcp;
+use fs_kernel_mcp::serve::{DenyAll, Server, Started, TasksCalls};
+use fs_kernel_mcp::tasks_mcp;
 use jsonschema::Validator;
 use serde_json::json;
 use support::fakeall::client;

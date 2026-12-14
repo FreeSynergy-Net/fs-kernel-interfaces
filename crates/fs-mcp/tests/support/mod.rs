@@ -15,7 +15,7 @@ pub mod serve;
 #[allow(unused_imports)]
 pub use fake::FakeMarks;
 
-use fs_mcp::{Contract, Field, Interface, Method, StructDef, TypeName, TypeRef};
+use fs_kernel_mcp::{Contract, Field, Interface, Method, StructDef, TypeName, TypeRef};
 
 pub const FILE: &str = "messenger";
 

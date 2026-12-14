@@ -3,7 +3,7 @@
 
 mod support;
 
-use fs_mcp::{Blocklist, MarkFiles, Target};
+use fs_kernel_mcp::{Blocklist, MarkFiles, Target};
 use support::real::{contracts, generate_with, real_catalog};
 
 /// Commands that take or give a field marked `$Cli.secret`, and `Respond.submit` split by the member of its `Credential`.
@@ -16,7 +16,7 @@ const SECRET_COMMANDS: [(&str, &str, &str); 5] = [
 ];
 const SUBMIT_MEMBERS: [&str; 5] = ["none", "person", "token", "proof", "open"];
 
-fn is_tool(c: &fs_mcp::Catalog, t: &Target) -> bool {
+fn is_tool(c: &fs_kernel_mcp::Catalog, t: &Target) -> bool {
     c.tools.iter().any(|x| &x.source == t)
 }
 

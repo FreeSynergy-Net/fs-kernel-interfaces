@@ -3,13 +3,13 @@
 
 mod support;
 
-use fs_mcp::{Contract, Target, TypeRef, Why};
+use fs_kernel_mcp::{Contract, Target, TypeRef, Why};
 use support::{
     FILE, FakeMarks, contract, field, has_tool, iface, interface, member, method, read_all, run,
     st, strukt,
 };
 
-fn events_contract(extra: Vec<fs_mcp::Field>) -> Vec<Contract> {
+fn events_contract(extra: Vec<fs_kernel_mcp::Field>) -> Vec<Contract> {
     let mut state = vec![field("id", TypeRef::Text)];
     state.extend(extra);
     let mut ev = method("event", vec![field("event", st("Event"))], vec![]);
@@ -54,13 +54,13 @@ fn an_event_type_nobody_defined_keeps_the_resource_out() {
     c[0].structs.retain(|s| s.name != "StateChange");
     assert_eq!(
         run(&c, &read_all(&[("Root", "subscribe")])).resources,
-        [] as [fs_mcp::ResourceTemplate; 0]
+        [] as [fs_kernel_mcp::ResourceTemplate; 0]
     );
 }
 
 #[test]
 fn unknown_structures_and_any_pointers_are_never_a_tool() {
-    let nowhere = TypeRef::Struct(fs_mcp::TypeName {
+    let nowhere = TypeRef::Struct(fs_kernel_mcp::TypeName {
         file: "nowhere".into(),
         name: "Secret".into(),
     });

@@ -4,8 +4,8 @@
 
 use std::cell::Cell;
 
-use fs_mcp::fake::FakeRisk;
-use fs_mcp::{Mark, RiskClass, RiskSource, Target, ToolRelease};
+use fs_kernel_mcp::fake::FakeRisk;
+use fs_kernel_mcp::{Mark, RiskClass, RiskSource, Target, ToolRelease};
 
 use super::Fault;
 

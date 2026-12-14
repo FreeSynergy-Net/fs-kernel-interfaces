@@ -6,7 +6,7 @@ use std::future::{Future, ready};
 
 use capnp_compiler::cligen::rt::{CallError, Input, Output, Value};
 use fs_interfaces::tasks_capnp::{Readiness, items, readiness_report, tasks};
-use fs_mcp::tasks_cli;
+use fs_kernel_mcp::tasks_cli;
 use futures::executor::LocalPool;
 
 /// The number of a `Readiness` that no enumerant has (the real ones are 0..=5).

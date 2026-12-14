@@ -4,7 +4,7 @@
 mod support;
 
 use capnp_compiler::mcpgen::rt::{Off, Switch};
-use fs_mcp::{MarkFiles, RiskClass, Surface, Target, TypeRef, Why, tasks_mcp};
+use fs_kernel_mcp::{MarkFiles, RiskClass, Surface, Target, TypeRef, Why, tasks_mcp};
 use support::fx;
 use support::real::real_catalog;
 use support::{FILE, FakeMarks, contract, field, has_tool, interface, method, run, strukt};
@@ -17,7 +17,7 @@ impl Switch for On {
 }
 
 /// A tool `Items.report` whose result struct has a comment that says "secret", and the field `plain`.
-fn commented(name_hit: bool) -> Vec<fs_mcp::Contract> {
+fn commented(name_hit: bool) -> Vec<fs_kernel_mcp::Contract> {
     let mut f = field(if name_hit { "apiToken" } else { "plain" }, TypeRef::Text);
     f.doc = "The id is no secret, only a label".into();
     contract(
@@ -109,7 +109,7 @@ fn a_release_never_lifts_an_exclusion_or_the_block_list() {
 fn an_explicit_secret_annotation_beats_a_release() {
     // `issue` has `$secret` on its result: the generator leaves it out of the table, a release in the marks changes nothing
     let text = "[Notes]\nissue = \"read\"\nget = \"read\"\n[[tool_release]]\ntool = \"Notes.issue\"\nreason = \"x\"\nsource = \"y\"\npaths = [\"fx/Notes.issue\"]\n";
-    let marks = fs_mcp::ProgramMarks::new(MarkFiles::from_sources(&[("fx", text)]).unwrap());
+    let marks = fs_kernel_mcp::ProgramMarks::new(MarkFiles::from_sources(&[("fx", text)]).unwrap());
     let table = fx::table(marks);
     assert!(!fx::has_tool(&table, "fx.notes.issue"));
     assert_eq!(
@@ -124,9 +124,9 @@ fn the_mark_file_format_is_strict() {
     let ok =
         "[[tool_release]]\ntool = \"A.b\"\nreason = \"r\"\nsource = \"s\"\npaths = [\"f/X.y\"]\n";
     let m = MarkFiles::from_sources(&[("f", ok)]).unwrap();
-    let r = fs_mcp::RiskSource::tool_release(&m, &Target::item("f", "A", "b")).unwrap();
+    let r = fs_kernel_mcp::RiskSource::tool_release(&m, &Target::item("f", "A", "b")).unwrap();
     assert_eq!((r.reason.as_str(), r.source.as_str()), ("r", "s"));
-    assert!(fs_mcp::RiskSource::tool_release(&m, &Target::item("g", "A", "b")).is_none());
+    assert!(fs_kernel_mcp::RiskSource::tool_release(&m, &Target::item("g", "A", "b")).is_none());
     for bad in [
         "[[tool_release]]\ntool = \"A.b\"\nreason = \"r\"\npaths = [\"f/X.y\"]\n",
         "[[tool_release]]\ntool = \"A.b\"\nreason = \" \"\nsource = \"s\"\npaths = [\"f/X.y\"]\n",
@@ -192,7 +192,7 @@ fn a_release_of_a_missing_tool_in_the_mark_files_is_a_stale_target() {
         "[[tool_release]]\ntool = \"A.b\"\nreason = \"r\"\nsource = \"s\"\npaths = [\"f/X.y\"]\n";
     let m = MarkFiles::from_sources(&[("f", text)]).unwrap();
     assert_eq!(
-        fs_mcp::RiskSource::targets(&m),
+        fs_kernel_mcp::RiskSource::targets(&m),
         [Target::item("f", "A", "b")]
     );
 }
@@ -207,6 +207,6 @@ fn a_member_tool_is_refused_even_when_its_key_is_in_the_catalog() {
     s.member = Some("any");
     assert_eq!(
         Surface::new(&cat).refusal(&s),
-        Some(fs_mcp::Refusal::NotInCatalog)
+        Some(fs_kernel_mcp::Refusal::NotInCatalog)
     );
 }

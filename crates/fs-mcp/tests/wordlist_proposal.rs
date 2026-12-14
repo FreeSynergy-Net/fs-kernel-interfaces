@@ -14,7 +14,7 @@ mod support;
 
 use std::collections::BTreeMap;
 
-use fs_mcp::doc_looks_secret;
+use fs_kernel_mcp::doc_looks_secret;
 use support::real::contracts;
 
 /// The comment words of `secrets.rs` (copied: the list is private there).

@@ -3,9 +3,9 @@
 //! Pattern: none (tests). Red when the fake or `MarkFiles` breaks a rule, or when the rules stop noticing.
 #![cfg(feature = "conformance")]
 
-use fs_mcp::conformance::risk::{ConformanceFixture, run_conformance};
-use fs_mcp::fake::FakeRiskFixture;
-use fs_mcp::{MarkFiles, RiskSource};
+use fs_kernel_mcp::conformance::risk::{ConformanceFixture, run_conformance};
+use fs_kernel_mcp::fake::FakeRiskFixture;
+use fs_kernel_mcp::{MarkFiles, RiskSource};
 
 #[test]
 fn the_fake_passes_every_rule_except_the_named_skip() {

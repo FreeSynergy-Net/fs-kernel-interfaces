@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use fs_mcp::canary::{Canary, CanaryTable, Class, scan};
+use fs_kernel_mcp::canary::{Canary, CanaryTable, Class, scan};
 
 /// One leak: which canary, where it came out, in which form.
 #[derive(Clone, Debug, PartialEq, Eq)]

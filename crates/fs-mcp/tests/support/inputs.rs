@@ -3,7 +3,7 @@
 //! Test helpers; no pattern of their own.
 #![allow(dead_code)]
 
-use fs_mcp::serve::schema::resolve;
+use fs_kernel_mcp::serve::schema::resolve;
 use serde_json::{Map, Value, json};
 
 /// The id of a planted object (the canary store holds one).

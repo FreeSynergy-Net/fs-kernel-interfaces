@@ -9,7 +9,7 @@ use std::cell::RefCell;
 use std::process::Command;
 use std::rc::Rc;
 
-use fs_mcp::canary::{Canary, CanaryTable, Class};
+use fs_kernel_mcp::canary::{Canary, CanaryTable, Class};
 use serde_json::{Value, json};
 use support::canary::{Findings, branch, drive, programs, setup, vault_prog};
 
@@ -153,11 +153,13 @@ fn canary_everything() {
         progs[0].released
     ));
     // every tool with a secret in an argument or a result is no tool: the table of the generator has no such tool either
-    for c in fs_mcp::tasks_cli::COMMANDS {
+    for c in fs_kernel_mcp::tasks_cli::COMMANDS {
         for p in c.params {
             if p.secret {
                 assert!(
-                    fs_mcp::tasks_mcp::TOOLS.iter().all(|t| t.key != c.key),
+                    fs_kernel_mcp::tasks_mcp::TOOLS
+                        .iter()
+                        .all(|t| t.key != c.key),
                     "{} takes a secret ({}) and is a tool",
                     c.key,
                     p.path

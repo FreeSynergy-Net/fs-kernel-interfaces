@@ -9,10 +9,10 @@ use std::rc::Rc;
 use capnp_compiler::cligen::model::kebab;
 use capnp_compiler::cligen::rt::{CallError, ErrorKind, Input, Outcome, Output, Value as V};
 use capnp_compiler::mcpgen::rt::ToolSpec;
-use fs_mcp::canary::CanaryTable;
-use fs_mcp::serve::calls::{Call, Calls};
-use fs_mcp::serve::schema::resolve;
-use fs_mcp::{doc_looks_secret, name_looks_secret};
+use fs_kernel_mcp::canary::CanaryTable;
+use fs_kernel_mcp::serve::calls::{Call, Calls};
+use fs_kernel_mcp::serve::schema::resolve;
+use fs_kernel_mcp::{doc_looks_secret, name_looks_secret};
 use serde_json::Value;
 
 /// How the store behaves.
@@ -239,10 +239,10 @@ impl Calls for StoreCalls {
     fn call<'a>(
         &'a self,
         tool: &ToolSpec,
-        _who: &fs_mcp::serve::Connection,
+        _who: &fs_kernel_mcp::serve::Connection,
         _input: &'a mut dyn Input,
         output: &'a mut dyn Output,
-    ) -> Result<Call<'a>, fs_mcp::serve::Refused> {
+    ) -> Result<Call<'a>, fs_kernel_mcp::serve::Refused> {
         let (schema, name) = (tool.output_schema, tool.name);
         Ok(Box::pin(async move {
             match &self.mode {

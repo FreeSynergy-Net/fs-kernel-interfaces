@@ -3,7 +3,7 @@
 
 mod support;
 
-use fs_mcp::{Blocklist, Generator, MarkFiles, RiskClass, ToolGenerator, TypeName, TypeRef};
+use fs_kernel_mcp::{Blocklist, Generator, MarkFiles, RiskClass, ToolGenerator, TypeName, TypeRef};
 use support::{
     FILE, FakeMarks, contract, field, has_tool, iface, interface, method, read_all, run, strukt,
 };
@@ -145,7 +145,7 @@ fn only_an_interface_named_listener_is_a_listener() {
     assert!(has_tool(&out, "Root", "take") && has_tool(&out, "Blob", "read"));
 }
 
-fn feed(extra_method: bool) -> Vec<fs_mcp::Contract> {
+fn feed(extra_method: bool) -> Vec<fs_kernel_mcp::Contract> {
     let mut root = vec![method(
         "subscribe",
         vec![field("l", iface("FooListener"))],

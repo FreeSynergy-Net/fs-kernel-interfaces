@@ -671,6 +671,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-mcp"
+version = "0.7.0"
+dependencies = [
+ "capnp",
+ "capnp-compiler",
+ "capnp-rpc",
+ "fs-fixture-kit",
+ "fs-interfaces",
+ "fs-types",
+ "futures",
+ "jsonschema",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
 name = "fs-kernel-person-directory"
 version = "0.7.0"
 dependencies = [
@@ -734,22 +750,6 @@ dependencies = [
  "fs-types",
  "sha2",
  "tokio",
-]
-
-[[package]]
-name = "fs-mcp"
-version = "0.7.0"
-dependencies = [
- "capnp",
- "capnp-compiler",
- "capnp-rpc",
- "fs-fixture-kit",
- "fs-interfaces",
- "fs-types",
- "futures",
- "jsonschema",
- "serde_json",
- "toml",
 ]
 
 [[package]]
@@ -1728,7 +1728,7 @@ version = "0.7.0"
 dependencies = [
  "capnp-compiler",
  "capnpc",
- "fs-mcp",
+ "fs-kernel-mcp",
  "fs-types",
 ]
 

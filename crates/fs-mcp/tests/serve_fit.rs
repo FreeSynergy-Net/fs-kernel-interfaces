@@ -3,9 +3,9 @@
 
 mod support;
 
-use fs_mcp::serve::fit::fits;
-use fs_mcp::serve::schema::resolve;
-use fs_mcp::tasks_mcp;
+use fs_kernel_mcp::serve::fit::fits;
+use fs_kernel_mcp::serve::schema::resolve;
+use fs_kernel_mcp::tasks_mcp;
 use jsonschema::Validator;
 use serde_json::{Map, Value, json};
 

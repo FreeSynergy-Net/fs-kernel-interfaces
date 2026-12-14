@@ -7,8 +7,8 @@
     clippy::manual_assert_eq
 )] // test code: the message of an assert says more than the shorter form
 
-use fs_mcp::canary::{Canary, CanaryTable, Class, Encoding, WINDOW, scan};
-use fs_mcp::serve::base64;
+use fs_kernel_mcp::canary::{Canary, CanaryTable, Class, Encoding, WINDOW, scan};
+use fs_kernel_mcp::serve::base64;
 use serde_json::json;
 
 fn one() -> (Canary, Vec<Canary>) {

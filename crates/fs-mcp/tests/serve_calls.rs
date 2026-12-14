@@ -127,14 +127,14 @@ fn uuid_back() -> Value {
 /// writes no result.
 struct Odd(Option<u32>);
 
-impl fs_mcp::serve::Calls for Odd {
+impl fs_kernel_mcp::serve::Calls for Odd {
     fn call<'a>(
         &'a self,
         _: &capnp_compiler::mcpgen::rt::ToolSpec,
-        _: &fs_mcp::serve::Connection,
+        _: &fs_kernel_mcp::serve::Connection,
         _: &'a mut dyn capnp_compiler::cligen::rt::Input,
         output: &'a mut dyn capnp_compiler::cligen::rt::Output,
-    ) -> Result<fs_mcp::serve::calls::Call<'a>, fs_mcp::serve::Refused> {
+    ) -> Result<fs_kernel_mcp::serve::calls::Call<'a>, fs_kernel_mcp::serve::Refused> {
         let counted = self.0;
         Ok(Box::pin(async move {
             if counted.is_some() {
@@ -165,15 +165,18 @@ fn unreadable_calls_of_a_watch_and_an_empty_result_are_tool_errors() {
         (None, true),
         (Some(0), false),
     ] {
-        let s = fs_mcp::serve::Server::new(
+        let s = fs_kernel_mcp::serve::Server::new(
             Odd(counted),
-            fs_mcp::tasks_mcp::TOOLS,
+            fs_kernel_mcp::tasks_mcp::TOOLS,
             &support::serve::catalog(),
-            &fs_mcp::serve::Started,
+            &fs_kernel_mcp::serve::Started,
             support::serve::info(),
         )
         .unwrap()
-        .with_access(support::serve::keyed(), Box::new(fs_mcp::serve::DenyAll));
+        .with_access(
+            support::serve::keyed(),
+            Box::new(fs_kernel_mcp::serve::DenyAll),
+        );
         let line = request(
             1,
             "tools/call",

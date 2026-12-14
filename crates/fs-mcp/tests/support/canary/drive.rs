@@ -7,9 +7,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use capnp_compiler::mcpgen::rt::ToolSpec;
-use fs_mcp::canary::CanaryTable;
-use fs_mcp::serve::{DenyAll, Server, ServerInfo, Started};
-use fs_mcp::{Catalog, tasks_mcp};
+use fs_kernel_mcp::canary::CanaryTable;
+use fs_kernel_mcp::serve::{DenyAll, Server, ServerInfo, Started};
+use fs_kernel_mcp::{Catalog, tasks_mcp};
 use futures::executor::LocalPool;
 use serde_json::{Value, json};
 
@@ -29,7 +29,7 @@ pub struct Prog {
 
 /// The real table of `tasks.capnp` with the real contracts and marks.
 pub fn tasks() -> Prog {
-    use fs_mcp::{Blocklist, Generator, RiskSource, ToolGenerator};
+    use fs_kernel_mcp::{Blocklist, Generator, RiskSource, ToolGenerator};
     let m = marks();
     let catalog = Generator::new(&m, Blocklist::standard())
         .generate(&contracts())

@@ -3,7 +3,7 @@
 
 mod support;
 
-use fs_mcp::{
+use fs_kernel_mcp::{
     Blocklist, Generator, MarkFiles, RiskClass, Target, ToolGenerator, TypeRef, name_looks_secret,
 };
 use support::{

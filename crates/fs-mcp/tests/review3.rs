@@ -3,7 +3,7 @@
 
 mod support;
 
-use fs_mcp::{Mark, RiskClass, Target, TypeName, TypeRef};
+use fs_kernel_mcp::{Mark, RiskClass, Target, TypeName, TypeRef};
 use support::{
     FILE, FakeMarks, contract, field, has_tool, iface, interface, member, method, read_all, run,
     st, strukt,
@@ -95,7 +95,7 @@ fn the_real_survey_credential_does_not_become_a_tool() {
     );
 }
 
-fn listener_contract(name: &str) -> Vec<fs_mcp::Contract> {
+fn listener_contract(name: &str) -> Vec<fs_kernel_mcp::Contract> {
     contract(
         vec![
             interface(
@@ -189,6 +189,6 @@ fn newly_listed_secret_words_are_recognised() {
         "hmac",
         "creds",
     ] {
-        assert!(fs_mcp::name_looks_secret(n), "{n}");
+        assert!(fs_kernel_mcp::name_looks_secret(n), "{n}");
     }
 }

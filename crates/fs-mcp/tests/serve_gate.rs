@@ -4,8 +4,8 @@
 mod support;
 
 use fs_interfaces::module::{Actor, Caller, Context};
-use fs_mcp::serve::{BotSeat, DenyAll, PersonSeat, Refused, Server, Started, TasksCalls};
-use fs_mcp::tasks_mcp;
+use fs_kernel_mcp::serve::{BotSeat, DenyAll, PersonSeat, Refused, Server, Started, TasksCalls};
+use fs_kernel_mcp::tasks_mcp;
 use fs_types::BasicValue;
 use serde_json::json;
 use support::serve::{ask, bot_seat, catalog, client, info, keyed, meta, request};

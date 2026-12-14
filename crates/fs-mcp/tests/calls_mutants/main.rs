@@ -9,9 +9,9 @@ mod broken;
 use broken::Broken;
 use capnp_compiler::mcpgen::rt::ToolSpec;
 use fs_interfaces::module::{Actor, Context};
-use fs_mcp::conformance::calls::{ConformanceFixture, Door, SensitiveTool, run_conformance};
-use fs_mcp::fake::{FAKE_TOOLS, FakeCalls, FakeCallsFixture};
-use fs_mcp::serve::{BotSeat, Calls, PersonSeat};
+use fs_kernel_mcp::conformance::calls::{ConformanceFixture, Door, SensitiveTool, run_conformance};
+use fs_kernel_mcp::fake::{FAKE_TOOLS, FakeCalls, FakeCallsFixture};
+use fs_kernel_mcp::serve::{BotSeat, Calls, PersonSeat};
 use serde_json::Value;
 
 /// The ways to break the calls, each with the rule that must catch it.

@@ -7,8 +7,8 @@
     clippy::manual_assert_eq
 )] // test code: the message of an assert says more
 
-use fs_mcp::canary::{Canary, CanaryTable, scan};
-use fs_mcp::serve::base64;
+use fs_kernel_mcp::canary::{Canary, CanaryTable, scan};
+use fs_kernel_mcp::serve::base64;
 
 fn one() -> (Canary, Vec<Canary>) {
     let mut t = CanaryTable::new();
@@ -93,7 +93,7 @@ fn windows_that_are_mostly_the_constant_start_are_no_hit() {
     let seen = Canary {
         path: "p".into(),
         marker: "FSCANARYTAPK6PL7ZIBIXDHCY3SXAXZB".into(),
-        class: fs_mcp::canary::Class::Secret,
+        class: fs_kernel_mcp::canary::Class::Secret,
     };
     let answer = "{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"canary-tasks\"},\"net.freesynergy/mcp\":{\"actor\":\"ai:canary\",\"ai\":true}}}";
     assert_eq!(scan(answer, std::slice::from_ref(&seen)), vec![]);

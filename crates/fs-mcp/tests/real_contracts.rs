@@ -3,7 +3,7 @@
 
 mod support;
 
-use fs_mcp::{Blocklist, MarkFiles, RiskClass, Target, Why};
+use fs_kernel_mcp::{Blocklist, MarkFiles, RiskClass, Target, Why};
 use support::real::{contracts, generate_with, marks, real_catalog};
 
 #[test]
@@ -91,7 +91,7 @@ fn the_messenger_act_tools_are_one_per_member() {
 fn without_any_marks_everything_is_unknown_and_the_exclusions_still_hold() {
     let none = MarkFiles::from_sources(&[]).unwrap();
     let c = generate_with(&contracts(), &none, Blocklist::standard());
-    assert_ne!(c.tools, [] as [fs_mcp::Tool; 0]);
+    assert_ne!(c.tools, [] as [fs_kernel_mcp::Tool; 0]);
     assert!(
         c.tools
             .iter()

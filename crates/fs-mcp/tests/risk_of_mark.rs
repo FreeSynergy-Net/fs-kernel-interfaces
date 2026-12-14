@@ -1,6 +1,6 @@
 //! `RiskClass::of_mark`: no mark is `Unknown`, and stays distinct from a mark that says `Unknown`. Pattern: none (tests).
 
-use fs_mcp::{Mark, RiskClass};
+use fs_kernel_mcp::{Mark, RiskClass};
 
 fn mark(class: RiskClass) -> Mark {
     Mark {

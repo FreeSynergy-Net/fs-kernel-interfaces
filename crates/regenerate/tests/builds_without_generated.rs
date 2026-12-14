@@ -28,11 +28,11 @@ fn regenerate_does_not_build_the_generated_files_of_fs_mcp() {
         String::from_utf8_lossy(&out.stderr)
     );
     assert!(
-        tree.contains("fs-mcp"),
+        tree.contains("fs-kernel-mcp"),
         "regenerate still reads the marks of fs-mcp: {tree}"
     );
     assert!(
-        !tree.contains("fs-mcp feature \"generated\""),
+        !tree.contains("fs-kernel-mcp feature \"generated\""),
         "regenerate must not switch on the feature `generated` of fs-mcp (it would build the stale output first):\n{tree}"
     );
 }

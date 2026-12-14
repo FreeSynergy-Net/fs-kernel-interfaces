@@ -49,7 +49,7 @@ fn every_resource_is_class_read_and_uris_are_unique() {
     assert!(
         c.resources
             .iter()
-            .all(|r| r.risk == fs_mcp::RiskClass::Read)
+            .all(|r| r.risk == fs_kernel_mcp::RiskClass::Read)
     );
     let mut uris: Vec<_> = c.resources.iter().map(|r| &r.uri_template).collect();
     uris.sort();
@@ -105,9 +105,9 @@ fn every_method_of_accounts_and_event_invitations_is_excluded_one_by_one() {
             .flat_map(|x| &x.interfaces)
             .find(|i| i.name == iface)
             .unwrap();
-        assert_ne!(i.methods, [] as [fs_mcp::Method; 0]);
+        assert_ne!(i.methods, [] as [fs_kernel_mcp::Method; 0]);
         for m in &i.methods {
-            let src = fs_mcp::Target::item(file, iface, &m.name);
+            let src = fs_kernel_mcp::Target::item(file, iface, &m.name);
             assert!(c.tools.iter().all(|t| t.source != src), "{src} is a tool");
         }
     }

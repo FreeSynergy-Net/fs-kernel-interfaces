@@ -4,7 +4,7 @@
 mod support;
 
 use capnp_compiler::mcpgen::rt::{Never, Off};
-use fs_mcp::serve::{StartError, Started};
+use fs_kernel_mcp::serve::{StartError, Started};
 use serde_json::{Value, json};
 use support::serve::{ask, call, catalog, meta, request, server, server_with};
 
@@ -151,20 +151,20 @@ fn the_server_does_not_start_while_the_switch_is_off_and_never_for_the_vault() {
 
 #[test]
 fn a_tool_the_screen_does_not_offer_is_not_listed_and_not_callable() {
-    use fs_mcp::{Blocklist, Generator, ToolGenerator};
+    use fs_kernel_mcp::{Blocklist, Generator, ToolGenerator};
     // without the written releases the screen keeps `tasks.support-report` out
-    struct NoReleases(fs_mcp::MarkFiles);
-    impl fs_mcp::RiskSource for NoReleases {
-        fn mark(&self, t: &fs_mcp::Target) -> Option<fs_mcp::Mark> {
+    struct NoReleases(fs_kernel_mcp::MarkFiles);
+    impl fs_kernel_mcp::RiskSource for NoReleases {
+        fn mark(&self, t: &fs_kernel_mcp::Target) -> Option<fs_kernel_mcp::Mark> {
             self.0.mark(t)
         }
-        fn release(&self, t: &fs_mcp::Target) -> Option<String> {
+        fn release(&self, t: &fs_kernel_mcp::Target) -> Option<String> {
             self.0.release(t)
         }
-        fn format(&self, t: &fs_mcp::Target) -> Option<String> {
+        fn format(&self, t: &fs_kernel_mcp::Target) -> Option<String> {
             self.0.format(t)
         }
-        fn targets(&self) -> Vec<fs_mcp::Target> {
+        fn targets(&self) -> Vec<fs_kernel_mcp::Target> {
             self.0.targets()
         }
     }

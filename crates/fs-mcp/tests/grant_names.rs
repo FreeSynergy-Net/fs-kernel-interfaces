@@ -1,7 +1,7 @@
 //! `ToolName`, `PlacePath` and `Recipient`: empty, blank or malformed text makes none of them. Pattern: none (tests).
 #![cfg(feature = "generated")]
 
-use fs_mcp::serve::{Connection, ConnectionKey, PlacePath, Recipient, ToolName};
+use fs_kernel_mcp::serve::{Connection, ConnectionKey, PlacePath, Recipient, ToolName};
 
 #[test]
 fn a_tool_name_is_plain_text_and_nothing_else() {

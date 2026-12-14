@@ -7,8 +7,8 @@
     clippy::manual_assert_eq
 )] // test code: the message of an assert says more than the shorter form
 
-use fs_mcp::canary::{Canary, CanaryTable, Class, Encoding, fresh_marker, scan};
-use fs_mcp::serve::base64;
+use fs_kernel_mcp::canary::{Canary, CanaryTable, Class, Encoding, fresh_marker, scan};
+use fs_kernel_mcp::serve::base64;
 
 fn one() -> (Canary, Vec<Canary>) {
     let mut t = CanaryTable::new();
@@ -147,9 +147,9 @@ fn the_class_of_a_marker_is_in_the_hit_and_both_classes_are_found() {
     let s = t.plant_as("vault.value", Class::Secret);
     let n = t.plant_as("person.diagnosis", Class::Sensitive);
     assert!(s.starts_with("FSCANARY") && n.starts_with("FSSENS"));
-    assert_eq!(fs_mcp::canary::class_of(&s), Some(Class::Secret));
-    assert_eq!(fs_mcp::canary::class_of(&n), Some(Class::Sensitive));
-    assert_eq!(fs_mcp::canary::class_of(&format!("{s}x")), None);
+    assert_eq!(fs_kernel_mcp::canary::class_of(&s), Some(Class::Secret));
+    assert_eq!(fs_kernel_mcp::canary::class_of(&n), Some(Class::Sensitive));
+    assert_eq!(fs_kernel_mcp::canary::class_of(&format!("{s}x")), None);
     let hits = scan(&format!("a {s} b {n}"), t.all());
     let classes: std::collections::BTreeSet<(String, Class)> =
         hits.iter().map(|h| (h.path.clone(), h.class)).collect();

@@ -2,7 +2,7 @@
 
 mod support;
 
-use fs_mcp::{Target, TypeRef};
+use fs_kernel_mcp::{Target, TypeRef};
 use support::{FILE, contract, field, has_tool, interface, method, read_all, run, st, strukt};
 
 fn text() -> TypeRef {

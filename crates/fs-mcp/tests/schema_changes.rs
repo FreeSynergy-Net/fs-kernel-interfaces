@@ -5,7 +5,7 @@ mod support;
 
 use std::path::PathBuf;
 
-use fs_mcp::{Blocklist, CapnpcSource, ContractSource, RiskClass, Target, Why};
+use fs_kernel_mcp::{Blocklist, CapnpcSource, ContractSource, RiskClass, Target, Why};
 use support::real::{generate_with, marks, schema_dir};
 
 /// A copy of `schema/` with `extra` appended to `messenger.capnp`, removed again on drop.
@@ -68,7 +68,8 @@ fn a_new_guard_interface_never_becomes_a_tool_even_when_marked_read() {
         .contracts()
         .unwrap();
     let mark_all =
-        fs_mcp::MarkFiles::from_sources(&[("messenger", "[Guard]\nallow = \"read\"\n")]).unwrap();
+        fs_kernel_mcp::MarkFiles::from_sources(&[("messenger", "[Guard]\nallow = \"read\"\n")])
+            .unwrap();
     let c = generate_with(&contracts, &mark_all, Blocklist::standard());
     assert!(
         c.tools
@@ -89,7 +90,8 @@ fn a_new_secret_field_is_excluded_until_somebody_releases_it() {
         .contracts()
         .unwrap();
     let marked =
-        fs_mcp::MarkFiles::from_sources(&[("messenger", "[Links]\nopen = \"read\"\n")]).unwrap();
+        fs_kernel_mcp::MarkFiles::from_sources(&[("messenger", "[Links]\nopen = \"read\"\n")])
+            .unwrap();
     let c = generate_with(&contracts, &marked, Blocklist::standard());
     let t = Target::item("messenger", "Links", "open");
     assert!(
@@ -99,7 +101,7 @@ fn a_new_secret_field_is_excluded_until_somebody_releases_it() {
     assert!(c.left_out.iter().any(|l| l.target == t
         && matches!(&l.why, Why::SecretSuspect { path } if path.ends_with("Link.apiToken"))));
     // Released in writing, it comes through.
-    let released = fs_mcp::MarkFiles::from_sources(&[(
+    let released = fs_kernel_mcp::MarkFiles::from_sources(&[(
         "messenger",
         "[Links]\nopen = \"read\"\n[release]\n\"Link.apiToken\" = \"test\"\n",
     )])
@@ -110,8 +112,9 @@ fn a_new_secret_field_is_excluded_until_somebody_releases_it() {
 
 #[test]
 fn a_mark_that_names_a_removed_method_is_reported_as_stale() {
-    let stale = fs_mcp::MarkFiles::from_sources(&[("messenger", "[Draft]\nteleport = \"read\"\n")])
-        .unwrap();
+    let stale =
+        fs_kernel_mcp::MarkFiles::from_sources(&[("messenger", "[Draft]\nteleport = \"read\"\n")])
+            .unwrap();
     let contracts = support::real::contracts();
     let c = generate_with(&contracts, &stale, Blocklist::standard());
     assert_eq!(
@@ -166,7 +169,7 @@ fn named_parameter_structures_with_groups_or_unions_are_never_a_tool() {
         .with_schemas(fs_types::SCHEMA_DIR)
         .contracts()
         .unwrap();
-    let marked = fs_mcp::MarkFiles::from_sources(&[("messenger", "[Pure]\ndanger = { risk = \"excluded\", reason = \"test\" }\n[LabH]\na5 = \"read\"\na4 = \"read\"\n")]).unwrap();
+    let marked = fs_kernel_mcp::MarkFiles::from_sources(&[("messenger", "[Pure]\ndanger = { risk = \"excluded\", reason = \"test\" }\n[LabH]\na5 = \"read\"\na4 = \"read\"\n")]).unwrap();
     let c = generate_with(&contracts, &marked, Blocklist::standard());
     assert!(
         c.tools
@@ -193,7 +196,8 @@ fn a_listener_method_with_an_unclear_event_makes_no_resource() {
         .contracts()
         .unwrap();
     let marked =
-        fs_mcp::MarkFiles::from_sources(&[("messenger", "[Api]\nsubscribe = \"read\"\n")]).unwrap();
+        fs_kernel_mcp::MarkFiles::from_sources(&[("messenger", "[Api]\nsubscribe = \"read\"\n")])
+            .unwrap();
     let c = generate_with(&contracts, &marked, Blocklist::standard());
     assert!(
         c.resources.iter().all(|r| !r.uri_template.contains("Api")),

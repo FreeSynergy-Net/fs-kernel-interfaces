@@ -5,9 +5,9 @@
 //! the rules that need a grant are skipped.
 #![cfg(all(feature = "conformance", feature = "generated"))]
 
-use fs_mcp::conformance::grants::{ConformanceFixture, run_conformance};
-use fs_mcp::fake::FakeGrantsFixture;
-use fs_mcp::serve::{DenyAll, Grants, PlacePath, Recipient, ToolName};
+use fs_kernel_mcp::conformance::grants::{ConformanceFixture, run_conformance};
+use fs_kernel_mcp::fake::FakeGrantsFixture;
+use fs_kernel_mcp::serve::{DenyAll, Grants, PlacePath, Recipient, ToolName};
 
 #[test]
 fn the_fake_passes_every_rule_except_the_named_skips() {

@@ -1,7 +1,7 @@
 //! Prints every method and union member of the contracts with its parameters, one per line.
 //! Pattern: none (example). Used to write and review the mark files.
 
-use fs_mcp::{CapnpcSource, ContractSource};
+use fs_kernel_mcp::{CapnpcSource, ContractSource};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dir = std::env::args().nth(1).unwrap_or_else(|| "schema".into());

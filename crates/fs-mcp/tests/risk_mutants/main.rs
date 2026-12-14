@@ -7,9 +7,9 @@
 mod broken;
 
 use broken::Broken;
-use fs_mcp::RiskSource;
-use fs_mcp::conformance::risk::{ConformanceFixture, run_conformance};
-use fs_mcp::fake::{FakeRisk, FakeRiskFixture};
+use fs_kernel_mcp::RiskSource;
+use fs_kernel_mcp::conformance::risk::{ConformanceFixture, run_conformance};
+use fs_kernel_mcp::fake::{FakeRisk, FakeRiskFixture};
 
 /// The ways to break the source, each with the rule that must catch it.
 #[derive(Clone, Copy, Debug)]

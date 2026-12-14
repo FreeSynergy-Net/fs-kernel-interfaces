@@ -4,8 +4,8 @@
 use std::cell::Cell;
 
 use capnp_compiler::cligen::rt::{Output, Value as V};
-use fs_mcp::serve::output::{JsonOutput, WITHHELD};
-use fs_mcp::serve::{
+use fs_kernel_mcp::serve::output::{JsonOutput, WITHHELD};
+use fs_kernel_mcp::serve::{
     Access, Connection, ConnectionKey, DenyAll, Grants, PlacePath, Recipient, ToolName,
 };
 use serde_json::{Value, json};

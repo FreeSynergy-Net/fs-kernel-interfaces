@@ -7,9 +7,9 @@ mod support;
 
 use capnp_compiler::mcpgen::rt::ToolSpec;
 use fs_interfaces::module::Context;
-use fs_mcp::conformance::calls::{ConformanceFixture, run_conformance};
-use fs_mcp::fake::{FAKE_TOOLS, FakeCallsFixture};
-use fs_mcp::serve::{BotSeat, Calls, PersonSeat, TasksCalls};
+use fs_kernel_mcp::conformance::calls::{ConformanceFixture, run_conformance};
+use fs_kernel_mcp::fake::{FAKE_TOOLS, FakeCallsFixture};
+use fs_kernel_mcp::serve::{BotSeat, Calls, PersonSeat, TasksCalls};
 
 #[test]
 fn the_fake_passes_every_rule_except_the_named_skips() {
@@ -51,7 +51,7 @@ impl ConformanceFixture for TasksFixture {
         }))
     }
     fn declared(&self) -> Vec<ToolSpec> {
-        fs_mcp::tasks_mcp::TOOLS.to_vec()
+        fs_kernel_mcp::tasks_mcp::TOOLS.to_vec()
     }
 }
 

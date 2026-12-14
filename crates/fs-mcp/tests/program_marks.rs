@@ -4,7 +4,7 @@
 mod support;
 
 use capnp_compiler::cligen::MarkSource;
-use fs_mcp::{Blocklist, MarkFiles, ProgramMarks};
+use fs_kernel_mcp::{Blocklist, MarkFiles, ProgramMarks};
 use support::FakeMarks;
 use support::fx::{has_tool, left, marks, table, table_without_marks};
 

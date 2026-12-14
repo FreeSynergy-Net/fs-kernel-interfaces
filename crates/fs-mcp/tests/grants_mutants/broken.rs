@@ -5,8 +5,8 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use fs_mcp::fake::FakeGrants;
-use fs_mcp::serve::{ConnectionKey, Grants, PlacePath, Recipient, ToolName};
+use fs_kernel_mcp::fake::FakeGrants;
+use fs_kernel_mcp::serve::{ConnectionKey, Grants, PlacePath, Recipient, ToolName};
 
 use super::{Fault, SHARED};
 

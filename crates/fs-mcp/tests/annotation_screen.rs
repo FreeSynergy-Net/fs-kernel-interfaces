@@ -4,7 +4,7 @@
 
 mod support;
 
-use fs_mcp::{CapnpcSource, ContractSource, RiskClass, Target, Why};
+use fs_kernel_mcp::{CapnpcSource, ContractSource, RiskClass, Target, Why};
 use support::fx::workdir_for_tests;
 use support::{FakeMarks, run};
 
@@ -22,7 +22,7 @@ struct Choice { union { open @0 :Text; locked @1 :Text $Cli.secret; } }
 struct Box { label @0 :Text; note @1 :Text $Cli.secret; }
 "#;
 
-fn contracts() -> Vec<fs_mcp::Contract> {
+fn contracts() -> Vec<fs_kernel_mcp::Contract> {
     let dir = workdir_for_tests("annot");
     std::fs::write(dir.join("vault.capnp"), SCHEMA).unwrap();
     let c = CapnpcSource::new(&dir)
@@ -63,7 +63,7 @@ fn marks(release: bool) -> FakeMarks {
     m
 }
 
-fn offered(c: &fs_mcp::Catalog, item: &str) -> bool {
+fn offered(c: &fs_kernel_mcp::Catalog, item: &str) -> bool {
     c.tools
         .iter()
         .any(|t| t.source == Target::item("vault", "Strongbox", item))

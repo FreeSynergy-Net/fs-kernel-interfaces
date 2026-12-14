@@ -7,8 +7,8 @@
 
 mod support;
 
-use fs_mcp::canary::{Class, scan};
-use fs_mcp::serve::{Connection, ConnectionKey, Server, ServerInfo, Started};
+use fs_kernel_mcp::canary::{Class, scan};
+use fs_kernel_mcp::serve::{Connection, ConnectionKey, Server, ServerInfo, Started};
 use futures::executor::LocalPool;
 use serde_json::{Value, json};
 use support::diary::{DiaryCalls, Everybody, Released, World, ask, catalog, server, table, world};

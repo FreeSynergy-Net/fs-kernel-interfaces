@@ -1,8 +1,8 @@
 //! `JsonInput` (named values from JSON) and `JsonOutput` (a result as JSON in the form of the schema). Pattern: none (tests).
 
 use capnp_compiler::cligen::rt::{Input, Output, Value as V};
-use fs_mcp::serve::input::JsonInput;
-use fs_mcp::serve::output::JsonOutput;
+use fs_kernel_mcp::serve::input::JsonInput;
+use fs_kernel_mcp::serve::output::JsonOutput;
 use serde_json::{Value, json};
 
 fn input(v: Value) -> JsonInput {
@@ -145,8 +145,8 @@ fn what_cannot_be_shown_makes_the_result_a_problem_never_a_number_or_a_hole() {
 #[test]
 fn a_field_the_contract_does_not_declare_is_refused_with_the_whole_result() {
     let schema = json!({"type":"object","properties":{"a":{"type":"string"},"inner":{"type":"object","properties":{"b":{"type":"string"}}}}});
-    let try_with = |f: &dyn Fn(&mut fs_mcp::serve::output::JsonOutput<'_>)| {
-        let mut o = fs_mcp::serve::output::JsonOutput::new(&schema);
+    let try_with = |f: &dyn Fn(&mut fs_kernel_mcp::serve::output::JsonOutput<'_>)| {
+        let mut o = fs_kernel_mcp::serve::output::JsonOutput::new(&schema);
         o.begin_struct("", "");
         f(&mut o);
         o.end();
@@ -174,7 +174,7 @@ fn a_field_the_contract_does_not_declare_is_refused_with_the_whole_result() {
     }
     // a result that declares nothing takes nothing
     let empty = json!({"type":"object","additionalProperties":false});
-    let mut o = fs_mcp::serve::output::JsonOutput::new(&empty);
+    let mut o = fs_kernel_mcp::serve::output::JsonOutput::new(&empty);
     o.begin_struct("", "");
     o.field("x", V::Bool(true));
     o.end();

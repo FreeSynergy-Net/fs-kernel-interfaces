@@ -3,11 +3,11 @@
 
 mod support;
 
-use fs_mcp::{MarkFiles, RiskClass, Target, TypeRef, Why};
+use fs_kernel_mcp::{MarkFiles, RiskClass, Target, TypeRef, Why};
 use support::{FILE, FakeMarks, contract, field, has_tool, interface, method, run, st, strukt};
 
 /// `Items.report` gives a `Report` with two fields whose comments say "secret".
-fn two_hits() -> Vec<fs_mcp::Contract> {
+fn two_hits() -> Vec<fs_kernel_mcp::Contract> {
     let mut a = field("first", TypeRef::Text);
     a.doc = "no secret here".into();
     let mut b = field("second", TypeRef::Text);
@@ -95,6 +95,6 @@ fn the_paths_of_a_release_are_strictly_checked() {
         );
     }
     let m = MarkFiles::from_sources(&[("f", &entry("paths = [\"f/X.y\", \"f/Z\"]\n"))]).unwrap();
-    let r = fs_mcp::RiskSource::tool_release(&m, &Target::item("f", "A", "b")).unwrap();
+    let r = fs_kernel_mcp::RiskSource::tool_release(&m, &Target::item("f", "A", "b")).unwrap();
     assert_eq!(r.paths, ["f/X.y", "f/Z"]);
 }

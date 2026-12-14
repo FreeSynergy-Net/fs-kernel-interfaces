@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use fs_mcp::{
+use fs_kernel_mcp::{
     Blocklist, CapnpcSource, Catalog, Contract, ContractSource, Generator, MarkFiles, RiskSource,
     ToolGenerator,
 };

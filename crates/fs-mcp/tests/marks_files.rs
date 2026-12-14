@@ -1,8 +1,8 @@
 //! The mark file format: strict, so a typo can never read as a harmless class. Pattern: none (tests).
 
-use fs_mcp::{MarkFiles, RiskClass, RiskSource, Target};
+use fs_kernel_mcp::{MarkFiles, RiskClass, RiskSource, Target};
 
-fn parse(text: &str) -> Result<MarkFiles, fs_mcp::Error> {
+fn parse(text: &str) -> Result<MarkFiles, fs_kernel_mcp::Error> {
     MarkFiles::from_sources(&[("messenger", text)])
 }
 

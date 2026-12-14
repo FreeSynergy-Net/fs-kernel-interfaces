@@ -1,5 +1,5 @@
 [package]
-name = "fs-mcp"
+name = "fs-kernel-mcp"
 description = "MCP tool generator (stage 1): reads the Cap'n Proto contracts and lists tools and resource templates with risk classes; no server, no execution (ADR 0021, 0054)"
 version.workspace = true
 edition.workspace = true

@@ -4,7 +4,7 @@
 mod support;
 
 use capnp_compiler::mcpgen::rt::{Danger, META_KEY, Never, Off, Switch, ToolSpec};
-use fs_mcp::{Refusal, RiskClass, Surface, Target, Why, tasks_cli, tasks_mcp};
+use fs_kernel_mcp::{Refusal, RiskClass, Surface, Target, Why, tasks_cli, tasks_mcp};
 use serde_json::Value;
 use support::real::{marks, real_catalog};
 
@@ -83,7 +83,7 @@ fn every_table_tool_says_ai_and_carries_the_class_of_the_marks() {
         assert_eq!(meta[META_KEY]["actor"], "ai", "{}", t.name);
         let (file, rest) = t.key.split_once('/').unwrap();
         let (owner, name) = rest.split_once('.').unwrap();
-        let mark = fs_mcp::RiskSource::mark(&marks, &Target::item(file, owner, name))
+        let mark = fs_kernel_mcp::RiskSource::mark(&marks, &Target::item(file, owner, name))
             .unwrap_or_else(|| panic!("no mark for {}", t.key));
         let want = match mark.class {
             RiskClass::Read => Danger::Read,
@@ -144,7 +144,7 @@ fn no_offered_tool_takes_or_gives_a_field_that_looks_like_a_secret() {
     assert_ne!(names.len(), 0);
     for n in names {
         assert!(
-            !fs_mcp::name_looks_secret(&n),
+            !fs_kernel_mcp::name_looks_secret(&n),
             "`{n}` looks like a secret and an offered tool carries it"
         );
     }
@@ -184,9 +184,9 @@ fn the_left_list_explains_what_is_no_tool() {
 }
 
 /// The marks without their tool releases: the state the screen alone gives.
-struct NoReleases(fs_mcp::MarkFiles);
-impl fs_mcp::RiskSource for NoReleases {
-    fn mark(&self, t: &Target) -> Option<fs_mcp::Mark> {
+struct NoReleases(fs_kernel_mcp::MarkFiles);
+impl fs_kernel_mcp::RiskSource for NoReleases {
+    fn mark(&self, t: &Target) -> Option<fs_kernel_mcp::Mark> {
         self.0.mark(t)
     }
     fn release(&self, t: &Target) -> Option<String> {
@@ -202,9 +202,9 @@ impl fs_mcp::RiskSource for NoReleases {
 
 #[test]
 fn without_the_releases_exactly_two_tools_are_refused_each_with_its_reason() {
-    use fs_mcp::{Blocklist, ToolGenerator};
+    use fs_kernel_mcp::{Blocklist, ToolGenerator};
     let no = NoReleases(marks());
-    let g = fs_mcp::Generator::new(&no, Blocklist::standard());
+    let g = fs_kernel_mcp::Generator::new(&no, Blocklist::standard());
     let catalog = g.generate(&support::real::contracts()).unwrap();
     let a = Surface::new(&catalog).admit(&On, tasks_mcp::TOOLS);
     assert_eq!(a.offered.len(), 23);

@@ -6,11 +6,11 @@ use std::cell::Cell;
 
 use capnp_compiler::cligen::rt::{Input, Outcome, Output, Value as V};
 use capnp_compiler::mcpgen::rt::ToolSpec;
-use fs_mcp::conformance::calls::{Door, RealDoor};
-use fs_mcp::fake::{FAKE_TOOLS, FakeCalls};
-use fs_mcp::serve::calls::{Call, Calls};
-use fs_mcp::serve::rpc::RpcError;
-use fs_mcp::serve::{Connection, ConnectionKey, Refused};
+use fs_kernel_mcp::conformance::calls::{Door, RealDoor};
+use fs_kernel_mcp::fake::{FAKE_TOOLS, FakeCalls};
+use fs_kernel_mcp::serve::calls::{Call, Calls};
+use fs_kernel_mcp::serve::rpc::RpcError;
+use fs_kernel_mcp::serve::{Connection, ConnectionKey, Refused};
 use serde_json::Value;
 
 use super::Fault;

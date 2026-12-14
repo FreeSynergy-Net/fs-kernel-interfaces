@@ -2,7 +2,7 @@
 //! These tools can transport secrets that somebody wrote into specialist text (notes, links, mail text); the
 //! protection is the engine's alone. Pattern: none (example).
 
-use fs_mcp::{Blocklist, CapnpcSource, ContractSource, Generator, MarkFiles, ToolGenerator};
+use fs_kernel_mcp::{Blocklist, CapnpcSource, ContractSource, Generator, MarkFiles, ToolGenerator};
 use serde_json::json;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

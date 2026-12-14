@@ -3,10 +3,10 @@
 
 mod support;
 
-use fs_mcp::{Blocklist, Generator, RiskClass, Target, ToolGenerator};
+use fs_kernel_mcp::{Blocklist, Generator, RiskClass, Target, ToolGenerator};
 use support::{FILE, FakeMarks, messenger_like};
 
-fn names(c: &fs_mcp::Catalog) -> Vec<String> {
+fn names(c: &fs_kernel_mcp::Catalog) -> Vec<String> {
     c.tools.iter().map(|t| t.name.clone()).collect()
 }
 #[test]

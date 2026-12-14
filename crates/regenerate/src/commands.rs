@@ -11,7 +11,7 @@ use std::path::Path;
 
 use capnp_compiler::CompileCommand;
 use capnp_compiler::{cligen, mcpgen};
-use fs_mcp::{MarkFiles, ProgramMarks};
+use fs_kernel_mcp::{MarkFiles, ProgramMarks};
 
 /// File ids (`@0x...` at the top of the schema files).
 const TASKS_FILE_ID: u64 = 0xc04d_2589_7154_3476;

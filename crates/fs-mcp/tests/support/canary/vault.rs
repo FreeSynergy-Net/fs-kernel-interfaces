@@ -6,8 +6,8 @@
 #![allow(dead_code)]
 
 use capnp_compiler::mcpgen::rt::{Danger, Never, ToolSpec};
-use fs_mcp::serve::{Server, ServerInfo, StartError, Started};
-use fs_mcp::{
+use fs_kernel_mcp::serve::{Server, ServerInfo, StartError, Started};
+use fs_kernel_mcp::{
     Blocklist, Catalog, Contract, Field, Generator, Interface, Mark, Method, RiskClass, RiskSource,
     StructDef, Target, ToolGenerator, TypeName, TypeRef,
 };
@@ -292,7 +292,7 @@ pub fn test_server(calls: StoreCalls, catalog: &Catalog) -> Result<Server<StoreC
     Server::new(calls, table(), catalog, &Started, info()).map(|s| {
         s.with_access(
             crate::support::serve::keyed(),
-            Box::new(fs_mcp::serve::DenyAll),
+            Box::new(fs_kernel_mcp::serve::DenyAll),
         )
     })
 }

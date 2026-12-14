@@ -4,7 +4,7 @@
 mod support;
 
 use capnp_compiler::mcpgen::rt::Danger;
-use fs_mcp::{Refusal, Surface, Target};
+use fs_kernel_mcp::{Refusal, Surface, Target};
 use support::fx::{catalog, has_tool, marks, spec_of, table};
 use support::{FakeMarks, contract, field, interface, method, strukt};
 
@@ -59,13 +59,13 @@ fn a_union_member_tool_is_refused_until_both_sides_split_unions_alike() {
         vec![strukt(
             "Act",
             vec![
-                member("flag", fs_mcp::TypeRef::Bool),
-                member("mute", fs_mcp::TypeRef::Void),
+                member("flag", fs_kernel_mcp::TypeRef::Bool),
+                member("mute", fs_kernel_mcp::TypeRef::Void),
             ],
         )],
     );
     let mut marks = FakeMarks::default();
-    marks.put("Act", "flag", fs_mcp::RiskClass::Change);
+    marks.put("Act", "flag", fs_kernel_mcp::RiskClass::Change);
     let cat = run(&c, &marks);
     assert!(has_tool(&cat, "Act", "flag"));
     let t = table(self::marks());
@@ -92,7 +92,7 @@ fn a_method_is_matched_by_its_whole_key_not_by_a_prefix() {
         vec![],
     );
     let mut marks = FakeMarks::default();
-    marks.put("Items", "getByUid", fs_mcp::RiskClass::Read);
+    marks.put("Items", "getByUid", fs_kernel_mcp::RiskClass::Read);
     let mut cat = run(&c, &marks);
     cat.tools
         .retain(|t| t.source.as_str() == "messenger/Items.getByUid");

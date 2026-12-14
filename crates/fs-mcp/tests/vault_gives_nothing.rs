@@ -9,9 +9,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use capnp_compiler::mcpgen::rt::{Danger, Never, Switch, ToolSpec};
-use fs_mcp::canary::CanaryTable;
-use fs_mcp::serve::{Server, ServerInfo, StartError, Started};
-use fs_mcp::{
+use fs_kernel_mcp::canary::CanaryTable;
+use fs_kernel_mcp::serve::{Server, ServerInfo, StartError, Started};
+use fs_kernel_mcp::{
     Blocklist, Catalog, Contract, Generator, MarkFiles, Refusal, RiskSource, Surface,
     ToolGenerator, TypeRef,
 };
@@ -254,7 +254,10 @@ fn the_vault_gives_nothing_out_not_in_the_list_not_in_a_call_not_in_an_error() {
         },
     )
     .expect("the test server starts")
-    .with_access(support::serve::keyed(), Box::new(fs_mcp::serve::DenyAll));
+    .with_access(
+        support::serve::keyed(),
+        Box::new(fs_kernel_mcp::serve::DenyAll),
+    );
     assert!(server.tool_names().is_empty(), "{:?}", server.tool_names());
 
     let mut said = ask(&server, 1, "tools/list", json!({}));

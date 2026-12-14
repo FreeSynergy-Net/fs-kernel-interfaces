@@ -3,13 +3,13 @@
 
 mod support;
 
-use fs_mcp::{Blocklist, Generator, RiskClass, Target, ToolGenerator, Why};
+use fs_kernel_mcp::{Blocklist, Generator, RiskClass, Target, ToolGenerator, Why};
 use support::{FILE, FakeMarks, messenger_like};
 
-fn names(c: &fs_mcp::Catalog) -> Vec<String> {
+fn names(c: &fs_kernel_mcp::Catalog) -> Vec<String> {
     c.tools.iter().map(|t| t.name.clone()).collect()
 }
-fn left(c: &fs_mcp::Catalog, owner: &str, item: Option<&str>) -> Option<Why> {
+fn left(c: &fs_kernel_mcp::Catalog, owner: &str, item: Option<&str>) -> Option<Why> {
     let t = item.map_or_else(
         || Target::owner(FILE, owner),
         |i| Target::item(FILE, owner, i),

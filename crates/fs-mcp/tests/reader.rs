@@ -2,7 +2,7 @@
 
 mod support;
 
-use fs_mcp::TypeRef;
+use fs_kernel_mcp::TypeRef;
 use support::real::{contracts, real_catalog};
 
 #[test]
@@ -64,9 +64,9 @@ fn comments_trailing_a_member_are_read() {
 
 #[test]
 fn a_missing_directory_is_an_error_not_an_empty_result() {
-    use fs_mcp::ContractSource;
+    use fs_kernel_mcp::ContractSource;
     assert!(
-        fs_mcp::CapnpcSource::new("/nonexistent/fs-mcp")
+        fs_kernel_mcp::CapnpcSource::new("/nonexistent/fs-mcp")
             .contracts()
             .is_err()
     );

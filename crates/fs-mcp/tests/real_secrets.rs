@@ -3,7 +3,7 @@
 
 mod support;
 
-use fs_mcp::Target;
+use fs_kernel_mcp::Target;
 use support::real::{contracts, real_catalog};
 
 /// Second, independent line of defence: it reads the finished JSON and the release lists itself, and matches by
@@ -96,7 +96,7 @@ fn no_union_member_tool_hides_a_secret_looking_parameter_or_union_name() {
         c.interfaces.iter().flat_map(move |i| {
             i.methods.iter().flat_map(move |m| {
                 m.params.iter().filter_map(move |p| match &p.ty {
-                    fs_mcp::TypeRef::Struct(n) => c
+                    fs_kernel_mcp::TypeRef::Struct(n) => c
                         .structs
                         .iter()
                         .chain(std::iter::empty())

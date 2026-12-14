@@ -8,16 +8,16 @@ use std::rc::Rc;
 
 use capnp_compiler::cligen::rt::{Input, Outcome, Output, Value as V};
 use capnp_compiler::mcpgen::rt::{Danger, ToolSpec};
-use fs_mcp::canary::{CanaryTable, Class};
-use fs_mcp::serve::calls::{Call, Calls};
-use fs_mcp::serve::{
+use fs_kernel_mcp::canary::{CanaryTable, Class};
+use fs_kernel_mcp::serve::calls::{Call, Calls};
+use fs_kernel_mcp::serve::{
     Connection, Grants, PlacePath, Recipient, Server, ServerInfo, Started, ToolName,
 };
 use futures::executor::LocalPool;
 use serde_json::json;
 
 use super::serve::{meta, request};
-use fs_mcp::{
+use fs_kernel_mcp::{
     Blocklist, Catalog, Contract, Field, Generator, Interface, Mark, Method, RiskClass, RiskSource,
     StructDef, Target, ToolGenerator, TypeName, TypeRef,
 };
@@ -170,7 +170,7 @@ impl Calls for DiaryCalls {
         _who: &Connection,
         _input: &'a mut dyn Input,
         out: &'a mut dyn Output,
-    ) -> Result<Call<'a>, fs_mcp::serve::Refused> {
+    ) -> Result<Call<'a>, fs_kernel_mcp::serve::Refused> {
         let name = tool.name;
         Ok(Box::pin(async move {
             out.begin_struct("", "");

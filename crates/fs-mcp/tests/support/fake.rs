@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use fs_mcp::{Mark, RiskClass, RiskSource, Target, ToolRelease};
+use fs_kernel_mcp::{Mark, RiskClass, RiskSource, Target, ToolRelease};
 
 use super::FILE;
 

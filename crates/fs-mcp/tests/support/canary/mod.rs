@@ -10,7 +10,7 @@ pub mod vault;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use fs_mcp::canary::CanaryTable;
+use fs_kernel_mcp::canary::CanaryTable;
 
 pub use crate::support::inputs;
 pub use drive::{Prog, drive, plant, tasks, vault_prog};

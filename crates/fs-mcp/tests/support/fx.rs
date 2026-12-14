@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use capnp_compiler::CompileCommand;
 use capnp_compiler::mcpgen::GenerationCommand;
 use capnp_compiler::mcpgen::rt::{Danger, ToolSpec};
-use fs_mcp::{Blocklist, MarkFiles, ProgramMarks};
+use fs_kernel_mcp::{Blocklist, MarkFiles, ProgramMarks};
 
 /// `secret` is declared here with the id of `capnpc_cli.capnp`: the generator finds the annotation by id.
 pub const SCHEMA: &str = r"@0xd1a2b3c4d5e6f701;
@@ -127,11 +127,11 @@ pub fn spec_of(text: &str, key: &str) -> ToolSpec {
 }
 
 /// The catalog of the same contract and marks, made by this crate (its own reader of the contract).
-pub fn catalog() -> fs_mcp::Catalog {
-    use fs_mcp::{ContractSource, Generator, ToolGenerator};
+pub fn catalog() -> fs_kernel_mcp::Catalog {
+    use fs_kernel_mcp::{ContractSource, Generator, ToolGenerator};
     let dir = workdir("cat");
     std::fs::write(dir.join("fx.capnp"), SCHEMA.replace("$secret", "")).unwrap();
-    let contracts = fs_mcp::CapnpcSource::new(&dir).contracts().unwrap();
+    let contracts = fs_kernel_mcp::CapnpcSource::new(&dir).contracts().unwrap();
     let marks = MarkFiles::from_sources(&[("fx", MARKS)]).unwrap();
     let c = Generator::new(&marks, Blocklist::standard())
         .generate(&contracts)

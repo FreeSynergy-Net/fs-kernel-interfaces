@@ -8,9 +8,9 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use fs_fixture_kit::Supported;
-use fs_mcp::conformance::grants::{ConformanceFixture, Revocable, run_conformance};
-use fs_mcp::fake::{FakeGrants, FakeGrantsFixture};
-use fs_mcp::serve::{Grants, PlacePath, Recipient, ToolName};
+use fs_kernel_mcp::conformance::grants::{ConformanceFixture, Revocable, run_conformance};
+use fs_kernel_mcp::fake::{FakeGrants, FakeGrantsFixture};
+use fs_kernel_mcp::serve::{Grants, PlacePath, Recipient, ToolName};
 
 /// The ways to break the grants, each with the rule that must catch it.
 #[derive(Clone, Copy, Debug)]

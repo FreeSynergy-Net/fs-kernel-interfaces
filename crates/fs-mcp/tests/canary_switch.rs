@@ -7,7 +7,7 @@ mod support;
 use std::rc::Rc;
 
 use capnp_compiler::mcpgen::rt::{Never, Off, Switch};
-use fs_mcp::serve::{StartError, Started};
+use fs_kernel_mcp::serve::{StartError, Started};
 use support::canary::calls::StoreCalls;
 use support::canary::{programs, vault};
 
@@ -15,7 +15,7 @@ use support::canary::{programs, vault};
 fn canary_switch_off_offers_nothing_and_the_server_does_not_start() {
     for p in programs() {
         for sw in [&Off as &dyn Switch, &Never] {
-            let r = fs_mcp::serve::Server::new(
+            let r = fs_kernel_mcp::serve::Server::new(
                 StoreCalls::new(Rc::default(), vec![]),
                 p.table,
                 &p.catalog,
@@ -25,7 +25,7 @@ fn canary_switch_off_offers_nothing_and_the_server_does_not_start() {
             assert!(matches!(r, Err(StartError::SwitchOff)), "{}", p.name);
         }
         assert!(
-            fs_mcp::serve::Server::new(
+            fs_kernel_mcp::serve::Server::new(
                 StoreCalls::new(Rc::default(), vec![]),
                 p.table,
                 &p.catalog,

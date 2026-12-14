@@ -9,10 +9,10 @@ use std::rc::Rc;
 use capnp_compiler::mcpgen::rt::Switch;
 use fs_interfaces::module::{Actor, Caller, Context};
 use fs_interfaces::tasks_capnp::{items, tasks};
-use fs_mcp::serve::{
+use fs_kernel_mcp::serve::{
     BotSeat, Connection, ConnectionKey, DenyAll, Server, ServerInfo, Started, TasksCalls,
 };
-use fs_mcp::{Blocklist, Catalog, Generator, ToolGenerator, tasks_mcp};
+use fs_kernel_mcp::{Blocklist, Catalog, Generator, ToolGenerator, tasks_mcp};
 use fs_types::BasicValue;
 use futures::executor::LocalPool;
 use serde_json::{Value, json};
@@ -134,7 +134,7 @@ pub fn client() -> (tasks::Client, Log) {
 pub fn server_with(
     catalog: &Catalog,
     switch: &dyn Switch,
-) -> Result<(Server<TasksCalls>, Log), fs_mcp::serve::StartError> {
+) -> Result<(Server<TasksCalls>, Log), fs_kernel_mcp::serve::StartError> {
     let log = Log::default();
     let client: tasks::Client = capnp_rpc::new_client(FakeTasks(log.clone()));
     Server::new(

@@ -2,7 +2,7 @@
 
 mod support;
 
-use fs_mcp::{Blocklist, Generator, MarkFiles, Target, ToolGenerator, TypeRef};
+use fs_kernel_mcp::{Blocklist, Generator, MarkFiles, Target, ToolGenerator, TypeRef};
 use support::{FILE, contract, field, has_tool, iface, interface, method, read_all, run};
 
 fn text() -> TypeRef {
@@ -39,7 +39,7 @@ fn an_interface_taken_as_a_parameter_is_no_root() {
     assert!(a7.handle_of.is_none(), "Svc is still a root");
 }
 
-fn notes() -> Vec<fs_mcp::Contract> {
+fn notes() -> Vec<fs_kernel_mcp::Contract> {
     contract(
         vec![interface(
             "Root",
