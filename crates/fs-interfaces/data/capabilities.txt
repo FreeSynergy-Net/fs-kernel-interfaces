@@ -83,8 +83,8 @@ me.create | Create the person | stable | Creating the one person of this install
 person.profile.create | Create a profile | stable | Creating a profile (a contact without an account) with a name and optional e-mail and phone; the answer is the id of the new profile
 person.update | Change a profile | stable | Changing the name, e-mail, phone and the like of one profile, named by its record id, with the revision (`rev`) the dialog read
 person.delete | Delete a profile | stable | Deleting one profile, named by its record id, with the revision (`rev`) the dialog read; the one person of this installation (the anchor) is never deleted
-# person.facts (0.6.9, appended): command key of the person module; answers facts about a person for the group module (PersonFacts client).
-person.facts | Facts about a person | stable | Whether a person is an agent and whether it is supervised (agent=, supervised= yes|no|unknown)
+# person.facts (0.6.9, appended): command key of the person module; answers facts about a person for the group module (PersonFacts client). Since 0.7.0 the answer is the struct `PersonFactsAnswer` (people.capnp; Rust: fs_person_directory::PersonFactsAnswer), no longer text.
+person.facts | Facts about a person | stable | Whether a person is an agent and whether it is supervised: the answer is the struct `PersonFactsAnswer` (agent, supervised: yes|no|open; open = not known; supervised stays open until the seat rule is in force)
 # event.create, event.update, event.delete: command keys of the event module (FormSource commands, commands.json of the module, contract `event`); an appointment is a JSCalendar Event (RFC 8984) in the own calendar of the one person of this installation. `event` is no topic (the topic is `events`).
 event.create | Create an appointment | stable | Creating an appointment in the own calendar with a title, a start and an end (or whole days, the end is the last day) and an optional place and note; the answer is the id of the new appointment
 event.update | Change an appointment | stable | Changing the given fields of an appointment (title, start, end, all-day, place, note); the others stay
