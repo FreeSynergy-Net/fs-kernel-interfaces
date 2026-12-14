@@ -92,7 +92,7 @@ fn a_fixture_without_the_optional_hooks_is_skipped_never_passed() {
 }
 
 /// A workdir that cannot be written: every setup fails and says so, nothing panics, nothing passes by luck.
-struct NoDisk(FakeSigning);
+struct NoDisk(FakeSigning, PathBuf);
 
 impl ConformanceFixture for NoDisk {
     fn signer(&self) -> Box<dyn Signer> {
@@ -105,7 +105,7 @@ impl ConformanceFixture for NoDisk {
         self.0.stage()
     }
     fn workdir(&self) -> PathBuf {
-        PathBuf::from("/proc/zzconf-no-such-place")
+        self.1.join("zzconf-below-a-file")
     }
     fn key(&self) -> KeyRef {
         self.0.key()
@@ -114,7 +114,11 @@ impl ConformanceFixture for NoDisk {
 
 #[test]
 fn a_directory_that_cannot_be_written_is_a_failure_of_the_setup() {
-    let report = run_conformance(&NoDisk(fake()));
+    // A path below a regular file can be a directory on no system (a fixed unix path like /proc/x exists on Windows).
+    let file = std::env::temp_dir().join(format!("zzconf-a-file-{}", std::process::id()));
+    std::fs::write(&file, b"not a directory").expect("a temp file");
+    let report = run_conformance(&NoDisk(fake(), file.clone()));
+    std::fs::remove_file(&file).expect("the temp file is removed");
     assert!(
         report.failures().iter().any(|f| f.contains("setup")),
         "{:#?}",
