@@ -5,7 +5,9 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use fs_fixture_kit::{Report, Supported};
+use fs_fixture_kit::Report;
+#[cfg(feature = "generated")]
+use fs_fixture_kit::Supported;
 
 /// The report of one run and the helpers that write to it.
 #[derive(Default)]
@@ -46,6 +48,7 @@ impl Cx {
 
     /// The answer of a fixture hook is never dropped: `Done` is fine (true), `Unsupported` skips the rule
     /// (false), `Failed` fails it (false).
+    #[cfg(feature = "generated")]
     pub(crate) fn hook(&mut self, rule: &str, answer: Supported) -> bool {
         match answer {
             Supported::Done => true,

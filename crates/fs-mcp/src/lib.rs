@@ -6,7 +6,8 @@
 #![warn(clippy::pedantic)]
 
 mod blocklist;
-#[cfg(feature = "conformance")]
+// The canary scan reads results through `serve`, so it needs `generated` as well.
+#[cfg(all(feature = "conformance", feature = "generated"))]
 pub mod canary;
 mod capnpc_source;
 mod catalog;
