@@ -73,6 +73,8 @@ kinds! {
     UNSUPPORTED = "unsupported", 501;
     /// 503: not reachable now.
     UNAVAILABLE = "unavailable", 503;
+    /// 503: the module waits for its owner ("me" is not made yet); nothing was done, a read is an empty page with a notice.
+    NOT_SET_UP_YET = "not-set-up-yet", 503;
     /// 508: a call came back to itself.
     LOOP = "loop", 508;
 }

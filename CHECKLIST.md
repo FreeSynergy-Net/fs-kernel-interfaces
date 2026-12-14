@@ -84,3 +84,10 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 14.12. fs-mcp card N2: `Calls::call` and `TasksCalls` are pub; document "only through Server" or make the path pub(crate) in 0.7.x
 - [ ] 14.12. fs-mcp card N3: the `Recipient` holder is parsed like `ToolName` (a `RecipientName` value object)
 - [ ] 14.12. fs-mcp card N4: one composition constructor binds the BotSeat `Context` and the capnp client behind `TasksCalls` (starter/host), so a seat and a client of different connections cannot be paired
+- [ ] C-LC1 (license, trait review part A): the spelling `license` is decided for crate and types; check that docs, the checklist and the catalog texts of the other repos use it too (prose may say "licence").
+- [x] C-LC2 (license, trait review part A): `Provenance` and `PersonProfileRef` come from `fs-types` once it is released; replace `crates/fs-kernel-license/src/stand_in.rs` by `pub use fs_types::{Origin, PersonProfileRef, Provenance};` and raise the `fs-types` requirement of the crate. Done 14.12.2026 (fs-types 0.1.10, stand_in.rs removed).
+- [ ] C-LC3 (license, trait review part A): re-check `typesec-odrl` at each LC step (it may grow the license vocabulary); if so, swap behind the `Constraint` / `Policy` traits.
+- [ ] LC-1 follow-up: `Term` is checked for its form only; membership in the ODRL 2.2 common vocabulary is data of the table (LC-2) and a check of the loader.
+- [ ] LC-1 follow-up: the kit rows ask the actions `reproduce`, `distribute`, `derive`, `commercialize`; add `shareAlike`-bearing actions and a constraint row (`Until`, `Purpose` compared against each other) once LC-2 brings real rows.
+- [ ] P5-5 (not-set-up-yet, frontends): frontends read `Page.notice` (`not-set-up-yet`, text `common.not-set-up-yet`) and open the form `me` (forms/starter); change in the frontend repos, not here.
+- [ ] fs-kernel-license is `publish = false` until `fs-types` 0.1.10 is served and `stand_in.rs` is replaced (review MUST 4); then set `publish = ["freesynergy"]` again (see C-LC2).

@@ -12,3 +12,4 @@
 "Value.text" = "field value as text (plain text of a record field of a module); a display format, not a secret field; it can still hold what a person wrote"
 "LangText.text" = "one language of a name the system gave to a record field (plain text); a display format, not a secret field; it can still hold what a person wrote"
 "WriteResult.text" = "short text of what a write made or changed (plain text; a code or a title taken from a record); a display format, not a secret field; it can still hold what a person wrote"
+"Notice.text" = "the NAME of a shared text (a checked object name such as `common.not-set-up-yet`), never a sentence; a name format, not a secret field, no person text"

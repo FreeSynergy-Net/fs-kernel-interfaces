@@ -1922,6 +1922,14 @@ fn out_types_capnp_type_description(r: ::fs_types::types_capnp::type_description
         }
         out.end();
     }
+    {
+        let l = r.get_extends()?;
+        out.begin_list("extends", "Text");
+        for item in l.iter() {
+            out.field("", Value::Text(item?.to_str()?));
+        }
+        out.end();
+    }
     out.end();
     Ok(())
 }

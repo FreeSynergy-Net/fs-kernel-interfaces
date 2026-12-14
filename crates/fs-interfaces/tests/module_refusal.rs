@@ -127,7 +127,7 @@ fn is_asks_word_and_status() {
 #[test]
 fn the_registry_holds_every_kind_once() {
     let all = kinds::registry();
-    assert_eq!(all.len(), 30);
+    assert_eq!(all.len(), 31);
     for (word, status) in [
         ("forbidden", 403),
         ("not-shown", 403),
@@ -138,6 +138,7 @@ fn the_registry_holds_every_kind_once() {
         ("internal", 500),
         ("gone", 410),
         ("rejected", 422),
+        ("not-set-up-yet", 503),
     ] {
         let kind = all.get(word).expect(word);
         assert_eq!(kind.status().code(), status, "{word}");

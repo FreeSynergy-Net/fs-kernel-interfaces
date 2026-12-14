@@ -10,6 +10,8 @@ use std::fmt;
 
 use fs_types::PersonRef;
 
+use crate::module::{Notice, Refusal, kinds};
+
 #[cfg(feature = "fake")]
 pub mod fake;
 
@@ -62,6 +64,23 @@ impl OwnerProblem {
             Self::Unreachable { .. } => Self::UNREACHABLE,
             Self::Invalid { .. } => Self::INVALID,
         }
+    }
+
+    /// The refusal a service gives while its owner is missing: `NoMe` is `not-set-up-yet` 503 (detail `owner-no-me`);
+    /// every other problem, also a kind added later, is `unavailable` 503 with its code (fail closed, never "not set up").
+    #[must_use]
+    pub fn refusal(&self) -> Refusal {
+        if matches!(self, Self::NoMe { .. }) {
+            Refusal::saying(&kinds::NOT_SET_UP_YET, Self::NO_ME)
+        } else {
+            Refusal::saying(&kinds::UNAVAILABLE, self.code())
+        }
+    }
+
+    /// The notice of an empty page: only `NoMe` has one ([`Notice::not_set_up_yet`]); every other problem refuses the read too.
+    #[must_use]
+    pub fn notice(&self) -> Option<Notice> {
+        matches!(self, Self::NoMe { .. }).then(Notice::not_set_up_yet)
     }
 
     /// The reason or hint, in words.
