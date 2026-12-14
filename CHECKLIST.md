@@ -52,3 +52,9 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] N3 (A8 review): `From<bool> for Supported` is a transition adapter; remove it together with the old bool hooks of the fixtures.
 - [x] N4 (A8 review) 2026-12-14: `validate_name` refuses Windows reserved names, trailing dot or space and `:*?"<>|` (tests in `tests/names.rs`).
 - [ ] N5 (A8 review, with A8b): Windows also reserves `COM0`/`LPT0`, the superscript `COM¹-³`/`LPT¹-³` and `CONIN$`/`CONOUT$`; add them to `validate_name`. `tests/names.rs` now asserts that `COM0` is allowed; that assertion flips.
+- [ ] 14.12. A3/DC-5b cards (advisor rows 15d1e897): K1 before ANY 0.7.0 tag: DC-5c lands first in fs-rpc next, `Guarded` uses `decide(..).granted()` in ONE place with tests that a rule answering Nothing and one answering NotYet both STOP the call (never wait, never pass), naming the kit's NOT_YET skip; K1b no other repo's `[patch]` moves to this head until the DC-5c branch builds against it
+- [ ] 14.12. A3 N1: `Denied::fixed` is a `pub const fn` that panics on a bad code, so a run-time call in a rights path panics: add a gate/clippy row or make run-time callers use `because`/`parse`
+- [ ] 14.12. A3 N2: `hidden()` still answers `Option<HiddenReason>`; move it to `Decide` in a later 0.7.x round
+- [ ] 14.12. A3 N3: the `OwnerOnly` fake tells unknown-record from not-owner (an existence oracle): fake only, never copy it into a real module
+- [ ] 14.12. A3 N4: the decision kit runs for EVERY `RightsRules` implementor through the module kit (fs-kernel-rights `OwnerOnly`, MK-1), not only the fake
+- [ ] 14.12. A3 N5: a module whose rules do wait must not copy the NOT_YET skip of `tests/module_rights_kit.rs`
