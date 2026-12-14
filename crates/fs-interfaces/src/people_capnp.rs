@@ -333,68 +333,68 @@ pub mod person {
 
 #[repr(u16)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Tri {
-    Yes = 0,
-    No = 1,
-    Open = 2,
+pub enum FactState {
+    Open = 0,
+    Yes = 1,
+    No = 2,
 }
 
-impl ::capnp::introspect::Introspect for Tri {
-    fn introspect() -> ::capnp::introspect::Type { ::capnp::introspect::TypeVariant::Enum(::capnp::introspect::RawEnumSchema::new(&tri::ARENA, tri::get_annotation_types)).into() }
+impl ::capnp::introspect::Introspect for FactState {
+    fn introspect() -> ::capnp::introspect::Type { ::capnp::introspect::TypeVariant::Enum(::capnp::introspect::RawEnumSchema::new(&fact_state::ARENA, fact_state::get_annotation_types)).into() }
 }
-impl ::core::convert::From<Tri> for ::capnp::dynamic_value::Reader<'_> {
-    fn from(e: Tri) -> Self { ::capnp::dynamic_value::Enum::new(e.into(), ::capnp::introspect::RawEnumSchema::new(&tri::ARENA, tri::get_annotation_types).into()).into() }
+impl ::core::convert::From<FactState> for ::capnp::dynamic_value::Reader<'_> {
+    fn from(e: FactState) -> Self { ::capnp::dynamic_value::Enum::new(e.into(), ::capnp::introspect::RawEnumSchema::new(&fact_state::ARENA, fact_state::get_annotation_types).into()).into() }
 }
-impl ::core::convert::TryFrom<u16> for Tri {
+impl ::core::convert::TryFrom<u16> for FactState {
     type Error = ::capnp::NotInSchema;
-    fn try_from(value: u16) -> ::core::result::Result<Self, <Tri as ::core::convert::TryFrom<u16>>::Error> {
+    fn try_from(value: u16) -> ::core::result::Result<Self, <FactState as ::core::convert::TryFrom<u16>>::Error> {
         match value {
-            0 => ::core::result::Result::Ok(Self::Yes),
-            1 => ::core::result::Result::Ok(Self::No),
-            2 => ::core::result::Result::Ok(Self::Open),
+            0 => ::core::result::Result::Ok(Self::Open),
+            1 => ::core::result::Result::Ok(Self::Yes),
+            2 => ::core::result::Result::Ok(Self::No),
             n => ::core::result::Result::Err(::capnp::NotInSchema(n)),
         }
     }
 }
-impl From<Tri> for u16 {
+impl From<FactState> for u16 {
     #[inline]
-    fn from(x: Tri) -> u16 { x as u16 }
+    fn from(x: FactState) -> u16 { x as u16 }
 }
-impl ::capnp::traits::HasTypeId for Tri {
-    const TYPE_ID: u64 = 0xeda4_4c72_917a_4650u64;
+impl ::capnp::traits::HasTypeId for FactState {
+    const TYPE_ID: u64 = 0xdfd6_26b0_e7b9_0ac8u64;
 }
-mod tri {
+mod fact_state {
 pub(crate) static ENCODED_NODE: [::capnp::Word; 30] = [
     ::capnp::word(0, 0, 0, 0, 6, 0, 6, 0),
-    ::capnp::word(80, 70, 122, 145, 114, 76, 164, 237),
+    ::capnp::word(200, 10, 185, 231, 176, 38, 214, 223),
     ::capnp::word(13, 0, 0, 0, 2, 0, 0, 0),
     ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(85, 8, 0, 0, 121, 8, 0, 0),
-    ::capnp::word(21, 0, 0, 0, 138, 0, 0, 0),
+    ::capnp::word(135, 8, 0, 0, 177, 8, 0, 0),
+    ::capnp::word(21, 0, 0, 0, 186, 0, 0, 0),
     ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(25, 0, 0, 0, 79, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(112, 101, 111, 112, 108, 101, 46, 99),
-    ::capnp::word(97, 112, 110, 112, 58, 84, 114, 105),
-    ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
+    ::capnp::word(97, 112, 110, 112, 58, 70, 97, 99),
+    ::capnp::word(116, 83, 116, 97, 116, 101, 0, 0),
     ::capnp::word(0, 0, 0, 0, 1, 0, 1, 0),
     ::capnp::word(12, 0, 0, 0, 1, 0, 2, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(29, 0, 0, 0, 34, 0, 0, 0),
+    ::capnp::word(29, 0, 0, 0, 42, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(1, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(21, 0, 0, 0, 26, 0, 0, 0),
+    ::capnp::word(21, 0, 0, 0, 34, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(2, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(13, 0, 0, 0, 42, 0, 0, 0),
+    ::capnp::word(13, 0, 0, 0, 26, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
+    ::capnp::word(111, 112, 101, 110, 0, 0, 0, 0),
     ::capnp::word(121, 101, 115, 0, 0, 0, 0, 0),
     ::capnp::word(110, 111, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(111, 112, 101, 110, 0, 0, 0, 0),
 ];
 pub(crate) fn get_annotation_types(child_index: Option<u16>, index: u32) -> ::capnp::introspect::Type {
     ::capnp::introspect::panic_invalid_annotation_indices(child_index, index)
@@ -464,11 +464,11 @@ pub mod person_facts_answer {
             self.reader.total_size()
         }
         #[inline]
-        pub fn get_agent(self) -> ::core::result::Result<crate::people_capnp::Tri,::capnp::NotInSchema> {
+        pub fn get_agent(self) -> ::core::result::Result<crate::people_capnp::FactState,::capnp::NotInSchema> {
             ::core::convert::TryFrom::try_from(self.reader.get_data_field::<u16>(0))
         }
         #[inline]
-        pub fn get_supervised(self) -> ::core::result::Result<crate::people_capnp::Tri,::capnp::NotInSchema> {
+        pub fn get_supervised(self) -> ::core::result::Result<crate::people_capnp::FactState,::capnp::NotInSchema> {
             ::core::convert::TryFrom::try_from(self.reader.get_data_field::<u16>(1))
         }
     }
@@ -526,19 +526,19 @@ pub mod person_facts_answer {
             self.builder.as_reader().total_size()
         }
         #[inline]
-        pub fn get_agent(self) -> ::core::result::Result<crate::people_capnp::Tri,::capnp::NotInSchema> {
+        pub fn get_agent(self) -> ::core::result::Result<crate::people_capnp::FactState,::capnp::NotInSchema> {
             ::core::convert::TryFrom::try_from(self.builder.get_data_field::<u16>(0))
         }
         #[inline]
-        pub fn set_agent(&mut self, value: crate::people_capnp::Tri)  {
+        pub fn set_agent(&mut self, value: crate::people_capnp::FactState)  {
             self.builder.set_data_field::<u16>(0, value as u16);
         }
         #[inline]
-        pub fn get_supervised(self) -> ::core::result::Result<crate::people_capnp::Tri,::capnp::NotInSchema> {
+        pub fn get_supervised(self) -> ::core::result::Result<crate::people_capnp::FactState,::capnp::NotInSchema> {
             ::core::convert::TryFrom::try_from(self.builder.get_data_field::<u16>(1))
         }
         #[inline]
-        pub fn set_supervised(&mut self, value: crate::people_capnp::Tri)  {
+        pub fn set_supervised(&mut self, value: crate::people_capnp::FactState)  {
             self.builder.set_data_field::<u16>(1, value as u16);
         }
     }
@@ -559,7 +559,7 @@ pub mod person_facts_answer {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(0, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(231, 9, 0, 0, 38, 10, 0, 0),
+            ::capnp::word(31, 10, 0, 0, 106, 10, 0, 0),
             ::capnp::word(21, 0, 0, 0, 250, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -588,7 +588,7 @@ pub mod person_facts_answer {
             ::capnp::word(56, 0, 0, 0, 2, 0, 1, 0),
             ::capnp::word(97, 103, 101, 110, 116, 0, 0, 0),
             ::capnp::word(15, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(80, 70, 122, 145, 114, 76, 164, 237),
+            ::capnp::word(200, 10, 185, 231, 176, 38, 214, 223),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
             ::capnp::word(15, 0, 0, 0, 0, 0, 0, 0),
@@ -597,7 +597,7 @@ pub mod person_facts_answer {
             ::capnp::word(115, 117, 112, 101, 114, 118, 105, 115),
             ::capnp::word(101, 100, 0, 0, 0, 0, 0, 0),
             ::capnp::word(15, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(80, 70, 122, 145, 114, 76, 164, 237),
+            ::capnp::word(200, 10, 185, 231, 176, 38, 214, 223),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
             ::capnp::word(15, 0, 0, 0, 0, 0, 0, 0),
@@ -606,8 +606,8 @@ pub mod person_facts_answer {
         ];
         pub(crate) fn get_field_types(index: u16) -> ::capnp::introspect::Type {
             match index {
-                0 => <crate::people_capnp::Tri as ::capnp::introspect::Introspect>::introspect(),
-                1 => <crate::people_capnp::Tri as ::capnp::introspect::Introspect>::introspect(),
+                0 => <crate::people_capnp::FactState as ::capnp::introspect::Introspect>::introspect(),
+                1 => <crate::people_capnp::FactState as ::capnp::introspect::Introspect>::introspect(),
                 _ => ::capnp::introspect::panic_invalid_field_index(index),
             }
         }
@@ -812,7 +812,7 @@ pub mod person_page {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(2, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(75, 10, 0, 0, 137, 10, 0, 0),
+            ::capnp::word(143, 10, 0, 0, 205, 10, 0, 0),
             ::capnp::word(21, 0, 0, 0, 194, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -1088,7 +1088,7 @@ pub mod person_filter {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(3, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(205, 10, 0, 0, 188, 11, 0, 0),
+            ::capnp::word(17, 11, 0, 0, 0, 12, 0, 0),
             ::capnp::word(21, 0, 0, 0, 210, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -1401,7 +1401,7 @@ pub mod import_report {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(4, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(190, 11, 0, 0, 184, 12, 0, 0),
+            ::capnp::word(2, 12, 0, 0, 252, 12, 0, 0),
             ::capnp::word(21, 0, 0, 0, 210, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -1698,7 +1698,7 @@ pub mod person_problem {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(2, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(186, 12, 0, 0, 100, 13, 0, 0),
+            ::capnp::word(254, 12, 0, 0, 168, 13, 0, 0),
             ::capnp::word(21, 0, 0, 0, 218, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -1947,7 +1947,7 @@ pub mod relation {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(2, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(167, 13, 0, 0, 94, 14, 0, 0),
+            ::capnp::word(235, 13, 0, 0, 162, 14, 0, 0),
             ::capnp::word(21, 0, 0, 0, 178, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -2055,7 +2055,7 @@ pub(crate) static ENCODED_NODE: [::capnp::Word; 32] = [
     ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(179, 14, 0, 0, 233, 14, 0, 0),
+    ::capnp::word(247, 14, 0, 0, 45, 15, 0, 0),
     ::capnp::word(21, 0, 0, 0, 186, 0, 0, 0),
     ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -2299,7 +2299,7 @@ pub mod same_person_proposal {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(3, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(235, 14, 0, 0, 74, 15, 0, 0),
+            ::capnp::word(47, 15, 0, 0, 142, 15, 0, 0),
             ::capnp::word(21, 0, 0, 0, 2, 1, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -2568,7 +2568,7 @@ pub mod localized {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(2, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(152, 15, 0, 0, 206, 15, 0, 0),
+            ::capnp::word(220, 15, 0, 0, 18, 16, 0, 0),
             ::capnp::word(21, 0, 0, 0, 186, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -2841,7 +2841,7 @@ pub mod role_field {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(3, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(208, 15, 0, 0, 110, 16, 0, 0),
+            ::capnp::word(20, 16, 0, 0, 178, 16, 0, 0),
             ::capnp::word(21, 0, 0, 0, 186, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -2970,7 +2970,7 @@ pub(crate) static ENCODED_NODE: [::capnp::Word; 31] = [
     ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(112, 16, 0, 0, 164, 16, 0, 0),
+    ::capnp::word(180, 16, 0, 0, 232, 16, 0, 0),
     ::capnp::word(21, 0, 0, 0, 186, 0, 0, 0),
     ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -3411,7 +3411,7 @@ pub mod role_definition {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(11, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(166, 16, 0, 0, 152, 20, 0, 0),
+            ::capnp::word(234, 16, 0, 0, 220, 20, 0, 0),
             ::capnp::word(21, 0, 0, 0, 226, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -3927,7 +3927,7 @@ pub mod role_assignment {
             ::capnp::word(36, 203, 149, 100, 30, 224, 29, 244),
             ::capnp::word(5, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(154, 20, 0, 0, 194, 21, 0, 0),
+            ::capnp::word(222, 20, 0, 0, 6, 22, 0, 0),
             ::capnp::word(21, 0, 0, 0, 226, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
