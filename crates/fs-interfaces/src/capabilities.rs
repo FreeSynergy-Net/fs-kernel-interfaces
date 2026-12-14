@@ -151,6 +151,10 @@ pub mod name {
     pub const GROUP_DESCENDANTS: &str = "group.descendants";
     /// Listing the effective members of a group, nested groups included (read).
     pub const MEMBER_EFFECTIVE: &str = "member.effective";
+    /// Reading the display name and the agent mark of one person, nothing else (read).
+    pub const PEOPLE_NAMES_GET: &str = "people.names.get";
+    /// Finding display names by text one page at a time, nothing else (read).
+    pub const PEOPLE_NAMES_FIND: &str = "people.names.find";
     /// Setting or changing the kind of an actor, a person in a human session only (write).
     pub const ACTOR_KIND_CHANGE: &str = "actor.kind.change";
     /// Creating an appointment in the own calendar (write).

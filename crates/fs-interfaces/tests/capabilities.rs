@@ -240,3 +240,16 @@ fn the_actor_kind_change_is_on_the_list_as_stable() {
     assert!(!capabilities::is_planned("actor.kind.change"));
     assert!(capabilities::is_well_formed("actor.kind.change"));
 }
+
+#[test]
+fn the_names_read_keys_are_on_the_list() {
+    for (constant, key) in [
+        (name::PEOPLE_NAMES_GET, "people.names.get"),
+        (name::PEOPLE_NAMES_FIND, "people.names.find"),
+    ] {
+        assert_eq!(constant, key);
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(!capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_well_formed(key), "{key}");
+    }
+}
