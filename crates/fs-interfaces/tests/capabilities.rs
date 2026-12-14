@@ -207,6 +207,33 @@ fn the_group_commands_are_on_the_list_as_stable() {
 }
 
 #[test]
+fn the_nesting_invitation_and_tree_commands_are_on_the_list_as_stable() {
+    for (constant, key) in [
+        (name::INVITATION_SEND, "invitation.send"),
+        (name::INVITATION_LIST, "invitation.list"),
+        (name::INVITATION_MINE, "invitation.mine"),
+        (name::INVITATION_ANSWER, "invitation.answer"),
+        (name::INVITATION_REVOKE, "invitation.revoke"),
+        (name::NESTING_REQUEST, "nesting.request"),
+        (name::NESTING_EFFECT, "nesting.effect"),
+        (name::NESTING_LIST, "nesting.list"),
+        (name::NESTING_REQUESTS, "nesting.requests"),
+        (name::NESTING_ANSWER, "nesting.answer"),
+        (name::NESTING_WITHDRAW, "nesting.withdraw"),
+        (name::NESTING_MODE, "nesting.mode"),
+        (name::NESTING_REMOVE, "nesting.remove"),
+        (name::GROUP_ANCESTORS, "group.ancestors"),
+        (name::GROUP_DESCENDANTS, "group.descendants"),
+        (name::MEMBER_EFFECTIVE, "member.effective"),
+    ] {
+        assert_eq!(constant, key);
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(!capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_well_formed(key), "{key}");
+    }
+}
+
+#[test]
 fn the_actor_kind_change_is_on_the_list_as_stable() {
     assert_eq!(name::ACTOR_KIND_CHANGE, "actor.kind.change");
     assert!(capabilities::is_known("actor.kind.change"));
