@@ -4,9 +4,7 @@ mod common;
 
 use common::{around, claim, duty, operand, person, six, term, with};
 use fs_kernel_decision::Ruling;
-use fs_kernel_license::{
-    License, LicenseName, Override, Permission, Policy, Reach, Rule, Until,
-};
+use fs_kernel_license::{License, LicenseName, Override, Permission, Policy, Reach, Rule, Until};
 use fs_types::Utc;
 
 #[test]
@@ -14,7 +12,8 @@ fn passed_on_override_keeps_attribution_through_proposed_export() {
     // The source permits distribute only until 1000 ms and asks for attribution; the override widens it for the actor.
     let until = Until::new(operand("odrl:dateTime"), Utc::from_millis(1000));
     let row = Policy::nothing().permit(
-        Permission::of(Rule::on(term("odrl:distribute")).when(until)).with_duty(duty("odrl:attribute")),
+        Permission::of(Rule::on(term("odrl:distribute")).when(until))
+            .with_duty(duty("odrl:attribute")),
     );
     let table = with(six(), "LicenseRef-dated", row);
     let source = License::named(
