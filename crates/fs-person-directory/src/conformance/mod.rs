@@ -10,10 +10,12 @@ mod extra;
 mod fixture;
 mod fixture_rules;
 mod lookup;
+mod names;
 mod read;
 mod run;
 mod write;
 
 pub use fixture::ConformanceFixture;
+pub use names::run_names_conformance;
 pub use run::{Report, run_conformance, run_fixture_conformance, run_unsupported};
 pub(crate) use run::{Seeds, address, entry};

@@ -85,6 +85,9 @@ person.update | Change a profile | stable | Changing the name, e-mail, phone and
 person.delete | Delete a profile | stable | Deleting one profile, named by its record id, with the revision (`rev`) the dialog read; the one person of this installation (the anchor) is never deleted
 # person.facts (0.6.9, appended): command key of the person module; answers facts about a person for the group module (PersonFacts client).
 person.facts | Facts about a person | stable | Whether a person is an agent and whether it is supervised (agent=, supervised= yes|no|unknown)
+# people.names.get, people.names.find (0.6.19, appended): the narrow read commands of the person module for the group module (access read, audience anyone-local); they answer a display name and, for get, the agent mark, never facts, supervision, contacts or notes. Wire: one key=value per line (`fs-person-directory` names).
+people.names.get | Name of a person | stable | The display name of one person (param ref) and whether it is an agent (agent=yes|no|unknown; unknown is never a human)
+people.names.find | Find names | stable | A page of display names matching a text (params text, limit, cursor); rows person= and name=, a last cursor= when more follow
 # event.create, event.update, event.delete: command keys of the event module (FormSource commands, commands.json of the module, contract `event`); an appointment is a JSCalendar Event (RFC 8984) in the own calendar of the one person of this installation. `event` is no topic (the topic is `events`).
 event.create | Create an appointment | stable | Creating an appointment in the own calendar with a title, a start and an end (or whole days, the end is the last day) and an optional place and note; the answer is the id of the new appointment
 event.update | Change an appointment | stable | Changing the given fields of an appointment (title, start, end, all-day, place, note); the others stay
