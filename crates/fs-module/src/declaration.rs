@@ -31,6 +31,9 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
             if c.human_only {
                 facts = facts.for_people_only();
             }
+            if c.seat_only {
+                facts = facts.for_module_seats_only();
+            }
             if let Some(word) = &c.reads {
                 facts = facts.reading(word);
             }

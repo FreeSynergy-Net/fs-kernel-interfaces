@@ -1,8 +1,8 @@
 //! Reads the commands of a `catalog/commands.json` into [`DeclaredCommand`]s: the key, the optional title `label`, and the
-//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `label` (the field's name), `hint`, `default`, `repeats`, `order`, and per command `question` (the word of the confirm question), `access`, `revert`, `one_of`, and what the wrapper asks: `object`, `activity`, `human_only`, `reads`, `import`, `expect`; per parameter also `sees` and `field`.
+//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `label` (the field's name), `hint`, `default`, `repeats`, `order`, and per command `question` (the word of the confirm question), `access`, `revert`, `one_of`, and what the wrapper asks: `object`, `activity`, `human_only`, `reads`, `import`, `seat_only`, `expect`; per parameter also `sees` and `field`.
 //!
 //! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `call`, ...) is ignored, a
-//! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `expect` is [`Expect::None`], missing `repeats` or `import` is `false` (`human_only` alone closes on an unclear word), an unknown art is
+//! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `expect` is [`Expect::None`], missing `repeats` or `import` is `false` (`human_only` and `seat_only` close on an unclear word), an unknown art is
 //! [`ParamKind::Other`]. MISSING is tolerated; PRESENT with the wrong type (also `null`) REFUSES the file for what a check
 //! hangs on: `params`, `required`, `access`, `object`, `activity`, `reads`, `import`, `expect`, `sees` and `kinds` with its `sets`, `absent`, `names` and `object`.
 //! A `capability` that is no [`CommandKey`] REFUSES the file; a `revert` that is none is read as missing (the host then asks
@@ -75,7 +75,8 @@ pub fn read_commands(
                 one_of: read_one_of(c),
                 object: text_at(c, "object", key)?,
                 activity: text_at(c, "activity", key)?,
-                human_only: read_human_only(c),
+                human_only: read_closing_flag(c, "human_only"),
+                seat_only: read_closing_flag(c, "seat_only"),
                 reads: text_at(c, "reads", key)?,
                 import: flag_at(c, "import", key)?,
                 expect: text_at(c, "expect", key)?
@@ -171,10 +172,10 @@ fn read_sees(command: &str, param: &str, p: &Value) -> Result<Option<String>, Co
     }
 }
 
-/// `human_only`: missing or `false` = a bot may send it; `true` = people only. Anything else (a text, a number, `null`) = people only too:
-/// this is the one field of the file where "read as missing" would open a door, so an unclear word closes it.
-fn read_human_only(c: &Value) -> bool {
-    !matches!(c.get("human_only"), None | Some(Value::Bool(false)))
+/// `human_only` and `seat_only`: missing or `false` = the door stays as it is; `true` = narrowed. Anything else (a text, a number,
+/// `null`) = narrowed too: these are the fields of the file where "read as missing" would open a door, so an unclear word closes it.
+fn read_closing_flag(c: &Value, word: &str) -> bool {
+    !matches!(c.get(word), None | Some(Value::Bool(false)))
 }
 
 /// `source`: `{ "form", "scope" }`; a missing `form`, a non-text value or a broken template (an open `{`) = `None`; a missing `scope` is an empty template. A variable that names no parameter is kept.

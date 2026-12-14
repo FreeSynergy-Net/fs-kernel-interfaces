@@ -229,3 +229,16 @@ fn a_declaration_with_a_bad_object_word_is_refused_as_a_whole() {
         );
     }
 }
+
+#[test]
+fn seat_only_is_read_and_an_unclear_word_closes() {
+    for word in [r#""yes""#, "1", "null", "true", "[]"] {
+        let text =
+            format!(r#"{{ "commands": [ {{ "capability": "a.b", "seat_only": {word} }} ] }}"#);
+        assert!(read(&text)[0].seat_only, "{word}");
+    }
+    assert!(
+        !read(r#"{ "commands": [ { "capability": "a.b", "seat_only": false } ] }"#)[0].seat_only
+    );
+    assert!(!read(r#"{ "commands": [ { "capability": "a.b" } ] }"#)[0].seat_only);
+}
