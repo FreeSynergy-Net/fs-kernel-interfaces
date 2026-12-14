@@ -11,6 +11,7 @@ use capnp_compiler::mcpgen::rt::ToolSpec;
 use fs_interfaces::tasks_capnp::tasks;
 
 use super::access::Connection;
+use super::refused::Refused;
 use crate::tasks_mcp;
 
 /// A call in progress.
@@ -18,15 +19,19 @@ pub type Call<'a> = Pin<Box<dyn Future<Output = Result<Outcome, CallError>> + 'a
 
 /// Pattern: Strategy - Runs the command of a tool.
 pub trait Calls {
-    /// Start the command of `tool` for the connection `who`; `None` if there is none (the table and the command code do not belong
-    /// together). `who` comes from the key of the connection, never from a label of the client.
+    /// Start the command of `tool` for the connection `who`; a typed [`Refused`] if there is none: `Undeclared` (the table and
+    /// the command code do not belong together), `Malformed` (the entry names no command), `NoKey` (a program that refuses a
+    /// connection without a key itself). `who` comes from the key of the connection, never from a label of the client.
+    ///
+    /// # Errors
+    /// [`Refused`] says why no command was started.
     fn call<'a>(
         &'a self,
         tool: &ToolSpec,
         who: &Connection,
         input: &'a mut dyn Input,
         output: &'a mut dyn Output,
-    ) -> Option<Call<'a>>;
+    ) -> Result<Call<'a>, Refused>;
 }
 
 /// The commands of `tasks.capnp` against a client of the root interface (a connection of the program).
@@ -39,8 +44,8 @@ impl Calls for TasksCalls {
         _who: &Connection,
         input: &'a mut dyn Input,
         output: &'a mut dyn Output,
-    ) -> Option<Call<'a>> {
-        let run = tasks_mcp::runner(tool)?;
-        Some(run(&self.0, input, output))
+    ) -> Result<Call<'a>, Refused> {
+        let run = tasks_mcp::runner(tool).ok_or(Refused::Undeclared)?;
+        Ok(run(&self.0, input, output))
     }
 }

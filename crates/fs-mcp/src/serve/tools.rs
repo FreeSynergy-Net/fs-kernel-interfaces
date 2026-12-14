@@ -152,8 +152,9 @@ pub async fn call<C: Calls>(
         grants,
         tool: &tool.name,
     });
-    let Some(run) = calls.call(tool.spec, who, &mut input, &mut output) else {
-        return error("this tool has no command in this program");
+    let run = match calls.call(tool.spec, who, &mut input, &mut output) {
+        Ok(run) => run,
+        Err(refused) => return error(&refused.to_string()),
     };
     let outcome = run.await;
     match outcome {

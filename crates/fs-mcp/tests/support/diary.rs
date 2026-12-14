@@ -170,9 +170,9 @@ impl Calls for DiaryCalls {
         _who: &Connection,
         _input: &'a mut dyn Input,
         out: &'a mut dyn Output,
-    ) -> Option<Call<'a>> {
+    ) -> Result<Call<'a>, fs_mcp::serve::Refused> {
         let name = tool.name;
-        Some(Box::pin(async move {
+        Ok(Box::pin(async move {
             out.begin_struct("", "");
             match name {
                 "diary.read" => {

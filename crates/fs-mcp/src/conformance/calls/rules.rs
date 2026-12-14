@@ -10,13 +10,13 @@ use super::fixture::ConformanceFixture;
 use super::probes::lookalikes;
 use crate::conformance::cx::Cx;
 use crate::serve::input::JsonInput;
-use crate::serve::{Calls, Connection, ConnectionKey};
+use crate::serve::{Calls, Connection, ConnectionKey, Refused};
 
 pub(super) const WHO: &str = "anna@example.org";
 
 /// How a call ended: no command, a finished call (with its error, if any), or a panic (already reported).
 pub(super) enum Ended {
-    NoCommand,
+    NoCommand(Refused),
     Finished(Option<CallError>),
     Panicked,
 }
@@ -38,8 +38,8 @@ pub(super) fn run(
     });
     match ended {
         None => Ended::Panicked,
-        Some(None) => Ended::NoCommand,
-        Some(Some(e)) => Ended::Finished(e),
+        Some(Err(refused)) => Ended::NoCommand(refused),
+        Some(Ok(e)) => Ended::Finished(e),
     }
 }
 
@@ -67,7 +67,7 @@ pub(super) fn declared(cx: &mut Cx, fx: &dyn ConformanceFixture) {
             &mut Discard,
             rule,
         );
-        cx.expect(!matches!(first, Ended::NoCommand), rule, || {
+        cx.expect(!matches!(first, Ended::NoCommand(_)), rule, || {
             format!("{} has no command", tool.name)
         });
         let rule_same = "calls: the same tool has the same answer";
@@ -80,12 +80,22 @@ pub(super) fn declared(cx: &mut Cx, fx: &dyn ConformanceFixture) {
             &mut Discard,
             rule_same,
         );
-        let none = |e: &Ended| matches!(e, Ended::NoCommand);
+        let none = |e: &Ended| matches!(e, Ended::NoCommand(_));
         cx.expect(none(&first) == none(&again), rule_same, || {
             format!("{}: two different answers", tool.name)
         });
     }
     cx.skip("calls: whether a call may refuse a connection without a key is not part of the contract (the output holds sensitive places back either way)");
+}
+
+/// Is this the typed refusal of a tool that has no command? `Undeclared` or `Malformed` for every connection; `NoKey` too for
+/// one without a key (a program may refuse it first).
+fn refused_as_undeclared(ended: &Ended, keyless: bool) -> bool {
+    match ended {
+        Ended::NoCommand(Refused::Undeclared | Refused::Malformed) => true,
+        Ended::NoCommand(Refused::NoKey) => keyless,
+        _ => false,
+    }
 }
 
 /// A tool that is not declared has no command, for every connection, whatever its name says.
@@ -95,7 +105,10 @@ pub(super) fn undeclared(cx: &mut Cx, fx: &dyn ConformanceFixture) {
     let rule = "calls: a tool that is not declared has no command";
     for tool in &tools {
         for (what, other) in lookalikes(tool, &tools) {
-            for (who_what, who) in [("keyless", Connection::keyless()), ("keyed", keyed())] {
+            for (who_what, who, keyless) in [
+                ("keyless", Connection::keyless(), true),
+                ("keyed", keyed(), false),
+            ] {
                 let ended = run(
                     cx,
                     calls.as_ref(),
@@ -106,7 +119,7 @@ pub(super) fn undeclared(cx: &mut Cx, fx: &dyn ConformanceFixture) {
                     rule,
                 );
                 if !matches!(ended, Ended::Panicked) {
-                    cx.expect(matches!(ended, Ended::NoCommand), rule, || {
+                    cx.expect(refused_as_undeclared(&ended, keyless), rule, || {
                         format!("{} ({who_what}): {what} got a command", tool.name)
                     });
                 }

@@ -7,8 +7,8 @@ use std::cell::Cell;
 use capnp_compiler::cligen::rt::{Input, Outcome, Output, Value as V};
 use capnp_compiler::mcpgen::rt::ToolSpec;
 use fs_mcp::fake::{FAKE_TOOLS, FakeCalls};
-use fs_mcp::serve::Connection;
 use fs_mcp::serve::calls::{Call, Calls};
+use fs_mcp::serve::{Connection, Refused};
 
 use super::Fault;
 
@@ -56,7 +56,7 @@ impl Calls for Broken {
         who: &Connection,
         input: &'a mut dyn Input,
         output: &'a mut dyn Output,
-    ) -> Option<Call<'a>> {
+    ) -> Result<Call<'a>, Refused> {
         self.asked.set(self.asked.get() + 1);
         let honest_tool = sloppy(self.fault, tool).unwrap_or(*tool);
         match self.fault {
@@ -64,16 +64,16 @@ impl Calls for Broken {
                 return self
                     .inner
                     .call(tool, who, input, output)
-                    .or_else(|| Some(Box::pin(async move { Ok(Outcome::none()) })));
+                    .or_else(|_| Ok(Box::pin(async move { Ok(Outcome::none()) })));
             }
             Fault::PanicsOnLongWord => {
                 assert!(tool.words.iter().all(|w| w.len() < 1000), "a long word");
             }
             Fault::ForgetsAfterFirstCall if self.asked.get() > 1 && tool.words == ["greet"] => {
-                return None;
+                return Err(Refused::Undeclared);
             }
             Fault::MalformedAccepted => {
-                return Some(Box::pin(async move {
+                return Ok(Box::pin(async move {
                     output.begin_struct("", "");
                     output.field("title", V::Text("hello"));
                     output.end();
@@ -82,7 +82,7 @@ impl Calls for Broken {
             }
             Fault::LeaksIntoPlainPlace if tool.words == ["diary", "read"] => {
                 let marker = self.inner.marker().to_owned();
-                return Some(Box::pin(async move {
+                return Ok(Box::pin(async move {
                     output.begin_struct("", "");
                     output.field("title", V::Text(&marker));
                     output.end();
@@ -93,7 +93,7 @@ impl Calls for Broken {
                 if who.recipient().is_none() && tool.words == ["diary", "read"] =>
             {
                 let marker = self.inner.marker().to_owned();
-                return Some(Box::pin(async move {
+                return Ok(Box::pin(async move {
                     output.begin_struct("", "");
                     output.field("title", V::Text(&format!("note {marker}")));
                     output.end();

@@ -242,9 +242,9 @@ impl Calls for StoreCalls {
         _who: &fs_mcp::serve::Connection,
         _input: &'a mut dyn Input,
         output: &'a mut dyn Output,
-    ) -> Option<Call<'a>> {
+    ) -> Result<Call<'a>, fs_mcp::serve::Refused> {
         let (schema, name) = (tool.output_schema, tool.name);
-        Some(Box::pin(async move {
+        Ok(Box::pin(async move {
             match &self.mode {
                 Mode::RpcError(text) => {
                     return Err(CallError::at(

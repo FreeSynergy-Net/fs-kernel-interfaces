@@ -76,6 +76,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [x] 14.12. Gate G-2 before the 0.7.0 tag: `cargo check -p fs-mcp --no-default-features --features conformance` must build (the `conformance` feature turns on `generated`, or the grants/calls kits and the canary scan are cfg-gated)
 - [x] 14.12. Gate Q1 before the 0.7.0 tag: exact grants only as a kit RULE with a mutant (a grant for `entries` is no grant for `entries.text`)
 - [x] 14.12. Gate MCP-1 before the 0.7.0 tag: `Grants::allows(&Recipient, &ToolName, &PlacePath)` with checked value objects, so no empty grant can exist
-- [ ] 14.12. Gate Q3 before the 0.7.0 tag: `Calls::call` returns `Result<Call, Refused>` instead of `Option<Call>`
+- [x] 14.12. Gate Q3 before the 0.7.0 tag: `Calls::call` returns `Result<Call, Refused>` instead of `Option<Call>`
 - [ ] 14.12. Gate Q5 before the 0.7.0 tag: a kit rule that a `ToolSpec` with another name and the same words gets no command (or the runner checks both)
 - [ ] 14.12. fs-mcp kit cards: `near.rs` slices bytes and panics on short or multi-byte bases (outside the panic guard): slice by chars; add a backslash and a percent-encoded dot to the near-miss list; `RiskSource::mark` returning `None` ("no mark") stays distinct from `Some(Unknown)` and the generator maps it to Unknown in ONE place

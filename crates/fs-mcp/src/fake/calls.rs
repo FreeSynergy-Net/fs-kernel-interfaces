@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 
 use crate::conformance::calls::{ConformanceFixture, SensitiveTool};
 use crate::serve::Connection;
+use crate::serve::Refused;
 use crate::serve::calls::{Call, Calls};
 
 const GREET_OUT: &str = r#"{"type":"object","properties":{"title":{"type":"string"}}}"#;
@@ -77,13 +78,13 @@ impl Calls for FakeCalls {
         _who: &Connection,
         input: &'a mut dyn Input,
         output: &'a mut dyn Output,
-    ) -> Option<Call<'a>> {
+    ) -> Result<Call<'a>, Refused> {
         let diary = match tool.words {
             ["greet"] => false,
             ["diary", "read"] => true,
-            _ => return None,
+            _ => return Err(Refused::Undeclared),
         };
-        Some(Box::pin(async move {
+        Ok(Box::pin(async move {
             let name = input.text("name")?.unwrap_or_else(|| "world".to_owned());
             input.int("count")?;
             output.begin_struct("", "");

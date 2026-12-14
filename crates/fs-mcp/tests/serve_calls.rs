@@ -134,9 +134,9 @@ impl fs_mcp::serve::Calls for Odd {
         _: &fs_mcp::serve::Connection,
         _: &'a mut dyn capnp_compiler::cligen::rt::Input,
         output: &'a mut dyn capnp_compiler::cligen::rt::Output,
-    ) -> Option<fs_mcp::serve::calls::Call<'a>> {
+    ) -> Result<fs_mcp::serve::calls::Call<'a>, fs_mcp::serve::Refused> {
         let counted = self.0;
-        Some(Box::pin(async move {
+        Ok(Box::pin(async move {
             if counted.is_some() {
                 // a result that could be shown: only the count of unreadable calls makes this call an error
                 output.begin_struct("", "");
