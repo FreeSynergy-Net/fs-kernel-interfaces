@@ -54,11 +54,14 @@ fn answer(s: FactState) -> Answer {
 
 /// Why a text is no `person.facts` carrier. Every case fails closed: never an answer by guess.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FactsTextError {
     /// Odd length, a character outside `0-9a-f`/`A-F`, or not ASCII: not hex at all.
     NotHex,
     /// Valid hex, but not one capnp message with a `PersonFactsAnswer` root.
     NotMessage,
+    /// One facts message, then more bytes: refused (a carrier holds exactly one message).
+    TrailingBytes,
     /// A message, but a word outside `FactState` (see [`UnknownFactState`]).
     Unknown(UnknownFactState),
 }
@@ -68,6 +71,7 @@ impl std::fmt::Display for FactsTextError {
         match self {
             Self::NotHex => f.write_str("person.facts: text is not hex"),
             Self::NotMessage => f.write_str("person.facts: text is not a facts message"),
+            Self::TrailingBytes => f.write_str("person.facts: bytes after the facts message"),
             Self::Unknown(e) => e.fmt(f),
         }
     }
@@ -97,7 +101,8 @@ pub fn to_text(facts: &PersonFactsAnswer) -> String {
 /// # Errors
 /// [`FactsTextError`] for anything else (fails closed, never an answer by guess).
 pub fn from_text(text: &str) -> Result<PersonFactsAnswer, FactsTextError> {
-    if !text.len().is_multiple_of(2) || !text.is_ascii() {
+    // Every char is checked first: `u8::from_str_radix` would accept a leading `+`.
+    if !text.len().is_multiple_of(2) || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(FactsTextError::NotHex);
     }
     let bytes = (0..text.len())
@@ -105,11 +110,15 @@ pub fn from_text(text: &str) -> Result<PersonFactsAnswer, FactsTextError> {
         .map(|i| u8::from_str_radix(&text[i..i + 2], 16))
         .collect::<Result<Vec<u8>, _>>()
         .map_err(|_| FactsTextError::NotHex)?;
+    let mut rest = bytes.as_slice();
     let message = capnp::serialize::read_message_from_flat_slice(
-        &mut bytes.as_slice(),
+        &mut rest,
         capnp::message::ReaderOptions::new(),
     )
     .map_err(|_| FactsTextError::NotMessage)?;
+    if !rest.is_empty() {
+        return Err(FactsTextError::TrailingBytes);
+    }
     let root = message
         .get_root::<person_facts_answer::Reader<'_>>()
         .map_err(|_| FactsTextError::NotMessage)?;

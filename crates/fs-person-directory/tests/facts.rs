@@ -146,6 +146,27 @@ mod text {
     }
 
     #[test]
+    fn a_plus_sign_in_a_hex_position_is_refused() {
+        let good = to_text(&PersonFactsAnswer::unknown());
+        // same length, first pair replaced by "+1" (from_str_radix alone would take it as 1)
+        let bad = format!("+1{}", &good[2..]);
+        assert_eq!(from_text(&bad), Err(FactsTextError::NotHex));
+        assert_eq!(from_text("+1"), Err(FactsTextError::NotHex));
+    }
+
+    #[test]
+    fn bytes_after_the_message_are_refused() {
+        let good = to_text(&PersonFactsAnswer::unknown());
+        assert_eq!(from_text(&good), Ok(PersonFactsAnswer::unknown()));
+        for extra in ["00", "0000000000000000"] {
+            assert_eq!(
+                from_text(&format!("{good}{extra}")),
+                Err(FactsTextError::TrailingBytes)
+            );
+        }
+    }
+
+    #[test]
     fn a_word_outside_the_enum_in_the_text_is_refused() {
         for (at, word) in [(16usize, 3u16), (18, u16::MAX)] {
             let m = built(FactState::Open, FactState::Open);
