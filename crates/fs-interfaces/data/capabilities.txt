@@ -172,7 +172,7 @@ group.ancestors | List ancestor groups | stable | Listing every group above a gr
 group.descendants | List descendant groups | stable | Listing every group below a group in all modes, each once, never the group itself; only groups the asker may read
 member.effective | List effective members | stable | Listing the effective members of a group, each person once: the direct members and those of the groups nested in it, with where they come from
 # files.*: command keys of the files module (FormSource commands, commands.json of the module, contract `files`); the module serves a tree of folders and files of one storage and takes these commands. `files` is the topic of the module. Without them on the list the host drops these commands.
-files.list | List entries | stable | Listing the entries of a folder (or of the root, or of the trash) one page at a time, sorted by name, date, size or type; only entries the asker may see
+files.list | List entries | stable | Listing the entries of a folder (or of the root, or of the trash) one page at a time, sorted by name, date or size; only entries the asker may see
 files.get | Read one entry | stable | Looking up one folder or file by its id: name, kind, size, change date and type; an entry in the trash is found only by asking the trash
 files.folder.create | Create a folder | stable | Creating a folder with a name inside another folder or in the root; a name that is taken is refused, never replaced; the answer is the id of the new folder
 files.rename | Rename an entry | stable | Giving a folder or file a new name in the same folder; a name that is taken is refused; needs the revision of the row that was seen
