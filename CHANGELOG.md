@@ -22,6 +22,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## 0.7.0
 
+- Capability list, the document module (appended only, additive; written with AI help, Claude Sonnet 5.5, worker): the topic key `document` and the command keys `document.list`, `document.get`, `document.create`, `document.edit` (all `stable`), with the constants `capabilities::name::DOCUMENT_LIST` and so on. The files keys `files.list`, `files.get`, `files.folder.create`, `files.rename`, `files.move`, `files.trash`, `files.restore`, `files.delete` were already on the list. Reason: the starter keeps only known keys. No schema changes.
+
 - Release notes (0.7.0, written with AI help, Claude Sonnet 5.5): (1) socket mode: no person facts yet. `person.facts` is `seat_only` and the per-service OS user (L5-P4, a V1 gate) is not built, so a group in socket mode gets no person facts (fail closed); link mode works. (2) The redeem path keeps a bot seat without module identity until L5-Q2 (see the fs-kernel-rpc CHANGELOG). (3) `Made::window` and `Composition::with_window_attested` (fs-kernel-rpc) are the window attestation the starter hands: `Attested::Program` only.
 
 - `forms.txt`, appended only (additive; written with AI help, Claude Sonnet 5.5, worker): `ai-settings@1.0.0` (the settings of one AI actor: name, holder, transport, model, role; one command channel per change: `rename`, `set-transport`, `set-model`, `set-role`) and `ai-choices@1.0.0` (the names a catalog allows, one row each, the options of a command field), both served by the person module. A form name is one word: the module form is `ai-settings`, not a dotted name.

@@ -195,3 +195,9 @@ files.restore | Restore an entry | stable | Bringing a folder or file back from 
 files.delete | Delete an entry for good | stable | Deleting a folder or file from the trash for good; only an entry that is in the trash can be deleted, and it cannot be brought back
 # actor.kind.change: command key of the actor-kind module (FormSource command): setting or changing the kind of an actor.
 actor.kind.change | Change an actor kind | stable | Setting or changing the kind of an actor (person or group) that stands for it (core.human, core.ai, ...); a first assignment from nothing is allowed, a change between fixed abilities is refused; only a person in a human session, never a bot or run
+# document.*: the topic and the command keys of the document module (FormSource commands, catalog/commands.json of the module, contract `document`); the module keeps text documents (text/markdown or text/plain) with a revision per change. Without them on the list the host drops these commands.
+document | Documents | stable | Text documents with a name, a media type and a revision that grows with every change (fs-module-document)
+document.list | List documents | stable | Listing documents one page at a time, in the order they were made; read only
+document.get | Read a document | stable | Looking up one document by its id: its record and its whole text; an unknown id is refused; read only
+document.create | Create a document | stable | Creating a document with a name, a media type (text/markdown or text/plain) and its text; the answer is the id of the new document at its first revision
+document.edit | Edit a document | stable | Replacing the text of a document; needs the revision of the document that was seen, so an edit of a stale copy is refused
