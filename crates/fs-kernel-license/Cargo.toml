@@ -1,0 +1,32 @@
+[package]
+name = "fs-kernel-license"
+description = "The license standard of FreeSynergy: what a license lets someone do. A license answers for itself (objects in, one ruling out, a yes carries the duties that come with it), an expression of several licenses is answered by its recorded choice, and an export licence is accepted only if it is never looser than its sources"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.6.16", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.6.16", registry = "freesynergy" }
+# `Utc`, `Reference`, `Prose`, `CheckedName` and `TypeProblem`.
+fs-types = { version = "0.1.3", registry = "freesynergy" }
+# The one reader of SPDX expressions (Apache-2.0, EmbarkStudios); no own parser. Pinned exactly: the meaning of an
+# expression is a standard fact, a new version is read before it is taken.
+spdx = "=0.13.8"
+# The frame of every conformance run; only for the kit.
+fs-conformance = { version = "0.1.4", registry = "freesynergy", optional = true }
+async-trait = { version = "0.1", optional = true }
+
+[features]
+# The kit (`kit`), test equipment: off by default. `conformance` is the name `fs-conformance` asks for.
+conformance = ["dep:fs-conformance", "dep:async-trait"]
+kit = ["conformance"]
+
+[dev-dependencies]
+fs-kernel-license = { path = ".", features = ["kit"] }
+fs-types = { version = "0.1.3", registry = "freesynergy", features = ["conformance"] }
+fs-conformance = { version = "0.1.4", registry = "freesynergy" }

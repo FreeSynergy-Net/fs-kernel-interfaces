@@ -32,6 +32,11 @@ jobs:
         with:
           package: fs-kernel-decision
           version: "0.6.16"
+      - name: semver fs-kernel-license
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-license
+          version: "0.6.16"
       - name: semver fs-kernel-formats
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
