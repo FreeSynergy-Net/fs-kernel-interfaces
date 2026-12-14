@@ -9,6 +9,7 @@ use super::fixture::Kind;
 use super::rules_owner::owned;
 use crate::groups::{ActKind, AddonVerb, INTERVENTION_MS, Scope, role_owner};
 use crate::groups::{Error, HistoryKind, Right};
+use std::time::Duration;
 
 pub(crate) async fn rules(cx: &mut Cx<'_>) {
     let Some(v) = cx.gov else { return };
@@ -175,7 +176,12 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             .open_intervention(owner_g.id, Scope::AllGroups, "Zzconf zweite")
             .await;
         cx.ensure(again.is_ok(), "setup: open again");
-        cx.fx.advance_clock(INTERVENTION_MS + 1000).await;
+        let _ = cx
+            .fx
+            .advance(Duration::from_millis(
+                u64::try_from(INTERVENTION_MS + 1000).unwrap_or(0),
+            ))
+            .await;
         cx.ensure(
             matches!(
                 cx.mem().add_member(owner_g.id, &z, None).await,

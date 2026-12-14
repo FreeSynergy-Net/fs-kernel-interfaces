@@ -276,6 +276,11 @@ pub(crate) fn plus(t: Utc, secs: i64) -> Utc {
     Utc::from_millis(t.millis() + secs * 1000)
 }
 
+/// `n` seconds as a `Duration` (a negative `n` is none).
+pub(crate) fn secs(n: i64) -> std::time::Duration {
+    std::time::Duration::from_secs(u64::try_from(n).unwrap_or(0))
+}
+
 /// The key of a lock.
 pub(crate) fn key(offer: &Reference, n: u16) -> crate::agreements_v1::Key {
     crate::agreements_v1::Key {

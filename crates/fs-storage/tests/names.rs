@@ -44,3 +44,24 @@ fn problems_carry_type_and_status() {
     assert_eq!(Error::NameConflict { name: "x".into() }.status(), 409);
     assert_eq!(Error::Cycle(fs_storage::EntryId("x".into())).status(), 508);
 }
+
+#[test]
+fn entry_name_is_checked_once() {
+    use fs_storage::EntryName;
+    assert_eq!(
+        EntryName::new("Bericht (2).pdf").unwrap().as_str(),
+        "Bericht (2).pdf"
+    );
+    for bad in [
+        "",
+        ".",
+        "..",
+        "a/b",
+        "a\\b",
+        "x\0y",
+        ".fs-files",
+        "evil\u{202E}fdp",
+    ] {
+        assert!(EntryName::new(bad).is_err(), "{bad:?}");
+    }
+}

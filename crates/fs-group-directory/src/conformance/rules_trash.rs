@@ -10,6 +10,7 @@ use crate::groups::{
     Error, GroupQuery, HistoryKind, NestingMode, NestingSide, ParentFilter, Right,
 };
 use crate::ids::object_id;
+use std::time::Duration;
 
 pub(crate) async fn rules(cx: &mut Cx<'_>) {
     trash(cx).await;
@@ -131,7 +132,12 @@ async fn trash(cx: &mut Cx<'_>) {
         } else {
             cx.skip("restore: Changed (the fixture cannot touch a deleted group)");
         }
-        if cx.fx.advance_clock(31 * 24 * 3600 * 1000).await {
+        if cx
+            .fx
+            .advance(Duration::from_secs(31 * 24 * 3600))
+            .await
+            .is_done()
+        {
             cx.ensure(
                 matches!(
                     err(&cx.rec().restore(g.id).await),

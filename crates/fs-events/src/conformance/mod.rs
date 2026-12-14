@@ -24,5 +24,6 @@ mod rules_subscribe;
 mod run;
 
 pub use cx::Report;
-pub use fixture::{Advance, Asker, ConformanceFixture};
+pub use fixture::{Asker, ConformanceFixture};
+pub use fs_fixture_kit::{FixtureClock, FixtureSeat, Supported};
 pub use run::run_conformance;

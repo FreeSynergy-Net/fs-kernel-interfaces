@@ -6,8 +6,10 @@ use async_trait::async_trait;
 use fs_agreement_directory::agreements_v1::*;
 use fs_agreement_directory::conformance::{ConformanceFixture, run_conformance};
 use fs_agreement_directory::fake::FakeDesk;
+use fs_fixture_kit::{FixtureClock, Supported};
 use fs_proposal_directory::proposals_v1::IntentQuantity;
 use std::sync::Arc;
+use std::time::Duration;
 
 /// The ways to break a desk: each one is a hook that sees the answer of the real one and may change it.
 #[derive(Clone, Copy)]
@@ -146,6 +148,15 @@ impl MutantFixture {
     }
 }
 
+#[async_trait]
+impl FixtureClock for MutantFixture {
+    async fn advance(&self, by: Duration) -> Supported {
+        self.fake
+            .advance(i64::try_from(by.as_secs()).unwrap_or(i64::MAX));
+        Supported::Done
+    }
+}
+
 impl ConformanceFixture for MutantFixture {
     fn desk(&self, person: &PersonRef) -> Box<dyn AgreementDesk> {
         Box::new(Mutant {
@@ -163,10 +174,6 @@ impl ConformanceFixture for MutantFixture {
     }
     fn now(&self) -> Option<Utc> {
         Some(self.fake.now())
-    }
-    fn advance(&self, seconds: i64) -> bool {
-        self.fake.advance(seconds);
-        true
     }
     fn deliver(&self, offer: &Reference) -> Option<OutboxEntry> {
         self.fake.deliver_next(offer)

@@ -4,9 +4,12 @@
 use crate::fx::Fx;
 use async_trait::async_trait;
 use fs_group_directory::FakeGroups;
-use fs_group_directory::conformance::{ByHand, ConformanceFixture, Kind};
+use fs_group_directory::conformance::{
+    ByHand, ConformanceFixture, FixtureClock, FixtureSeat, Kind, Supported,
+};
 use fs_group_directory::groups::shared::{ObjectId, PersonRef};
 use fs_group_directory::groups::{GroupMemberships, GroupRecords, RoleRef};
+use std::time::Duration;
 
 /// The fake behind a fixture that shows only the traits in `rec` and `mem`.
 pub struct Partial {
@@ -26,6 +29,20 @@ impl Partial {
             inner: Fx::new(FakeGroups::new()),
             mem: true,
         }
+    }
+}
+
+#[async_trait]
+impl FixtureSeat<PersonRef> for Partial {
+    async fn act_as(&self, who: &PersonRef) -> Supported {
+        self.inner.act_as(who).await
+    }
+}
+
+#[async_trait]
+impl FixtureClock for Partial {
+    async fn advance(&self, by: Duration) -> Supported {
+        self.inner.advance(by).await
     }
 }
 
@@ -50,14 +67,8 @@ impl ConformanceFixture for Partial {
     async fn roles(&self) -> Option<(RoleRef, RoleRef)> {
         self.inner.roles().await
     }
-    async fn act_as(&self, who: &PersonRef) -> bool {
-        self.inner.act_as(who).await
-    }
     async fn me(&self) -> Option<PersonRef> {
         self.inner.me().await
-    }
-    async fn advance_clock(&self, millis: i64) -> bool {
-        self.inner.advance_clock(millis).await
     }
     async fn touch_deleted(&self, group: ObjectId) -> bool {
         self.inner.touch_deleted(group).await

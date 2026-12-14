@@ -1,0 +1,17 @@
+[package]
+name = "fs-fixture-kit"
+description = "The shared hooks of every conformance fixture: the clock and the seat (who asks), answered as Supported. Traits and one value object only"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+# A leaf: every fixture of every contract crate extends these traits, so nothing of theirs may come in here.
+[dependencies]
+async-trait = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }

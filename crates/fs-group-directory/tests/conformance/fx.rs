@@ -3,12 +3,15 @@
 
 use crate::wrap::{Mutant, Wrap};
 use async_trait::async_trait;
-use fs_group_directory::conformance::{ByHand, ConformanceFixture, Kind};
+use fs_group_directory::conformance::{
+    ByHand, ConformanceFixture, FixtureClock, FixtureSeat, Kind, Supported,
+};
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
 use fs_group_directory::groups::{GroupDirectory, GroupMembers, Groups, Mirroring, RoleRef};
 use fs_group_directory::groups::{GroupGovernance, LocalOperator, role_manager, role_owner};
 use fs_group_directory::{FakeGroups, FakeMirror};
 use std::sync::Arc;
+use std::time::Duration;
 
 pub struct Fx {
     pub fake: Arc<FakeGroups>,
@@ -70,6 +73,24 @@ impl Fx {
 }
 
 #[async_trait]
+impl FixtureSeat<PersonRef> for Fx {
+    async fn act_as(&self, who: &PersonRef) -> Supported {
+        self.fake.set_asker(who.clone());
+        Supported::Done
+    }
+}
+
+#[async_trait]
+impl FixtureClock for Fx {
+    async fn advance(&self, by: Duration) -> Supported {
+        let ms = i64::try_from(by.as_millis()).unwrap_or(i64::MAX);
+        self.fake
+            .set_now(Utc::from_millis(self.fake.now().millis() + ms));
+        Supported::Done
+    }
+}
+
+#[async_trait]
 impl ConformanceFixture for Fx {
     fn groups(&self) -> Option<&dyn Groups> {
         Some(&*self.provider)
@@ -111,17 +132,8 @@ impl ConformanceFixture for Fx {
     async fn roles(&self) -> Option<(RoleRef, RoleRef)> {
         Some(self.roles.clone())
     }
-    async fn act_as(&self, who: &PersonRef) -> bool {
-        self.fake.set_asker(who.clone());
-        true
-    }
     async fn me(&self) -> Option<PersonRef> {
         Some(self.fake.asker())
-    }
-    async fn advance_clock(&self, millis: i64) -> bool {
-        self.fake
-            .set_now(Utc::from_millis(self.fake.now().millis() + millis));
-        true
     }
     async fn touch_deleted(&self, group: ObjectId) -> bool {
         self.fake.touch_deleted(group)

@@ -4,9 +4,10 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use fs_events::FakeAppointments;
-use fs_events::conformance::{Advance, Asker, ConformanceFixture};
+use fs_events::conformance::{Asker, ConformanceFixture, FixtureClock, FixtureSeat, Supported};
 use fs_events::draft::{Appointments, Attendee, ObjectId, PersonRef, Utc};
 use fs_events::ids::person;
+use std::time::Duration;
 
 use crate::mutant::Mutant;
 use crate::wrap::Wrap;
@@ -40,17 +41,31 @@ impl Fx {
 }
 
 #[async_trait]
-impl ConformanceFixture for Fx {
-    fn appointments(&self) -> &dyn Appointments {
-        &*self.under_test
+impl FixtureClock for Fx {
+    async fn advance(&self, by: Duration) -> Supported {
+        self.fake.set_now(Utc::from_millis(
+            self.fake.now().millis() + i64::try_from(by.as_millis()).unwrap_or(i64::MAX),
+        ));
+        Supported::Done
     }
-    async fn switch_asker(&self, who: Asker) -> bool {
-        self.fake.set_viewer(match who {
+}
+
+#[async_trait]
+impl FixtureSeat<Asker> for Fx {
+    async fn act_as(&self, who: &Asker) -> Supported {
+        self.fake.set_viewer(match *who {
             Asker::Owner => person(1),
             Asker::Ai => person(8),
             Asker::Other => person(2),
         });
-        true
+        Supported::Done
+    }
+}
+
+#[async_trait]
+impl ConformanceFixture for Fx {
+    fn appointments(&self) -> &dyn Appointments {
+        &*self.under_test
     }
     fn ai_person(&self) -> Option<PersonRef> {
         Some(person(8))
@@ -61,11 +76,6 @@ impl ConformanceFixture for Fx {
     async fn invite_ai(&self, calendar: ObjectId) -> bool {
         self.fake.allow_ai(calendar);
         true
-    }
-    async fn advance_clock(&self, millis: i64) -> Advance {
-        self.fake
-            .set_now(Utc::from_millis(self.fake.now().millis() + millis));
-        Advance::Done
     }
     async fn set_trash_period(&self, millis: Option<i64>) -> bool {
         self.fake.set_trash_period(millis);

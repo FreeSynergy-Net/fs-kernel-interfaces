@@ -120,7 +120,7 @@ impl<'a> Cx<'a> {
 
     /// Say who asks; `false` (and a skip) when the fixture cannot.
     pub(crate) async fn act(&mut self, who: &PersonRef) -> bool {
-        let done = self.fx.act_as(who).await;
+        let done = self.fx.act_as(who).await.is_done();
         if !done {
             self.skip("setup: the fixture cannot change who asks");
         }

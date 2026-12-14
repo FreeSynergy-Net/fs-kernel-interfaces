@@ -5,9 +5,20 @@ use async_trait::async_trait;
 use fs_agreement_directory::agreements_v1::*;
 use fs_agreement_directory::conformance::{ConformanceFixture, run_conformance};
 use fs_agreement_directory::fake::FakeDesk;
+use fs_fixture_kit::{FixtureClock, Supported};
 use fs_proposal_directory::proposals_v1::IntentQuantity;
+use std::time::Duration;
 
 struct FakeFixture(FakeDesk);
+
+#[async_trait]
+impl FixtureClock for FakeFixture {
+    async fn advance(&self, by: Duration) -> Supported {
+        self.0
+            .advance(i64::try_from(by.as_secs()).unwrap_or(i64::MAX));
+        Supported::Done
+    }
+}
 
 impl ConformanceFixture for FakeFixture {
     fn desk(&self, person: &PersonRef) -> Box<dyn AgreementDesk> {
@@ -23,10 +34,6 @@ impl ConformanceFixture for FakeFixture {
     }
     fn now(&self) -> Option<Utc> {
         Some(self.0.now())
-    }
-    fn advance(&self, seconds: i64) -> bool {
-        self.0.advance(seconds);
-        true
     }
     fn deliver(&self, offer: &Reference) -> Option<OutboxEntry> {
         self.0.deliver_next(offer)
@@ -66,6 +73,8 @@ impl AgreementDesk for Nothing {
 }
 
 struct NothingFixture;
+
+impl FixtureClock for NothingFixture {}
 
 impl ConformanceFixture for NothingFixture {
     fn desk(&self, _person: &PersonRef) -> Box<dyn AgreementDesk> {

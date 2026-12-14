@@ -2,13 +2,15 @@
 //!
 //! Pattern: Test helper (plain functions; a setup that fails is a failure of the rule "setup", never a panic).
 
-use super::fixture::{Advance, ConformanceFixture};
+use super::fixture::ConformanceFixture;
 use crate::draft::{
     Appointment, AppointmentDraft, AppointmentPatch, AppointmentQuery, AppointmentSummary,
     Appointments, CalendarInfo, Error, ObjectId, Result, Trash, When, Zone,
 };
 use crate::sample::{at, timed};
 use crate::zone::iana;
+use fs_fixture_kit::Supported;
+use std::time::Duration;
 
 /// The failed and the skipped rules of a run; empty `failures` means conformant.
 #[derive(Debug, Default)]
@@ -52,13 +54,14 @@ impl<'a> Cx<'a> {
 
     /// Move the clock: `true` when moved; not offered = skipped (named by `rule`); a failed move is a failure.
     pub(crate) async fn advance(&mut self, millis: i64, rule: &str) -> bool {
-        match self.fx.advance_clock(millis).await {
-            Advance::Done => true,
-            Advance::Unsupported => {
+        let by = Duration::from_millis(u64::try_from(millis).unwrap_or(0));
+        match self.fx.advance(by).await {
+            Supported::Done => true,
+            Supported::Unsupported => {
                 self.skip(&format!("{rule} (the fixture cannot move the clock)"));
                 false
             }
-            Advance::Failed(why) => {
+            Supported::Failed(why) => {
                 self.ensure(false, &format!("{rule}: the clock move failed: {why}"));
                 false
             }

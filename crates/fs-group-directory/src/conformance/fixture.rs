@@ -10,6 +10,7 @@ use crate::groups::{
 };
 use crate::groups::{GroupGovernance, LocalOperator};
 use async_trait::async_trait;
+use fs_fixture_kit::{FixtureClock, FixtureSeat};
 
 /// What people say about a person's account.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,10 +34,10 @@ pub enum ByHand {
     Down(bool),
 }
 
-/// Pattern: Strategy (test fixture) - The provider under test plus the mutators behind it. A mutator the provider cannot offer keeps its default
+/// Pattern: Strategy (test fixture) - The provider under test plus the mutators behind it; the clock (invitations and the trash run out) and the seat (`act_as`, who asks from now on) are the shared `FixtureClock` / `FixtureSeat`. A mutator the provider cannot offer keeps its default
 /// (`false` / `None`); the rules that need it are skipped.
 #[async_trait]
-pub trait ConformanceFixture: Send + Sync {
+pub trait ConformanceFixture: FixtureClock + FixtureSeat<PersonRef> + Send + Sync {
     /// The whole provider under test (all six traits); `None` for a provider that carries only some of them.
     /// The six views below default to this one; a partial provider overrides the ones it has instead.
     fn groups(&self) -> Option<&dyn Groups> {
@@ -121,19 +122,9 @@ pub trait ConformanceFixture: Send + Sync {
         None
     }
 
-    /// Say who asks from now on. `true` when done.
-    async fn act_as(&self, _who: &PersonRef) -> bool {
-        false
-    }
-
     /// The person who asks at the start of the run (a human).
     async fn me(&self) -> Option<PersonRef> {
         None
-    }
-
-    /// Move the provider's clock forward (invitations and the trash run out). `true` when done.
-    async fn advance_clock(&self, _millis: i64) -> bool {
-        false
     }
 
     /// Change the deleted group behind the provider's back (what `restore` answers with `Changed`).

@@ -9,6 +9,7 @@ use crate::groups::{
     Error, Field, InForce, InvitationAnswer, InvitationOutcome, InvitationState, ProblemKind, Right,
 };
 use crate::ids::group_ref;
+use std::time::Duration;
 
 pub(crate) async fn rules(cx: &mut Cx<'_>) {
     invitations(cx).await;
@@ -186,7 +187,12 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
     let Ok(ie) = cx.inv().invite(h.id, &s, None, Some(soon)).await else {
         return;
     };
-    if !cx.fx.advance_clock(2 * 3_600_000).await {
+    if !cx
+        .fx
+        .advance(Duration::from_secs(2 * 3_600))
+        .await
+        .is_done()
+    {
         cx.skip("invitations: Expired (the fixture cannot move the clock)");
         return;
     }

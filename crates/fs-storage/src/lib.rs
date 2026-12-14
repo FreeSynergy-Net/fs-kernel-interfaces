@@ -14,6 +14,7 @@
 pub mod conformance;
 pub mod ctl;
 pub mod entry;
+pub mod entry_name;
 pub mod error;
 #[cfg(feature = "fake")]
 pub mod fake;
@@ -25,6 +26,7 @@ pub use entry::{
     Change, ChangeKind, ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, ProviderState, Root,
     RootKind, Sort, StorageCaps, Token, Usage, WriteOpts,
 };
+pub use entry_name::EntryName;
 pub use error::{Error, NameProblem, Result};
 #[cfg(feature = "fake")]
 pub use fake::{ALL_FAULTS, FakeLocal, FakeStorage, Fault, Sample, rules_for, sample};

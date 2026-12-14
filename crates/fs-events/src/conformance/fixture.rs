@@ -4,6 +4,7 @@
 //! the asker, so the same rules run against the fake and later against `LocalAppointments`).
 
 use async_trait::async_trait;
+use fs_fixture_kit::{FixtureClock, FixtureSeat};
 
 use crate::draft::{Appointments, Attendee, ObjectId, PersonRef, Utc};
 
@@ -18,29 +19,12 @@ pub enum Asker {
     Other,
 }
 
-/// The answer of [`ConformanceFixture::advance_clock`]: moved, not offered, or tried and failed. A failed move is a
-/// failure of the rule, never a quiet skip.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Advance {
-    /// The clock moved and the period run ended without error.
-    Done,
-    /// The fixture cannot move the clock; the rules that need it are reported as skipped.
-    Unsupported,
-    /// The fixture tried and the move (or the period run behind it) failed: the reason.
-    Failed(String),
-}
-
-/// Pattern: Strategy (test fixture) - The provider under test plus the mutators behind it. A mutator the provider cannot offer keeps its default
+/// Pattern: Strategy (test fixture) - The provider under test plus the mutators behind it; the clock and the seat (`act_as(Asker)`) are the shared `FixtureClock` / `FixtureSeat`. A mutator the provider cannot offer keeps its default
 /// (`false` / `None`); the rules that need it are skipped.
 #[async_trait]
-pub trait ConformanceFixture: Send + Sync {
+pub trait ConformanceFixture: FixtureClock + FixtureSeat<Asker> + Send + Sync {
     /// The provider under test.
     fn appointments(&self) -> &dyn Appointments;
-
-    /// Switch who asks (`true` when done).
-    async fn switch_asker(&self, _who: Asker) -> bool {
-        false
-    }
 
     /// The AI account of [`Asker::Ai`].
     fn ai_person(&self) -> Option<PersonRef> {
@@ -55,11 +39,6 @@ pub trait ConformanceFixture: Send + Sync {
     /// Invite the AI account to a calendar (it sees nothing else).
     async fn invite_ai(&self, _calendar: ObjectId) -> bool {
         false
-    }
-
-    /// Move the provider's clock forward and run its period.
-    async fn advance_clock(&self, _millis: i64) -> Advance {
-        Advance::Unsupported
     }
 
     /// Set the trash period in ms, `None` = "never delete automatically" (`true` when done).

@@ -31,7 +31,7 @@ pub(super) async fn ai(cx: &mut Cx<'_>) {
     let _ = dir
         .delete(trashed.id, trashed.revision, SeriesScope::Whole)
         .await;
-    if !(cx.fx.invite_ai(shown.id).await && cx.fx.switch_asker(Asker::Owner).await) {
+    if !(cx.fx.invite_ai(shown.id).await && cx.fx.act_as(&Asker::Owner).await.is_done()) {
         cx.skip("ai: the fixture cannot invite the AI");
         return;
     }
@@ -55,7 +55,7 @@ pub(super) async fn ai(cx: &mut Cx<'_>) {
         "create_calendar: an AI as owner is Forbidden(calendar.create)",
         forbidden("calendar.create"),
     );
-    if !cx.fx.switch_asker(Asker::Ai).await {
+    if !cx.fx.act_as(&Asker::Ai).await.is_done() {
         cx.skip("ai: the fixture cannot switch the asker to the AI");
         return;
     }
@@ -158,5 +158,5 @@ pub(super) async fn ai(cx: &mut Cx<'_>) {
         ok,
         "free_busy: for an AI a stranger is NotShared, never NotFound",
     );
-    cx.fx.switch_asker(Asker::Owner).await;
+    let _ = cx.fx.act_as(&Asker::Owner).await;
 }

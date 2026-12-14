@@ -1,13 +1,14 @@
 //! What a provider under test offers to the conformance rules.
 //!
-//! Pattern: Adapter (the rules talk to this trait, a provider adapts itself to it). Every hook beyond `desk` has a
+//! Pattern: Adapter (the rules talk to this trait, a provider adapts itself to it). The clock (`advance`, the `HoldLost` rule) is the shared `FixtureClock`. Every hook beyond `desk` has a
 //! default that says "cannot": the rules that need it are SKIPPED, never passed.
 
 use crate::agreements_v1::{AgreementDesk, Measure, OutboxEntry, PersonRef, Reference, Utc};
+use fs_fixture_kit::FixtureClock;
 use fs_proposal_directory::proposals_v1::IntentQuantity;
 
 /// Pattern: Adapter - The provider under test. One home, asked by different people.
-pub trait ConformanceFixture: Send + Sync {
+pub trait ConformanceFixture: FixtureClock + Send + Sync {
     /// The desk of the home as seen by `person` (who asks is a property of the handle).
     fn desk(&self, person: &PersonRef) -> Box<dyn AgreementDesk>;
 
@@ -25,11 +26,6 @@ pub trait ConformanceFixture: Send + Sync {
     /// The home's clock; `None` = the rules of the deadlines are skipped.
     fn now(&self) -> Option<Utc> {
         None
-    }
-
-    /// Let `seconds` pass at the home and run its timers (the `HoldLost` rule). `false` = cannot.
-    fn advance(&self, _seconds: i64) -> bool {
-        false
     }
 
     /// Deliver the next queued outbox entry of the agreement, in order; `None` = nothing waits (or cannot).
