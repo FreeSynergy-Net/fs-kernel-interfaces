@@ -1,8 +1,8 @@
 //! The sample scenarios of the market contract.
 //!
 //! Pattern: none (tests). Red when a scenario breaks a rule of the contract or loses its point.
-use fs_agreement_directory::agreements_v1::*;
-use fs_agreement_directory::sample::{all, by_name};
+use fs_kernel_agreement_directory::agreements_v1::*;
+use fs_kernel_agreement_directory::sample::{all, by_name};
 use fs_kernel_proposal_directory::pricing_types::Catalog;
 
 #[test]

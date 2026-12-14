@@ -77,7 +77,7 @@ jobs:
       - name: semver fs-agreement-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
-          package: fs-agreement-directory
+          package: fs-kernel-agreement-directory
           version: "0.7.0"
       - name: semver fs-kernel-signing
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab

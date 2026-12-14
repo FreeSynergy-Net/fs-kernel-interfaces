@@ -1,7 +1,7 @@
 //! The duty to lock and the holder rule (`Position::holder`, `Position::needs_lock`, `missing_holds`, `apply_holds`).
 //!
 //! Pattern: none (tests).
-use fs_agreement_directory::agreements_v1::*;
+use fs_kernel_agreement_directory::agreements_v1::*;
 mod common;
 use common::*;
 

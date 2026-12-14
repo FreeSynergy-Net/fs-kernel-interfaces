@@ -4,8 +4,8 @@
 mod common;
 
 use common::*;
-use fs_agreement_directory::agreements_v1::*;
-use fs_agreement_directory::fake::{FakeReservations, LockState};
+use fs_kernel_agreement_directory::agreements_v1::*;
+use fs_kernel_agreement_directory::fake::{FakeReservations, LockState};
 
 fn key(n: u16) -> Key {
     Key {

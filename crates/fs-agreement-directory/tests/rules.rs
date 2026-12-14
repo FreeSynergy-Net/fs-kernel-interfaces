@@ -2,7 +2,7 @@
 #![allow(clippy::many_single_char_names)] // a and b are the two parties of every test
 mod common;
 use common::*;
-use fs_agreement_directory::agreements_v1::*;
+use fs_kernel_agreement_directory::agreements_v1::*;
 use fs_kernel_proposal_directory::pricing_types::{Catalog, EarlyPayment, PaymentTerms};
 
 fn problems(r: Result<()>) -> Vec<Problem> {

@@ -1,9 +1,9 @@
 //! The fake desk: from `prepare` to `accept` on the sample scenarios.
 //!
 //! Pattern: none (tests). Red when the fake breaks a contract sentence of `AgreementDesk`.
-use fs_agreement_directory::agreements_v1::*;
-use fs_agreement_directory::fake::FakeDesk;
-use fs_agreement_directory::sample::{Sample, all, by_name, iri};
+use fs_kernel_agreement_directory::agreements_v1::*;
+use fs_kernel_agreement_directory::fake::FakeDesk;
+use fs_kernel_agreement_directory::sample::{Sample, all, by_name, iri};
 
 fn home() -> Reference {
     iri("https://market.example/")

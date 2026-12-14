@@ -523,17 +523,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-agreement-directory"
-version = "0.7.0"
-dependencies = [
- "async-trait",
- "fs-fixture-kit",
- "fs-kernel-proposal-directory",
- "fs-types",
- "tokio",
-]
-
-[[package]]
 name = "fs-conformance"
 version = "0.1.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -620,6 +609,17 @@ dependencies = [
  "fs-kernel-registry",
  "fs-types",
  "semver",
+]
+
+[[package]]
+name = "fs-kernel-agreement-directory"
+version = "0.7.0"
+dependencies = [
+ "async-trait",
+ "fs-fixture-kit",
+ "fs-kernel-proposal-directory",
+ "fs-types",
+ "tokio",
 ]
 
 [[package]]

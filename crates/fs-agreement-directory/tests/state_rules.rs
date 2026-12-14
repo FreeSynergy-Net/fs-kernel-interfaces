@@ -3,7 +3,7 @@
 //! Pattern: none (tests).
 mod common;
 use common::*;
-use fs_agreement_directory::agreements_v1::*;
+use fs_kernel_agreement_directory::agreements_v1::*;
 
 fn id(n: u16) -> PositionId {
     PositionId::new(n).unwrap()

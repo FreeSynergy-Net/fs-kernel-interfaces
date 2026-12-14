@@ -3,10 +3,10 @@
 //! Pattern: Decorator (a desk around the fake that breaks one thing through a hook) + Strategy (each mutant is a set of
 //! plain functions). Red when the rules stop noticing a broken rule.
 use async_trait::async_trait;
-use fs_agreement_directory::agreements_v1::*;
-use fs_agreement_directory::conformance::{ConformanceFixture, run_conformance};
-use fs_agreement_directory::fake::FakeDesk;
 use fs_fixture_kit::{FixtureClock, Supported};
+use fs_kernel_agreement_directory::agreements_v1::*;
+use fs_kernel_agreement_directory::conformance::{ConformanceFixture, run_conformance};
+use fs_kernel_agreement_directory::fake::FakeDesk;
 use fs_kernel_proposal_directory::proposals_v1::IntentQuantity;
 use std::sync::Arc;
 use std::time::Duration;

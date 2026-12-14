@@ -1,7 +1,7 @@
 //! The Null object: a desk that only reads answers `Unsupported` to every write.
 mod common;
 use common::*;
-use fs_agreement_directory::agreements_v1::*;
+use fs_kernel_agreement_directory::agreements_v1::*;
 
 struct ReadOnly;
 
