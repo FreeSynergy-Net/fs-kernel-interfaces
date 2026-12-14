@@ -12,7 +12,7 @@ fn regenerate_does_not_build_the_generated_files_of_fs_mcp() {
         .args([
             "tree",
             "-p",
-            "regenerate",
+            "fs-kernel-interfaces-regenerate",
             "-e",
             "features",
             "--locked",
@@ -46,7 +46,7 @@ fn regenerate_does_not_depend_on_fs_interfaces() {
         .args([
             "tree",
             "-p",
-            "regenerate",
+            "fs-kernel-interfaces-regenerate",
             "-e",
             "normal,build",
             "--locked",

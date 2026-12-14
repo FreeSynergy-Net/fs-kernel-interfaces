@@ -658,6 +658,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-interfaces-regenerate"
+version = "0.7.0"
+dependencies = [
+ "capnp-compiler",
+ "capnpc",
+ "fs-kernel-mcp",
+ "fs-types",
+]
+
+[[package]]
 name = "fs-kernel-license"
 version = "0.7.0"
 dependencies = [
@@ -1720,16 +1730,6 @@ dependencies = [
  "parking_lot",
  "percent-encoding",
  "serde_json",
-]
-
-[[package]]
-name = "regenerate"
-version = "0.7.0"
-dependencies = [
- "capnp-compiler",
- "capnpc",
- "fs-kernel-mcp",
- "fs-types",
 ]
 
 [[package]]
