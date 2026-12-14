@@ -1,5 +1,5 @@
 [package]
-name = "fs-actor-kinds"
+name = "fs-kernel-actor-kinds"
 description = "The contract of actor kinds in FreeSynergy: a kind is an object that extends other kinds and declares only its difference (abilities, home, rules). Traits and value objects only - no kinds, no storage, no resolution"
 version.workspace = true
 edition.workspace = true
@@ -24,4 +24,4 @@ semver = "1.0.28"
 conformance = []
 
 [dev-dependencies]
-fs-actor-kinds = { path = ".", features = ["conformance"] }
+fs-kernel-actor-kinds = { path = ".", features = ["conformance"] }

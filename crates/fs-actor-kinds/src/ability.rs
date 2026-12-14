@@ -12,7 +12,7 @@ use crate::{AbilityKey, TextKey};
 /// Every ability states its [`Binding`]; there is no default, so one that is forgotten does not build:
 ///
 /// ```compile_fail,E0046
-/// use fs_actor_kinds::{Ability, AbilityKey, TextKey};
+/// use fs_kernel_actor_kinds::{Ability, AbilityKey, TextKey};
 /// use fs_kernel_registry::Keyed;
 ///
 /// struct IsAi(AbilityKey);

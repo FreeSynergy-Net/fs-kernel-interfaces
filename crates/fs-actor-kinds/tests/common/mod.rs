@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use fs_actor_kinds::{
+use fs_kernel_actor_kinds::{
     Ability, AbilityKey, ActorFacts, ActorKindKey, Binding, Consequence, Home, KindDirectory,
     KindGraph, KindRule, KindRuling, MemberCount, Missing, ResolvedKind, StateHeld, Step, TextKey,
     TrackKey, Warnings,

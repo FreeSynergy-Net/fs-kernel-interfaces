@@ -17,7 +17,7 @@ use crate::{
 /// A directory cannot put its own change in the place of this one:
 ///
 /// ```compile_fail,E0407
-/// use fs_actor_kinds::*;
+/// use fs_kernel_actor_kinds::*;
 /// use fs_kernel_decision::{Reasons, Ruling};
 ///
 /// struct Lax;
@@ -35,7 +35,7 @@ use crate::{
 /// nor implement this trait itself:
 ///
 /// ```compile_fail,E0119
-/// use fs_actor_kinds::*;
+/// use fs_kernel_actor_kinds::*;
 ///
 /// struct Lax;
 ///

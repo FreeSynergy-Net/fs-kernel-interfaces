@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use fs_actor_kinds::conformance::{
+use fs_kernel_actor_kinds::conformance::{
     check_directory, check_facts, check_kind, check_rule, check_try_step,
 };
-use fs_actor_kinds::{
+use fs_kernel_actor_kinds::{
     Ability, AbilityKey, ActorFacts, ActorKind, ActorKindKey, Consequence, KindDirectory,
     KindGraph, KindRule, KindRuling, MemberCount, Missing, ResolvedKind, StateHeld, Step, TextKey,
     Warnings,

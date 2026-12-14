@@ -5,8 +5,8 @@ mod common;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use common::{Directory, ability, actor, directory, kind};
-use fs_actor_kinds::conformance::{check_change, check_directory};
-use fs_actor_kinds::{
+use fs_kernel_actor_kinds::conformance::{check_change, check_directory};
+use fs_kernel_actor_kinds::{
     Ability, AbilityKey, ActorFilter, ActorKindKey, Home, KindDirectory, KindGraph, KindRulings,
     Missing, ResolvedKind,
 };

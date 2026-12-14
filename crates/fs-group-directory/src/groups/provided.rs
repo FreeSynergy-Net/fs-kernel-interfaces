@@ -7,7 +7,7 @@
 use super::Result;
 use super::shared::PersonRef;
 use async_trait::async_trait;
-use fs_actor_kinds::{ActorKindKey, HasActorKind};
+use fs_kernel_actor_kinds::{ActorKindKey, HasActorKind};
 
 /// Name einer Gruppe für die Anzeige beim Verbraucher.
 #[derive(Clone, Debug, PartialEq, Eq)]

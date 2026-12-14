@@ -3,7 +3,7 @@
 //! Pattern: Adapter - the view of the directory answers `HasActorKind`. It stands beside the contract folder
 //! `person_directory_v1/`, which stays as it is.
 
-use fs_actor_kinds::{ActorKindKey, HasActorKind};
+use fs_kernel_actor_kinds::{ActorKindKey, HasActorKind};
 
 use crate::PersonView;
 

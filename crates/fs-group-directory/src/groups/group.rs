@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object (Gruppe, Entwurf, Änderung, Abfrage).
 
-use fs_actor_kinds::{ActorKindKey, HasActorKind};
+use fs_kernel_actor_kinds::{ActorKindKey, HasActorKind};
 
 use super::NestingMode;
 use super::shared::{ObjectId, PersonRef, Reference, Revision, Utc};

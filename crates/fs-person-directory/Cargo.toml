@@ -11,7 +11,7 @@ rust-version.workspace = true
 
 [dependencies]
 # `HasActorKind`: what kind of actor a view is (a leaf; nothing of this crate goes into it).
-fs-actor-kinds = { path = "../fs-actor-kinds", version = "0.7.0", registry = "freesynergy" }
+fs-kernel-actor-kinds = { path = "../fs-actor-kinds", version = "0.7.0", registry = "freesynergy" }
 # `Answer`: the three-way answer of the decision standard (a leaf).
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.0", registry = "freesynergy" }
 # The generated schema (`people_capnp`): the wire adapter of `PersonFactsAnswer` stands beside the value (not circular: fs-interfaces does not depend on this crate).
