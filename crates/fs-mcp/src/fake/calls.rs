@@ -1,6 +1,6 @@
 //! `FakeCalls`: two tools in memory, for tests of the callers and as the reference that passes every rule.
 //!
-//! Pattern: Fake (test double) behind `Calls`. A command is found by the whole list of its words, exactly; the program
+//! Pattern: Fake (test double) behind `Calls`. A command is found by the name AND the whole list of its words, exactly; the program
 //! writes its sensitive text only into the place its schema marks.
 
 use capnp_compiler::cligen::rt::{Input, Outcome, Output, Value as V};
@@ -79,9 +79,13 @@ impl Calls for FakeCalls {
         input: &'a mut dyn Input,
         output: &'a mut dyn Output,
     ) -> Result<Call<'a>, Refused> {
-        let diary = match tool.words {
-            ["greet"] => false,
-            ["diary", "read"] => true,
+        // a declared tool as a whole: the name AND the words
+        let declared = FAKE_TOOLS
+            .iter()
+            .find(|t| t.name == tool.name && t.words == tool.words);
+        let diary = match declared.map(|t| t.words) {
+            Some(["greet"]) => false,
+            Some(["diary", "read"]) => true,
             _ => return Err(Refused::Undeclared),
         };
         Ok(Box::pin(async move {

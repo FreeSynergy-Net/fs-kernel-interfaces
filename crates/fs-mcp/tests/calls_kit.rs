@@ -24,7 +24,7 @@ fn the_fake_passes_every_rule_except_the_named_skips() {
         report.checked()
     );
     let skipped: Vec<_> = report.skipped().iter().map(ToString::to_string).collect();
-    assert_eq!(skipped.len(), 2, "skipped: {skipped:#?}");
+    assert_eq!(skipped.len(), 1, "skipped: {skipped:#?}");
     assert!(
         skipped
             .iter()

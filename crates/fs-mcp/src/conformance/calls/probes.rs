@@ -15,6 +15,15 @@ fn leak(words: Vec<String>) -> &'static [&'static str] {
     Box::leak(words.into_boxed_slice())
 }
 
+/// `tool` under another name, with exactly its command words: a program that finds its command by the words alone would run it.
+pub(super) fn renamed(tool: &ToolSpec) -> ToolSpec {
+    ToolSpec {
+        name: "zzconf.renamed",
+        title: "zzconf.renamed",
+        ..*tool
+    }
+}
+
 /// Tools that look like `tool` and are not declared: another command word, a word more or less, a word changed by a trick.
 /// The name stays as it is, so a call that finds its command by the name alone is caught.
 pub(super) fn lookalikes(tool: &ToolSpec, declared: &[ToolSpec]) -> Vec<(String, ToolSpec)> {

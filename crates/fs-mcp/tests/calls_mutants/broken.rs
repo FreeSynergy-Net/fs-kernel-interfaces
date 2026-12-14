@@ -43,6 +43,7 @@ fn sloppy(fault: Fault, tool: &ToolSpec) -> Option<ToolSpec> {
                         .all(|(a, b)| a.eq_ignore_ascii_case(b))
             }
             Fault::FoundByNameOnly => d.name == tool.name,
+            Fault::FoundByWordsOnly => d.words == words,
             Fault::ExtraWordsIgnored => words.starts_with(d.words),
             _ => false,
         })

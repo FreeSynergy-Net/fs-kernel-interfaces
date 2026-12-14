@@ -34,7 +34,8 @@ pub trait Calls {
     ) -> Result<Call<'a>, Refused>;
 }
 
-/// The commands of `tasks.capnp` against a client of the root interface (a connection of the program).
+/// The commands of `tasks.capnp` against a client of the root interface (a connection of the program). A command is found by
+/// the name AND the command words of a table entry, both.
 pub struct TasksCalls(pub tasks::Client);
 
 impl Calls for TasksCalls {
@@ -45,7 +46,13 @@ impl Calls for TasksCalls {
         input: &'a mut dyn Input,
         output: &'a mut dyn Output,
     ) -> Result<Call<'a>, Refused> {
-        let run = tasks_mcp::runner(tool).ok_or(Refused::Undeclared)?;
+        // The tool must be an entry of the table as a whole: the name AND the words. The words alone would run the command
+        // of a table entry under any name, and the name alone under any words.
+        let listed = tasks_mcp::TOOLS
+            .iter()
+            .find(|t| t.name == tool.name && t.words == tool.words)
+            .ok_or(Refused::Undeclared)?;
+        let run = tasks_mcp::runner(listed).ok_or(Refused::Undeclared)?;
         Ok(run(&self.0, input, output))
     }
 }

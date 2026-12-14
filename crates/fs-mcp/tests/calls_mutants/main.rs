@@ -20,6 +20,7 @@ pub(crate) enum Fault {
     FirstWordPrefix,
     CaseInsensitiveWords,
     FoundByNameOnly,
+    FoundByWordsOnly,
     ExtraWordsIgnored,
     MalformedAccepted,
     PanicsOnLongWord,
@@ -36,6 +37,7 @@ fn caught_by(fault: Fault) -> &'static str {
         | Fault::FoundByNameOnly
         | Fault::ExtraWordsIgnored
         | Fault::PanicsOnLongWord => "calls: a tool that is not declared has no command",
+        Fault::FoundByWordsOnly => "calls: another name with the same words has no command",
         Fault::MalformedAccepted => "calls: malformed arguments are refused",
         Fault::LeaksIntoPlainPlace | Fault::LeaksToKeyless => {
             "calls: a sensitive place is held back without its grant"
@@ -44,11 +46,12 @@ fn caught_by(fault: Fault) -> &'static str {
     }
 }
 
-const ALL: [Fault; 10] = [
+const ALL: [Fault; 11] = [
     Fault::AnyToolRuns,
     Fault::FirstWordPrefix,
     Fault::CaseInsensitiveWords,
     Fault::FoundByNameOnly,
+    Fault::FoundByWordsOnly,
     Fault::ExtraWordsIgnored,
     Fault::MalformedAccepted,
     Fault::PanicsOnLongWord,

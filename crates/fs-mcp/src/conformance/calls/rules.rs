@@ -7,7 +7,7 @@ use capnp_compiler::mcpgen::rt::ToolSpec;
 use serde_json::Value;
 
 use super::fixture::ConformanceFixture;
-use super::probes::lookalikes;
+use super::probes::{lookalikes, renamed};
 use crate::conformance::cx::Cx;
 use crate::serve::input::JsonInput;
 use crate::serve::{Calls, Connection, ConnectionKey, Refused};
@@ -126,7 +126,31 @@ pub(super) fn undeclared(cx: &mut Cx, fx: &dyn ConformanceFixture) {
             }
         }
     }
-    cx.skip("calls: whether a command is found by the words or by the name of a tool is not part of the contract (a change of the name alone is not tried)");
+    let rule = "calls: another name with the same words has no command";
+    for tool in &tools {
+        for (who_what, who, keyless) in [
+            ("keyless", Connection::keyless(), true),
+            ("keyed", keyed(), false),
+        ] {
+            let ended = run(
+                cx,
+                calls.as_ref(),
+                &renamed(tool),
+                &who,
+                fx.arguments(tool),
+                &mut Discard,
+                rule,
+            );
+            if !matches!(ended, Ended::Panicked) {
+                cx.expect(refused_as_undeclared(&ended, keyless), rule, || {
+                    format!(
+                        "{} ({who_what}): the same words under another name got a command",
+                        tool.name
+                    )
+                });
+            }
+        }
+    }
 }
 
 /// Arguments of the wrong shape end in an error of the call, never in a result.
