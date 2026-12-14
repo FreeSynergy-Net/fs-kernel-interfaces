@@ -5,6 +5,7 @@
 //! Pattern: Rule set helper (one table of change calls, run against every foreign entry).
 
 use super::fixture::{Check, forbidden, refused, walk, want};
+use crate::conformance::fixture::nm;
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Delete, Kind, OnConflict, RootKind, WriteOpts};
 use crate::ids::EntryId;
@@ -61,7 +62,9 @@ pub(super) async fn none_allowed(
     for (path, e) in &foreign {
         let w = format!("{who} changes {path}");
         refused(
-            actor.rename(&e.id, "geaendert", OnConflict::Fail).await,
+            actor
+                .rename(&e.id, &nm("geaendert"), OnConflict::Fail)
+                .await,
             &w,
             forbidden,
         )?;
@@ -92,7 +95,7 @@ pub(super) async fn none_allowed(
                 actor
                     .write(
                         &e.id,
-                        "x.txt",
+                        &nm("x.txt"),
                         &mut MemSource::from(vec![1]),
                         o(),
                         &Ctl::none(),
@@ -103,7 +106,7 @@ pub(super) async fn none_allowed(
             )?;
             refused(
                 actor
-                    .create(&e.id, "neu", Kind::Folder, OnConflict::Fail)
+                    .create(&e.id, &nm("neu"), Kind::Folder, OnConflict::Fail)
                     .await,
                 &w,
                 forbidden,
@@ -144,7 +147,7 @@ pub(super) async fn own_into_foreign(
     let mine = actor
         .write(
             &own.id,
-            "eigen.txt",
+            &nm("eigen.txt"),
             &mut MemSource::from(vec![7]),
             o,
             &Ctl::none(),

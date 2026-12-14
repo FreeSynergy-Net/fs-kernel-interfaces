@@ -3,6 +3,7 @@
 //! Pattern: Builder (all through the contract itself: `write`, `create`, `delete`), so a provider is prepared the same way.
 
 use super::model::{Actor, Target};
+use crate::conformance::fixture::nm;
 use crate::conformance::fixture::{Fixture, root_of, s};
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Delete, Kind, OnConflict, PageReq, RootKind, WriteOpts};
@@ -61,7 +62,7 @@ async fn file(p: &dyn StorageProvider, at: &EntryId, name: &str) -> Result<Entry
     let e = p
         .write(
             at,
-            name,
+            &nm(name),
             &mut MemSource::from(vec![1, 2, 3]),
             opts(),
             &Ctl::none(),
@@ -71,7 +72,10 @@ async fn file(p: &dyn StorageProvider, at: &EntryId, name: &str) -> Result<Entry
 }
 
 async fn folder(p: &dyn StorageProvider, at: &EntryId, name: &str) -> Result<EntryId, String> {
-    Ok(s(p.create(at, name, Kind::Folder, OnConflict::Fail).await)?.id)
+    Ok(s(p
+        .create(at, &nm(name), Kind::Folder, OnConflict::Fail)
+        .await)?
+    .id)
 }
 
 async fn trash(p: &dyn StorageProvider, id: &EntryId) -> Result<(), String> {

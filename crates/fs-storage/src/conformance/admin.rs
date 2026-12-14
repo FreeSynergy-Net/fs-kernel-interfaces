@@ -11,6 +11,7 @@
 use super::fixture::{
     Check, Fixture, all, forbidden, read_all, refused, root_of, s, sha, walk, want,
 };
+use crate::conformance::fixture::nm;
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Delete, Kind, OnConflict, PageReq, RootKind, WriteOpts};
 use crate::error::Error;
@@ -173,7 +174,7 @@ pub(super) async fn bot(fx: &Fixture) -> Check {
     refused(
         p.write(
             &group,
-            "bot.txt",
+            &nm("bot.txt"),
             &mut MemSource::from(vec![1]),
             o,
             &Ctl::none(),
@@ -183,7 +184,7 @@ pub(super) async fn bot(fx: &Fixture) -> Check {
         forbidden,
     )?;
     refused(
-        p.create(&group, "bot", Kind::Folder, OnConflict::Fail)
+        p.create(&group, &nm("bot"), Kind::Folder, OnConflict::Fail)
             .await,
         "bot creates",
         forbidden,
@@ -191,7 +192,7 @@ pub(super) async fn bot(fx: &Fixture) -> Check {
     // Decision F5: the bot gets Forbidden everywhere except capabilities, state and roots, also where an empty answer
     // would be "safe": it must not even learn that there is nothing.
     refused(
-        p.scope("capture", PageReq::first(10)).await,
+        p.scope(&nm("capture"), PageReq::first(10)).await,
         "bot asks a scope",
         forbidden,
     )?;
@@ -227,7 +228,7 @@ pub(super) async fn local_import_only(fx: &Fixture) -> Check {
     refused(
         p.write(
             &root.id,
-            "x.txt",
+            &nm("x.txt"),
             &mut MemSource::from(vec![1]),
             o(),
             &Ctl::none(),
@@ -237,13 +238,13 @@ pub(super) async fn local_import_only(fx: &Fixture) -> Check {
         unsupported,
     )?;
     refused(
-        p.create(&root.id, "x", Kind::Folder, OnConflict::Fail)
+        p.create(&root.id, &nm("x"), Kind::Folder, OnConflict::Fail)
             .await,
         "create on local",
         unsupported,
     )?;
     refused(
-        p.rename(&file.id, "y", OnConflict::Fail).await,
+        p.rename(&file.id, &nm("y"), OnConflict::Fail).await,
         "rename on local",
         unsupported,
     )?;

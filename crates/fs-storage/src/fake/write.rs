@@ -7,7 +7,7 @@ use super::access::{Actor, Mode};
 use super::state::{Fault, Node, World};
 use crate::entry::{Change, ChangeKind, Entry, Kind, OnConflict, WriteOpts};
 use crate::error::{Error, Result};
-use crate::ids::{EntryId, validate_name};
+use crate::ids::EntryId;
 use fs_types::{MediaType, Problem};
 
 pub(super) fn bad(field: &str, reason: &str) -> Error {
@@ -92,9 +92,6 @@ impl World {
         on: OnConflict,
         me: Option<&str>,
     ) -> Result<String> {
-        if a.fault != Some(Fault::SkipNameCheck) {
-            validate_name(name)?;
-        }
         let taken = |w: &World, n: &str| {
             w.nodes
                 .iter()
@@ -212,8 +209,7 @@ impl World {
         }
         let name = if a.fault == Some(Fault::RenameReplaces) {
             self.free_name(a, &parent, name, OnConflict::KeepBoth, Some(id.as_str()))
-                .and_then(|_| {
-                    validate_name(name)?;
+                .map(|_| {
                     let old = self
                         .nodes
                         .iter()
@@ -226,7 +222,7 @@ impl World {
                     if let Some(o) = old {
                         self.nodes.remove(&o);
                     }
-                    Ok(name.to_owned())
+                    name.to_owned()
                 })?
         } else {
             self.free_name(a, &parent, name, on, Some(id.as_str()))?

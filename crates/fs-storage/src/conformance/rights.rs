@@ -3,6 +3,7 @@
 //! Pattern: Rule set. Refused calls must also leave the tree as it was.
 
 use super::fixture::{Check, Fixture, forbidden, refused, walk, want};
+use crate::conformance::fixture::nm;
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Delete, Kind, OnConflict, PageReq, WriteOpts};
 use crate::ids::EntryId;
@@ -43,7 +44,7 @@ pub(super) async fn stranger_write(fx: &Fixture) -> Check {
                 fx.fremd
                     .write(
                         &e.id,
-                        "x.txt",
+                        &nm("x.txt"),
                         &mut MemSource::from(vec![1]),
                         opts(),
                         &Ctl::none(),
@@ -54,14 +55,14 @@ pub(super) async fn stranger_write(fx: &Fixture) -> Check {
             )?;
             refused(
                 fx.fremd
-                    .create(&e.id, "x", Kind::Folder, OnConflict::Fail)
+                    .create(&e.id, &nm("x"), Kind::Folder, OnConflict::Fail)
                     .await,
                 &w,
                 forbidden,
             )?;
         }
         refused(
-            fx.fremd.rename(&e.id, "y", OnConflict::Fail).await,
+            fx.fremd.rename(&e.id, &nm("y"), OnConflict::Fail).await,
             &w,
             forbidden,
         )?;
@@ -106,7 +107,7 @@ pub(super) async fn member_readonly(fx: &Fixture) -> Check {
         fx.ben
             .write(
                 &group.id,
-                "x.txt",
+                &nm("x.txt"),
                 &mut MemSource::from(vec![1]),
                 opts(),
                 &Ctl::none(),
@@ -121,7 +122,9 @@ pub(super) async fn member_readonly(fx: &Fixture) -> Check {
         forbidden,
     )?;
     refused(
-        fx.ben.rename(&file.id, "y.pdf", OnConflict::Fail).await,
+        fx.ben
+            .rename(&file.id, &nm("y.pdf"), OnConflict::Fail)
+            .await,
         "member renames",
         forbidden,
     )?;
@@ -146,7 +149,7 @@ pub(super) async fn owner_write(fx: &Fixture) -> Check {
         fx.anna
             .write(
                 &group.id,
-                "neu.txt",
+                &nm("neu.txt"),
                 &mut MemSource::from(vec![1, 2]),
                 opts(),
                 &Ctl::none(),

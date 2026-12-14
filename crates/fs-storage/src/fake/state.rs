@@ -12,8 +12,6 @@ use std::sync::{Arc, Mutex};
 pub enum Fault {
     /// No right is checked.
     IgnoreRights,
-    /// Names are not checked (traversal, control characters).
-    SkipNameCheck,
     /// A link is followed on `list`.
     FollowLinks,
     /// The sha256 in `file_ref` is wrong.

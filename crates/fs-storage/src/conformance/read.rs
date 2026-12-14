@@ -5,6 +5,7 @@
 use super::fixture::{
     Check, Fixture, all, read_all, read_range, refused, root_of, s, sha, walk, want,
 };
+use crate::conformance::fixture::nm;
 use crate::ctl::Ctl;
 use crate::entry::{Kind, PageReq, RootKind};
 use crate::error::Error;
@@ -158,7 +159,7 @@ pub(super) async fn caps_honest(fx: &Fixture) -> Check {
     }
     if !c.rename {
         refused(
-            fx.anna.rename(&file.id, "x", keep).await,
+            fx.anna.rename(&file.id, &nm("x"), keep).await,
             "rename without the flag",
             unsupported,
         )?;
@@ -172,7 +173,7 @@ pub(super) async fn caps_honest(fx: &Fixture) -> Check {
     }
     if !c.create {
         refused(
-            fx.anna.create(&dir.id, "x", Kind::Folder, keep).await,
+            fx.anna.create(&dir.id, &nm("x"), Kind::Folder, keep).await,
             "create without the flag",
             unsupported,
         )?;

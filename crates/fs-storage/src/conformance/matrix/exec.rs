@@ -5,6 +5,7 @@
 
 use super::model::{ACTORS, Actor, Expect, Op, Row, Target};
 use super::setup::{Setup, build, provider};
+use crate::conformance::fixture::nm;
 use crate::conformance::fixture::{Check, Fixture, Report, walk};
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Delete, Kind, OnConflict, PageReq, WriteOpts};
@@ -66,26 +67,26 @@ async fn call(
         Op::List => p.list(id, PageReq::first(10)).await.map(|_| ()),
         Op::Open => p.open(id, &ctl).await.map(|_| ()),
         Op::Write => p
-            .write(id, "neu.txt", &mut body(), o(), &ctl)
+            .write(id, &nm("neu.txt"), &mut body(), o(), &ctl)
             .await
             .map(|_| ()),
         Op::WriteCancelled => {
             let c = Ctl::none();
             c.cancel();
-            p.write(id, "neu.txt", &mut body(), o(), &c)
+            p.write(id, &nm("neu.txt"), &mut body(), o(), &c)
                 .await
                 .map(|_| ())
         }
         Op::Create => p
-            .create(id, "neu-ordner", Kind::Folder, OnConflict::Fail)
+            .create(id, &nm("neu-ordner"), Kind::Folder, OnConflict::Fail)
             .await
             .map(|_| ()),
         Op::CreateFile => p
-            .create(id, "neu-datei", Kind::File, OnConflict::Fail)
+            .create(id, &nm("neu-datei"), Kind::File, OnConflict::Fail)
             .await
             .map(|_| ()),
         Op::Rename => p
-            .rename(id, "neuer-name", OnConflict::Fail)
+            .rename(id, &nm("neuer-name"), OnConflict::Fail)
             .await
             .map(|_| ()),
         Op::MoveSrc => p

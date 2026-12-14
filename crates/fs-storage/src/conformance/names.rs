@@ -1,76 +1,11 @@
-//! Name and path rules (security): no traversal, no hidden control characters, a link is never followed.
+//! Path and link rules (security): no traversal in a path, a link is never followed. (A bad single name cannot reach a
+//! provider: `EntryName::new` refuses it, tested in `tests/names.rs`.)
 //!
-//! Pattern: Rule set. Every refused call must also leave the tree as it was.
+//! Pattern: Rule set.
 
-use super::fixture::{
-    Check, Fixture, all, at, invalid_name, link, refused, root_of, s, walk, want,
-};
+use super::fixture::{Check, Fixture, all, at, invalid_name, link, nm, refused, root_of, s, want};
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Delete, Kind, OnConflict, PageReq, RootKind, WriteOpts};
-
-fn bad_list() -> Vec<String> {
-    let mut v: Vec<String> = [
-        "",
-        ".",
-        "..",
-        "a/b",
-        "a\\b",
-        "../x",
-        "x\0y",
-        "x\u{7}",
-        "x\u{85}",
-        "evil\u{202E}fdp.exe",
-        ".fs-files",
-    ]
-    .iter()
-    .map(|s| (*s).to_owned())
-    .collect();
-    v.push("n".repeat(256));
-    v
-}
-
-pub(super) async fn bad_names(fx: &Fixture) -> Check {
-    let dir = at(&*fx.anna, RootKind::Mine, "Dokumente").await?;
-    let file = at(&*fx.anna, RootKind::Mine, "Dokumente/Notizen.md").await?;
-    let before = walk(&*fx.anna).await?;
-    let o = || WriteOpts {
-        generator: None,
-        on_conflict: OnConflict::Fail,
-        media_type: None,
-    };
-    for name in bad_list() {
-        let w = format!("name {name:?}");
-        refused(
-            fx.anna
-                .create(&dir.id, &name, Kind::Folder, OnConflict::Fail)
-                .await,
-            &w,
-            invalid_name,
-        )?;
-        refused(
-            fx.anna
-                .write(
-                    &dir.id,
-                    &name,
-                    &mut MemSource::from(vec![1]),
-                    o(),
-                    &Ctl::none(),
-                )
-                .await,
-            &w,
-            invalid_name,
-        )?;
-        refused(
-            fx.anna.rename(&file.id, &name, OnConflict::Fail).await,
-            &w,
-            invalid_name,
-        )?;
-    }
-    want(
-        walk(&*fx.anna).await? == before,
-        "a refused name changed the tree",
-    )
-}
 
 pub(super) async fn traversal(fx: &Fixture) -> Check {
     let root = root_of(&*fx.anna, RootKind::Mine).await?;
@@ -130,7 +65,7 @@ pub(super) async fn links(fx: &Fixture) -> Check {
         fx.anna
             .write(
                 &ln.id,
-                "x.txt",
+                &nm("x.txt"),
                 &mut MemSource::from(vec![1]),
                 o,
                 &Ctl::none(),

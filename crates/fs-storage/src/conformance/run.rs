@@ -33,7 +33,6 @@ pub async fn run(make: &dyn Fn() -> Fixture) -> Report {
     r.record("rights.operator.reads-all", admin::operator(&make()).await);
     r.record("rights.bot", admin::bot(&make()).await);
     r.record("local.import-only", admin::local_import_only(&make()).await);
-    r.record("names.bad", names::bad_names(&make()).await);
     r.record("path.traversal", names::traversal(&make()).await);
     r.record("link.never-followed", names::links(&make()).await);
     r.record(

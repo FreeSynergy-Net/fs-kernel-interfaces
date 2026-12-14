@@ -4,6 +4,7 @@
 
 use crate::ctl::{Blob, Ctl, MAX_READ};
 use crate::entry::{Entry, Kind, PageReq, RootKind};
+use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
@@ -54,6 +55,11 @@ impl Report {
     pub fn failed_rule(&self, id: &str) -> bool {
         self.failed.iter().any(|(r, _)| r == id)
     }
+}
+
+/// A literal name of the kit (always valid).
+pub(super) fn nm(name: &str) -> EntryName {
+    EntryName::new(name).expect("a literal name of the kit")
 }
 
 pub(super) fn s<T>(r: Result<T>) -> std::result::Result<T, String> {

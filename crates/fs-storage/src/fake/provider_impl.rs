@@ -9,6 +9,7 @@ use crate::ctl::{Blob, ByteSource, Ctl};
 use crate::entry::{
     ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, Root, StorageCaps, Token, WriteOpts,
 };
+use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
@@ -87,7 +88,7 @@ impl StorageProvider for FakeStorage {
     async fn write(
         &self,
         at: &EntryId,
-        name: &str,
+        name: &EntryName,
         src: &mut dyn ByteSource,
         o: WriteOpts,
         ctl: &Ctl,
@@ -109,13 +110,19 @@ impl StorageProvider for FakeStorage {
             }
             bytes.extend_from_slice(&chunk);
         }
-        self.run(|w, a| w.write_file(a, at, name, &bytes, &o))
+        self.run(|w, a| w.write_file(a, at, name.as_str(), &bytes, &o))
     }
-    async fn create(&self, at: &EntryId, name: &str, kind: Kind, on: OnConflict) -> Result<Entry> {
-        self.run(|w, a| w.create_folder(a, at, name, kind, on))
+    async fn create(
+        &self,
+        at: &EntryId,
+        name: &EntryName,
+        kind: Kind,
+        on: OnConflict,
+    ) -> Result<Entry> {
+        self.run(|w, a| w.create_folder(a, at, name.as_str(), kind, on))
     }
-    async fn rename(&self, id: &EntryId, name: &str, on: OnConflict) -> Result<Entry> {
-        self.run(|w, a| w.rename_node(a, id, name, on))
+    async fn rename(&self, id: &EntryId, name: &EntryName, on: OnConflict) -> Result<Entry> {
+        self.run(|w, a| w.rename_node(a, id, name.as_str(), on))
     }
     async fn move_to(&self, id: &EntryId, to: &EntryId, on: OnConflict) -> Result<Entry> {
         self.run(|w, a| w.move_node(a, id, to, on))
@@ -135,9 +142,9 @@ impl StorageProvider for FakeStorage {
     async fn restore(&self, id: &EntryId, to: Option<&EntryId>, on: OnConflict) -> Result<Entry> {
         self.run(|w, a| w.restore_node(a, id, to, on))
     }
-    async fn scope(&self, generator: &str, page: PageReq) -> Result<Page<Entry>> {
+    async fn scope(&self, generator: &EntryName, page: PageReq) -> Result<Page<Entry>> {
         self.run(|w, a| {
-            w.scope_of(a, generator, &page)
+            w.scope_of(a, generator.as_str(), &page)
                 .map(|(items, next)| Page { items, next })
         })
     }

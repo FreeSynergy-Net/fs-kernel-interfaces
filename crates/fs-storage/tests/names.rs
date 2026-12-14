@@ -69,8 +69,36 @@ fn entry_name_is_checked_once() {
 #[test]
 fn windows_unsafe_names_are_refused() {
     for bad in [
-        "CON", "con", "PRN", "AUX", "NUL", "NUL.txt", "com1", "COM9.log", "LPT1", "lpt9.x", "a.",
-        "a ", "a:b", "a*", "a?", "a\"b", "a<b", "a>b", "a|b",
+        "CON",
+        "con",
+        "PRN",
+        "AUX",
+        "NUL",
+        "NUL.txt",
+        "com1",
+        "COM9.log",
+        "LPT1",
+        "lpt9.x",
+        "COM0",
+        "lpt0.txt",
+        "COM\u{b9}",
+        "COM\u{b2}.txt",
+        "COM\u{b3}",
+        "LPT\u{b9}",
+        "lpt\u{b2}",
+        "LPT\u{b3}.x",
+        "CONIN$",
+        "conout$",
+        "CONIN$.txt",
+        "a.",
+        "a ",
+        "a:b",
+        "a*",
+        "a?",
+        "a\"b",
+        "a<b",
+        "a>b",
+        "a|b",
     ] {
         match validate_name(bad) {
             Err(Error::InvalidName { reason, .. }) => {
@@ -80,13 +108,41 @@ fn windows_unsafe_names_are_refused() {
         }
     }
     for ok in [
-        "COM0",
         "COM10",
+        "COM\u{b9}x",
+        "CONIN",
         "console",
         "nul-x",
         "LPT",
         "Bericht (2).pdf",
     ] {
         assert!(validate_name(ok).is_ok(), "{ok:?}");
+    }
+}
+
+/// The cases of the former kit rule `names.bad` (and its mutant `SkipNameCheck`): a bad name never becomes an
+/// `EntryName`, so no provider can be handed one.
+#[test]
+fn entry_name_refuses_every_bad_name_of_the_former_kit_rule() {
+    use fs_storage::EntryName;
+    let long = "n".repeat(256);
+    for bad in [
+        "",
+        ".",
+        "..",
+        "a/b",
+        "a\\b",
+        "../x",
+        "x\0y",
+        "x\u{7}",
+        "x\u{85}",
+        "evil\u{202E}fdp.exe",
+        ".fs-files",
+        long.as_str(),
+    ] {
+        assert!(
+            matches!(EntryName::new(bad), Err(Error::InvalidName { .. })),
+            "{bad:?}"
+        );
     }
 }

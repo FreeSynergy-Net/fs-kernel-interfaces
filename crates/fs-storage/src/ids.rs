@@ -58,7 +58,22 @@ pub fn validate_name(name: &str) -> Result<()> {
 }
 
 /// Device names Windows reserves, with or without an extension (`NUL.txt`).
-const DEVICE_NAMES: [&str; 4] = ["CON", "PRN", "AUX", "NUL"];
+const DEVICE_NAMES: [&str; 6] = ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"];
+
+/// `COM` and `LPT` with one digit `0`-`9` or one superscript `\u{b9}` `\u{b2}` `\u{b3}` are ports too.
+const PORT_PREFIXES: [&str; 2] = ["COM", "LPT"];
+
+fn is_port(upper: &str) -> bool {
+    PORT_PREFIXES.iter().any(|p| {
+        upper.strip_prefix(p).is_some_and(|n| {
+            let mut c = n.chars();
+            matches!(
+                (c.next(), c.next()),
+                (Some('0'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}'), None)
+            )
+        })
+    })
+}
 
 fn is_windows_unsafe(name: &str) -> bool {
     if name.ends_with(['.', ' ']) || name.contains([':', '*', '?', '"', '<', '>', '|']) {
@@ -66,12 +81,7 @@ fn is_windows_unsafe(name: &str) -> bool {
     }
     let stem = name.split('.').next().unwrap_or(name).trim_end_matches(' ');
     let upper = stem.to_ascii_uppercase();
-    let numbered = |prefix: &str| {
-        upper
-            .strip_prefix(prefix)
-            .is_some_and(|n| matches!(n.as_bytes(), [b'1'..=b'9']))
-    };
-    DEVICE_NAMES.contains(&upper.as_str()) || numbered("COM") || numbered("LPT")
+    DEVICE_NAMES.contains(&upper.as_str()) || is_port(&upper)
 }
 
 fn is_bidi(c: char) -> bool {

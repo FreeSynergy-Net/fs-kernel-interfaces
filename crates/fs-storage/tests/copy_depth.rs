@@ -3,7 +3,7 @@
 //! limit shows as a failed test and not as a lost process.
 
 use fs_storage::{
-    Ctl, EntryId, Error, FakeStorage, Fault, Kind, OnConflict, StorageProvider, sample,
+    Ctl, EntryId, EntryName, Error, FakeStorage, Fault, Kind, OnConflict, StorageProvider, sample,
 };
 
 const SMALL_STACK: usize = 512 * 1024;
@@ -22,13 +22,28 @@ async fn copy_into_own_subtree(fault: Option<Fault>) -> Result<(), Error> {
         .id
         .clone();
     let a = fake
-        .create(&root, "a-copy-depth", Kind::Folder, OnConflict::Fail)
+        .create(
+            &root,
+            &EntryName::new("a-copy-depth").unwrap(),
+            Kind::Folder,
+            OnConflict::Fail,
+        )
         .await?;
     let b = fake
-        .create(&a.id, "b", Kind::Folder, OnConflict::Fail)
+        .create(
+            &a.id,
+            &EntryName::new("b").unwrap(),
+            Kind::Folder,
+            OnConflict::Fail,
+        )
         .await?;
-    fake.create(&b.id, "c", Kind::Folder, OnConflict::Fail)
-        .await?;
+    fake.create(
+        &b.id,
+        &EntryName::new("c").unwrap(),
+        Kind::Folder,
+        OnConflict::Fail,
+    )
+    .await?;
     fake.copy_to(&a.id, &b.id, OnConflict::KeepBoth, &Ctl::default())
         .await
         .map(|_| ())

@@ -10,7 +10,6 @@ use super::state::Fault;
 pub fn rules_for(fault: Fault) -> &'static [&'static str] {
     match fault {
         Fault::IgnoreRights => &["rights.stranger.read", "matrix:stat"],
-        Fault::SkipNameCheck => &["names.bad"],
         Fault::FollowLinks => &["link.never-followed", "matrix:list"],
         Fault::WrongSha => &["file.sha256"],
         Fault::Replace => &["conflict.never-replace"],
@@ -69,7 +68,6 @@ pub fn rules_for(fault: Fault) -> &'static [&'static str] {
 /// Every fault (for the test that runs them all).
 pub const ALL_FAULTS: &[Fault] = &[
     Fault::IgnoreRights,
-    Fault::SkipNameCheck,
     Fault::FollowLinks,
     Fault::WrongSha,
     Fault::Replace,

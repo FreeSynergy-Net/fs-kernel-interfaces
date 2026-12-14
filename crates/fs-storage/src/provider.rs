@@ -7,6 +7,7 @@ use crate::entry::{
     Change, ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, ProviderState, Root, StorageCaps,
     Token, WriteOpts,
 };
+use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
 use crate::ids::{EntryId, split_path};
 use async_trait::async_trait;
@@ -74,7 +75,7 @@ pub trait StorageProvider: Send + Sync {
     async fn write(
         &self,
         _at: &EntryId,
-        _name: &str,
+        _name: &EntryName,
         _src: &mut dyn ByteSource,
         _o: WriteOpts,
         _ctl: &Ctl,
@@ -85,14 +86,14 @@ pub trait StorageProvider: Send + Sync {
     async fn create(
         &self,
         _at: &EntryId,
-        _name: &str,
+        _name: &EntryName,
         _kind: Kind,
         _on: OnConflict,
     ) -> Result<Entry> {
         not_possible("storage.create")
     }
     /// Rename.
-    async fn rename(&self, _id: &EntryId, _name: &str, _on: OnConflict) -> Result<Entry> {
+    async fn rename(&self, _id: &EntryId, _name: &EntryName, _on: OnConflict) -> Result<Entry> {
         not_possible("storage.rename")
     }
     /// Move below another folder.
@@ -128,7 +129,7 @@ pub trait StorageProvider: Send + Sync {
     }
     /// Everything of one generator (AS2 `generator`, e.g. `capture`) the asker may read, wherever it lies: a gallery is
     /// this scope, not a folder. Paged, newest first.
-    async fn scope(&self, _generator: &str, _page: PageReq) -> Result<Page<Entry>> {
+    async fn scope(&self, _generator: &EntryName, _page: PageReq) -> Result<Page<Entry>> {
         not_possible("storage.scope")
     }
     /// Delta since a token (`None` = from now). Entries of kind `Viewed` change nothing (they only tell the owner who looked);

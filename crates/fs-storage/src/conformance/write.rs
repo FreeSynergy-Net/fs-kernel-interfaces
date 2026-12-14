@@ -3,6 +3,7 @@
 //! Pattern: Rule set.
 
 use super::fixture::{Check, Fixture, all, at, conflict, read_all, refused, s, sha, walk, want};
+use crate::conformance::fixture::nm;
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{ChangeKind, Delete, Kind, OnConflict, RootKind, Token, WriteOpts};
 use crate::error::Error;
@@ -24,7 +25,7 @@ pub(super) async fn never_replace(fx: &Fixture) -> Check {
     refused(
         p.write(
             &dir.id,
-            "Notizen.md",
+            &nm("Notizen.md"),
             &mut MemSource::from(vec![9]),
             opts(OnConflict::Fail),
             &Ctl::none(),
@@ -40,7 +41,7 @@ pub(super) async fn never_replace(fx: &Fixture) -> Check {
     let both = s(p
         .write(
             &dir.id,
-            "Notizen.md",
+            &nm("Notizen.md"),
             &mut MemSource::from(vec![9]),
             opts(OnConflict::KeepBoth),
             &Ctl::none(),
@@ -51,10 +52,10 @@ pub(super) async fn never_replace(fx: &Fixture) -> Check {
         &format!("keepBoth gave {:?}", both.name),
     )?;
     refused(
-        p.create(&dir.id, "Dokumente", Kind::Folder, OnConflict::Fail)
+        p.create(&dir.id, &nm("Dokumente"), Kind::Folder, OnConflict::Fail)
             .await
             .and(
-                p.create(&dir.id, "Notizen.md", Kind::Folder, OnConflict::Fail)
+                p.create(&dir.id, &nm("Notizen.md"), Kind::Folder, OnConflict::Fail)
                     .await,
             ),
         "folder on a file name",
@@ -68,7 +69,7 @@ pub(super) async fn roundtrip(fx: &Fixture) -> Check {
     let e = s(p
         .write(
             &dir.id,
-            "neu.txt",
+            &nm("neu.txt"),
             &mut MemSource::from(b"hello".to_vec()),
             opts(OnConflict::Fail),
             &Ctl::none(),
@@ -131,7 +132,7 @@ pub(super) async fn move_copy(fx: &Fixture) -> Check {
         |e| matches!(e, Error::Cycle(_)),
     )?;
     let sub = s(p
-        .create(&dok.id, "Unter", Kind::Folder, OnConflict::Fail)
+        .create(&dok.id, &nm("Unter"), Kind::Folder, OnConflict::Fail)
         .await)?;
     refused(
         p.move_to(&dok.id, &sub.id, OnConflict::Fail).await,
@@ -162,7 +163,7 @@ pub(super) async fn move_copy(fx: &Fixture) -> Check {
         all(p, &dok.id).await?.iter().any(|e| e.id == moved.id),
         "a moved entry is not below its new folder",
     )?;
-    let r = s(p.rename(&moved.id, "Neu", OnConflict::Fail).await)?;
+    let r = s(p.rename(&moved.id, &nm("Neu"), OnConflict::Fail).await)?;
     want(r.name == "Neu" && r.id == moved.id, "rename keeps the id")
 }
 
@@ -173,7 +174,7 @@ pub(super) async fn delta(fx: &Fixture) -> Check {
     let e = s(p
         .write(
             &dir.id,
-            "x.txt",
+            &nm("x.txt"),
             &mut MemSource::from(vec![1]),
             opts(OnConflict::Fail),
             &Ctl::none(),
@@ -213,7 +214,7 @@ pub(super) async fn cancel(fx: &Fixture) -> Check {
     refused(
         p.write(
             &dir.id,
-            "x.txt",
+            &nm("x.txt"),
             &mut MemSource::from(vec![1]),
             opts(OnConflict::Fail),
             &ctl,
@@ -235,7 +236,8 @@ pub(super) async fn rename_conflict(fx: &Fixture) -> Check {
     let before = read_all(p, &taken).await?;
     let other = at(p, RootKind::Mine, "Dokumente/Lebenslauf.pdf").await?;
     refused(
-        p.rename(&other.id, "Notizen.md", OnConflict::Fail).await,
+        p.rename(&other.id, &nm("Notizen.md"), OnConflict::Fail)
+            .await,
         "rename onto a taken name",
         conflict,
     )?;
@@ -248,7 +250,7 @@ pub(super) async fn rename_conflict(fx: &Fixture) -> Check {
         "a refused rename changed the name",
     )?;
     let kept = s(p
-        .rename(&other.id, "Notizen.md", OnConflict::KeepBoth)
+        .rename(&other.id, &nm("Notizen.md"), OnConflict::KeepBoth)
         .await)?;
     want(
         kept.name == "Notizen (2).md",

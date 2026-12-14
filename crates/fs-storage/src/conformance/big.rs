@@ -3,6 +3,7 @@
 //! Pattern: Rule helper.
 
 use super::fixture::{Check, Fixture, read_range, s, want};
+use crate::conformance::fixture::nm;
 use crate::ctl::Ctl;
 use crate::entry::RootKind;
 
@@ -21,7 +22,7 @@ pub(super) async fn big_file(fx: &Fixture) -> Check {
     let e = s(p
         .write(
             &dir.id,
-            "gross.bin",
+            &nm("gross.bin"),
             &mut crate::ctl::MemSource::from(body.clone()),
             o,
             &Ctl::none(),

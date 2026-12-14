@@ -9,6 +9,7 @@ use super::read::MemBlob;
 use super::sample::sample;
 use crate::ctl::{Blob, Ctl};
 use crate::entry::{Entry, Kind, PageReq, Root, RootKind, StorageCaps};
+use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
@@ -119,7 +120,7 @@ impl StorageProvider for FakeLocal {
     async fn write(
         &self,
         at: &EntryId,
-        name: &str,
+        name: &EntryName,
         src: &mut dyn crate::ctl::ByteSource,
         _o: crate::entry::WriteOpts,
         _ctl: &Ctl,
@@ -128,12 +129,17 @@ impl StorageProvider for FakeLocal {
             return crate::provider::not_possible("storage.write");
         }
         let _ = (at, src);
-        Ok(Self::entry("local:/new", name, Kind::File, &sample().anna))
+        Ok(Self::entry(
+            "local:/new",
+            name.as_str(),
+            Kind::File,
+            &sample().anna,
+        ))
     }
     async fn create(
         &self,
         _at: &EntryId,
-        _n: &str,
+        _n: &EntryName,
         _k: Kind,
         _on: crate::entry::OnConflict,
     ) -> Result<Entry> {
@@ -142,7 +148,7 @@ impl StorageProvider for FakeLocal {
     async fn rename(
         &self,
         _id: &EntryId,
-        _n: &str,
+        _n: &EntryName,
         _on: crate::entry::OnConflict,
     ) -> Result<Entry> {
         self.accepted("rename")
