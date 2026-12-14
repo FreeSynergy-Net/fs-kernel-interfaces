@@ -7,7 +7,7 @@ use super::{
     ConformanceFixture, rules_proof, rules_purpose, rules_sign, rules_stage, rules_tamper,
     rules_verify,
 };
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Run ALL rules against the signer, the verifier and the stage.
 pub fn run_conformance(fixture: &dyn ConformanceFixture) -> Report {

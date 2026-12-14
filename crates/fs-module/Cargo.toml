@@ -11,7 +11,7 @@ publish = ["freesynergy"]
 
 [dependencies]
 # The one `Report` of every conformance kit.
-fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
 # Reads `commands.json` (tolerantly: unknown fields are ignored); the same crate as fs-mcp.
 serde_json = "1"
 # The rule "watch sees the change within 1 s" waits with a timer (the host and the tests run on tokio anyway).
@@ -35,7 +35,7 @@ uuid = { version = "1", default-features = false, features = ["js"], optional = 
 [features]
 # No default feature: a module needs this crate at run time and gets only the reading half.
 # The fixture trait, the conformance suite and the condition kit row. Test equipment; it follows the rows, not semver.
-conformance = ["dep:fs-fixture-kit", "dep:capnp", "dep:capnp-rpc", "dep:tokio", "dep:fs-jscalendar", "dep:uuid"]
+conformance = ["dep:fs-kernel-fixture-kit", "dep:capnp", "dep:capnp-rpc", "dep:tokio", "dep:fs-jscalendar", "dep:uuid"]
 # The fakes, among them `FakeRules` (allows nearly everything). Only ever in `[dev-dependencies]`.
 fake = ["conformance"]
 

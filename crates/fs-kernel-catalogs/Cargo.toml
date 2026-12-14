@@ -12,7 +12,7 @@ publish = ["freesynergy"]
 # The contract holds descriptions only: no XML reader, no network, no database. Those come with the kind's implementation.
 [dependencies]
 # The one `Report` of every conformance kit.
-fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
 # The checked basic types (text, language): no second text type here. Same pin as fs-interfaces.
 fs-types = { version = "0.1.7", registry = "freesynergy" }
 fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.7.0", registry = "freesynergy" }
@@ -24,7 +24,7 @@ fs-interfaces = { path = "../fs-interfaces", version = "0.7.0", registry = "free
 
 [features]
 # The shared conformance rules. Test equipment (it makes a `Vouched` for a named hash), so off by default.
-conformance = ["dep:fs-fixture-kit"]
+conformance = ["dep:fs-kernel-fixture-kit"]
 # `ByLink` and the mapping of an offer to the link standard.
 link = ["dep:fs-interfaces"]
 

@@ -9,7 +9,7 @@ use super::{
     rules_type, rules_values,
 };
 use crate::FormSourceFixture;
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Run all rules in `LocalSet` context (capnp clients are not `Send`). Writes happen last (rule 7).
 pub async fn run_conformance(fx: &dyn FormSourceFixture) -> Report {

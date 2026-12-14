@@ -5,7 +5,7 @@
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use fs_fixture_kit::Supported;
+use fs_kernel_fixture_kit::Supported;
 
 use crate::conformance::grants::{ConformanceFixture, Revocable};
 use crate::serve::{Grants, PlacePath, Recipient, ToolName};

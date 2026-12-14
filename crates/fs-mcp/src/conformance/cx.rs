@@ -5,9 +5,9 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 #[cfg(feature = "generated")]
-use fs_fixture_kit::Supported;
+use fs_kernel_fixture_kit::Supported;
 
 /// The report of one run and the helpers that write to it.
 #[derive(Default)]

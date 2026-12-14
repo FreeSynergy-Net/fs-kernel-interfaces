@@ -4,7 +4,7 @@
 
 use super::fixture::{Fixture, record};
 use super::{admin, generator, names, operator_log, read, rights, scope, write};
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Run all rules. `make` builds a fresh fixture (a fresh sample world) for every rule, so no rule sees the changes of
 /// another.

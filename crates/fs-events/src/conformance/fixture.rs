@@ -4,7 +4,7 @@
 //! the asker, so the same rules run against the fake and later against `LocalAppointments`).
 
 use async_trait::async_trait;
-use fs_fixture_kit::{FixtureClock, FixtureSeat};
+use fs_kernel_fixture_kit::{FixtureClock, FixtureSeat};
 
 use crate::draft::{Appointments, Attendee, ObjectId, PersonRef, Utc};
 

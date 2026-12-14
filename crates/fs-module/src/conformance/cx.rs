@@ -9,7 +9,7 @@ use std::cell::RefCell;
 use fs_interfaces::formsource_capnp::form_source;
 
 use crate::FormSourceFixture;
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 pub(crate) use super::cx_page::{page_as, page_of};
 

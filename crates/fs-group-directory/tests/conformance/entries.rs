@@ -25,7 +25,10 @@ async fn the_six_entries_run_the_same_rules_as_the_whole() {
         assert!(part.failures().is_empty(), "failed: {:#?}", part.failures());
         assert!(part.skipped().is_empty(), "skipped: {:#?}", part.skipped());
     }
-    let sum: usize = parts.iter().map(fs_fixture_kit::Report::checked).sum();
+    let sum: usize = parts
+        .iter()
+        .map(fs_kernel_fixture_kit::Report::checked)
+        .sum();
     // The records rules come on top of the whole's own rules (they are part of the whole as well).
     assert_eq!(
         sum,

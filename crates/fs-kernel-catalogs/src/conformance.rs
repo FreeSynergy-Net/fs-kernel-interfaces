@@ -37,7 +37,7 @@ pub struct Sample<'a> {
     pub other: Digest,
 }
 
-pub use fs_fixture_kit::Report;
+pub use fs_kernel_fixture_kit::Report;
 
 /// The only maker of a [`Vouched`] here, and only for these rules: it is private and never in a registry.
 struct Bench;

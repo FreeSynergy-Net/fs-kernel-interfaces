@@ -4,7 +4,7 @@
 //! default that says "cannot": the rules that need it are SKIPPED, never passed.
 
 use crate::agreements_v1::{AgreementDesk, Measure, OutboxEntry, PersonRef, Reference, Utc};
-use fs_fixture_kit::FixtureClock;
+use fs_kernel_fixture_kit::FixtureClock;
 use fs_kernel_proposal_directory::proposals_v1::IntentQuantity;
 
 /// Pattern: Adapter - The provider under test. One home, asked by different people.

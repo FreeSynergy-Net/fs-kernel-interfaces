@@ -1,9 +1,9 @@
 //! The conformance rules of the stage against the fake (and against an engine that does nothing).
 //!
 //! Pattern: none (tests). Red when the fake breaks a rule, or when the rules stop noticing.
-use fs_fixture_kit::Supported;
 use fs_interfaces::module::Refusal;
 use fs_interfaces::object::Node;
+use fs_kernel_fixture_kit::Supported;
 use fs_kernel_scene_stage::conformance::{ConformanceFixture, run_conformance};
 use fs_kernel_scene_stage::fake::FakeStageFixture;
 use fs_kernel_scene_stage::{Anchor, SceneChange, Signal, Stage};

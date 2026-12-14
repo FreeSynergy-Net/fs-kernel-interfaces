@@ -11,7 +11,7 @@ use super::{
     rules_leaving, rules_members, rules_mirror, rules_nesting, rules_records, rules_requests,
     rules_rights, rules_single_cycle, rules_until,
 };
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Every part of the contract.
 const ALL: Need = REC | MEM | NEST | INV | RIG | LOG;

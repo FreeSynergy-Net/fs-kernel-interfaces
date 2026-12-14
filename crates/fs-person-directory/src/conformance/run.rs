@@ -4,7 +4,7 @@
 
 use super::{ConformanceFixture, extra, fixture_rules, lookup, read, write};
 use crate::person_directory_v1::{CAPABILITIES, Error, PersonDirectory, PersonRef, ProposeEntry};
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 use fs_types::{BasicValue, ContactAddress};
 
 /// `result` must be an error that `want` accepts.

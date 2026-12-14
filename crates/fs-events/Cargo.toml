@@ -12,7 +12,7 @@ publish = ["freesynergy"]
 [dependencies]
 async-trait = "0.1"
 # The clock hook every fixture extends.
-fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy" }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy" }
 # The people of the sample are the people of the directory sample (one source of names): reference by IRI, name from there.
 fs-kernel-person-directory = { path = "../fs-person-directory", version = "0.7.0", registry = "freesynergy" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }

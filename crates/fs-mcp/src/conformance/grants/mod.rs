@@ -19,5 +19,5 @@ mod rules;
 mod run;
 
 pub use fixture::{ConformanceFixture, Revocable};
-pub use fs_fixture_kit::Report;
+pub use fs_kernel_fixture_kit::Report;
 pub use run::run_conformance;

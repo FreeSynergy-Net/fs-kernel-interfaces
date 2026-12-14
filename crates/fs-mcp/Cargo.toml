@@ -13,7 +13,7 @@ publish = false
 default = ["generated"]
 generated = ["dep:fs-interfaces", "dep:capnp-rpc", "dep:futures", "dep:fs-types"]
 # The canary test (markers and the search for them) and the conformance kits of `Grants`, `Calls` and `RiskSource` with their fakes; in no default, it is test equipment, not part of a program. The kits of `Grants` and `Calls` also need the feature `generated` (they use `serve`).
-conformance = ["dep:fs-fixture-kit"]
+conformance = ["dep:fs-kernel-fixture-kit"]
 
 [dependencies]
 capnp = "0.27"
@@ -29,7 +29,7 @@ capnp-rpc = { version = "0.27", optional = true }
 # The server (stage 2) runs the calls of a line to the end on a local pool.
 futures = { version = "0.3", optional = true }
 # Only with the feature `conformance`: the one `Report` of every conformance kit.
-fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
 
 [dev-dependencies]
 # The answers of the tools are checked against the schemas of the table (tests only); no network, no resolvers.

@@ -9,7 +9,7 @@ use crate::error::{Error, Result};
 use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 use sha2::{Digest, Sha256};
 
 /// A rule's verdict: `Ok` or the reason it failed.

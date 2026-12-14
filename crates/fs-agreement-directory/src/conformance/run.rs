@@ -8,7 +8,7 @@ use super::{
     rules_holder, rules_holdlost, rules_issuer, rules_keys, rules_outbox, rules_r5, rules_state,
     rules_terms,
 };
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Run ALL rules against the provider.
 pub async fn run_conformance(fixture: &dyn ConformanceFixture) -> Report {

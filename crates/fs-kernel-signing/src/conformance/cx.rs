@@ -12,7 +12,7 @@ use crate::{
     CheckedName, Digest, KeyRef, Purpose, SignRequest, Signature, Verified, VerifyError,
     VerifyRequest,
 };
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// The two standard purposes the rules sign for (the first two of the data of the crate).
 fn two_purposes() -> [Purpose; 2] {

@@ -32,5 +32,5 @@ mod rules_values;
 mod run;
 pub(crate) mod value_checks;
 
-pub use fs_fixture_kit::Report;
+pub use fs_kernel_fixture_kit::Report;
 pub use run::run_conformance;

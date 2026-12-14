@@ -11,7 +11,7 @@ use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Delete, Kind, OnConflict, PageReq, WriteOpts};
 use crate::error::Result;
 use crate::ids::EntryId;
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 fn folder_op(op: Op) -> bool {
     matches!(

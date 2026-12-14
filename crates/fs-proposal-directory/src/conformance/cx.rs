@@ -7,7 +7,7 @@ use crate::proposals_v1::{
     Audience, Capabilities, PersonRef, Proposal, ProposalDraft, ProposalSource, ProposalState,
     Reference,
 };
-use fs_fixture_kit::{Report, Supported};
+use fs_kernel_fixture_kit::{Report, Supported};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static RUNS: AtomicU64 = AtomicU64::new(0);

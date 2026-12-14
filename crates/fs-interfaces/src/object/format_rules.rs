@@ -7,7 +7,7 @@ use fs_kernel_formats::{CheckedName, KindKey};
 
 use super::{Format, FormatProblem, Node, ReadLimits};
 use crate::module::Declaration;
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// The rules of every [`Format`]. `sample` is a real file of the format that makes at least one thing for the first
 /// kind of the declaration; `garbage` is bytes that are not the format; `declared` is the declaration of the module of

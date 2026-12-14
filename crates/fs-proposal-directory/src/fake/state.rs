@@ -5,7 +5,7 @@
 use crate::proposals_v1::{
     Audience, Booked, Denied, Error, Measure, PersonRef, Proposal, Reference, Result,
 };
-use fs_fixture_kit::{FixtureSeat, Supported};
+use fs_kernel_fixture_kit::{FixtureSeat, Supported};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 #[derive(Default)]

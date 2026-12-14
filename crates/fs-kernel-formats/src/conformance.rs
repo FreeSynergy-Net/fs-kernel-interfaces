@@ -27,7 +27,7 @@ pub struct General<'a> {
     pub at_most: Vec<MediaType>,
 }
 
-pub use fs_fixture_kit::Report;
+pub use fs_kernel_fixture_kit::Report;
 
 /// The rules of a sniffer that reads bytes. `known` are files it must recognise (may be empty for a sniffer that only
 /// reads names; then only the general rules run).

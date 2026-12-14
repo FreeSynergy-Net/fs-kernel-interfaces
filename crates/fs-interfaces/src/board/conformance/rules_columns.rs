@@ -4,7 +4,7 @@
 
 use super::fixture::ColumnFixture;
 use crate::board::{Column, ColumnAsk};
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Run ALL rules of `ColumnSource` against the source of the fixture.
 pub async fn run_columns(fixture: &dyn ColumnFixture) -> Report {

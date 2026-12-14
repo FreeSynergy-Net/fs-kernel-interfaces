@@ -10,7 +10,7 @@ use crate::draft::{
 };
 use crate::sample::{at, timed};
 use crate::zone::iana;
-use fs_fixture_kit::{Report, Supported};
+use fs_kernel_fixture_kit::{Report, Supported};
 use std::time::Duration;
 
 /// Provider, report and zone of one run.

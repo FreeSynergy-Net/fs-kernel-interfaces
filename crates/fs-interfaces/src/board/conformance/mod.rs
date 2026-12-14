@@ -19,6 +19,6 @@ mod rules_cards;
 mod rules_columns;
 
 pub use fixture::{CardFixture, CardWorld, ColumnFixture, ColumnWorld};
-pub use fs_fixture_kit::Report;
+pub use fs_kernel_fixture_kit::Report;
 pub use rules_cards::run_cards;
 pub use rules_columns::run_columns;

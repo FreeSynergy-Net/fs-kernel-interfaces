@@ -2,7 +2,7 @@
 //!
 //! Pattern: none (tests). Red when the fake breaks a rule, or when the rules stop noticing.
 use async_trait::async_trait;
-use fs_fixture_kit::{FixtureSeat, Supported};
+use fs_kernel_fixture_kit::{FixtureSeat, Supported};
 use fs_kernel_proposal_directory::conformance::{ConformanceFixture, run_conformance};
 use fs_kernel_proposal_directory::fake::FakeProposals;
 use fs_kernel_proposal_directory::proposals_v1::*;

@@ -10,7 +10,7 @@ use crate::groups::{
 };
 use crate::groups::{GroupGovernance, LocalOperator};
 use async_trait::async_trait;
-use fs_fixture_kit::{FixtureClock, FixtureSeat};
+use fs_kernel_fixture_kit::{FixtureClock, FixtureSeat};
 
 /// What people say about a person's account.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

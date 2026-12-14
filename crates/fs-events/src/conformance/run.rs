@@ -8,7 +8,7 @@ use super::{
     rules_ai, rules_calendars, rules_deadline, rules_freebusy, rules_original, rules_purge,
     rules_subscribe,
 };
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Run every rule against the provider of the fixture. The report names the failed rules; `skipped` names those a
 /// fixture could not set up.

@@ -4,7 +4,7 @@
 
 use super::cx::Cx;
 use super::{ConformanceFixture, rules_quantity, rules_read, rules_write};
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Run ALL rules against the provider.
 pub async fn run_conformance(fixture: &dyn ConformanceFixture) -> Report {

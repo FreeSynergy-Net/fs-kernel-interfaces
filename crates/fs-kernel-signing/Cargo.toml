@@ -18,7 +18,7 @@ fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.0", regist
 # Only with the feature `measure`; the contract itself stays std only.
 sha2 = { version = "0.10", optional = true }
 # Only with the feature `conformance`: the one `Report` of every conformance kit.
-fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
 
 [features]
 # `Digest::of(bytes)`: the ONE place a SHA-256 becomes a `Digest`. For the crates that measure files (verifiers, trust
@@ -26,7 +26,7 @@ fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "fr
 measure = ["dep:sha2"]
 # The rules every signer, verifier and stage must pass (`conformance::run_conformance`) and the fake that passes them
 # (`fake::FakeSigning`). Test equipment for implementors, off by default; it measures, so it needs `measure`.
-conformance = ["measure", "dep:fs-fixture-kit"]
+conformance = ["measure", "dep:fs-kernel-fixture-kit"]
 
 [dev-dependencies]
 # The crate itself with `measure`, so `cargo test` always runs its test.

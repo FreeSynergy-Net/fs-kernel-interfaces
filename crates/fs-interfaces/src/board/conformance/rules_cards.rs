@@ -5,7 +5,7 @@
 use super::fixture::{CardFixture, CardWorld};
 use crate::board::{CardAsk, CardSource};
 use crate::object::ObjectRef;
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Read every page of `world.source` with `limit`; `None` = a read was refused, a page too long, or the cursor did not end.
 async fn read_all(

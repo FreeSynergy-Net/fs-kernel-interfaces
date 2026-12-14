@@ -2,10 +2,10 @@
 //!
 //! Pattern: none (tests). Red when the fake breaks a rule of `agreements`, or when the rules stop noticing.
 use async_trait::async_trait;
-use fs_fixture_kit::{FixtureClock, Supported};
 use fs_kernel_agreement_directory::agreements_v1::*;
 use fs_kernel_agreement_directory::conformance::{ConformanceFixture, run_conformance};
 use fs_kernel_agreement_directory::fake::FakeDesk;
+use fs_kernel_fixture_kit::{FixtureClock, Supported};
 use fs_kernel_proposal_directory::proposals_v1::IntentQuantity;
 use std::time::Duration;
 

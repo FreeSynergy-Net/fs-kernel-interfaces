@@ -4,7 +4,7 @@
 
 use super::{ConformanceFixture, gate, rules};
 use crate::conformance::cx::Cx;
-use fs_fixture_kit::Report;
+use fs_kernel_fixture_kit::Report;
 
 /// Run ALL rules against the calls of the fixture.
 pub fn run_conformance(fixture: &dyn ConformanceFixture) -> Report {

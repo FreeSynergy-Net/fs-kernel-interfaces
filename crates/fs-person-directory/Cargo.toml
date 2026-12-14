@@ -19,7 +19,7 @@ fs-interfaces = { path = "../fs-interfaces", version = "0.7.0", registry = "free
 fs-types = { version = "0.1", registry = "freesynergy" }
 async-trait = "0.1"
 # The one `Report` of every conformance kit.
-fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy" }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy" }
 
 [dev-dependencies]
 capnp = "0.27"

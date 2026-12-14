@@ -6,7 +6,7 @@
 //! The contract has no clock and no seat: a grant is asked about a recipient that is passed in, and a revocation is a
 //! move on the object under test, so the fixture extends neither hook of `fs-fixture-kit`.
 
-use fs_fixture_kit::Supported;
+use fs_kernel_fixture_kit::Supported;
 
 use crate::serve::{Grants, PlacePath, Recipient, ToolName};
 

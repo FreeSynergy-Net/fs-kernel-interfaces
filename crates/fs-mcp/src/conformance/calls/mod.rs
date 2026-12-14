@@ -28,5 +28,5 @@ mod sensitive;
 
 pub use door::{Door, RealDoor};
 pub use fixture::{ConformanceFixture, SensitiveTool};
-pub use fs_fixture_kit::Report;
+pub use fs_kernel_fixture_kit::Report;
 pub use run::run_conformance;

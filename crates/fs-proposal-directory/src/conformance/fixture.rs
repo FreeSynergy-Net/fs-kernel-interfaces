@@ -4,7 +4,7 @@
 //! `FixtureSeat`; `quantity` has a default that says "cannot": the rules that need it are SKIPPED, never passed.
 
 use crate::proposals_v1::{IntentQuantity, PersonRef, ProposalSource};
-use fs_fixture_kit::FixtureSeat;
+use fs_kernel_fixture_kit::FixtureSeat;
 
 /// Pattern: Adapter - The provider under test. One home; the seat says who asks from now on.
 pub trait ConformanceFixture: FixtureSeat<PersonRef> + Send + Sync {

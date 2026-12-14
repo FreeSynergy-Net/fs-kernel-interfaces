@@ -5,7 +5,7 @@
 use super::stage::FakeStage;
 use crate::conformance::ConformanceFixture;
 use crate::{Signal, Stage};
-use fs_fixture_kit::Supported;
+use fs_kernel_fixture_kit::Supported;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 

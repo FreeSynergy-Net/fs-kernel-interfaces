@@ -55,8 +55,8 @@ mod rules_until;
 mod run;
 
 pub use fixture::{ByHand, ConformanceFixture, Kind};
-pub use fs_fixture_kit::Report;
-pub use fs_fixture_kit::{FixtureClock, FixtureSeat, Supported};
+pub use fs_kernel_fixture_kit::Report;
+pub use fs_kernel_fixture_kit::{FixtureClock, FixtureSeat, Supported};
 pub use run::{
     run_conformance, run_conformance_governance, run_group_invitations, run_group_log,
     run_group_memberships, run_group_nestings, run_group_records, run_group_rights,

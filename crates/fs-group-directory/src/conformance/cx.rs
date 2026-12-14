@@ -8,7 +8,7 @@ use crate::groups::shared::{ObjectId, PersonRef, Revision};
 use crate::groups::{
     Error, Group, GroupDraft, Membership, NestOutcome, Nesting, NestingMode, Result, Visibility,
 };
-use fs_fixture_kit::{Report, Supported};
+use fs_kernel_fixture_kit::{Report, Supported};
 use std::time::Duration;
 
 /// Fixture, report and a counter for names of one run.

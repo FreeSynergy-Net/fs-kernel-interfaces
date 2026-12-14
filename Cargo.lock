@@ -533,14 +533,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-fixture-kit"
-version = "0.7.0"
-dependencies = [
- "async-trait",
- "tokio",
-]
-
-[[package]]
 name = "fs-interfaces"
 version = "0.7.0"
 dependencies = [
@@ -548,8 +540,8 @@ dependencies = [
  "capnp-compiler",
  "capnpc",
  "capnpc-embedded",
- "fs-fixture-kit",
  "fs-kernel-decision",
+ "fs-kernel-fixture-kit",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
@@ -589,7 +581,7 @@ name = "fs-kernel-agreement-directory"
 version = "0.7.0"
 dependencies = [
  "async-trait",
- "fs-fixture-kit",
+ "fs-kernel-fixture-kit",
  "fs-kernel-proposal-directory",
  "fs-types",
  "tokio",
@@ -599,9 +591,9 @@ dependencies = [
 name = "fs-kernel-catalogs"
 version = "0.7.0"
 dependencies = [
- "fs-fixture-kit",
  "fs-interfaces",
  "fs-kernel-catalogs",
+ "fs-kernel-fixture-kit",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-kernel-signing",
@@ -627,8 +619,8 @@ dependencies = [
  "async-trait",
  "chrono",
  "chrono-tz",
- "fs-fixture-kit",
  "fs-jscalendar",
+ "fs-kernel-fixture-kit",
  "fs-kernel-person-directory",
  "fs-types",
  "tokio",
@@ -636,10 +628,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-fixture-kit"
+version = "0.7.0"
+dependencies = [
+ "async-trait",
+ "tokio",
+]
+
+[[package]]
 name = "fs-kernel-formats"
 version = "0.7.0"
 dependencies = [
- "fs-fixture-kit",
+ "fs-kernel-fixture-kit",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
@@ -650,8 +650,8 @@ name = "fs-kernel-group-directory"
 version = "0.7.0"
 dependencies = [
  "async-trait",
- "fs-fixture-kit",
  "fs-kernel-actor-kinds",
+ "fs-kernel-fixture-kit",
  "fs-kernel-person-directory",
  "fs-types",
  "tokio",
@@ -687,8 +687,8 @@ dependencies = [
  "capnp",
  "capnp-compiler",
  "capnp-rpc",
- "fs-fixture-kit",
  "fs-interfaces",
+ "fs-kernel-fixture-kit",
  "fs-types",
  "futures",
  "jsonschema",
@@ -702,10 +702,10 @@ version = "0.7.0"
 dependencies = [
  "async-trait",
  "capnp",
- "fs-fixture-kit",
  "fs-interfaces",
  "fs-kernel-actor-kinds",
  "fs-kernel-decision",
+ "fs-kernel-fixture-kit",
  "fs-types",
  "tokio",
 ]
@@ -715,7 +715,7 @@ name = "fs-kernel-proposal-directory"
 version = "0.7.0"
 dependencies = [
  "async-trait",
- "fs-fixture-kit",
+ "fs-kernel-fixture-kit",
  "fs-types",
  "tokio",
 ]
@@ -735,8 +735,8 @@ dependencies = [
 name = "fs-kernel-scene-stage"
 version = "0.7.0"
 dependencies = [
- "fs-fixture-kit",
  "fs-interfaces",
+ "fs-kernel-fixture-kit",
  "fs-kernel-registry",
 ]
 
@@ -744,7 +744,7 @@ dependencies = [
 name = "fs-kernel-signing"
 version = "0.7.0"
 dependencies = [
- "fs-fixture-kit",
+ "fs-kernel-fixture-kit",
  "fs-kernel-registry",
  "fs-kernel-signing",
  "fs-types",
@@ -756,7 +756,7 @@ name = "fs-kernel-storage"
 version = "0.7.0"
 dependencies = [
  "async-trait",
- "fs-fixture-kit",
+ "fs-kernel-fixture-kit",
  "fs-types",
  "sha2",
  "tokio",
@@ -768,9 +768,9 @@ version = "0.7.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-fixture-kit",
  "fs-interfaces",
  "fs-jscalendar",
+ "fs-kernel-fixture-kit",
  "fs-module",
  "fs-types",
  "serde_json",

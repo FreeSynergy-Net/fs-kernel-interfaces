@@ -40,5 +40,5 @@ mod scenes;
 mod scenes_locks;
 
 pub use fixture::ConformanceFixture;
-pub use fs_fixture_kit::Report;
+pub use fs_kernel_fixture_kit::Report;
 pub use run::run_conformance;

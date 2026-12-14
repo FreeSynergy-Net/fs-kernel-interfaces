@@ -1,5 +1,5 @@
 [package]
-name = "fs-fixture-kit"
+name = "fs-kernel-fixture-kit"
 description = "The shared hooks of every conformance fixture: the clock and the seat (who asks), answered as Supported. Traits and one value object only"
 version.workspace = true
 edition.workspace = true

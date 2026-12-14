@@ -26,6 +26,6 @@ mod scope;
 mod write;
 
 pub use fixture::Fixture;
-pub use fs_fixture_kit::Report;
+pub use fs_kernel_fixture_kit::Report;
 pub use generator::generator_rule;
 pub use run::run;

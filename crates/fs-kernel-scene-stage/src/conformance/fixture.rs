@@ -4,7 +4,7 @@
 //! "cannot": the rules that need it are SKIPPED, never passed.
 
 use crate::{Signal, Stage};
-use fs_fixture_kit::Supported;
+use fs_kernel_fixture_kit::Supported;
 
 /// Pattern: Adapter - The engine under test.
 pub trait ConformanceFixture {

@@ -8,7 +8,7 @@ use crate::agreements_v1::{
     PositionId, PositionState, Reference, Utc,
 };
 use crate::sample::build::{draft, iri};
-use fs_fixture_kit::{Report, Supported};
+use fs_kernel_fixture_kit::{Report, Supported};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
