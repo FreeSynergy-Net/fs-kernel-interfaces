@@ -79,3 +79,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [x] 14.12. Gate Q3 before the 0.7.0 tag: `Calls::call` returns `Result<Call, Refused>` instead of `Option<Call>`
 - [x] 14.12. Gate Q5 before the 0.7.0 tag: a kit rule that a `ToolSpec` with another name and the same words gets no command (or the runner checks both)
 - [x] 14.12. fs-mcp kit cards: `near.rs` slices bytes and panics on short or multi-byte bases (outside the panic guard): slice by chars; add a backslash and a percent-encoded dot to the near-miss list; `RiskSource::mark` returning `None` ("no mark") stays distinct from `Some(Unknown)` and the generator maps it to Unknown in ONE place
+- [ ] 14.12. Gate K1 before the 0.7.0 tag (fs-mcp gates review, advisor rows): a test row "a run on a person's seat is accepted" (Context actor Person plus run set passes BotSeat::of; `in_person()` is the one answer) in serve_gate.rs or the kit; test-only commit
+- [ ] 14.12. fs-mcp card N1: document that `TasksCalls` never produces `Refused::Malformed` (the variant stays for other implementors)
+- [ ] 14.12. fs-mcp card N2: `Calls::call` and `TasksCalls` are pub; document "only through Server" or make the path pub(crate) in 0.7.x
+- [ ] 14.12. fs-mcp card N3: the `Recipient` holder is parsed like `ToolName` (a `RecipientName` value object)
+- [ ] 14.12. fs-mcp card N4: one composition constructor binds the BotSeat `Context` and the capnp client behind `TasksCalls` (starter/host), so a seat and a client of different connections cannot be paired
