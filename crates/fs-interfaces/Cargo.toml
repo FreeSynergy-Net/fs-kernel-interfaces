@@ -60,3 +60,11 @@ required-features = ["conformance", "fake"]
 [[test]]
 name = "module_rights_kit"
 required-features = ["fake"]
+
+[[test]]
+name = "board_kit"
+required-features = ["conformance"]
+
+[[test]]
+name = "board_kit_mutants"
+required-features = ["conformance"]

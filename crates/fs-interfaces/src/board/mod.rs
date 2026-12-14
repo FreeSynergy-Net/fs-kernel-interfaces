@@ -9,6 +9,10 @@
 
 mod card;
 mod column;
+#[cfg(feature = "conformance")]
+pub mod conformance;
+#[cfg(feature = "conformance")]
+pub mod fake;
 
 pub use self::card::{Card, CardAsk, CardPage, CardSource};
 pub use self::column::{Column, ColumnAsk, ColumnSource, Source};
