@@ -15,6 +15,7 @@ mod admin;
 mod big;
 mod changes;
 mod fixture;
+mod generator;
 pub mod matrix;
 mod names;
 mod operator_log;
@@ -26,4 +27,5 @@ mod write;
 
 pub use fixture::Fixture;
 pub use fs_fixture_kit::Report;
+pub use generator::generator_rule;
 pub use run::run;

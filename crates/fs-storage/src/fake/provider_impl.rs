@@ -11,6 +11,7 @@ use crate::entry::{
 };
 use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
+use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
 use async_trait::async_trait;
@@ -142,7 +143,7 @@ impl StorageProvider for FakeStorage {
     async fn restore(&self, id: &EntryId, to: Option<&EntryId>, on: OnConflict) -> Result<Entry> {
         self.run(|w, a| w.restore_node(a, id, to, on))
     }
-    async fn scope(&self, generator: &str, page: PageReq) -> Result<Page<Entry>> {
+    async fn scope(&self, generator: &GeneratorName, page: PageReq) -> Result<Page<Entry>> {
         self.run(|w, a| {
             w.scope_of(a, generator, &page)
                 .map(|(items, next)| Page { items, next })

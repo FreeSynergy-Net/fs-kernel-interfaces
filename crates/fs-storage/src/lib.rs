@@ -18,6 +18,7 @@ pub mod entry_name;
 pub mod error;
 #[cfg(feature = "fake")]
 pub mod fake;
+pub mod generator_name;
 pub mod ids;
 pub mod provider;
 
@@ -31,5 +32,6 @@ pub use error::{Error, NameProblem, Result};
 #[cfg(feature = "fake")]
 pub use fake::{ALL_FAULTS, FakeLocal, FakeStorage, Fault, Sample, rules_for, sample};
 pub use fs_types::{FileRef, MediaType, PersonArt, PersonRef};
+pub use generator_name::{GENERATOR_NAME_MAX, GeneratorName};
 pub use ids::{EntryId, split_path, validate_name};
 pub use provider::{Listener, StorageProvider, Subscription, resolve_by_list};

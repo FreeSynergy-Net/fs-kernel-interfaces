@@ -14,6 +14,7 @@
 
 use super::state::{Group, Node, World};
 use crate::entry::{Entry, Kind, Root, RootKind};
+use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
 use fs_types::{BasicValue, FileRef, MediaType, PersonArt, PersonRef, Reference, Utc};
 use sha2::{Digest, Sha256};
@@ -125,7 +126,7 @@ impl World {
         media: &str,
         bytes: &[u8],
         owner: &PersonRef,
-        generator: Option<&str>,
+        generator: Option<&GeneratorName>,
     ) -> String {
         let id = self.next_id("n");
         let file_ref = make_ref(bytes, media);
@@ -141,7 +142,7 @@ impl World {
             owner: owner.clone(),
             etag: Some(self.seq.to_string()),
             link_target: None,
-            generator: generator.map(str::to_owned),
+            generator: generator.cloned(),
         };
         let node = Node {
             entry,
@@ -271,7 +272,8 @@ pub(super) fn build() -> World {
         ),
     ];
     for (parent, name, media, owner, generator) in files {
-        w.add_file(parent, name, media, &body(name), owner, generator);
+        let g = generator.map(|g| GeneratorName::new(g).expect("sample"));
+        w.add_file(parent, name, media, &body(name), owner, g.as_ref());
     }
     let alt = w.add_file(
         "f-dok",

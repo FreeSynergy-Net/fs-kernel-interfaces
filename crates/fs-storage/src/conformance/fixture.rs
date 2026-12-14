@@ -6,6 +6,7 @@ use crate::ctl::{Blob, Ctl, MAX_READ};
 use crate::entry::{Entry, Kind, PageReq, RootKind};
 use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
+use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
 use fs_fixture_kit::Report;
@@ -45,6 +46,11 @@ pub(super) fn record(report: &mut Report, id: &str, c: Check) {
 /// A literal name of the kit (always valid).
 pub(super) fn nm(name: &str) -> EntryName {
     EntryName::new(name).expect("a literal name of the kit")
+}
+
+/// The generator of the sample captures (always valid).
+pub(super) fn capture() -> GeneratorName {
+    GeneratorName::new("capture").expect("a literal generator of the kit")
 }
 
 pub(super) fn s<T>(r: Result<T>) -> std::result::Result<T, String> {

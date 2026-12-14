@@ -3,7 +3,7 @@
 //! Pattern: Template method.
 
 use super::fixture::{Fixture, record};
-use super::{admin, names, operator_log, read, rights, scope, write};
+use super::{admin, generator, names, operator_log, read, rights, scope, write};
 use fs_fixture_kit::Report;
 
 /// Run all rules. `make` builds a fresh fixture (a fresh sample world) for every rule, so no rule sees the changes of
@@ -20,6 +20,7 @@ pub async fn run(make: &dyn Fn() -> Fixture) -> Report {
         "scope.generator",
         scope::scope_generator(&make()).await,
     );
+    record(&mut r, "scope.generator.name", generator::generator_name());
     record(&mut r, "owner.kinds", read::owner_kinds(&make()).await);
     record(
         &mut r,

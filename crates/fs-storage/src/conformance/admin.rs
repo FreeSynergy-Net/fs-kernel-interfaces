@@ -9,7 +9,7 @@
 //! through the program and protects nothing (whoever is root can read past it).
 
 use super::fixture::{
-    Check, Fixture, all, forbidden, read_all, refused, root_of, s, sha, walk, want,
+    Check, Fixture, all, capture, forbidden, read_all, refused, root_of, s, sha, walk, want,
 };
 use crate::conformance::fixture::nm;
 use crate::ctl::{Ctl, MemSource};
@@ -192,7 +192,7 @@ pub(super) async fn bot(fx: &Fixture) -> Check {
     // Decision F5: the bot gets Forbidden everywhere except capabilities, state and roots, also where an empty answer
     // would be "safe": it must not even learn that there is nothing.
     refused(
-        p.scope("capture", PageReq::first(10)).await,
+        p.scope(&capture(), PageReq::first(10)).await,
         "bot asks a scope",
         forbidden,
     )?;

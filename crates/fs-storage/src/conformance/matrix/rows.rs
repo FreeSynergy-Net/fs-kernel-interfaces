@@ -20,7 +20,7 @@ pub const COVERED_BY_RULES: &[(Method, &[&str])] = &[
     (Method::State, &["caps.honest"]),
     (Method::Roots, &["roots.shape", "rights.manager.no-server"]),
     (Method::Watch, &["caps.honest"]),
-    (Method::Scope, &["scope.generator"]),
+    (Method::Scope, &["scope.generator", "scope.generator.name"]),
     (Method::Changes, &["changes.delta", "operator.log"]),
     (
         Method::ResolvePath,

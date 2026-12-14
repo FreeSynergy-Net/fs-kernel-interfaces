@@ -162,7 +162,7 @@ impl World {
             &media.0,
             bytes,
             &owner,
-            o.generator.as_deref(),
+            o.generator.as_ref(),
         );
         self.log_change(&id, ChangeKind::Created);
         Ok(self.nodes[&id].entry.clone())

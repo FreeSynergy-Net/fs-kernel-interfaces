@@ -6,6 +6,7 @@ use super::access::{Actor, Mode};
 use super::state::{Fault, Node, World};
 use crate::entry::{Change, ChangeKind, Entry, PageReq};
 use crate::error::{Error, Result};
+use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
 use fs_types::{PageCursor, Problem};
 
@@ -14,7 +15,7 @@ impl World {
     pub(super) fn scope_of(
         &self,
         a: &Actor,
-        generator: &str,
+        generator: &GeneratorName,
         page: &PageReq,
     ) -> Result<(Vec<Entry>, Option<PageCursor>)> {
         if self.is_bot(a) {
@@ -36,7 +37,7 @@ impl World {
             .values()
             .filter(|n| {
                 (n.trashed_from.is_none() || a.fault == Some(Fault::ScopeTrash))
-                    && n.entry.generator.as_deref() == Some(generator)
+                    && n.entry.generator.as_ref() == Some(generator)
             })
             .filter(|n| {
                 a.fault == Some(Fault::ScopeLeak) || self.allowed(a, &n.entry.owner, Mode::Read)

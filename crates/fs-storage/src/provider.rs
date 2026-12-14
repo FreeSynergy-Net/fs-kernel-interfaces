@@ -9,6 +9,7 @@ use crate::entry::{
 };
 use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
+use crate::generator_name::GeneratorName;
 use crate::ids::{EntryId, split_path};
 use async_trait::async_trait;
 use fs_types::Page;
@@ -129,7 +130,7 @@ pub trait StorageProvider: Send + Sync {
     }
     /// Everything of one generator (AS2 `generator`, e.g. `capture`) the asker may read, wherever it lies: a gallery is
     /// this scope, not a folder. Paged, newest first.
-    async fn scope(&self, _generator: &str, _page: PageReq) -> Result<Page<Entry>> {
+    async fn scope(&self, _generator: &GeneratorName, _page: PageReq) -> Result<Page<Entry>> {
         not_possible("storage.scope")
     }
     /// Delta since a token (`None` = from now). Entries of kind `Viewed` change nothing (they only tell the owner who looked);
