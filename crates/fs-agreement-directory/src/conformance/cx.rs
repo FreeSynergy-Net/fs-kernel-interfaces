@@ -9,9 +9,7 @@ use crate::agreements_v1::{
 };
 use crate::sample::build::{draft, iri};
 use fs_fixture_kit::Supported;
-use std::future::Future;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::task::Poll;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// The failed and the skipped rules of a run; empty `failures` means conformant.
@@ -251,33 +249,7 @@ pub(crate) fn far() -> Utc {
     Utc::from_millis(4_000_000_000_000)
 }
 
-/// Run two futures at the same time on one thread (polled in turns), for the rules of simultaneous calls.
-///
-/// # Panics
-/// Never in practice: it returns only when both are ready.
-pub(crate) async fn both<A, B>(a: impl Future<Output = A>, b: impl Future<Output = B>) -> (A, B) {
-    let (mut a, mut b) = (Box::pin(a), Box::pin(b));
-    let (mut ra, mut rb) = (None, None);
-    std::future::poll_fn(|cx| {
-        if ra.is_none()
-            && let Poll::Ready(v) = a.as_mut().poll(cx)
-        {
-            ra = Some(v);
-        }
-        if rb.is_none()
-            && let Poll::Ready(v) = b.as_mut().poll(cx)
-        {
-            rb = Some(v);
-        }
-        if ra.is_some() && rb.is_some() {
-            Poll::Ready(())
-        } else {
-            Poll::Pending
-        }
-    })
-    .await;
-    (ra.expect("a is ready"), rb.expect("b is ready"))
-}
+pub(crate) use super::both::both;
 
 /// Where a position stands, if it exists.
 pub(crate) fn state(a: &Agreement, n: u16) -> Option<&PositionState> {

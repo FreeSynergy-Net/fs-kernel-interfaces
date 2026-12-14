@@ -18,6 +18,7 @@
 
 #![allow(clippy::too_many_lines, clippy::many_single_char_names)]
 
+mod both;
 mod cx;
 mod fixture;
 mod holder;
