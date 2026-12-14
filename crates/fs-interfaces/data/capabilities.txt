@@ -206,3 +206,14 @@ recipe | Recipes | stable | Recipes with amounts and a number of servings (fs-mo
 recipe.list | List recipes | stable | Listing recipes one page at a time, in the order they are kept; read only
 recipe.get | Read a recipe | stable | Looking up one recipe by its id: its record; an unknown id is refused; read only
 recipe.scale | Scale a recipe | stable | Showing a recipe for another number of servings: every amount is scaled exactly and keeps its unit; nothing is changed; read only
+# table.*: the topic and the command keys of the table module (FormSource commands, catalog/commands.json of the module, contract `table`); the module keeps person-defined kinds with their records. Without them on the list the host drops these commands.
+table | Tables | stable | Person-defined kinds with their records, shown and edited as tables (fs-module-table)
+table.record.list | List records | stable | Listing the records of one kind one page at a time, in the order they were made; read only
+table.record.get | Read a record | stable | Looking up one record of a kind by its id: its record; an unknown id is refused; read only
+table.record.add | Add a record | stable | Adding a record of a kind; every value is checked by the description of the kind, nothing is stored if one breaks it; the answer is the id of the new record
+table.record.edit | Edit a record | stable | Changing the values of a record; needs the revision of the record that was seen, so an edit of a stale copy is refused
+table.record.delete | Delete a record | stable | Deleting a record of a kind; needs the revision of the record that was seen, so a delete of a stale copy is refused
+table.kind.list | List kinds | stable | Listing the person-defined kinds, one page at a time; read only
+table.kind.get | Read a kind | stable | Looking up one kind by its name: its description of fields; an unknown kind is refused; read only
+# tables: the program topic of the Tables program (fs-data/scaffold.toml, capability `tables`); the program repo is not on any main yet, so it is planned.
+tables | Tables | planned | Tables of your own kinds: show the records of a kind as a table, change a value in its cell and add a row

@@ -22,6 +22,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## 0.7.0
 
+- Capability list, the table module (appended only, additive; written with AI help, Claude Sonnet 5.5, worker): the topic key `table` and the command keys `table.record.list`, `table.record.get`, `table.record.add`, `table.record.edit`, `table.record.delete`, `table.kind.list`, `table.kind.get` (all `stable`; list and get are read, add, edit and delete write, edit and delete need the revision seen), with the constants `capabilities::name::TABLE_RECORD_LIST` and so on (in the new file `src/capabilities/table.rs`, re-exported, so the path is unchanged). The program topic `tables` is on the list as `planned` (the program repo is not on any main yet). Reason: the starter keeps only known keys. No schema changes.
+
 - Capability list, the recipe module (appended only, additive; written with AI help, Claude Sonnet 5.5, worker): the topic key `recipe` and the command keys `recipe.list`, `recipe.get`, `recipe.scale` (all `stable`, all read), with the constants `capabilities::name::RECIPE_LIST` and so on. Reason: the starter keeps only known keys. No schema changes.
 
 - Capability list, the document module (appended only, additive; written with AI help, Claude Sonnet 5.5, worker): the topic key `document` and the command keys `document.list`, `document.get`, `document.create`, `document.edit` (all `stable`), with the constants `capabilities::name::DOCUMENT_LIST` and so on. The files keys `files.list`, `files.get`, `files.folder.create`, `files.rename`, `files.move`, `files.trash`, `files.restore`, `files.delete` were already on the list. Reason: the starter keeps only known keys. No schema changes.
