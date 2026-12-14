@@ -32,7 +32,7 @@ use fs_types::{
 };
 
 /// The display names of the twelve entries, by number (1 to 12): the ONE place the sample names live. Other samples
-/// (`fs-events`, `fs-group-directory`) point at these people by their reference and take the name from here.
+/// (`fs-kernel-events`, `fs-kernel-group-directory`) point at these people by their reference and take the name from here.
 pub const SAMPLE_NAMES: [&str; 12] = [
     "Amara Zolenko",
     "Amara Z.",

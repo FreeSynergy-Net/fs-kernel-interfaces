@@ -1,7 +1,7 @@
 //! `Terms::check`: which positions may hang on a main position of a given kind (draft R6).
 //!
 //! Pattern: Specification - a pure check, no state. It is an extension trait because `Terms` lives in
-//! `fs-proposal-directory` and an inherent `impl` would break the orphan rule (deviation from the draft's
+//! `fs-kernel-proposal-directory` and an inherent `impl` would break the orphan rule (deviation from the draft's
 //! `impl Terms`, same call shape: `terms.check(primary, linked)`).
 
 use super::{Action, Error, Position, Problem, Result, Role, Terms};

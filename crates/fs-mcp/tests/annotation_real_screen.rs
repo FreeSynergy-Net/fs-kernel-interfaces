@@ -1,4 +1,4 @@
-//! What the marks `$Cli.secret` of the REAL contracts do in `fs-mcp`, as it is today: which commands are no tool, with the
+//! What the marks `$Cli.secret` of the REAL contracts do in `fs-kernel-mcp`, as it is today: which commands are no tool, with the
 //! mark files of the program and without any mark. Pattern: none (tests).
 
 mod support;

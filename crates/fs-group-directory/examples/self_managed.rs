@@ -2,7 +2,7 @@
 //!
 //! Pattern: Fake behind the locked traits (the example talks to `FakeGroups` through `Groups` and `GroupGovernance` only).
 //!
-//! Run: `cargo run -p fs-group-directory --example self_managed`. The story: Alice founds the club "Musterstadt
+//! Run: `cargo run -p fs-kernel-group-directory --example self_managed`. The story: Alice founds the club "Musterstadt
 //! Chor". She is its first owner and appoints Bob as second owner. The club is a plain group first; later it gets
 //! the addon "formal organisation" (a registered association) and another one (tax-exempt), by its OWN owners:
 //! nobody above is asked (level c, self-management). An addon changes nothing else: members and rights are the

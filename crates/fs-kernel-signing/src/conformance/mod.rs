@@ -7,7 +7,7 @@
 //! check failed. `run_conformance` takes a [`ConformanceFixture`]: a signer and a verifier of one kind that agree on
 //! their keys, a stage and a directory to write below. A thing a fixture cannot offer makes the rules that need it
 //! SKIPPED, never passed. The contract has no clock and no seat (time travels in the request), so the fixture extends
-//! neither hook of `fs-fixture-kit`.
+//! neither hook of `fs-kernel-fixture-kit`.
 //!
 //! A thing the contract does not say is never a yes: whatever is not exactly right is an `Err`. The purpose of a
 //! signature (`rules_purpose.rs`), the exact error of an expired proof and the primary key in a proof are rules, not

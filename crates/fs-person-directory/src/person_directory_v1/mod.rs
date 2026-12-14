@@ -3,7 +3,7 @@
 //! KANDIDAT 1, NICHT GESPERRT (Pilot fs-people, Stufe 2, 2026-11-16). Dieser ORDNER `person_directory_v1/` wird
 //! nach `strategie-ok` als Ganzes gesperrt (ADR 0043: kleine Dateien, jede <= 300 Zeilen). Hash =
 //! `/srv/FreeSynergy/.scratch/tools/hash-ordner.sh person_directory_v1`. Dateien: `mod.rs` (dieser Kopf),
-//! `shared.rs` (`pub use` auf `fs-types` ab v0.0.22, fs-interfaces), `view.rs` (Ansichten, Vorschläge,
+//! `shared.rs` (`pub use` auf `fs-types` ab v0.0.22, fs-kernel-interfaces), `view.rs` (Ansichten, Vorschläge,
 //! Änderungen), `excerpt.rs` (typisierter Abzug-Auszug), `errors.rs` (typisierte Fehler), `api.rs` (Trait
 //! `PersonDirectory`).
 //! Eine Stand-in-Kopie gibt es nicht mehr. `shared.rs` führt einen Alias: `Place` ist dort `PageCursor`

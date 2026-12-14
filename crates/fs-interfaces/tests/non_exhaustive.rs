@@ -1,4 +1,4 @@
-//! W1 (0.4.0): the growing enums of `fs-interfaces` are `#[non_exhaustive]`, so a later variant is not a break. From
+//! W1 (0.4.0): the growing enums of `fs-kernel-interfaces` are `#[non_exhaustive]`, so a later variant is not a break. From
 //! outside the crate every `match` needs a wildcard arm. Each function below names EVERY variant and keeps a `_` arm:
 //! with `deny(unreachable_patterns)` the arm is an error as soon as the attribute is gone (mutant check).
 //!

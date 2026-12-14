@@ -1,7 +1,7 @@
 //! The marks of this program as a `MarkSource` of the generators of `capnp-compiler` (`cligen`, `mcpgen`).
 //!
 //! Pattern: Adapter — [`ProgramMarks`] answers the questions of the generators (`risk`, `excluded`, `tool_name`,
-//! `secret`) from what `fs-mcp` already keeps: the mark files ([`crate::RiskSource`]) and the block list. The keys
+//! `secret`) from what `fs-kernel-mcp` already keeps: the mark files ([`crate::RiskSource`]) and the block list. The keys
 //! of the generators (`tasks/Items.create`) and the [`crate::Target`] of the marks are the same text, so nothing is
 //! translated except the spelling of the risk classes. The annotations of the schema always count as well; this
 //! adapter only adds to them and never takes an exclusion away.

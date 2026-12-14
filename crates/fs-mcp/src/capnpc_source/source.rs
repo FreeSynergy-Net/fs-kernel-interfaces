@@ -18,7 +18,7 @@ pub struct CapnpcSource {
 }
 
 impl CapnpcSource {
-    /// Contracts in `dir` (for example the `schema` directory of `fs-interfaces`).
+    /// Contracts in `dir` (for example the `schema` directory of `fs-kernel-interfaces`).
     #[must_use]
     pub fn new(dir: impl AsRef<Path>) -> Self {
         Self {

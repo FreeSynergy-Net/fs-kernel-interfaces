@@ -4,7 +4,7 @@
 //!
 //! Pattern: Fake behind the traits (the example talks to `FakeGroups` through `Groups` and `GroupGovernance` only).
 //!
-//! Run: `cargo run -p fs-group-directory --example two_trees`.
+//! Run: `cargo run -p fs-kernel-group-directory --example two_trees`.
 
 use fs_kernel_group_directory::groups::GroupGovernance;
 use fs_kernel_group_directory::groups::GroupMemberships;

@@ -4,7 +4,7 @@
 //! has a default that says "cannot": the rules that need it are SKIPPED, never passed.
 //!
 //! The contract has no clock and no seat: a grant is asked about a recipient that is passed in, and a revocation is a
-//! move on the object under test, so the fixture extends neither hook of `fs-fixture-kit`.
+//! move on the object under test, so the fixture extends neither hook of `fs-kernel-fixture-kit`.
 
 use fs_kernel_fixture_kit::Supported;
 

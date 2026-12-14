@@ -4,7 +4,7 @@
 //! a default that says "cannot": the rules that need it are SKIPPED, never passed.
 //!
 //! The contract has no clock and no seat: marks are data that a source holds, so the fixture extends neither hook of
-//! `fs-fixture-kit`.
+//! `fs-kernel-fixture-kit`.
 
 use crate::RiskSource;
 

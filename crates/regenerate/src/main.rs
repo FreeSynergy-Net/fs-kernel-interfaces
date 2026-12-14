@@ -2,7 +2,7 @@
 //! (`capnp-compiler`, ADR 0040). No C++ toolchain needed. Run from the repository root.
 //!
 //! ```text
-//! cargo run -p regenerate
+//! cargo run -p fs-kernel-interfaces-regenerate
 //! ```
 //!
 //! The basic types come from `fs-types` (ADR 0093): the schemas say `import "/types.capnp"`, the import path is
@@ -83,6 +83,6 @@ fn main() {
         "regenerated {} files in crates/fs-interfaces/src/",
         SCHEMAS.len()
     );
-    // after the types: the command code reads the same schemas, with the marks of fs-mcp
+    // after the types: the command code reads the same schemas, with the marks of fs-kernel-mcp
     commands::write(&import_path);
 }

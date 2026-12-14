@@ -9,7 +9,7 @@
 //!
 //! Pattern: Guard (RAII), the copy lives as long as the value and is removed on drop.
 //!
-//! The file depends on `std` only: `crates/regenerate` and the tests of `fs-interfaces` include it with `#[path]`.
+//! The file depends on `std` only: `crates/regenerate` and the tests of `fs-kernel-interfaces` include it with `#[path]`.
 #![allow(dead_code)]
 
 use std::path::{Component, Path, PathBuf, Prefix};

@@ -4,7 +4,7 @@
 //! model; nobody converts format to format. This leaf holds the part that is plain data and plain questions:
 //! the declaration ([`FormatSpec`], [`ServiceSpec`]), what was found out about a thing ([`Finding`]) and the two
 //! families that find it out ([`Sniffer`] for bytes and names, [`Probe`] for addresses). Deviation: the adapter trait
-//! itself (`Format`: bytes to commands, tree to bytes) lives in `fs-interfaces` (it needs `Context` and `Tree`), and
+//! itself (`Format`: bytes to commands, tree to bytes) lives in `fs-kernel-interfaces` (it needs `Context` and `Tree`), and
 //! what names packages (`Asked`, `Answer`) lives in `fs-kernel-catalogs`; this crate needs neither.
 //!
 //! The key of everything is the media type (IANA, RFC 6838; for formats without one the freedesktop shared-mime-info

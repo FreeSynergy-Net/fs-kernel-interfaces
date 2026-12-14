@@ -1,5 +1,5 @@
 //! The generator must build and run when its own output is missing or stale (it would not compile against a new
-//! `fs-types` before it ran): `regenerate` takes `fs-mcp` without the feature `generated`, so `tasks_cli.rs` and
+//! `fs-types` before it ran): `regenerate` takes `fs-kernel-mcp` without the feature `generated`, so `tasks_cli.rs` and
 //! `tasks_mcp.rs` are not part of what it builds. Pattern: none (tests).
 
 use std::path::Path;
@@ -29,16 +29,16 @@ fn regenerate_does_not_build_the_generated_files_of_fs_mcp() {
     );
     assert!(
         tree.contains("fs-kernel-mcp"),
-        "regenerate still reads the marks of fs-mcp: {tree}"
+        "regenerate still reads the marks of fs-kernel-mcp: {tree}"
     );
     assert!(
         !tree.contains("fs-kernel-mcp feature \"generated\""),
-        "regenerate must not switch on the feature `generated` of fs-mcp (it would build the stale output first):\n{tree}"
+        "regenerate must not switch on the feature `generated` of fs-kernel-mcp (it would build the stale output first):\n{tree}"
     );
 }
 
-/// `regenerate` writes the `*_capnp.rs` files of `fs-interfaces` itself, so `fs-interfaces` (and the `capnp-rpc` that the
-/// generated command code needs) must not be in its dependency tree: they belong to the feature `generated` of `fs-mcp`.
+/// `regenerate` writes the `*_capnp.rs` files of `fs-kernel-interfaces` itself, so `fs-kernel-interfaces` (and the `capnp-rpc` that the
+/// generated command code needs) must not be in its dependency tree: they belong to the feature `generated` of `fs-kernel-mcp`.
 #[test]
 fn regenerate_does_not_depend_on_fs_interfaces() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

@@ -8,16 +8,16 @@ What is different here: an interface is a target, not something that grows. It i
 
 ## What it can do today
 
-Version of this source: `0.7.0` (a break after `0.6.0`: the kind of an object, the key of a command and the key of a kind are objects, see CHANGELOG, which also lists the decided breaks). Before it: `0.6.8` (the last of the appended releases `0.6.1` to `0.6.8` after `0.6.0`: `package.state`, the form channel `mark`, the decision standard `fs-kernel-decision` with `and_keeping`, the contract crate `fs-actor-kinds`, the type of the source at `FormSource.page`, the program in the stamp, `places`, `View.block`, `Value.textMap`, `Store.programRules`; see CHANGELOG), `0.6.0` (a break after `0.5.5`: the module and object contracts of `fs-interfaces` and `fs-module`, see CHANGELOG); 0.2.0 and 0.3.0 were never tagged. Before it: `0.5.4` (a behaviour change of `fs-group-directory`: `Single` edges may form a cycle, and the new draft contracts `fs-kernel-registry`, `fs-kernel-signing` and `fs-kernel-catalogs`; `0.5.3` appended the module `object`, the base contract of the object model; `0.5.2` added `Invocation::canonical`, `Refusal::step_reused`; `0.5.1` added `fs-module` `Param.source`; `0.5.0` was a break of `fs-module` after `0.4.2`; `0.4.0` was the first one in the registry `freesynergy`) (`fs-interfaces = { version = "0.7", registry = "freesynergy" }`; also `fs-module`, `fs-person-directory`, `fs-events` and `fs-group-directory`).
+Version of this source: `0.7.0` (a break after `0.6.0`: the kind of an object, the key of a command and the key of a kind are objects, see CHANGELOG, which also lists the decided breaks). Before it: `0.6.8` (the last of the appended releases `0.6.1` to `0.6.8` after `0.6.0`: `package.state`, the form channel `mark`, the decision standard `fs-kernel-decision` with `and_keeping`, the contract crate `fs-kernel-actor-kinds`, the type of the source at `FormSource.page`, the program in the stamp, `places`, `View.block`, `Value.textMap`, `Store.programRules`; see CHANGELOG), `0.6.0` (a break after `0.5.5`: the module and object contracts of `fs-kernel-interfaces` and `fs-kernel-module`, see CHANGELOG); 0.2.0 and 0.3.0 were never tagged. Before it: `0.5.4` (a behaviour change of `fs-kernel-group-directory`: `Single` edges may form a cycle, and the new draft contracts `fs-kernel-registry`, `fs-kernel-signing` and `fs-kernel-catalogs`; `0.5.3` appended the module `object`, the base contract of the object model; `0.5.2` added `Invocation::canonical`, `Refusal::step_reused`; `0.5.1` added `fs-kernel-module` `Param.source`; `0.5.0` was a break of `fs-kernel-module` after `0.4.2`; `0.4.0` was the first one in the registry `freesynergy`) (`fs-kernel-interfaces = { version = "0.7", registry = "freesynergy" }`; also `fs-kernel-module`, `fs-kernel-person-directory`, `fs-kernel-events` and `fs-kernel-group-directory`).
 
-- The basic types (e-mail, phone, person reference, instant, type description ...) are not here: they live in [`fs-types`](https://github.com/FreeSynergy-Net/fs-kernel-types) (ADR 0093). Our schemas import `"/types.capnp"` from it; a program that needs these types pins `fs-types` itself. `fs_types::Capabilities` stays in `fs-types` next to `fs_interfaces::provider::Capabilities` (V3 open).
+- The basic types (e-mail, phone, person reference, instant, type description ...) are not here: they live in [`fs-types`](https://github.com/FreeSynergy-Net/fs-kernel-types) (ADR 0093). Our schemas import `"/types.capnp"` from it; a program that needs these types pins `fs-types` itself. `fs_types::Capabilities` stays in `fs-types` next to `fs_kernel_interfaces::provider::Capabilities` (V3 open).
 - Cap'n Proto schemas for: common types, tasks, messenger, hub, people, groups, files, events, places and texts, and, according to the design file, surveys, history, resources, whiteboard and streaming. The README table lists the first ten; the DESIGN file has the full list.
 - The Rust code generated from them is committed, so a normal build needs no schema compiler.
 - A shared provider rule: `Unsupported` and `Capabilities` for "what can you do?" and "this is not possible".
 - The server and client code for local sockets (errors in the RFC 9457 form, paging, change feeds) lives in `fs-rpc` since v0.0.26, not here.
 - Every generated file is checked to be identical to what the official Cap'n Proto compiler produces.
 - Draft contracts for signing and checking files (`fs-kernel-signing`) and for software catalogs and whether a source may be believed (`fs-kernel-catalogs`), both on one small registry type (`fs-kernel-registry`). Nothing here implements signing or a catalog yet.
-- `fs-mcp`: a first stage that lists, from the contracts, the tools an AI could be offered, with risk classes. It has no server and runs nothing.
+- `fs-kernel-mcp`: a first stage that lists, from the contracts, the tools an AI could be offered, with risk classes. It has no server and runs nothing.
 - Two draft contracts for 3D. `fs-kernel-scene-frame` says how the picture of a 3D engine reaches the program window; `fs-kernel-scene-stage` says how module objects become a 3D scene and how what happens there becomes a command. No engine implements them yet.
 
 ## What is not there yet
@@ -33,10 +33,10 @@ Interfaces is the common language of the programs. FreeSynergy is a family of pr
 
 ## For developers
 
-- Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-tool-capnpc)), `fs-mcp`, `fs-kernel-registry` (the one registry type), `fs-kernel-decision` (the decision standard: `Decide`, `Ruling`), `fs-actor-kinds` (the contract of kinds of actors), `fs-kernel-license` (the license standard: what a license lets someone do, with its duties; an export is never looser than its sources), `fs-kernel-signing` and `fs-kernel-catalogs` (draft contracts), and the 3D contracts `fs-kernel-scene-frame` and `fs-kernel-scene-stage` (traits and values only, no schema).
+- Workspace crates: `fs-kernel-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-tool-capnpc)), `fs-kernel-mcp`, `fs-kernel-registry` (the one registry type), `fs-kernel-decision` (the decision standard: `Decide`, `Ruling`), `fs-kernel-actor-kinds` (the contract of kinds of actors), `fs-kernel-license` (the license standard: what a license lets someone do, with its duties; an export is never looser than its sources), `fs-kernel-signing` and `fs-kernel-catalogs` (draft contracts), and the 3D contracts `fs-kernel-scene-frame` and `fs-kernel-scene-stage` (traits and values only, no schema).
 - Each schema in `schema/` starts with a header naming status, owner and consumers. Never renumber or remove a field; only append.
-- Use it from the registry `freesynergy`: `fs-interfaces = { version = "0.7", registry = "freesynergy" }`.
-- After a schema change: `cargo run -p regenerate` and `cargo test -p fs-interfaces`. No C++ toolchain needed.
+- Use it from the registry `freesynergy`: `fs-kernel-interfaces = { version = "0.7", registry = "freesynergy" }`.
+- After a schema change: `cargo run -p fs-kernel-interfaces-regenerate` and `cargo test -p fs-kernel-interfaces`. No C++ toolchain needed.
 - Design and the full state table: [DESIGN.md](DESIGN.md).
 - Licence: MIT OR Apache-2.0.
 
@@ -89,19 +89,19 @@ interface), ADR 0040 (pure-Rust Cap'n Proto compiler, generated code committed).
 | `layouts.capnp` | Frontend descriptions, overlays, conflicts, locks, exchange files (draft 0.1, since 0.0.28) | fs-forms | draft |
 | `bind.capnp` | Host side of binding a frontend description to a program: plan, place, choose, check (draft, since 0.0.28; reached from `Layouts.bind`) | fs-forms | draft |
 | `instance.capnp` | Single instance of a program window: `Instance.open(words)` (draft, since 0.0.30) | fs-starter | draft |
-| `formsource.capnp` | Form source: every module service serves it; the host checks it, fs-forms draws by the form (draft, since 0.0.31; the form catalog is `crates/fs-interfaces/data/forms.txt`, read by `fs_interfaces::forms`) | fs-forms | draft |
+| `formsource.capnp` | Form source: every module service serves it; the host checks it, fs-forms draws by the form (draft, since 0.0.31; the form catalog is `crates/fs-interfaces/data/forms.txt`, read by `fs_kernel_interfaces::forms`) | fs-forms | draft |
 
 Each schema file starts with a header naming status, owner and consumers.
 
 ### Use
 
 ```toml
-fs-interfaces = { version = "0.7", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.7", registry = "freesynergy" }
 ```
 
 ```rust
-use fs_interfaces::{common_capnp, tasks_capnp, messenger_capnp, hub_capnp, people_capnp, groups_capnp, files_capnp};
-use fs_interfaces::{Capabilities, Unsupported};
+use fs_kernel_interfaces::{common_capnp, tasks_capnp, messenger_capnp, hub_capnp, people_capnp, groups_capnp, files_capnp};
+use fs_kernel_interfaces::{Capabilities, Unsupported};
 ```
 
 The provider rule in Rust (see the doc example in `provider.rs`):
@@ -122,8 +122,8 @@ The generated `crates/fs-interfaces/src/*_capnp.rs` are committed, so a normal b
 schema change, from the repository root (no C++ toolchain needed):
 
 ```text
-cargo run -p regenerate
-cargo test -p fs-interfaces
+cargo run -p fs-kernel-interfaces-regenerate
+cargo test -p fs-kernel-interfaces
 ```
 
 `regenerate` uses our own compiler [`capnp-compiler`](https://github.com/FreeSynergy-Net/fs-tool-capnpc) with `capnpc` 0.27. The test

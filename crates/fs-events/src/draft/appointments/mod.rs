@@ -12,7 +12,7 @@
 //! `exchange.rs` (Grenze `Exchange`). Personen: `PersonDirectory` aus `person_directory_v1` (fs-people), verbraucht
 //! wie in `tasks_v1` (der Anbieter bekommt ihn im Konstruktor; kein eigener Port, kein Import hier).
 //!
-//! GEMEINSAME TYPEN (Pins: fs-types = fs-interfaces Tag v0.0.22, fs-jscalendar Tag v0.0.2, der fs-types v0.0.22
+//! GEMEINSAME TYPEN (Pins: fs-types = fs-kernel-interfaces Tag v0.0.22, fs-jscalendar Tag v0.0.2, der fs-types v0.0.22
 //! verwendet; immer per `tag`, nie per `rev` desselben Commits: sonst stehen ZWEI fs-types im Lock und die Typen sind
 //! verschieden): `Utc`, `LocalDateTime`, `Date`, `Zone`, `Reference`, `PersonRef`, `Attendee`, `ContactAddress`, `ObjectId`, `Revision`, `MediaType`, `FileRef`, `Page`, `Capabilities`,
 //! `Problem` aus fs-types (`Place` = `PageCursor`); `Recurrence`/`RecurrenceRule` samt Teilen, `Alert` samt Teilen, `Origin` aus

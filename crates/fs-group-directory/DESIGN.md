@@ -1,4 +1,4 @@
-# fs-group-directory (design)
+# fs-kernel-group-directory (design)
 
 Step K0 of the pilot `programm-grundgeruest` for groups. The crate holds everything a frontend or a provider needs
 to work against the contract `groups` (ONE contract, no versions side by side; handshake number 1) before the real provider (`LocalGroups`, step K1) exists:
@@ -14,7 +14,7 @@ to work against the contract `groups` (ONE contract, no versions side by side; h
 | `sample()` | The fixed data set (PLAN section 6): 15 groups (one in the trash) and 20 invented persons on `example.org` (2 AI accounts, 1 unknown): a BottomUp tree, a TopDown chain of nine levels, a group with several parents (BottomUp and TopDown), a Single branch, an organisation, a sensitive, an admin and an AI group, two mirrored, one open edge request and one open mode-change request, invitations pending, accepted, declined and expired, rights through a holder group. |
 | `conformance` | `run_conformance(&dyn ConformanceFixture)`: the rules every provider must pass. |
 
-Pins: `fs-types` v0.0.22 (= fs-interfaces `7743056396ffa80bc77d3af9d1946229dd1f6155`) as git tag, `async-trait`. Nothing
+Pins: `fs-types` v0.0.22 (= fs-kernel-interfaces `7743056396ffa80bc77d3af9d1946229dd1f6155`) as git tag, `async-trait`. Nothing
 else. The workspace version is the candidate of ADR 0064 (no tag); `fs-release` pins are untouched.
 
 ## The fake

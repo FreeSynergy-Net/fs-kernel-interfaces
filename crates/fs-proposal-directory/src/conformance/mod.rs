@@ -4,7 +4,7 @@
 //! Pattern: Template method (a fixed list of rules, each one checked against the provider under test).
 //!
 //! `run_conformance` takes a [`ConformanceFixture`]: the provider, plus the seat (who asks), which the fixture
-//! extends from `fs-fixture-kit`. There is no clock in this contract, so there is no clock hook. It seeds its own
+//! extends from `fs-kernel-fixture-kit`. There is no clock in this contract, so there is no clock hook. It seeds its own
 //! data through the trait (names `zzconf-...`), so it works on an empty or a filled provider. A thing a fixture
 //! cannot offer makes the rules that need it SKIPPED, never passed.
 //!

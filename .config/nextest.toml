@@ -1,22 +1,22 @@
-# cargo-nextest-Profile für fs-interfaces (Workflow testlauf, CLAUDE.md §4: wenig, aber oft). Vorlage fs-components 216594c0.
+# cargo-nextest-Profile für fs-kernel-interfaces (Workflow testlauf, CLAUDE.md §4: wenig, aber oft). Vorlage fs-components 216594c0.
 # Geprüft mit `cargo nextest list --workspace --all-features` (C3, 25.11.); die Treffer wurden mit --workspace gezählt, nie mit -p.
-# Ohne --all-features bauen die Tests von fs-storage nicht (Feature `fake`).
-# Stufen: quick (Unit/Modell, ohne die Sicherheitsnamen) | security (ganz fs-mcp) | release (nur CI, alles).
+# Ohne --all-features bauen die Tests von fs-kernel-storage nicht (Feature `fake`).
+# Stufen: quick (Unit/Modell, ohne die Sicherheitsnamen) | security (ganz fs-kernel-mcp) | release (nur CI, alles).
 # Zahlen (Workspace): release 485 | quick 437 | security 194.
 # Filter nur mit nachgewiesenem Treffer (nextest verweigert leere Mengen); test(/restricted|security/) hat im Workspace 0 Treffer und steht deshalb nicht drin.
 
 [profile.default]
 fail-fast = false
-# slow-timeout: 30s x 10 = 300 s (was x 4 = 120 s): the two fs-storage conformance mutant tests take ~110 s on the CI runner, 120 s timed out (W22a-R0 CI, 2 runs).
+# slow-timeout: 30s x 10 = 300 s (was x 4 = 120 s): the two fs-kernel-storage conformance mutant tests take ~110 s on the CI runner, 120 s timed out (W22a-R0 CI, 2 runs).
 
-# quick: alles außer den Binaries mit Sicherheitsnamen (hardening, canary_, secrets, sensitive); das sind 48 Tests, alle in fs-mcp.
+# quick: alles außer den Binaries mit Sicherheitsnamen (hardening, canary_, secrets, sensitive); das sind 48 Tests, alle in fs-kernel-mcp.
 [profile.quick]
 default-filter = "not binary(/hardening|canary_|secrets|sensitive/)"
 fail-fast = true
 retries = 0
 slow-timeout = { period = "30s", terminate-after = 10 }
 
-# security: das ganze Paket fs-mcp (MCP "nur Mensch": real_admin, real_contracts, real_free, rules, exclusions, review2-4, tool_release*, hardening, canary_*, secrets, sensitive), 194 Tests (CLAUDE.md §4 harte Grenze 2).
+# security: das ganze Paket fs-kernel-mcp (MCP "nur Mensch": real_admin, real_contracts, real_free, rules, exclusions, review2-4, tool_release*, hardening, canary_*, secrets, sensitive), 194 Tests (CLAUDE.md §4 harte Grenze 2).
 # Überschneidung mit quick: security enthält die 48 Namens-Tests, die quick ausschließt, und alle übrigen fs-mcp-Tests, die auch in quick laufen. Vor dem Release voller Lauf.
 [profile.security]
 default-filter = "binary_id(/^fs-kernel-mcp(::|$)/)"

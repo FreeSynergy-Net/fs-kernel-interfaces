@@ -1,6 +1,6 @@
 [package]
 name = "fs-kernel-interfaces-regenerate"
-description = "Regenerates the committed Rust code of fs-interfaces from schema/ with our own compiler"
+description = "Regenerates the committed Rust code of fs-kernel-interfaces from schema/ with our own compiler"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

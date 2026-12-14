@@ -2,7 +2,7 @@
 //! and on stderr everything left out, every missing mark and every stale mark.
 //!
 //! ```text
-//! cargo run -p fs-mcp --example list_tools -- schema crates/fs-mcp/marks
+//! cargo run -p fs-kernel-mcp --example list_tools -- schema crates/fs-mcp/marks
 //! ```
 //! Pattern: none (example). Stage 1 runs nothing: this only prints the lists.
 

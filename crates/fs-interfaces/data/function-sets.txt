@@ -1,5 +1,5 @@
 # Function sets (cut "module function sets", 07.12.2026): what every kind does, what a family shares. ONE list, read by
-# `fs_interfaces::function_sets` (conformance kit, `fs-blueprint check`, Scaffold). The NAMES of the sets are also rows of
+# `fs_kernel_interfaces::function_sets` (conformance kit, `fs-blueprint check`, Scaffold). The NAMES of the sets are also rows of
 # `capabilities.txt` under the topic `set.` (`set.records` ...). Fields separated by `|`, spaces around them ignored:
 #   set | version | function | access | reverts | includes
 # Two kinds of line:

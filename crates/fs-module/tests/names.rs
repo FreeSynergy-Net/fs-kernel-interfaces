@@ -1,5 +1,5 @@
 //! Reference by name (RN-1): `kinds[].names`, `kinds[].object` and the kit row `check_kind_names`. The value `Named` is
-//! tested where it lives (`fs-interfaces/tests/module_named.rs`, `non_exhaustive.rs`).
+//! tested where it lives (`fs-kernel-interfaces/tests/module_named.rs`, `non_exhaustive.rs`).
 //!
 //! Pattern: none (test).
 

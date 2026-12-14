@@ -33,7 +33,7 @@ mod surface;
 mod target;
 mod tool;
 
-/// The command code of `tasks.capnp` (`capnpc-cli`) and its tool table (`capnpc-mcp`), written by `cargo run -p regenerate`
+/// The command code of `tasks.capnp` (`capnpc-cli`) and its tool table (`capnpc-mcp`), written by `cargo run -p fs-kernel-interfaces-regenerate`
 /// with the marks of this crate. They (and `serve`, which runs them) sit behind the feature `generated`, so the generator can
 /// read the marks WITHOUT building its own output (it would not compile against a new `fs-types` before it ran). The tool table names `crate::tasks_cli`, so both sit at the root of the crate.
 #[cfg(feature = "generated")]

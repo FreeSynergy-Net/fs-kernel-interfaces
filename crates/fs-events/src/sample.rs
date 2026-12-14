@@ -45,7 +45,7 @@ pub struct Known {
 pub struct Sample {
     /// Five calendars: "Persönlich" (1), "Arbeit" (2), a subscription (3), a `CalDAV` account (4), one in the trash (5).
     pub calendars: Vec<CalendarInfo>,
-    /// Four known people, by the references of the directory sample (`fs-person-directory`): the acting person Amara Zolenko (1 = entry 1), Soo-jin Marchetti (2 = entry 10), Tariq Lindqvist (3 = entry 12), Assistent Sol (4 = entry 4, an AI account).
+    /// Four known people, by the references of the directory sample (`fs-kernel-person-directory`): the acting person Amara Zolenko (1 = entry 1), Soo-jin Marchetti (2 = entry 10), Tariq Lindqvist (3 = entry 12), Assistent Sol (4 = entry 4, an AI account).
     pub people: Vec<Known>,
     /// The appointments with their slugs, in a fixed order.
     pub appointments: Vec<(&'static str, Appointment)>,
@@ -77,7 +77,7 @@ impl Sample {
         fake
     }
 
-    /// The people directory of the sample: the one of `fs-person-directory` (the four sample people are its entries).
+    /// The people directory of the sample: the one of `fs-kernel-person-directory` (the four sample people are its entries).
     #[must_use]
     pub fn directory(&self) -> fs_kernel_person_directory::FakeDirectory {
         fs_kernel_person_directory::sample()
@@ -115,7 +115,7 @@ pub fn sample() -> Sample {
     }
 }
 
-/// A known person of the sample: the IRI and the NAME are those of the directory sample (`fs-person-directory`), only
+/// A known person of the sample: the IRI and the NAME are those of the directory sample (`fs-kernel-person-directory`), only
 /// the address are those of the directory sample (`sample_name`, `sample_address`): one person, one address.
 fn directory_known(n: u64) -> Known {
     let entry = crate::ids::directory_entry(n);

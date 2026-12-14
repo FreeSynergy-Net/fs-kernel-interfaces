@@ -5,7 +5,7 @@
 //! answers `Unsupported`); the transport is a Remote Proxy per trait. Draft: `.scratch/sonnet/c4/ENTWURF-markt-vertrag.md` (F4h).
 //!
 //! Reuse (no copies): `PositionId`, `Key`, `Terms`, `Action`, the one `Error` and `Adjustment`/`PaymentTerms` come
-//! from `fs-proposal-directory`; amounts and times only from `fs-types`.
+//! from `fs-kernel-proposal-directory`; amounts and times only from `fs-types`.
 
 // Allowed for the whole crate, with the reason: the type names are the contract (`AgreementDesk` in
 // `agreements_v1`), and every method names its errors in its doc sentence (the causes are typed in the one error).

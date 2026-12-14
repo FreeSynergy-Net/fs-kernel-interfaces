@@ -1,8 +1,8 @@
-//! The command code and the tool tables of `tasks.capnp` (`tasks_cli.rs`, `tasks_mcp.rs`), written into `fs-mcp`.
+//! The command code and the tool tables of `tasks.capnp` (`tasks_cli.rs`, `tasks_mcp.rs`), written into `fs-kernel-mcp`.
 //!
-//! They live in `fs-mcp`, not in `fs-interfaces`: the contract crate stays free of the run time of the generators
+//! They live in `fs-kernel-mcp`, not in `fs-kernel-interfaces`: the contract crate stays free of the run time of the generators
 //! (`capnp-compiler`, `capnp-rpc`), and the program that serves the tools is the one that holds the code. The code
-//! names the contracts of `fs-interfaces` and the basic types of `fs-types` by crate (`crates_provide_map`).
+//! names the contracts of `fs-kernel-interfaces` and the basic types of `fs-types` by crate (`crates_provide_map`).
 //!
 //! Pattern: Facade — `write` hides the compilation and the two generators behind one call.
 
@@ -22,7 +22,7 @@ const TYPES_FILE_ID: u64 = super::TYPES_FILE_ID;
 pub const OUT_DIR: &str = "crates/fs-mcp/src/generated";
 
 fn marks() -> ProgramMarks<MarkFiles> {
-    // The mark files of `fs-mcp`, found from the source of this tool (it is run from a checkout of this repository).
+    // The mark files of `fs-kernel-mcp`, found from the source of this tool (it is run from a checkout of this repository).
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../fs-mcp/marks");
     ProgramMarks::new(MarkFiles::from_dir(&dir).expect("the mark files are valid"))
 }

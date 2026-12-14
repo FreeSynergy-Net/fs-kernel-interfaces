@@ -5,7 +5,7 @@
 //! ([`CardFixture`] and [`ColumnFixture`] make the source and the world it is asked about; each implementation fills them in).
 //!
 //! One kit per trait. Neither port has a clock or a seat hook: the asker is the `Context` of each call, and the fixture names
-//! it in its world, so the fixtures extend nothing of `fs-fixture-kit`. A rule a fixture cannot set up is never passed: the
+//! it in its world, so the fixtures extend nothing of `fs-kernel-fixture-kit`. A rule a fixture cannot set up is never passed: the
 //! worlds say what they hold, and the kit checks exactly that.
 //!
 //! What a green run does NOT show: that a source reads the right module (the fixture decides what exists), that the rights of

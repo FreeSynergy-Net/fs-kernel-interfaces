@@ -1,4 +1,4 @@
-//! `fs-storage`: the contract `storage` (ADR 0070, addendum 23.11.2026): one tree of everything a person may reach.
+//! `fs-kernel-storage`: the contract `storage` (ADR 0070, addendum 23.11.2026): one tree of everything a person may reach.
 //!
 //! Pattern: Facade (one door for the trait, the value types, a fake with a sample tree and the conformance rules).
 //!

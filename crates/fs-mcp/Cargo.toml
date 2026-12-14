@@ -9,7 +9,7 @@ repository.workspace = true
 publish = false
 
 [features]
-# The generated command code and tool tables and the server on them, with everything they need (the contracts, capnp-rpc, futures, the basic types). `regenerate` builds fs-mcp without it (default-features = false), so it never builds the crate whose files it writes.
+# The generated command code and tool tables and the server on them, with everything they need (the contracts, capnp-rpc, futures, the basic types). `regenerate` builds fs-kernel-mcp without it (default-features = false), so it never builds the crate whose files it writes.
 default = ["generated"]
 generated = ["dep:fs-kernel-interfaces", "dep:capnp-rpc", "dep:futures", "dep:fs-types"]
 # The canary test (markers and the search for them) and the conformance kits of `Grants`, `Calls` and `RiskSource` with their fakes; in no default, it is test equipment, not part of a program. The kits of `Grants` and `Calls` also need the feature `generated` (they use `serve`).

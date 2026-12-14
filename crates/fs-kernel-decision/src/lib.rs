@@ -5,7 +5,7 @@
 //! * [`Ruling`] - the four answers: yes (with the result), no (with the reason), nothing (no say), not yet ([`Pending`]).
 //! * [`Why`] - what a no is: its [`ProblemKind`] (with a [`Status`]) and its [`ReasonCode`].
 //! * [`Needed`] ([`NeedKey`]) - one thing a not-yet waits for.
-//! * [`Answer`] - the three-valued projection of a ruling, the logic of the conditions of `fs-interfaces`.
+//! * [`Answer`] - the three-valued projection of a ruling, the logic of the conditions of `fs-kernel-interfaces`.
 //! * [`All`], [`Any`], [`Both`], [`Not`], [`Then`], [`FirstSays`] - rules made of rules, each a rule of both kinds;
 //!   [`Abstain`] is the rule with no say. Their reasons: [`Reasons`], [`Either`] ([`Stage`]), [`Contrary`].
 //!

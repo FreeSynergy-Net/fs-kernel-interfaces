@@ -160,7 +160,7 @@ async fn the_sample_people_have_their_names_and_an_address_on_example_org() {
         assert_eq!(p.art, PersonArt::Person);
         let excerpt = s.people.display(&p).await.expect("display").expect("known");
         let (shown, address) = (excerpt.name(), excerpt.second_line());
-        // Alice and Bob are entries of the directory sample (`fs-person-directory`): its names; Gina is invented here.
+        // Alice and Bob are entries of the directory sample (`fs-kernel-person-directory`): its names; Gina is invented here.
         let expected = match name {
             "Alice Chair" => "Amara Zolenko",
             "Bob Deputy" => "Soo-jin Marchetti",

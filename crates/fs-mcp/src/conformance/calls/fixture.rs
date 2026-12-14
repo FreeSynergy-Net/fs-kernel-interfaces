@@ -4,7 +4,7 @@
 //! has a default that says "cannot": the rules that need it are SKIPPED, never passed.
 //!
 //! The contract has no clock and no seat: who asks is the `Connection` that the call gets, which the kit makes itself,
-//! so the fixture extends neither hook of `fs-fixture-kit`.
+//! so the fixture extends neither hook of `fs-kernel-fixture-kit`.
 
 use capnp_compiler::mcpgen::rt::ToolSpec;
 use serde_json::{Value, json};

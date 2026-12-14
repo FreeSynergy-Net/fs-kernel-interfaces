@@ -17,7 +17,7 @@ fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registr
 fs-kernel-actor-kinds = { path = "../fs-actor-kinds", version = "0.7.0", registry = "freesynergy" }
 # The first people of the sample are entries of the directory sample (one source of names): reference by IRI.
 fs-kernel-person-directory = { path = "../fs-person-directory", version = "0.7.0", registry = "freesynergy" }
-# Same fs-types tag as fs-interfaces and fs-person-directory.
+# Same fs-types tag as fs-kernel-interfaces and fs-kernel-person-directory.
 fs-types = { version = "0.1", registry = "freesynergy" }
 
 [dev-dependencies]
