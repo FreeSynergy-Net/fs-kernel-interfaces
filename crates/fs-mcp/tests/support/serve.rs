@@ -101,6 +101,12 @@ pub fn info() -> ServerInfo {
     }
 }
 
+/// A client of the fake program (for the calls under test), and the log of what the program was asked.
+pub fn client() -> (tasks::Client, Log) {
+    let log = Log::default();
+    (capnp_rpc::new_client(FakeTasks(log.clone())), log)
+}
+
 /// A server over the fake program, and the log of what the program was asked.
 pub fn server_with(
     catalog: &Catalog,

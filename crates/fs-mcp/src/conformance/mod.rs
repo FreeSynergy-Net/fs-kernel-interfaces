@@ -4,6 +4,8 @@
 //! The kits share the one `fs_fixture_kit::Report`, a small context (`cx.rs`) and the near misses of a text (`near.rs`).
 //! Feature `conformance`; the kits of `Grants` and `Calls` also need `generated` (they use `serve`).
 
+#[cfg(feature = "generated")]
+pub mod calls;
 mod cx;
 #[cfg(feature = "generated")]
 pub mod grants;
