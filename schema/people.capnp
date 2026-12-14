@@ -36,6 +36,14 @@ struct Person {
   revision  @3 :UInt64;                # changes at every write of the card (for updateIf); compare for equality only, it is no counter
 }
 
+# A three-way answer on the wire (the decision standard `Answer` of fs-kernel-decision: yes, no, open). `open` = not known.
+enum Tri { yes @0; no @1; open @2; }
+
+# The answer of the command `person.facts` (0.7.0, a typed value instead of the text `agent=.. supervised=..`): what the
+# group module may ask about one person. `agent`: `yes` = an AI, `no` = a human, `open` = not known (then it counts like an
+# AI). `supervised`: `open` until the seat rule is in force (HARD gate, CHECKLIST C-1): the producer answers no value.
+struct PersonFactsAnswer { agent @0 :Tri; supervised @1 :Tri; }
+
 # one page of people in name order
 struct PersonPage { items @0 :List(Person); next @1 :Cursor; }
 
