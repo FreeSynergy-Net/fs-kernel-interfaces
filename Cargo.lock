@@ -719,6 +719,7 @@ version = "0.6.18"
 dependencies = [
  "async-trait",
  "fs-actor-kinds",
+ "fs-kernel-decision",
  "fs-types",
  "tokio",
 ]
