@@ -3,7 +3,7 @@
 //! Pattern: Specification - pure functions; the checks the value alone can make are `Adjustment::check`.
 
 use super::{Position, PositionId, Problem, Role};
-use fs_proposal_directory::pricing_types::{
+use fs_kernel_proposal_directory::pricing_types::{
     Adjustment, AdjustmentValue, Catalog, PaymentTerms, Scope,
 };
 
@@ -23,7 +23,8 @@ pub fn check_adjustments(
 ) -> Vec<Problem> {
     let mut bad = Vec::new();
     for a in adjustments {
-        if let Err(fs_proposal_directory::proposals_v1::Error::Invalid(mut own)) = a.check(catalog)
+        if let Err(fs_kernel_proposal_directory::proposals_v1::Error::Invalid(mut own)) =
+            a.check(catalog)
         {
             bad.append(&mut own);
         }

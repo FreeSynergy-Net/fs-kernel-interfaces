@@ -6,7 +6,7 @@
 use super::build::{commitment, draft, eur, iri, person, pieces, position, satisfying};
 use super::scenario::{Sample, Scenario};
 use crate::agreements_v1::{Action, BasicValue, Decimal, PositionId, Role, Terms, Text};
-use fs_proposal_directory::pricing_types::{
+use fs_kernel_proposal_directory::pricing_types::{
     Adjustment, AdjustmentValue, Catalog, Direction, ReasonCode, Scope, uncl5189,
 };
 

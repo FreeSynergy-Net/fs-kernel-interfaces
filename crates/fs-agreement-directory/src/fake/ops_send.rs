@@ -9,7 +9,7 @@ use crate::agreements_v1::{
     Problem, Reference, Result, Revision, apply_holds, check_draft, check_open_minimum,
     missing_holds,
 };
-use fs_proposal_directory::pricing_types::Catalog;
+use fs_kernel_proposal_directory::pricing_types::Catalog;
 
 impl FakeDesk {
     pub(crate) fn do_prepare(

@@ -1,8 +1,8 @@
 //! The catalog, `Adjustment` and `PaymentTerms`. Pattern: Contract test.
 mod common;
 use common::*;
-use fs_proposal_directory::pricing_types::*;
-use fs_proposal_directory::proposals_v1::*;
+use fs_kernel_proposal_directory::pricing_types::*;
+use fs_kernel_proposal_directory::proposals_v1::*;
 
 fn kind(slug: &str) -> Reference {
     iri(&format!("fs:adjustment/{slug}"))

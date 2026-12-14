@@ -2,7 +2,7 @@
 // Test builders: panicking on bad fixed input is their job, and not every test binary uses every builder.
 #![allow(dead_code, clippy::missing_panics_doc, clippy::must_use_candidate)]
 
-use fs_proposal_directory::proposals_v1::*;
+use fs_kernel_proposal_directory::proposals_v1::*;
 
 pub fn iri(s: &str) -> Reference {
     Reference::parse(s).unwrap()

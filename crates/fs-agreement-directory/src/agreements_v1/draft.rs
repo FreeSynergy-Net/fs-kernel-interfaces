@@ -3,9 +3,9 @@
 //! Pattern: Value object.
 
 use super::{AgreementState, Position, PositionState, Role};
-use fs_proposal_directory::pricing_types::{Adjustment, PaymentTerms};
-use fs_proposal_directory::proposals_v1::PositionId;
-use fs_proposal_directory::proposals_v1::shared::{MultilineText, PersonRef, Reference};
+use fs_kernel_proposal_directory::pricing_types::{Adjustment, PaymentTerms};
+use fs_kernel_proposal_directory::proposals_v1::PositionId;
+use fs_kernel_proposal_directory::proposals_v1::shared::{MultilineText, PersonRef, Reference};
 
 /// A new agreement for `prepare`. The positions arrive with their numbers and `state = Active`; the provider
 /// checks them with `rules::check_draft` before it keeps anything.

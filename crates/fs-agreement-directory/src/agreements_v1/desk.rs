@@ -7,7 +7,7 @@ use super::{
     OutboxView, PositionId, Result,
 };
 use async_trait::async_trait;
-use fs_proposal_directory::proposals_v1::shared::{
+use fs_kernel_proposal_directory::proposals_v1::shared::{
     Capabilities, MultilineText, Page, PageCursor, Reference, Revision, Utc,
 };
 

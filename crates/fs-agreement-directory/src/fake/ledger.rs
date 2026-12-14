@@ -7,7 +7,7 @@ use super::state::FakeDesk;
 use super::store::Inner;
 use crate::agreements_v1::{Clash, Error, Key, Measure, Problem, Reference, Result, Utc};
 use async_trait::async_trait;
-use fs_proposal_directory::proposals_v1::{Booked, IntentQuantity};
+use fs_kernel_proposal_directory::proposals_v1::{Booked, IntentQuantity};
 use std::cmp::Ordering;
 use std::sync::{Arc, Mutex, PoisonError};
 

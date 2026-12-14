@@ -3,7 +3,7 @@
 //! Pattern: Value object (content, part of the revision) + State (`state`, NOT part of the revision).
 
 use super::{Action, PositionId, Terms};
-use fs_proposal_directory::proposals_v1::shared::{
+use fs_kernel_proposal_directory::proposals_v1::shared::{
     Measure, MultilineText, PersonRef, Reference, TimeSpan, Utc,
 };
 

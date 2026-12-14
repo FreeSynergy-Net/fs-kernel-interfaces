@@ -3,9 +3,9 @@
 //! Pattern: State (Agreement, Outbox) + Value object.
 
 use super::Position;
-use fs_proposal_directory::pricing_types::{Adjustment, PaymentTerms};
-use fs_proposal_directory::proposals_v1::PositionId;
-use fs_proposal_directory::proposals_v1::shared::{
+use fs_kernel_proposal_directory::pricing_types::{Adjustment, PaymentTerms};
+use fs_kernel_proposal_directory::proposals_v1::PositionId;
+use fs_kernel_proposal_directory::proposals_v1::shared::{
     MultilineText, PersonRef, Reference, Revision, Utc,
 };
 

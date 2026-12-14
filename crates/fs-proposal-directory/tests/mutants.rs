@@ -5,7 +5,7 @@
 #[path = "mutants/mutant.rs"]
 mod mutant;
 
-use fs_proposal_directory::conformance::run_conformance;
+use fs_kernel_proposal_directory::conformance::run_conformance;
 use mutant::{Fault, Mutant};
 
 /// Every fault with a start of the rule that must fail because of it.

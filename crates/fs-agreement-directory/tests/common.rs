@@ -2,7 +2,7 @@
 #![allow(dead_code, clippy::missing_panics_doc, clippy::must_use_candidate)]
 
 use fs_agreement_directory::agreements_v1::*;
-use fs_proposal_directory::proposals_v1::shared::{PersonArt, UnitRef};
+use fs_kernel_proposal_directory::proposals_v1::shared::{PersonArt, UnitRef};
 
 pub fn iri(s: &str) -> Reference {
     Reference::parse(s).unwrap()

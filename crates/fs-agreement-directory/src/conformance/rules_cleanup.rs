@@ -29,7 +29,7 @@ pub(super) async fn rules(cx: &mut Cx<'_>) {
 
 async fn orphan_and_live(
     cx: &mut Cx<'_>,
-    q: &dyn fs_proposal_directory::proposals_v1::IntentQuantity,
+    q: &dyn fs_kernel_proposal_directory::proposals_v1::IntentQuantity,
     s: &PersonRef,
     b: &PersonRef,
     intent: &crate::agreements_v1::Reference,
@@ -83,7 +83,7 @@ async fn orphan_and_live(
 
 async fn crash_after_partial_cancel(
     cx: &mut Cx<'_>,
-    q: &dyn fs_proposal_directory::proposals_v1::IntentQuantity,
+    q: &dyn fs_kernel_proposal_directory::proposals_v1::IntentQuantity,
     s: &PersonRef,
     b: &PersonRef,
     intent: &crate::agreements_v1::Reference,

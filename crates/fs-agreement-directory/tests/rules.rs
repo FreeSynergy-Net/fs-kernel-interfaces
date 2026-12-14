@@ -3,7 +3,7 @@
 mod common;
 use common::*;
 use fs_agreement_directory::agreements_v1::*;
-use fs_proposal_directory::pricing_types::{Catalog, EarlyPayment, PaymentTerms};
+use fs_kernel_proposal_directory::pricing_types::{Catalog, EarlyPayment, PaymentTerms};
 
 fn problems(r: Result<()>) -> Vec<Problem> {
     match r {

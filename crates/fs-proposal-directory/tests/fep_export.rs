@@ -1,8 +1,8 @@
 //! Export of a proposal in the shape of FEP-0837. Pattern: Specification test.
 mod common;
 use common::*;
-use fs_proposal_directory::fep::{RoleCount, check_export_shape, proposal_to_fep};
-use fs_proposal_directory::proposals_v1::*;
+use fs_kernel_proposal_directory::fep::{RoleCount, check_export_shape, proposal_to_fep};
+use fs_kernel_proposal_directory::proposals_v1::*;
 
 #[test]
 fn proposal_goes_out_as_one_primary_and_one_reciprocal() {

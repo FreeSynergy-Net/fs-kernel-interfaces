@@ -44,8 +44,8 @@ pub use rules_prices::*;
 pub use state_rules::*;
 pub use terms_check::*;
 
-pub use fs_proposal_directory::proposals_v1::shared::*;
-pub use fs_proposal_directory::proposals_v1::{
+pub use fs_kernel_proposal_directory::proposals_v1::shared::*;
+pub use fs_kernel_proposal_directory::proposals_v1::{
     Action, Clash, Denied, Error, Key, PositionId, Problem, Result, Terms, Unreachable,
     UnsupportedReason,
 };

@@ -3,9 +3,9 @@
 //! Pattern: Decorator (a provider around the fake that breaks one thing) + Strategy (each mutant is a `Fault`).
 use async_trait::async_trait;
 use fs_fixture_kit::{FixtureSeat, Supported};
-use fs_proposal_directory::conformance::ConformanceFixture;
-use fs_proposal_directory::fake::FakeProposals;
-use fs_proposal_directory::proposals_v1::*;
+use fs_kernel_proposal_directory::conformance::ConformanceFixture;
+use fs_kernel_proposal_directory::fake::FakeProposals;
+use fs_kernel_proposal_directory::proposals_v1::*;
 use std::sync::{Arc, Mutex};
 
 /// The ways to break a provider.

@@ -528,7 +528,7 @@ version = "0.7.0"
 dependencies = [
  "async-trait",
  "fs-fixture-kit",
- "fs-proposal-directory",
+ "fs-kernel-proposal-directory",
  "fs-types",
  "tokio",
 ]
@@ -671,6 +671,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-proposal-directory"
+version = "0.7.0"
+dependencies = [
+ "async-trait",
+ "fs-fixture-kit",
+ "fs-types",
+ "tokio",
+]
+
+[[package]]
 name = "fs-kernel-registry"
 version = "0.7.0"
 
@@ -743,16 +753,6 @@ dependencies = [
  "fs-interfaces",
  "fs-kernel-actor-kinds",
  "fs-kernel-decision",
- "fs-types",
- "tokio",
-]
-
-[[package]]
-name = "fs-proposal-directory"
-version = "0.7.0"
-dependencies = [
- "async-trait",
- "fs-fixture-kit",
  "fs-types",
  "tokio",
 ]

@@ -6,7 +6,7 @@ use fs_agreement_directory::agreements_v1::*;
 use fs_agreement_directory::conformance::{ConformanceFixture, run_conformance};
 use fs_agreement_directory::fake::FakeDesk;
 use fs_fixture_kit::{FixtureClock, Supported};
-use fs_proposal_directory::proposals_v1::IntentQuantity;
+use fs_kernel_proposal_directory::proposals_v1::IntentQuantity;
 use std::time::Duration;
 
 struct FakeFixture(FakeDesk);

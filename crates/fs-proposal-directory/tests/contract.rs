@@ -1,7 +1,7 @@
 //! The contract itself: ids, defaults of the Null object, errors. Pattern: Contract test.
 mod common;
 use common::*;
-use fs_proposal_directory::proposals_v1::*;
+use fs_kernel_proposal_directory::proposals_v1::*;
 
 struct ReadOnly;
 

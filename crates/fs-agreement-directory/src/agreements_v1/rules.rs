@@ -6,7 +6,7 @@
 use super::position_rules;
 use super::rules_prices::{check_adjustments, check_payment_terms};
 use super::{AgreementDraft, Error, PersonRef, Position, Problem, Result, UnsupportedReason};
-use fs_proposal_directory::pricing_types::Catalog;
+use fs_kernel_proposal_directory::pricing_types::Catalog;
 
 /// The whole check of a draft sent by `by`.
 ///
