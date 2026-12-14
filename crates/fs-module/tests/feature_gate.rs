@@ -64,6 +64,9 @@ fn no_crate_of_this_workspace_ships_the_fakes() {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     for entry in std::fs::read_dir(crates).unwrap() {
         let manifest = entry.unwrap().path().join("Cargo.toml");
+        if !manifest.exists() {
+            continue; // `pointers/` only holds members (one level down), it has no manifest of its own
+        }
         let text = read(&manifest);
         let mut section = "";
         for line in text.lines() {
