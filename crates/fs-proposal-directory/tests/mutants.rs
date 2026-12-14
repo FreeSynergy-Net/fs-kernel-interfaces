@@ -7,6 +7,7 @@ use fs_fixture_kit::{FixtureSeat, Supported};
 use fs_proposal_directory::conformance::{ConformanceFixture, run_conformance};
 use fs_proposal_directory::fake::FakeProposals;
 use fs_proposal_directory::proposals_v1::*;
+use std::sync::{Arc, Mutex};
 
 /// The ways to break a provider.
 #[derive(Clone, Copy, Debug)]
@@ -27,12 +28,45 @@ enum Fault {
     MismatchAccepted,
     PausedBooks,
     ReleaseUnknownFails,
+    DraftLeaksGet,
+    DraftLeaksSearch,
+    OracleEdit,
+    OracleState,
+    OracleDelete,
+    TerminalReopens,
+    DraftSkips,
+    PausedStuck,
 }
 
 #[derive(Clone)]
 struct Mutant {
     inner: FakeProposals,
     fault: Fault,
+    /// Every proposal ever created, so a mutant can leak or betray what the fake hides.
+    seen: Arc<Mutex<Vec<Proposal>>>,
+}
+
+impl Mutant {
+    fn new(fault: Fault) -> Self {
+        Self {
+            inner: FakeProposals::new(),
+            fault,
+            seen: Arc::default(),
+        }
+    }
+
+    /// A proposal that exists, though the asker may not see it.
+    fn known(&self, id: &Reference) -> Option<Proposal> {
+        let g = self.seen.lock().unwrap();
+        g.iter().find(|p| &p.id == id).cloned()
+    }
+}
+
+fn forbidden(capability: &'static str) -> Error {
+    Error::Forbidden {
+        capability,
+        why: Denied::NotDecider,
+    }
 }
 
 fn booked(key: &Key, intent: &Reference, amount: &Measure) -> Booked {
@@ -55,7 +89,13 @@ impl ProposalSource for Mutant {
         c
     }
     async fn get(&self, id: &Reference) -> Result<Proposal> {
-        self.inner.get(id).await
+        match (self.fault, self.inner.get(id).await) {
+            (Fault::DraftLeaksGet, Err(Error::NotFound)) => self
+                .known(id)
+                .filter(|p| p.state == ProposalState::Draft)
+                .ok_or(Error::NotFound),
+            (_, other) => other,
+        }
     }
     async fn search(
         &self,
@@ -70,6 +110,22 @@ impl ProposalSource for Mutant {
                 Ok(p)
             }
             Fault::LimitIgnored => self.inner.search(q, from, 1000).await,
+            Fault::DraftLeaksSearch => {
+                let mut p = self.inner.search(q, from, limit).await?;
+                let leaked: Vec<Proposal> = self
+                    .seen
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .filter(|d| {
+                        q.state == Some(ProposalState::Draft) && d.state == ProposalState::Draft
+                    })
+                    .filter(|d| p.items.iter().all(|i| i.id != d.id))
+                    .cloned()
+                    .collect();
+                p.items.extend(leaked);
+                Ok(p)
+            }
             _ => self.inner.search(q, from, limit).await,
         }
     }
@@ -83,6 +139,9 @@ impl ProposalSource for Mutant {
             assert!(self.inner.act_as(&draft.attributed_to).await.is_done());
             return self.inner.create(draft).await;
         }
+        if let Ok(p) = &made {
+            self.seen.lock().unwrap().push(p.clone());
+        }
         made
     }
     async fn edit(&self, id: &Reference, base: Revision, patch: ProposalPatch) -> Result<Proposal> {
@@ -95,6 +154,12 @@ impl ProposalSource for Mutant {
                 Err(Error::Forbidden { .. }) => self.inner.get(id).await,
                 other => other,
             },
+            Fault::OracleEdit => match self.inner.edit(id, base, patch).await {
+                Err(Error::NotFound) if self.known(id).is_some() => {
+                    Err(forbidden("proposal.write"))
+                }
+                other => other,
+            },
             _ => self.inner.edit(id, base, patch).await,
         }
     }
@@ -104,10 +169,32 @@ impl ProposalSource for Mutant {
         base: Revision,
         to: ProposalState,
     ) -> Result<Proposal> {
+        let before = self.inner.get(id).await.ok().map(|p| p.state);
         match (self.fault, self.inner.set_state(id, base, to).await) {
             (Fault::OthersMayChange, Err(Error::Forbidden { .. }))
             | (Fault::BackToDraft, Err(Error::Conflict(Clash::WrongState))) => {
                 self.inner.get(id).await
+            }
+            (Fault::OracleState, Err(Error::NotFound)) if self.known(id).is_some() => {
+                Err(forbidden("proposal.state"))
+            }
+            (Fault::TerminalReopens, Err(Error::Conflict(Clash::WrongState)))
+                if matches!(
+                    before,
+                    Some(ProposalState::Closed | ProposalState::Withdrawn)
+                ) =>
+            {
+                self.inner.get(id).await
+            }
+            (Fault::DraftSkips, Err(Error::Conflict(Clash::WrongState)))
+                if before == Some(ProposalState::Draft) =>
+            {
+                self.inner.get(id).await
+            }
+            (Fault::PausedStuck, Ok(_))
+                if before == Some(ProposalState::Paused) && to == ProposalState::Closed =>
+            {
+                Err(Error::Conflict(Clash::WrongState))
             }
             (_, other) => other,
         }
@@ -116,6 +203,9 @@ impl ProposalSource for Mutant {
         match (self.fault, self.inner.delete_draft(id, base).await) {
             (Fault::OthersMayChange, Err(Error::Forbidden { .. }))
             | (Fault::DeleteOpen, Err(Error::Conflict(Clash::WrongState))) => Ok(()),
+            (Fault::OracleDelete, Err(Error::NotFound)) if self.known(id).is_some() => {
+                Err(forbidden("proposal.write"))
+            }
             (_, other) => other,
         }
     }
@@ -171,7 +261,7 @@ impl ConformanceFixture for Mutant {
 }
 
 /// Every fault with a start of the rule that must fail because of it.
-const MUTANTS: [(Fault, &str); 15] = [
+const MUTANTS: [(Fault, &str); 23] = [
     (Fault::IgnoreStaleEdit, "edit: an old base"),
     (Fault::ForgedCreate, "create: for somebody else"),
     (Fault::OthersMayChange, "edit: another person"),
@@ -199,26 +289,36 @@ const MUTANTS: [(Fault, &str); 15] = [
         Fault::ReleaseUnknownFails,
         "release: a key that is not booked",
     ),
+    (Fault::DraftLeaksGet, "get: a draft of another person"),
+    (Fault::DraftLeaksSearch, "search: a draft of another person"),
+    (
+        Fault::OracleEdit,
+        "edit: a proposal the person may not read",
+    ),
+    (
+        Fault::OracleState,
+        "set_state: a proposal the person may not read",
+    ),
+    (
+        Fault::OracleDelete,
+        "delete_draft: a proposal the person may not read",
+    ),
+    (Fault::TerminalReopens, "set_state: Closed is terminal"),
+    (Fault::DraftSkips, "set_state: Draft to"),
+    (Fault::PausedStuck, "set_state: Paused to Closed"),
 ];
 
 #[tokio::test]
 async fn the_wrapper_without_a_fault_passes() {
-    let m = Mutant {
-        inner: FakeProposals::new(),
-        fault: Fault::None,
-    };
-    let r = run_conformance(&m).await;
-    assert!(r.is_complete(), "{:#?} {:#?}", r.failures(), r.skipped());
+    let r = run_conformance(&Mutant::new(Fault::None)).await;
+    assert!(r.failures().is_empty(), "{:#?}", r.failures());
+    assert_eq!(r.skipped().len(), 1, "{:#?}", r.skipped());
 }
 
 #[tokio::test]
 async fn every_mutant_is_noticed_by_its_rule() {
     for (fault, rule) in MUTANTS {
-        let m = Mutant {
-            inner: FakeProposals::new(),
-            fault,
-        };
-        let report = run_conformance(&m).await;
+        let report = run_conformance(&Mutant::new(fault)).await;
         assert!(
             report.failures().iter().any(|f| f.starts_with(rule)),
             "{fault:?} not caught by {rule:?}: {:#?}",
