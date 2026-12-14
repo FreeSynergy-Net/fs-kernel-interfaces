@@ -727,6 +727,7 @@ name = "fs-proposal-directory"
 version = "0.7.0"
 dependencies = [
  "async-trait",
+ "fs-fixture-kit",
  "fs-types",
  "tokio",
 ]

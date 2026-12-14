@@ -7,12 +7,15 @@
 //!
 //! * [`proposals_v1`]: types and traits of proposals (`ProposalSource`, `IntentQuantity`), the shared error type.
 //! * [`pricing_types`]: `Adjustment`, `PaymentTerms`, the catalog of kinds as data (M1b-3), no calculation.
+//! * [`fake`] and [`conformance`]: an in-memory provider and the rules every provider of `ProposalSource` and `IntentQuantity` must pass.
 //! * [`fep`]: the outer shape of FEP-0837 (federated marketplace) and the rule which shapes can leave the house.
 
 // Allowed for the whole crate, with the reason: the type names are the contract (`ProposalSource` in `proposals_v1`),
 // and every method names its errors in its doc sentence (the causes are typed in `errors.rs`).
 #![allow(clippy::module_name_repetitions, clippy::missing_errors_doc)]
 
+pub mod conformance;
+pub mod fake;
 pub mod fep;
 pub mod pricing_types;
 pub mod proposals_v1;
