@@ -1,11 +1,11 @@
 //! The shape of the sample that PLAN section 6 asks for: the `TopDown` chain of nine levels, several parents, twenty
 //! persons, the two open requests.
 
-use fs_group_directory::groups::{GroupMemberships, GroupNestings};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::{GroupMemberships, GroupNestings};
+use fs_kernel_group_directory::groups::{
     NestingMode, NestingRequestKind, NestingSide, PersonFacts, RequestSide, RequestState,
 };
-use fs_group_directory::sample;
+use fs_kernel_group_directory::sample;
 
 const CHAIN: [&str; 9] = [
     "Chiefs",

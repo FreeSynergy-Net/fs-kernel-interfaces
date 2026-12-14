@@ -2,7 +2,7 @@
 //!
 //! Pattern: none (tests). Red when a person goes back to an invented reference or name.
 
-use fs_group_directory::sample;
+use fs_kernel_group_directory::sample;
 use fs_kernel_person_directory::PersonLookup;
 use fs_kernel_person_directory::{sample_name, sample_ref};
 
@@ -49,7 +49,7 @@ fn the_other_people_stay_invented_here() {
 
 #[tokio::test]
 async fn propose_follows_the_lookup_rule_in_the_fake_too() {
-    use fs_group_directory::FakePeople;
+    use fs_kernel_group_directory::FakePeople;
     use fs_kernel_person_directory::{AddressMatch, ContactAddress, Error, ProposeEntry};
     let people = FakePeople::new();
     let one = people.human("Twin Person");

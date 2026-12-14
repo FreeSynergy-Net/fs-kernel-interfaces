@@ -10,15 +10,15 @@
 //! to the club's owners. The club nests under a federation with the federation's `default_mode`; the mode stays
 //! per edge. Finally a project administrator steps in with a reason: visible to everyone who may read the club.
 
-use fs_group_directory::groups::shared::{
+use fs_kernel_group_directory::groups::shared::{
     BasicValue as _, ObjectId, PersonRef, Reference, Revision,
 };
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::{
     AddonKind, FormalOrganization, GroupGovernance, Scope, role_owner,
 };
-use fs_group_directory::groups::{GroupDraft, NestOutcome, NestingMode, Visibility};
-use fs_group_directory::groups::{GroupMemberships, GroupRecords};
-use fs_group_directory::{FakeGroups, FakePeople, group_ref};
+use fs_kernel_group_directory::groups::{GroupDraft, NestOutcome, NestingMode, Visibility};
+use fs_kernel_group_directory::groups::{GroupMemberships, GroupRecords};
+use fs_kernel_group_directory::{FakeGroups, FakePeople, group_ref};
 use std::sync::Arc;
 
 fn draft(name: &str, mode: NestingMode) -> GroupDraft {

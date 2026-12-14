@@ -1,11 +1,11 @@
 //! A written-down profile may be a member until its account exists (decision 8e U1), a group and an
 //! organisation may not: the fake's own check of the rule in `members.rs`.
 
-use fs_group_directory::groups::shared::PersonArt;
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::PersonArt;
+use fs_kernel_group_directory::groups::{
     Error, GroupDraft, GroupMemberships, GroupRecords, MemberFilter, NestingMode, Visibility,
 };
-use fs_group_directory::{FakeGroups, group_ref};
+use fs_kernel_group_directory::{FakeGroups, group_ref};
 
 fn draft() -> GroupDraft {
     GroupDraft {

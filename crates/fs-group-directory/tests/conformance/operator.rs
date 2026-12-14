@@ -5,10 +5,10 @@ use crate::fx::Fx;
 use crate::wrap::{Mutant, Wrap};
 use crate::wrap_governance::{GovMutant, WrapGov};
 use async_trait::async_trait;
-use fs_group_directory::FakeGroups;
-use fs_group_directory::conformance::run_conformance_governance;
-use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{Error, LocalOperator, Result};
+use fs_kernel_group_directory::FakeGroups;
+use fs_kernel_group_directory::conformance::run_conformance_governance;
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::{Error, LocalOperator, Result};
 use std::sync::Arc;
 
 /// What the local entry lets through that it must refuse.
@@ -52,7 +52,7 @@ impl LocalOperator for WrapLocal {
 
 /// A fake whose asker is the installer, with the given mutants in front of it.
 fn fx(gov: GovMutant, base: Mutant, local: LocalMutant) -> Fx {
-    let people = Arc::new(fs_group_directory::FakePeople::new());
+    let people = Arc::new(fs_kernel_group_directory::FakePeople::new());
     let me = people.human("Alex Installer");
     let fake = Arc::new(FakeGroups::with_people(people, me.clone()).with_installer(me));
     let gov = Box::new(WrapGov(Arc::clone(&fake), gov));
@@ -80,7 +80,10 @@ async fn the_operator_rules_pass_on_the_fake_and_none_is_skipped() {
 }
 
 /// A provider that offers no `LocalOperator` (like `RemoteGroups`): the contract rules still run.
-async fn without_local(gov: GovMutant, base: Mutant) -> fs_group_directory::conformance::Report {
+async fn without_local(
+    gov: GovMutant,
+    base: Mutant,
+) -> fs_kernel_group_directory::conformance::Report {
     run_conformance_governance(&fx_no_local(gov, base)).await
 }
 
@@ -170,7 +173,7 @@ async fn a_provider_that_gives_the_reserved_name_away_fails() {
 
 #[test]
 fn the_reserved_name_is_found_in_its_spellings() {
-    use fs_group_directory::groups::is_reserved_group_name as r;
+    use fs_kernel_group_directory::groups::is_reserved_group_name as r;
     for yes in [
         "Betreiber",
         " betreiber ",

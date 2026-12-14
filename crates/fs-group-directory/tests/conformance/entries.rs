@@ -2,8 +2,8 @@
 
 use crate::fx::Fx;
 use crate::partial::Partial;
-use fs_group_directory::FakeGroups;
-use fs_group_directory::conformance::{
+use fs_kernel_group_directory::FakeGroups;
+use fs_kernel_group_directory::conformance::{
     run_conformance, run_group_invitations, run_group_log, run_group_memberships,
     run_group_nestings, run_group_records, run_group_rights,
 };

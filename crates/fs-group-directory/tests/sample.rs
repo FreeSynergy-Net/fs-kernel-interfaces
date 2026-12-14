@@ -1,13 +1,15 @@
 //! The fixed sample: its shape (fifteen groups, twenty persons, three modes, every case of the plan) and what the
 //! fake says about it.
 
-use fs_group_directory::groups::shared::PersonArt;
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::PersonArt;
+use fs_kernel_group_directory::groups::{
     FindingKind, GroupMembers, GroupQuery, InvitationState, MirrorStep, Mirroring, NestingMode,
     NestingSide, ParentFilter, RequestSide, RequestState,
 };
-use fs_group_directory::groups::{GroupInvitations, GroupMemberships, GroupNestings, GroupRecords};
-use fs_group_directory::{group_ref, sample};
+use fs_kernel_group_directory::groups::{
+    GroupInvitations, GroupMemberships, GroupNestings, GroupRecords,
+};
+use fs_kernel_group_directory::{group_ref, sample};
 use fs_kernel_person_directory::PersonLookup;
 
 fn all() -> GroupQuery {

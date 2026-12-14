@@ -3,13 +3,13 @@
 
 use crate::wrap::{Mutant, Wrap};
 use async_trait::async_trait;
-use fs_group_directory::conformance::{
+use fs_kernel_group_directory::conformance::{
     ByHand, ConformanceFixture, FixtureClock, FixtureSeat, Kind, Supported,
 };
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
-use fs_group_directory::groups::{GroupDirectory, GroupMembers, Groups, Mirroring, RoleRef};
-use fs_group_directory::groups::{GroupGovernance, LocalOperator, role_manager, role_owner};
-use fs_group_directory::{FakeGroups, FakeMirror};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
+use fs_kernel_group_directory::groups::{GroupDirectory, GroupMembers, Groups, Mirroring, RoleRef};
+use fs_kernel_group_directory::groups::{GroupGovernance, LocalOperator, role_manager, role_owner};
+use fs_kernel_group_directory::{FakeGroups, FakeMirror};
 use std::sync::Arc;
 use std::time::Duration;
 

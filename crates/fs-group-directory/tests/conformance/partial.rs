@@ -3,12 +3,12 @@
 
 use crate::fx::Fx;
 use async_trait::async_trait;
-use fs_group_directory::FakeGroups;
-use fs_group_directory::conformance::{
+use fs_kernel_group_directory::FakeGroups;
+use fs_kernel_group_directory::conformance::{
     ByHand, ConformanceFixture, FixtureClock, FixtureSeat, Kind, Supported,
 };
-use fs_group_directory::groups::shared::{ObjectId, PersonRef};
-use fs_group_directory::groups::{GroupMemberships, GroupRecords, RoleRef};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef};
+use fs_kernel_group_directory::groups::{GroupMemberships, GroupRecords, RoleRef};
 use std::time::Duration;
 
 /// The fake behind a fixture that shows only the traits in `rec` and `mem`.

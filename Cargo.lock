@@ -556,18 +556,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-group-directory"
-version = "0.7.0"
-dependencies = [
- "async-trait",
- "fs-fixture-kit",
- "fs-kernel-actor-kinds",
- "fs-kernel-person-directory",
- "fs-types",
- "tokio",
-]
-
-[[package]]
 name = "fs-interfaces"
 version = "0.7.0"
 dependencies = [
@@ -655,6 +643,18 @@ dependencies = [
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
+]
+
+[[package]]
+name = "fs-kernel-group-directory"
+version = "0.7.0"
+dependencies = [
+ "async-trait",
+ "fs-fixture-kit",
+ "fs-kernel-actor-kinds",
+ "fs-kernel-person-directory",
+ "fs-types",
+ "tokio",
 ]
 
 [[package]]

@@ -2,14 +2,14 @@
 //! the conformance rules of gov notice it.
 
 use async_trait::async_trait;
-use fs_group_directory::FakeGroups;
-use fs_group_directory::groups::GroupMemberships;
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::FakeGroups;
+use fs_kernel_group_directory::groups::GroupMemberships;
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
+use fs_kernel_group_directory::groups::{
     Addon, AddonKind, Error, GroupGovernance, Intervention, Level, LocalOperator, OperatorList,
     Result, Scope, ScopeGrant,
 };
-use fs_group_directory::groups::{Membership, NestOutcome};
+use fs_kernel_group_directory::groups::{Membership, NestOutcome};
 use std::sync::Arc;
 
 /// The rule that is broken.

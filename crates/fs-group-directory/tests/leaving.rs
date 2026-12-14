@@ -1,11 +1,11 @@
 //! Leaving keeps the row (`until`): the fake's own view of `MemberFilter`, the trash and the group as member.
 
-use fs_group_directory::groups::shared::{Revision, Utc};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{Revision, Utc};
+use fs_kernel_group_directory::groups::{
     Error, GroupDraft, MemberFilter, Membership, NestingMode, Visibility,
 };
-use fs_group_directory::groups::{GroupMemberships, GroupRecords};
-use fs_group_directory::{FakeGroups, group_ref};
+use fs_kernel_group_directory::groups::{GroupMemberships, GroupRecords};
+use fs_kernel_group_directory::{FakeGroups, group_ref};
 
 fn draft() -> GroupDraft {
     GroupDraft {
@@ -55,11 +55,11 @@ async fn a_group_as_member_is_refused_clearly_for_now() {
 
 #[test]
 fn membership_is_built_with_new_and_starts_current() {
-    let p = fs_group_directory::person(1);
+    let p = fs_kernel_group_directory::person(1);
     let m = Membership::new(
-        fs_group_directory::object_id(1),
+        fs_kernel_group_directory::object_id(1),
         Revision(1),
-        fs_group_directory::object_id(2),
+        fs_kernel_group_directory::object_id(2),
         p.clone(),
         Utc::from_millis(0),
         p,

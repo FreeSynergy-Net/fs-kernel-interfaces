@@ -1,10 +1,10 @@
 //! The nesting logic on awkward data: a cycle named the same way whatever the order of the edges, and a depth check
 //! that ends on old data with a cycle (the fake used to overflow its stack there).
 
-use fs_group_directory::FakeGroups;
-use fs_group_directory::groups::shared::ObjectId;
-use fs_group_directory::groups::{Error, GroupDraft, NestOutcome, NestingMode, Visibility};
-use fs_group_directory::groups::{GroupNestings, GroupRecords};
+use fs_kernel_group_directory::FakeGroups;
+use fs_kernel_group_directory::groups::shared::ObjectId;
+use fs_kernel_group_directory::groups::{Error, GroupDraft, NestOutcome, NestingMode, Visibility};
+use fs_kernel_group_directory::groups::{GroupNestings, GroupRecords};
 
 fn draft(name: &str) -> GroupDraft {
     GroupDraft {

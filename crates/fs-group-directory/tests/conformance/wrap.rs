@@ -2,18 +2,18 @@
 //! the conformance rules notice it.
 
 use async_trait::async_trait;
-use fs_group_directory::FakeGroups;
-use fs_group_directory::groups::shared::{
+use fs_kernel_group_directory::FakeGroups;
+use fs_kernel_group_directory::groups::shared::{
     ObjectId, Page, PersonArt, PersonRef, Place, Reference, Revision, Utc,
 };
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::{
     Change, Decision, Deleted, EffectiveGroup, EffectiveMember, Error, Grant, Group, GroupDraft,
     GroupInvitations, GroupLog, GroupMemberships, GroupNestings, GroupPatch, GroupQuery,
     GroupRecords, GroupRights, GroupSummary, HistoryEntry, Invitation, InvitationAnswer,
     InvitationOutcome, MemberFilter, Membership, NestOutcome, Nesting, NestingEffect, NestingMode,
     NestingRequest, NestingSide, RequestAnswer, RequestSide, Result, Right, RoleRef, role_operator,
 };
-use fs_group_directory::groups::{InForce, LocalOperator};
+use fs_kernel_group_directory::groups::{InForce, LocalOperator};
 use std::sync::Arc;
 
 pub use crate::wrap_mutant::Mutant;

@@ -1,13 +1,13 @@
 //! The example trees: a network built from below and a company built from above (invented names). What the fake says
 //! about them: shape, owners, moderators, who is a member of what in which direction, the Kanidm tree of both.
 
-use fs_group_directory::groups::MemberFilter;
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::MemberFilter;
+use fs_kernel_group_directory::groups::{
     GroupDraft, GroupGovernance, GroupQuery, Mirroring, NestingMode, ParentFilter, Right, Scope,
     Visibility,
 };
-use fs_group_directory::groups::{GroupMemberships, GroupRecords, GroupRights};
-use fs_group_directory::{EXAMPLE_LOCAL_MEMBERS, FakeMirror, ROLE_TEMPLATES, example};
+use fs_kernel_group_directory::groups::{GroupMemberships, GroupRecords, GroupRights};
+use fs_kernel_group_directory::{EXAMPLE_LOCAL_MEMBERS, FakeMirror, ROLE_TEMPLATES, example};
 
 #[tokio::test]
 async fn the_example_is_whole_and_marked_as_example_data() {
@@ -241,6 +241,6 @@ async fn both_trees_give_the_member_tree_in_the_directory_with_the_company_rever
     );
     assert_eq!(
         nested("Beispiel Maschinenbau"),
-        [] as [fs_group_directory::groups::ObjectId; 0]
+        [] as [fs_kernel_group_directory::groups::ObjectId; 0]
     );
 }

@@ -7,8 +7,8 @@ mod partial;
 mod wrap;
 mod wrap_mutant;
 
-use fs_group_directory::FakeGroups;
-use fs_group_directory::conformance::run_conformance;
+use fs_kernel_group_directory::FakeGroups;
+use fs_kernel_group_directory::conformance::run_conformance;
 use fx::Fx;
 use std::sync::Arc;
 use wrap::{Mutant, Wrap};
@@ -38,7 +38,7 @@ async fn the_fake_is_conformant_on_an_empty_provider() {
 
 #[tokio::test]
 async fn the_fake_is_conformant_on_the_sample() {
-    let sample = fs_group_directory::sample();
+    let sample = fs_kernel_group_directory::sample();
     assert!(
         sample.problems().is_empty(),
         "the sample build failed: {:#?}",
@@ -112,7 +112,7 @@ async fn a_provider_without_compare_and_set_fails() {
 mod operator;
 mod operator_unit;
 mod wrap_governance;
-use fs_group_directory::conformance::run_conformance_governance;
+use fs_kernel_group_directory::conformance::run_conformance_governance;
 use wrap_governance::{GovMutant, WrapGov};
 
 /// A floor for the gov checks.
@@ -120,7 +120,7 @@ const FLOOR_GOVERNANCE: usize = 130;
 
 /// A fake whose asking person is the installer (she hands out the first `Project` scope), and the gov view of it.
 fn fx_gov(mutant: GovMutant) -> Fx {
-    let people = Arc::new(fs_group_directory::FakePeople::new());
+    let people = Arc::new(fs_kernel_group_directory::FakePeople::new());
     let me = people.human("Alex Installer");
     let fake = Arc::new(FakeGroups::with_people(people, me.clone()).with_installer(me));
     let gov = Box::new(WrapGov(Arc::clone(&fake), mutant));
@@ -269,7 +269,7 @@ async fn a_mirror_that_does_not_reverse_a_top_down_edge_fails() {
 /// MUST 1 of the review: a founder with a hidden personal `Manage` keeps it after handing over and leaving.
 #[tokio::test]
 async fn a_provider_where_the_founder_keeps_a_personal_manage_grant_fails() {
-    let people = Arc::new(fs_group_directory::FakePeople::new());
+    let people = Arc::new(fs_kernel_group_directory::FakePeople::new());
     let me = people.human("Alex Installer");
     let fake = Arc::new(FakeGroups::with_people(people, me.clone()).with_installer(me));
     let gov = Box::new(WrapGov(Arc::clone(&fake), GovMutant::None));
