@@ -4,11 +4,11 @@
 //!
 //! It replaces the wire text `agent=<yes|no|unknown> supervised=<yes|no|unknown>`. Both facts are the decision
 //! standard's three-way [`Answer`]: `Open` is "not known" and a consumer then treats the person like an AI (when in
-//! doubt, no). The wire form is the schema struct `PersonFactsAnswer` (`people.capnp`), two `Tri` enums.
+//! doubt, no). The wire form is the schema struct `PersonFactsAnswer` (`people.capnp`), two `FactState` enums.
 
 use fs_kernel_decision::Answer;
 
-/// Why a wire value was refused: a word of the enum `Tri` this version does not know.
+/// Why a wire value was refused: a word of the enum `FactState` this version does not know.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct UnknownTri(pub u16);
 
@@ -28,9 +28,9 @@ pub struct PersonFactsAnswer {
 }
 
 impl PersonFactsAnswer {
-    /// Both facts given.
+    /// Both facts given. Private: the HARD gate (CHECKLIST C-1/C-2b) means no public way to carry a `supervised` value.
     #[must_use]
-    pub fn new(agent: Answer, supervised: Answer) -> Self {
+    fn new(agent: Answer, supervised: Answer) -> Self {
         Self { agent, supervised }
     }
 
@@ -60,34 +60,37 @@ impl PersonFactsAnswer {
         self.supervised
     }
 
-    /// The wire words (the ordinals of the enum `Tri`: yes 0, no 1, open 2), agent first.
+    /// The wire words (the ordinals of the enum `FactState`: open 0, yes 1, no 2), agent first.
     #[must_use]
     pub fn to_wire(&self) -> (u16, u16) {
         (word(self.agent), word(self.supervised))
     }
 
-    /// Parse the two wire words once at the outer edge.
+    /// Parse the two wire words once at the outer edge. `supervised` is ALWAYS read as `Open`, whatever valid word
+    /// arrives: the seat rule is not in force (CHECKLIST C-1/C-2b); the clamp is lifted only together with
+    /// `until_seat_rule`.
     ///
     /// # Errors
-    /// [`UnknownTri`] for a word that is no ordinal of `Tri` (fails closed, never `Open` by guess).
+    /// [`UnknownTri`] for a word that is no ordinal of `FactState` in either field (fails closed, never `Open` by guess).
     pub fn from_wire(agent: u16, supervised: u16) -> Result<Self, UnknownTri> {
-        Ok(Self::new(answer(agent)?, answer(supervised)?))
+        answer(supervised)?;
+        Ok(Self::until_seat_rule(answer(agent)?))
     }
 }
 
 fn word(a: Answer) -> u16 {
     match a {
-        Answer::Yes => 0,
-        Answer::No => 1,
-        Answer::Open => 2,
+        Answer::Open => 0,
+        Answer::Yes => 1,
+        Answer::No => 2,
     }
 }
 
 fn answer(w: u16) -> Result<Answer, UnknownTri> {
     match w {
-        0 => Ok(Answer::Yes),
-        1 => Ok(Answer::No),
-        2 => Ok(Answer::Open),
+        0 => Ok(Answer::Open),
+        1 => Ok(Answer::Yes),
+        2 => Ok(Answer::No),
         other => Err(UnknownTri(other)),
     }
 }
