@@ -4,6 +4,8 @@
 
 #[cfg(feature = "generated")]
 mod grants;
+mod risk;
 
 #[cfg(feature = "generated")]
 pub use grants::{FakeGrants, FakeGrantsFixture};
+pub use risk::{FakeRisk, FakeRiskFixture};
