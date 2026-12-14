@@ -84,3 +84,78 @@ fn supervised_is_always_unknown_until_the_seat_rule() {
         assert_eq!(facts.supervised(), Answer::Open);
     }
 }
+
+mod text {
+    use super::*;
+    use fs_kernel_person_directory::facts_wire::{FactsTextError, from_text, to_text};
+
+    fn hex_of(bytes: &[u8]) -> String {
+        use std::fmt::Write as _;
+        bytes.iter().fold(String::new(), |mut h, b| {
+            let _ = write!(h, "{b:02x}");
+            h
+        })
+    }
+
+    #[test]
+    fn the_text_round_trips() {
+        for a in ALL {
+            let one = PersonFactsAnswer::until_seat_rule(a);
+            let text = to_text(&one);
+            assert!(
+                text.bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            );
+            assert_eq!(from_text(&text), Ok(one));
+        }
+        assert_eq!(
+            from_text(&to_text(&PersonFactsAnswer::unknown())),
+            Ok(PersonFactsAnswer::unknown())
+        );
+    }
+
+    #[test]
+    fn a_text_supervised_value_is_read_as_open() {
+        for s in [FactState::Yes, FactState::No] {
+            let m = built(FactState::No, s);
+            let hex = hex_of(&capnp::serialize::write_message_to_words(&m));
+            let got = from_text(&hex).expect("valid");
+            assert_eq!(got.agent(), Answer::No);
+            assert_eq!(got.supervised(), Answer::Open);
+        }
+    }
+
+    #[test]
+    fn garbage_is_refused() {
+        for bad in [
+            "",
+            "zz",
+            "abc",
+            "maybe",
+            "agent=no supervised=unknown",
+            "é1",
+            "0g",
+        ] {
+            assert!(from_text(bad).is_err(), "{bad:?}");
+        }
+        assert_eq!(from_text("abc"), Err(FactsTextError::NotHex));
+        assert_eq!(from_text("zz"), Err(FactsTextError::NotHex));
+        // valid hex, no message
+        assert_eq!(from_text("00"), Err(FactsTextError::NotMessage));
+        assert_eq!(from_text(""), Err(FactsTextError::NotMessage));
+    }
+
+    #[test]
+    fn a_word_outside_the_enum_in_the_text_is_refused() {
+        for (at, word) in [(16usize, 3u16), (18, u16::MAX)] {
+            let m = built(FactState::Open, FactState::Open);
+            let mut bytes = capnp::serialize::write_message_to_words(&m);
+            bytes[at..at + 2].copy_from_slice(&word.to_le_bytes());
+            let hex = hex_of(&bytes);
+            assert_eq!(
+                from_text(&hex),
+                Err(FactsTextError::Unknown(UnknownFactState(word)))
+            );
+        }
+    }
+}
