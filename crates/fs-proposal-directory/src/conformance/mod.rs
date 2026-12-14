@@ -9,13 +9,21 @@
 //! cannot offer makes the rules that need it SKIPPED, never passed.
 //!
 //! Files (each <= 300 lines): `fixture.rs`, `cx.rs` (report, helpers), `scenes.rs` (drafts), `rules_read.rs`
-//! (capabilities, `get`, visibility, `search`), `rules_write.rs` (`create`, `edit`, `set_state`, `delete_draft`,
-//! Null object), `rules_quantity.rs` (`IntentQuantity`).
+//! (capabilities, `get`, visibility, `search`), `rules_write.rs` (Null object, order of the write groups),
+//! `rules_create.rs`, `rules_state.rs`, `rules_terminal.rs` (the state table: terminal states, no skipping),
+//! `rules_delete.rs`, `rules_others.rs` (`Forbidden` for a readable proposal), `rules_hidden.rs` (a proposal the
+//! person may not read: `NotFound`, no existence oracle), `rules_quantity.rs` (`IntentQuantity`).
 
 mod cx;
 mod fixture;
+mod rules_create;
+mod rules_delete;
+mod rules_hidden;
+mod rules_others;
 mod rules_quantity;
 mod rules_read;
+mod rules_state;
+mod rules_terminal;
 mod rules_write;
 mod run;
 mod scenes;
