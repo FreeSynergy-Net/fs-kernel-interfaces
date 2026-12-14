@@ -740,6 +740,7 @@ dependencies = [
  "async-trait",
  "fs-actor-kinds",
  "fs-fixture-kit",
+ "fs-kernel-decision",
  "fs-types",
  "tokio",
 ]
