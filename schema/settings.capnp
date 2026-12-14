@@ -60,10 +60,13 @@ struct ProgramRules {
 
 # ---- bootstrap of `fs-settings serve` ----
 interface SettingsHub {
-  open   @0 (program :Text) -> (store :Store);
-  # The store for one program (`ProgramName`): writes only `general` and `program(<this one>)`, reads the same two scopes; any other
-  # scope answers `write-failed{kind=not-own}`. Same OS user only (fs-rpc transport); the name is the caller's word: an API promise,
-  # not a security boundary until fs-access (draft O9). "" is refused (`program-invalid`).
+  open   @0 () -> (store :Store);
+  # The store for the CALLING program, which comes from the stamp (`Context::program`, set only by the connection layer from the
+  # connection itself, never from a message body): writes only `general` and `program(<the stamped one>)`, reads the same two scopes;
+  # any other scope answers `write-failed{kind=not-own}`. There is no `program` argument any more (0.7.0): a name the caller could
+  # state is the caller's word; the stamp is not. No program in the stamp (`None`) is never "any program": the store reads `general`
+  # only and refuses every write with `not-own`. Same OS user only (fs-rpc transport); the stamp is an API promise, not a security
+  # boundary until fs-access (draft O9).
   manage @1 () -> (store :Store);
   # Every scope (the program fs-settings itself: "all installed settings in one place", ADR 0100 decision 1).
   admin  @2 (by :Text) -> (admin :Admin);
