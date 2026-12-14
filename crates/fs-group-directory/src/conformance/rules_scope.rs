@@ -11,6 +11,9 @@ use crate::groups::{ActKind, AddonVerb, INTERVENTION_MS, Scope, role_owner};
 use crate::groups::{Error, HistoryKind, Right};
 use std::time::Duration;
 
+/// One hour of the intervention (`INTERVENTION_MS`) and one second more.
+const AFTER_INTERVENTION: Duration = Duration::from_secs(60 * 60 + 1);
+
 pub(crate) async fn rules(cx: &mut Cx<'_>) {
     let Some(v) = cx.gov else { return };
     let (Some(x), Some(y), Some(z), Some(owner_g)) = (
@@ -176,11 +179,7 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             .open_intervention(owner_g.id, Scope::AllGroups, "Zzconf zweite")
             .await;
         cx.ensure(again.is_ok(), "setup: open again");
-        let _ = cx
-            .fx
-            .advance(Duration::from_millis(
-                u64::try_from(INTERVENTION_MS + 1000).unwrap_or(0),
-            ))
+        cx.advance(AFTER_INTERVENTION, "scope: the intervention ends by itself")
             .await;
         cx.ensure(
             matches!(

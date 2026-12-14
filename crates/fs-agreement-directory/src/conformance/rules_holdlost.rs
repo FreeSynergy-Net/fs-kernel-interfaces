@@ -12,7 +12,6 @@ use crate::agreements_v1::{
 };
 use crate::fake::LockState;
 use crate::sample::build::{iri, person};
-use std::time::Duration;
 
 const HOUR: i64 = 3600;
 
@@ -21,7 +20,7 @@ pub(super) async fn rules(cx: &mut Cx<'_>) {
     let Some(now) = cx.fx.now() else {
         return cx.skip("holdlost: the provider has no clock");
     };
-    if !cx.fx.advance(Duration::ZERO).await.is_done() {
+    if !cx.clock_offered("holdlost").await {
         return cx.skip("holdlost: the provider cannot let time pass");
     }
     whole_and_dropped(cx, &s, &b, now).await;
@@ -59,7 +58,7 @@ async fn whole_and_dropped(
     else {
         return;
     };
-    cx.fx.advance(secs(2 * HOUR)).await;
+    cx.pass(secs(2 * HOUR), "holdlost").await;
     let (ds, a) = (cx.desk(s), cx.get(&d, s).await);
     cx.ensure(
         a.as_ref().is_some_and(|a| (1..=4).all(|n| lost(a, n))),
@@ -81,7 +80,7 @@ async fn whole_and_dropped(
         }),
         "holdlost: the undelivered accept is dropped, CancelAgreement(HoldLost) with ALL positions follows",
     );
-    cx.fx.advance(secs(HOUR)).await;
+    cx.pass(secs(HOUR), "holdlost").await;
     cx.ensure(
         ds.outbox(&d.offer)
             .await
@@ -134,7 +133,7 @@ async fn after_delivery(
         first.kind == OutboxKind::Accept,
         "holdlost: the accept is delivered first",
     );
-    cx.fx.advance(secs(2 * HOUR)).await;
+    cx.pass(secs(2 * HOUR), "holdlost").await;
     let seen = cx.get(&d, s).await;
     cx.ensure(
         seen.is_some_and(|a| (1..=4).all(|n| super::cx::is_active(&a, n))),
@@ -186,7 +185,7 @@ async fn with_fulfilled(
         r.is_ok(),
         "holdlost: setup, the holder fulfils the seat with the passage",
     );
-    cx.fx.advance(secs(2 * HOUR)).await;
+    cx.pass(secs(2 * HOUR), "holdlost").await;
     let Some(a) = cx.get(&d, s).await else {
         return;
     };
@@ -223,7 +222,7 @@ async fn without_lock(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
     let Some(d) = cx.accepted("hl-none", s, b, service(s, b)).await else {
         return;
     };
-    cx.fx.advance(secs(10 * 24 * HOUR)).await;
+    cx.pass(secs(10 * 24 * HOUR), "holdlost").await;
     let seen = cx.get(&d, s).await;
     cx.ensure(
         seen.is_some_and(|a| (1..=2).all(|n| super::cx::is_active(&a, n))),

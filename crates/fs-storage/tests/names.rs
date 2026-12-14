@@ -65,3 +65,28 @@ fn entry_name_is_checked_once() {
         assert!(EntryName::new(bad).is_err(), "{bad:?}");
     }
 }
+
+#[test]
+fn windows_unsafe_names_are_refused() {
+    for bad in [
+        "CON", "con", "PRN", "AUX", "NUL", "NUL.txt", "com1", "COM9.log", "LPT1", "lpt9.x", "a.",
+        "a ", "a:b", "a*", "a?", "a\"b", "a<b", "a>b", "a|b",
+    ] {
+        match validate_name(bad) {
+            Err(Error::InvalidName { reason, .. }) => {
+                assert_eq!(reason, NameProblem::Windows, "{bad:?}")
+            }
+            other => panic!("{bad:?}: {other:?}"),
+        }
+    }
+    for ok in [
+        "COM0",
+        "COM10",
+        "console",
+        "nul-x",
+        "LPT",
+        "Bericht (2).pdf",
+    ] {
+        assert!(validate_name(ok).is_ok(), "{ok:?}");
+    }
+}

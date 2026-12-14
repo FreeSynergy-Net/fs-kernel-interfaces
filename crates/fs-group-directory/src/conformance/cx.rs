@@ -8,6 +8,8 @@ use crate::groups::shared::{ObjectId, PersonRef, Revision};
 use crate::groups::{
     Error, Group, GroupDraft, Membership, NestOutcome, Nesting, NestingMode, Result, Visibility,
 };
+use fs_fixture_kit::Supported;
+use std::time::Duration;
 
 /// The failed and the skipped rules of a run; empty `failures` means conformant.
 #[derive(Debug, Default)]
@@ -120,11 +122,32 @@ impl<'a> Cx<'a> {
 
     /// Say who asks; `false` (and a skip) when the fixture cannot.
     pub(crate) async fn act(&mut self, who: &PersonRef) -> bool {
-        let done = self.fx.act_as(who).await.is_done();
-        if !done {
-            self.skip("setup: the fixture cannot change who asks");
+        match self.fx.act_as(who).await {
+            Supported::Done => true,
+            Supported::Unsupported => {
+                self.skip("setup: the fixture cannot change who asks");
+                false
+            }
+            Supported::Failed(why) => {
+                self.ensure(false, &format!("setup: changing who asks failed: {why}"));
+                false
+            }
         }
-        done
+    }
+
+    /// Move the clock: `true` when moved; not offered = skipped (named by `rule`); a failed move is a failure.
+    pub(crate) async fn advance(&mut self, by: Duration, rule: &str) -> bool {
+        match self.fx.advance(by).await {
+            Supported::Done => true,
+            Supported::Unsupported => {
+                self.skip(&format!("{rule} (the fixture cannot move the clock)"));
+                false
+            }
+            Supported::Failed(why) => {
+                self.ensure(false, &format!("{rule}: the clock move failed: {why}"));
+                false
+            }
+        }
     }
 
     pub(crate) async fn act_me(&mut self) {

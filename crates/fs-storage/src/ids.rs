@@ -43,6 +43,8 @@ pub fn validate_name(name: &str) -> Result<()> {
         Some(NameProblem::Bidi)
     } else if name == RESERVED_NAME {
         Some(NameProblem::Reserved)
+    } else if is_windows_unsafe(name) {
+        Some(NameProblem::Windows)
     } else {
         None
     };
@@ -53,6 +55,23 @@ pub fn validate_name(name: &str) -> Result<()> {
             reason,
         }),
     }
+}
+
+/// Device names Windows reserves, with or without an extension (`NUL.txt`).
+const DEVICE_NAMES: [&str; 4] = ["CON", "PRN", "AUX", "NUL"];
+
+fn is_windows_unsafe(name: &str) -> bool {
+    if name.ends_with(['.', ' ']) || name.contains([':', '*', '?', '"', '<', '>', '|']) {
+        return true;
+    }
+    let stem = name.split('.').next().unwrap_or(name).trim_end_matches(' ');
+    let upper = stem.to_ascii_uppercase();
+    let numbered = |prefix: &str| {
+        upper
+            .strip_prefix(prefix)
+            .is_some_and(|n| matches!(n.as_bytes(), [b'1'..=b'9']))
+    };
+    DEVICE_NAMES.contains(&upper.as_str()) || numbered("COM") || numbered("LPT")
 }
 
 fn is_bidi(c: char) -> bool {

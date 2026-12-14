@@ -7,14 +7,13 @@ use super::cx::{Cx, ids, key, secs};
 use super::scenes_locks as scenes;
 use crate::agreements_v1::{BasicValue, PersonRef};
 use crate::sample::build::{iri, note, person, pieces};
-use std::time::Duration;
 
 pub(super) async fn rules(cx: &mut Cx<'_>) {
     let (s, b) = (person("zzconf-s"), person("zzconf-b"));
     let Some(q) = cx.fx.quantity() else {
         return cx.skip("cleaning: no quantity of this provider");
     };
-    if cx.fx.now().is_none() || !cx.fx.advance(Duration::ZERO).await.is_done() || !cx.fx.restart() {
+    if cx.fx.now().is_none() || !cx.clock_offered("cleanup").await || !cx.fx.restart() {
         return cx.skip("cleaning: the provider cannot let time pass or restart");
     }
     let intent = iri(&format!(
@@ -62,7 +61,7 @@ async fn orphan_and_live(
         q.booked(&orphan).await.ok().flatten().is_some(),
         "cleaning: a booking younger than fifteen minutes is left alone",
     );
-    cx.fx.advance(secs(16 * 60)).await;
+    cx.pass(secs(16 * 60), "cleanup").await;
     cx.fx.restart();
     cx.ensure(
         q.booked(&orphan).await.ok().flatten().is_none(),
@@ -74,7 +73,7 @@ async fn orphan_and_live(
         "cleaning: the bookings of Active positions stay, however old",
     );
     let _ = cx.desk(b).fulfil(&d.offer, ids(&[1]), None).await;
-    cx.fx.advance(secs(16 * 60)).await;
+    cx.pass(secs(16 * 60), "cleanup").await;
     cx.fx.restart();
     cx.ensure(
         q.booked(&key(&d.offer, 1)).await.ok().flatten().is_some(),
@@ -119,7 +118,7 @@ async fn crash_after_partial_cancel(
         q.booked(&key(&d.offer, 1)).await.ok().flatten().is_some(),
         "cleaning: setup, the crash left the booking of the cancelled position behind",
     );
-    cx.fx.advance(secs(16 * 60)).await;
+    cx.pass(secs(16 * 60), "cleanup").await;
     cx.fx.restart();
     cx.ensure(
         q.booked(&key(&d.offer, 1)).await.ok().flatten().is_none(),

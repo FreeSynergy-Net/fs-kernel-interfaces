@@ -2,7 +2,8 @@
 //!
 //! Pattern: Value Object (three closed states; a failed move is a failure of the rule, never a quiet skip).
 
-/// The answer of a fixture hook.
+/// The answer of a fixture hook. Never dropped: a failed move is a failure of the rule.
+#[must_use]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Supported {
     /// The hook ran and ended without error.

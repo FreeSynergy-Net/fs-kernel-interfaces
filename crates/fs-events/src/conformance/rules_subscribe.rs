@@ -132,7 +132,10 @@ pub(super) async fn address(cx: &mut Cx<'_>) {
         "history: the address is never in the log",
     );
     // Only the owner sees the address.
-    if cx.fx.act_as(&Asker::Other).await.is_done() {
+    if cx
+        .act(Asker::Other, "calendars: the address is hidden from others")
+        .await
+    {
         let seen = cx.listed(c.id).await;
         cx.ensure(
             seen.as_ref().is_some_and(
@@ -140,11 +143,7 @@ pub(super) async fn address(cx: &mut Cx<'_>) {
             ),
             "calendars: someone without calendar.update does not see the address",
         );
-        let _ = cx.fx.act_as(&Asker::Owner).await;
-    } else {
-        cx.skip(
-            "calendars: the address is hidden from others (the fixture cannot switch the asker)",
-        );
+        cx.reset_asker("calendars: reset the asker").await;
     }
     let Some(own_cal) = cx.calendar("not-a-feed").await else {
         return;

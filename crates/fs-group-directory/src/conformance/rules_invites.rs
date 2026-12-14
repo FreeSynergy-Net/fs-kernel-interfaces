@@ -188,12 +188,9 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
         return;
     };
     if !cx
-        .fx
-        .advance(Duration::from_secs(2 * 3_600))
+        .advance(Duration::from_secs(2 * 3_600), "invitations: Expired")
         .await
-        .is_done()
     {
-        cx.skip("invitations: Expired (the fixture cannot move the clock)");
         return;
     }
     cx.ensure(

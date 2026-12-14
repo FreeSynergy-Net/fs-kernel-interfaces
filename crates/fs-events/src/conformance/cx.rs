@@ -2,6 +2,7 @@
 //!
 //! Pattern: Test helper (plain functions; a setup that fails is a failure of the rule "setup", never a panic).
 
+use super::fixture::Asker;
 use super::fixture::ConformanceFixture;
 use crate::draft::{
     Appointment, AppointmentDraft, AppointmentPatch, AppointmentQuery, AppointmentSummary,
@@ -50,6 +51,26 @@ impl<'a> Cx<'a> {
 
     pub(crate) fn skip(&mut self, rule: &str) {
         self.report.skipped.push(rule.to_owned());
+    }
+
+    /// Change who asks: `true` when done; not offered = skipped (named by `rule`); a failed change is a failure.
+    pub(crate) async fn act(&mut self, who: Asker, rule: &str) -> bool {
+        match self.fx.act_as(&who).await {
+            Supported::Done => true,
+            Supported::Unsupported => {
+                self.skip(&format!("{rule} (the fixture cannot switch the asker)"));
+                false
+            }
+            Supported::Failed(why) => {
+                self.ensure(false, &format!("{rule}: switching the asker failed: {why}"));
+                false
+            }
+        }
+    }
+
+    /// Back to the owner after a rule: a failed reset fails the rule.
+    pub(crate) async fn reset_asker(&mut self, rule: &str) {
+        self.act(Asker::Owner, rule).await;
     }
 
     /// Move the clock: `true` when moved; not offered = skipped (named by `rule`); a failed move is a failure.

@@ -23,6 +23,9 @@ pub enum NameProblem {
     Bidi,
     /// The reserved name `.fs-files`.
     Reserved,
+    /// A name Windows cannot hold: a device name (`CON`, `NUL`, `COM1` ..., also with an extension), a trailing dot
+    /// or space, or one of `:*?"<>|`.
+    Windows,
 }
 
 /// Errors of a storage provider.

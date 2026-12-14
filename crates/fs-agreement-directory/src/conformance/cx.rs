@@ -8,10 +8,11 @@ use crate::agreements_v1::{
     PositionId, PositionState, Reference, Utc,
 };
 use crate::sample::build::{draft, iri};
+use fs_fixture_kit::Supported;
 use std::future::Future;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::task::Poll;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// The failed and the skipped rules of a run; empty `failures` means conformant.
 #[derive(Debug, Default)]
@@ -78,6 +79,34 @@ impl<'a> Cx<'a> {
         self.report.checked += 1;
         if !ok {
             self.report.failures.push(rule.to_owned());
+        }
+    }
+
+    /// Let `by` pass at the home. Not offered after the probe said yes, or a failed move, is a failure of the rule.
+    pub(crate) async fn pass(&mut self, by: Duration, rule: &str) {
+        match self.fx.advance(by).await {
+            Supported::Done => {}
+            Supported::Unsupported => {
+                self.ensure(
+                    false,
+                    &format!("{rule}: the clock probe said yes, the move was refused"),
+                );
+            }
+            Supported::Failed(why) => {
+                self.ensure(false, &format!("{rule}: the clock move failed: {why}"))
+            }
+        }
+    }
+
+    /// Whether the clock can be moved (a zero move asks). A failed probe is a failure, not a skip.
+    pub(crate) async fn clock_offered(&mut self, rule: &str) -> bool {
+        match self.fx.advance(Duration::ZERO).await {
+            Supported::Done => true,
+            Supported::Unsupported => false,
+            Supported::Failed(why) => {
+                self.ensure(false, &format!("{rule}: the clock probe failed: {why}"));
+                false
+            }
         }
     }
 

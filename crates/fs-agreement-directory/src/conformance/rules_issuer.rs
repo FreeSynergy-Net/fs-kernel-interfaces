@@ -11,7 +11,6 @@ use crate::agreements_v1::{
     PositionState,
 };
 use crate::sample::build::{note, person};
-use std::time::Duration;
 
 const HOUR: i64 = 3600;
 
@@ -22,7 +21,7 @@ pub(super) async fn rules(cx: &mut Cx<'_>) {
     let Some(now) = cx.fx.now() else {
         return cx.skip("issuer: the provider has no clock");
     };
-    if !cx.fx.advance(Duration::ZERO).await.is_done() {
+    if !cx.clock_offered("issuer").await {
         return cx.skip("issuer: the provider cannot let time pass");
     }
     issuer_lock_has_no_deadline(cx, &s, &b, now).await;
@@ -122,7 +121,7 @@ async fn issuer_lock_has_no_deadline(
         r.is_ok(),
         "issuer: the lock of the issuer (ends in a minute) is no HoldExpired of the sender",
     );
-    cx.fx.advance(secs(2 * HOUR)).await;
+    cx.pass(secs(2 * HOUR), "issuer").await;
     let a = cx.get(&deal, s).await;
     cx.ensure(
         a.as_ref().is_some_and(|a| {
@@ -161,7 +160,7 @@ async fn undelivered_partial_cancel(
             CancelReason::ByParty(note("zzconf")),
         )
         .await;
-    cx.fx.advance(secs(2 * HOUR)).await;
+    cx.pass(secs(2 * HOUR), "issuer").await;
     let view = ds.outbox(&d.offer).await.ok();
     cx.ensure(
         view.as_ref().is_some_and(|v| {

@@ -133,10 +133,11 @@ async fn trash(cx: &mut Cx<'_>) {
             cx.skip("restore: Changed (the fixture cannot touch a deleted group)");
         }
         if cx
-            .fx
-            .advance(Duration::from_secs(31 * 24 * 3600))
+            .advance(
+                Duration::from_secs(31 * 24 * 3600),
+                "restore: NotRestorable",
+            )
             .await
-            .is_done()
         {
             cx.ensure(
                 matches!(
