@@ -4,7 +4,9 @@
 
 use super::cx::{Cx, offers};
 use super::scenes::person;
-use crate::proposals_v1::{Audience, Error, PageCursor, ProposalQuery, ProposalState};
+use crate::proposals_v1::{
+    Audience, Error, PageCursor, PersonRef, Proposal, ProposalQuery, ProposalState,
+};
 
 pub(super) async fn rules(cx: &mut Cx<'_>) {
     let (alice, bob) = (person("alice"), person("bob"));
@@ -41,6 +43,17 @@ pub(super) async fn rules(cx: &mut Cx<'_>) {
         src.get(&hidden.id).await.is_ok_and(|p| p.id == hidden.id),
         "get: the owner reads their proposal",
     );
+    search_rules(cx, &alice, &bob, [&hidden, &shown, &draft]).await;
+}
+
+/// `search` and who may read: the owner, then a second person.
+async fn search_rules(
+    cx: &mut Cx<'_>,
+    alice: &PersonRef,
+    bob: &PersonRef,
+    [hidden, shown, draft]: [&Proposal; 3],
+) {
+    let src = cx.source();
     let open_alice = ProposalQuery {
         state: Some(ProposalState::Open),
         attributed_to: Some(alice.clone()),
@@ -93,7 +106,7 @@ pub(super) async fn rules(cx: &mut Cx<'_>) {
         },
         "search: the cursor leads to the next page",
     );
-    if !cx.sit(&bob, "read: visibility for a second person").await {
+    if !cx.sit(bob, "read: visibility for a second person").await {
         return;
     }
     let src = cx.source();

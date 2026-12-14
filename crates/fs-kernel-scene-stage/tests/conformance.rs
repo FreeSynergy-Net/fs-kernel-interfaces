@@ -53,7 +53,7 @@ impl ConformanceFixture for NothingFixture {
 #[test]
 fn an_engine_that_accepts_everything_fails_and_cannot_cause_signals() {
     let report = run_conformance(&NothingFixture);
-    assert!(!report.failures.is_empty());
+    assert_ne!(report.failures, Vec::<String>::new());
     assert!(
         report.skipped.iter().any(|s| s.starts_with("signals")),
         "{:#?}",
