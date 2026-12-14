@@ -19,6 +19,7 @@ mod allowed;
 mod audience;
 mod candidate;
 mod change;
+mod claimed;
 mod context;
 mod core;
 mod declaration;
@@ -48,10 +49,13 @@ mod words;
 pub mod fake;
 
 pub use self::allowed::Allowed;
-pub use self::audience::{Admitted, Audience, HasAudience, NotForThisActor, SeatOnly};
+pub use self::audience::{
+    Admitted, Audience, AudienceFlags, HasAudience, NotForThisActor, SeatOnly,
+};
 pub use self::candidate::{AbsentReason, Candidate, CandidatePage, Rest};
 pub use self::change::{ChangeKind, ChangePage, ChangeRef, ChangesQuery, Conflict, FieldClash};
-pub use self::context::{Actor, Caller, Claimed, Connection, ConnectionMark, Context};
+pub use self::claimed::Claimed;
+pub use self::context::{Actor, Caller, Connection, ConnectionMark, Context};
 pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore, ModuleRead};
 pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX, READ_SET};
 pub use self::denied::Denied;

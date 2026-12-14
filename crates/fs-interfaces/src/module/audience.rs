@@ -58,16 +58,25 @@ impl Audience {
         }
     }
 
-    /// The audience of a declaration's flags: `seat_only` wins over nothing (a declaration never says both, it is refused).
-    /// The ONE place the flags become an audience.
+    /// The audience of a declaration's flags: the ONE place the flags become an audience. `seat_only` wins (the narrower
+    /// audience; a declaration never says both, it is refused). Named fields, so the two flags cannot be swapped.
     #[must_use]
-    pub const fn from_flags(human_only: bool, seat_only: bool) -> Self {
-        if seat_only {
+    pub const fn from_flags(flags: AudienceFlags) -> Self {
+        if flags.seat_only {
             Self::module_seats()
         } else {
-            Self::from_human_only(human_only)
+            Self::from_human_only(flags.human_only)
         }
     }
+}
+
+/// Pattern: Value Object - the flags of a declaration that say who may send a command; named, never two bare booleans.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct AudienceFlags {
+    /// `human_only`: only a person at their own connection.
+    pub human_only: bool,
+    /// `seat_only`: only the seat of a module.
+    pub seat_only: bool,
 }
 
 /// Pattern: Strategy - something that says who may send it; asked instead of reading a flag.
@@ -78,7 +87,10 @@ pub trait HasAudience {
 
 impl HasAudience for CommandFacts {
     fn audience(&self) -> Audience {
-        Audience::from_flags(self.human_only, self.seat_only)
+        Audience::from_flags(AudienceFlags {
+            human_only: self.human_only,
+            seat_only: self.seat_only,
+        })
     }
 }
 
@@ -111,8 +123,13 @@ impl ProblemKind for Forbidden {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct NotForThisActor {
-    seat_only: bool,
+    code: &'static str,
 }
+
+/// The code of a sender that is not a person at their own connection.
+const HUMAN_ONLY_CODE: &str = "human-only";
+/// The code of a sender that is not the seat of a module.
+const SEAT_ONLY_CODE: &str = "seat-only";
 
 impl Why for NotForThisActor {
     fn kind(&self) -> &'static dyn ProblemKind {
@@ -120,12 +137,7 @@ impl Why for NotForThisActor {
     }
 
     fn code(&self) -> ReasonCode {
-        if self.seat_only {
-            SeatOnly.code()
-        } else {
-            const CODE: ReasonCode = ReasonCode::fixed("human-only");
-            CODE
-        }
+        ReasonCode::fixed(self.code)
     }
 }
 
@@ -141,8 +153,7 @@ impl Why for SeatOnly {
     }
 
     fn code(&self) -> ReasonCode {
-        const CODE: ReasonCode = ReasonCode::fixed("seat-only");
-        CODE
+        ReasonCode::fixed(SEAT_ONLY_CODE)
     }
 }
 
@@ -163,7 +174,10 @@ impl Decide<Context> for Audience {
             Ruling::Yes(Admitted)
         } else {
             Ruling::No(NotForThisActor {
-                seat_only: self.who == Who::ModuleSeats,
+                code: match self.who {
+                    Who::ModuleSeats => SEAT_ONLY_CODE,
+                    Who::Anyone | Who::PeopleInPerson => HUMAN_ONLY_CODE,
+                },
             })
         }
     }

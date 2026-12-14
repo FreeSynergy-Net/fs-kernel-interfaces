@@ -3,7 +3,7 @@
 
 use fs_interfaces::decision::{Decide, Ruling, Why};
 use fs_interfaces::module::{
-    Actor, Audience, Caller, CommandFacts, Context, Declaration, HasAudience,
+    Actor, Audience, AudienceFlags, Caller, CommandFacts, Context, Declaration, HasAudience,
 };
 use fs_interfaces::module::{ModuleSeat, ProviderName};
 use fs_interfaces::object::{CheckedName, CommandKey, KindName, ProfileRef};
@@ -82,6 +82,7 @@ fn a_no_is_forbidden_with_the_known_code() {
 
 fn seat(name: &str) -> ModuleSeat {
     ModuleSeat::verified_by_door(ProviderName::parse(name).expect("a provider name"))
+        .expect("a name that maps to a profile")
 }
 
 /// Name, sender, and whether a module's seat is proven there (a bot, no run, a seat).
@@ -171,10 +172,22 @@ fn a_declaration_never_says_people_only_and_seat_only_or_reads_with_seat_only() 
 }
 
 #[test]
-fn a_seat_has_its_profile_and_a_name_that_does_not_map_has_none() {
-    assert_eq!(
-        seat("groups").profile().expect("maps").name(),
-        "seat.groups"
-    );
-    assert!(seat("Groups").profile().is_none());
+fn a_seat_has_its_profile_and_a_name_that_does_not_map_makes_no_seat() {
+    assert_eq!(seat("groups").profile().name(), "seat.groups");
+    let upper = ProviderName::parse("Groups").expect("a provider name");
+    assert!(ModuleSeat::verified_by_door(upper).is_none());
+}
+
+#[test]
+fn the_flags_make_the_audience_and_seat_only_wins() {
+    let said = |human_only, seat_only| {
+        Audience::from_flags(AudienceFlags {
+            human_only,
+            seat_only,
+        })
+    };
+    assert_eq!(said(false, false), Audience::anyone());
+    assert_eq!(said(true, false), Audience::people_in_person());
+    assert_eq!(said(false, true), Audience::module_seats());
+    assert_eq!(said(true, true), Audience::module_seats());
 }

@@ -10,7 +10,7 @@ use std::sync::{Arc, Weak};
 
 use fs_types::PersonRef;
 
-use super::{ModuleSeat, ProgramName};
+use super::{Claimed, ModuleSeat, ProgramName};
 use crate::object::ProfileRef;
 
 /// Pattern: Context Object - who asks, for ONE connection until it ends.
@@ -171,7 +171,9 @@ impl Context {
 
     /// The same connection as the seat of the module `seat`. Only the layer that owns the connection calls this, once, with
     /// what IT proved about the peer ([`ModuleSeat::verified_by_door`]); it is never copied from a call argument. A context that
-    /// already holds a seat KEEPS it, as at [`Context::in_run`]. The door makes such a context a bot's, never in a run.
+    /// already holds a seat KEEPS it, as at [`Context::in_run`]. The door makes such a context a bot's and stamps it WITHOUT
+    /// [`Context::in_run`]: a seat that sits in a run is refused (`seat-only`), so the shape of the read-link seat (its profile in a run) must NOT
+    /// be copied; the standing profile `seat.<provider>` is checked without a run.
     #[must_use]
     pub fn as_module_seat(mut self, seat: ModuleSeat) -> Self {
         self.module.get_or_insert_with(|| Box::new(seat));
@@ -247,30 +249,6 @@ impl ConnectionMark {
     #[must_use]
     pub fn living(&self) -> bool {
         self.0.as_ref().is_some_and(|c| c.strong_count() > 0)
-    }
-}
-
-/// Pattern: Value Object - what a program says about itself (`introduce`): given, not proven.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct Claimed {
-    /// `AppStream` id of the program; empty allowed.
-    pub program: String,
-    /// Instance of the program (process/window); empty allowed.
-    pub instance: String,
-    /// Device key (later the iroh `NodeId`), never a display name; empty allowed.
-    pub device: String,
-}
-
-impl Claimed {
-    /// A claim of program, instance and device.
-    #[must_use]
-    pub fn new(program: &str, instance: &str, device: &str) -> Self {
-        Self {
-            program: program.into(),
-            instance: instance.into(),
-            device: device.into(),
-        }
     }
 }
 
