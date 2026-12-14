@@ -217,3 +217,10 @@ table.kind.list | List kinds | stable | Listing the person-defined kinds, one pa
 table.kind.get | Read a kind | stable | Looking up one kind by its name: its description of fields; an unknown kind is refused; read only
 # tables: the program topic of the Tables program (fs-data/scaffold.toml, capability `tables`); the program repo is not on any main yet, so it is planned.
 tables | Tables | planned | Tables of your own kinds: show the records of a kind as a table, change a value in its cell and add a row
+# board.place.set, board.connector.*: command keys of the board module for free placement (FormSource commands, catalog/commands.json of the module at 2c454462, contract `board`); all write: place.set has the module right Move, connector add, edit and remove the right Edit. The keys carry the contract word (not `place.set`), so they do not sit beside the place module's `place.*`. The read scopes `board-places:<board>` and `board-connectors:<board>` (rows@1.0.0) are not capability keys and have no line here. Without these lines the host drops the commands.
+board.place.set | Place a card freely | stable | Putting a card at a place on a board with free placement: x, y, width and height (exact decimal numbers) and optionally in front; only that card is written; a board with columns refuses it
+board.connector.add | Add a connector | stable | Adding a connector (an arrow) from one card of a board to another, with a label and a style name; a connector stays when a card goes
+board.connector.edit | Edit a connector | stable | Changing the label or the style of a connector of a board
+board.connector.remove | Remove a connector | stable | Removing a connector of a board; the only command that deletes one
+# whiteboards: the program topic of the Whiteboard program (fs-whiteboard/scaffold.toml, capability `whiteboards`, head 6304184); the program repo is not on any main yet, so it is planned.
+whiteboards | Whiteboards | planned | A board with free placement: put drawings, notes and cards freely on a canvas and connect them with arrows

@@ -33,11 +33,12 @@ pub struct Capability {
     pub description: &'static str,
 }
 
+mod board;
 mod table;
 
 /// Names the code of this repository refers to.
 pub mod name {
-    pub use super::table::*;
+    pub use super::{board::*, table::*};
     /// A directory of persons (JSContact).
     pub const PEOPLE_PERSONS: &str = "people.persons";
     /// Persons that can sign in.
