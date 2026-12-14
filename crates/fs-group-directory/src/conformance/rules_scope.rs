@@ -26,11 +26,17 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     };
     // Each admin group is made by its own person (the creator is its owner and so a direct member): the installer
     // must not be a member of them, else she would hold the scope herself.
-    cx.act(&x).await;
+    if !cx.act(&x).await {
+        return;
+    }
     let made_a = cx.group("sc admin a").await;
-    cx.act(&y).await;
+    if !cx.act(&y).await {
+        return;
+    }
     let made_b = cx.group("sc admin b").await;
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     let (Some(admin_a), Some(admin_b)) = (made_a, made_b) else {
         return;
     };
@@ -124,7 +130,9 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             "an intervention is no ownership: appoint_owner needs the Owner level",
         );
         let Ok(iv) = iv else { return };
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
         let seen = v.interventions(owner_g.id).await;
         cx.ensure(
             seen.as_ref().is_ok_and(|l| {
@@ -156,7 +164,9 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             }),
             "an intervention does not change the owners",
         );
-        cx.act(&y).await;
+        if !cx.act(&y).await {
+            return;
+        }
         cx.ensure(
             v.close_intervention(iv.id).await.is_ok(),
             "close_intervention: she closes her own",
@@ -179,8 +189,12 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             .open_intervention(owner_g.id, Scope::AllGroups, "Zzconf zweite")
             .await;
         cx.ensure(again.is_ok(), "setup: open again");
-        cx.advance(AFTER_INTERVENTION, "scope: the intervention ends by itself")
-            .await;
+        if !cx
+            .advance(AFTER_INTERVENTION, "scope: the intervention ends by itself")
+            .await
+        {
+            return;
+        }
         cx.ensure(
             matches!(
                 cx.mem().add_member(owner_g.id, &z, None).await,
@@ -189,7 +203,9 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             "the intervention ends by itself after an hour",
         );
     }
-    cx.act(&x).await;
+    if !cx.act(&x).await {
+        return;
+    }
     cx.ensure(
         matches!(
             cx.rig()
@@ -220,7 +236,9 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
         "revoke_scope: the last Project scope stays",
     );
     super::rules_operator::by_project_holder(cx, v, &x).await;
-    cx.act(&x).await;
+    if !cx.act(&x).await {
+        return;
+    }
     super::rules_scope_ai::rules(cx, v, &x).await;
-    cx.act_me().await;
+    let _reset = cx.act_me().await;
 }

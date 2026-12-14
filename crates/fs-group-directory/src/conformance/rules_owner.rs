@@ -41,7 +41,7 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     super::rules_owner_more::rules(cx, v).await;
     super::rules_flow_owner::rules(cx, v).await;
     super::rules_owner_exit::rules(cx, v).await;
-    cx.act_me().await;
+    let _reset = cx.act_me().await;
 }
 
 async fn first_owner(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
@@ -90,7 +90,9 @@ async fn first_owner(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
                 .is_ok_and(|r| r.contains(&Right::Manage)),
             "appoint_owner: the new owner may manage",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     let again = v.appoint_owner(g.id, &p2).await;
     cx.ensure(
@@ -201,7 +203,9 @@ async fn only_owners_decide(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
                 .is_err(),
             "update: a foreign group is not written",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     cx.ensure(
         cx.fresh(g.id).await.is_some_and(|x| x.name == g.name),

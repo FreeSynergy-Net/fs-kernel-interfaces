@@ -39,7 +39,9 @@ async fn leaving(cx: &mut Cx<'_>) {
             cx.mem().remove_member(mp.id, mp.revision).await.is_ok(),
             "remove_member: a person leaves on her own",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     // LastManager: the only holder of Manage cannot be revoked or removed.
     let (Some(target), Some(holders), Some(boss)) = (

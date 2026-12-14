@@ -84,7 +84,9 @@ async fn grants(cx: &mut Cx<'_>) {
             ),
             "grant: without Manage it is Forbidden(Manage)",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     cx.ensure(
         matches!(
@@ -212,7 +214,7 @@ async fn reasons(cx: &mut Cx<'_>) {
             }),
             "my_rights: what the asker may",
         );
-        cx.act_me().await;
+        let _reset = cx.act_me().await;
     }
 }
 

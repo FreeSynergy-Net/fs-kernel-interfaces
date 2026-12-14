@@ -30,7 +30,7 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     attach(cx, v).await;
     rights(cx, v).await;
     super::rules_addon_more::rules(cx, v).await;
-    cx.act_me().await;
+    let _reset = cx.act_me().await;
 }
 
 async fn attach(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
@@ -167,7 +167,9 @@ async fn rights(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
             );
         }
     }
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     cx.ensure(
         v.addons(g.id).await.is_ok_and(|l| l.len() == 1),
         "addons: nothing changed by the refused calls",
@@ -177,7 +179,9 @@ async fn rights(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
             v.attach_addon(g.id, other()).await.is_ok(),
             "attach_addon: a manager may",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     // a foreign group of the stranger is not reachable through the addon of this one
     if cx.act(&stranger).await {
@@ -191,6 +195,6 @@ async fn rights(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
                 "attach_addon: she writes her own group only",
             );
         }
-        cx.act_me().await;
+        let _reset = cx.act_me().await;
     }
 }

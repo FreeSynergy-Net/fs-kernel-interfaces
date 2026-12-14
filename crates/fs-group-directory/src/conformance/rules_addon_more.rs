@@ -66,7 +66,9 @@ async fn self_managed(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
             v.attach_addon(g.id, other()).await.is_ok(),
             "the group manages itself: ... and attaches another",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     let me = cx.me.clone();
     cx.ensure(

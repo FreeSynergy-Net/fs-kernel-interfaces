@@ -115,7 +115,8 @@ async fn run(fixture: &dyn ConformanceFixture, entry: Need) -> Report {
         "single cycle",
         rules_single_cycle::rules(&mut cx)
     );
-    cx.act_me().await;
+    // A failed or skipped reset is already in the report.
+    let _reset = cx.act_me().await;
     cx.report
 }
 
@@ -180,6 +181,7 @@ pub async fn run_conformance_governance(fixture: &dyn ConformanceFixture) -> Rep
     super::rules_addon::rules(&mut cx).await;
     super::rules_scope::rules(&mut cx).await;
     super::rules_operator::rules(&mut cx).await;
-    cx.act_me().await;
+    // A failed or skipped reset is already in the report.
+    let _reset = cx.act_me().await;
     cx.report
 }

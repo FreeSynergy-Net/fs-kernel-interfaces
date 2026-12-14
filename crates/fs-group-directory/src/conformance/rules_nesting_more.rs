@@ -246,7 +246,7 @@ async fn effect(cx: &mut Cx<'_>) {
             ),
             "nesting_effect: without Manage on a side it is Forbidden",
         );
-        cx.act_me().await;
+        let _reset = cx.act_me().await;
     }
 }
 

@@ -27,7 +27,9 @@ pub(crate) async fn asked(
     }
     let child = cx.group("rq child").await?;
     let out = cx.nest().request_nesting(child.id, parent.id, mode).await;
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return None;
+    }
     if let Ok(NestOutcome::Requested(r)) = out {
         return Some((child, parent, h2, r));
     }
@@ -110,7 +112,9 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             ),
             "answer: the requester does not manage the asked side, Forbidden",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     cx.ensure(
         matches!(

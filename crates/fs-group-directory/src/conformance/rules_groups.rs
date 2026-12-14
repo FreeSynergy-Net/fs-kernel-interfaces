@@ -265,6 +265,6 @@ async fn update(cx: &mut Cx<'_>) {
             cx.rec().get(g.id).await.is_ok_and(|x| x.is_some()),
             "get: everyone may read name and kind",
         );
-        cx.act_me().await;
+        let _reset = cx.act_me().await;
     }
 }

@@ -79,7 +79,9 @@ async fn setup(cx: &mut Cx<'_>, admin: bool) -> Option<Hid> {
         }
         None => return None,
     };
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return None;
+    }
     let Ok(NestOutcome::Requested(req)) = out else {
         return None;
     };
@@ -146,7 +148,9 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
         }
         super::rules_hidden_ids::rules(cx, &h, name).await;
         super::rules_hidden_sub::rules(cx, &h, name, before).await;
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
 }
 

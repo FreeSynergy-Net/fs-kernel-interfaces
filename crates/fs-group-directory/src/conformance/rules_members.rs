@@ -202,6 +202,8 @@ async fn visibility(cx: &mut Cx<'_>) {
                 "visibility: a member reads the list of Members",
             );
         }
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
 }

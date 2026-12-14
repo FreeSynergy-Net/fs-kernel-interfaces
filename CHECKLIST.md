@@ -51,3 +51,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] A8 release order: `fs-fixture-kit` goes out in the SAME index run as the 0.7.0 bundle (workspace member), ordered before `fs-agreement-directory`, `fs-events` and `fs-group-directory`; no separate earlier release. Add it to the allow file of `fs-crates` (not in this repo: card there) and to `.github/workflows/semver.yml` (a `semver-baseline` step like the other crates).
 - [ ] N3 (A8 review): `From<bool> for Supported` is a transition adapter; remove it together with the old bool hooks of the fixtures.
 - [x] N4 (A8 review) 2026-12-14: `validate_name` refuses Windows reserved names, trailing dot or space and `:*?"<>|` (tests in `tests/names.rs`).
+- [ ] N5 (A8 review, with A8b): Windows also reserves `COM0`/`LPT0`, the superscript `COM¹-³`/`LPT¹-³` and `CONIN$`/`CONOUT$`; add them to `validate_name`. `tests/names.rs` now asserts that `COM0` is allowed; that assertion flips.

@@ -155,7 +155,7 @@ async fn handed_over_and_left(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
                 .is_ok_and(|o| o.len() == 1 && o[0].person == next),
             "after handing over and leaving the new owner is the only owner",
         );
-        cx.act_me().await;
+        let _reset = cx.act_me().await;
     }
 }
 
@@ -186,7 +186,7 @@ async fn demoted(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         !manages(cx, g.id, &me).await,
         "demote_owner: a demoted owner holds no Manage",
     );
-    cx.act_me().await;
+    let _reset = cx.act_me().await;
 }
 
 /// `set_role` that leaves a group without any `Manage` holder is `LastManager`; while an owner remains, a manager may
@@ -231,5 +231,5 @@ async fn last_manager_in_set_role(cx: &mut Cx<'_>) {
         );
     }
     cx.fx.mark(&me, Kind::Human).await;
-    cx.act_me().await;
+    let _reset = cx.act_me().await;
 }

@@ -121,6 +121,7 @@ impl<'a> Cx<'a> {
     }
 
     /// Say who asks; `false` (and a skip) when the fixture cannot.
+    #[must_use]
     pub(crate) async fn act(&mut self, who: &PersonRef) -> bool {
         match self.fx.act_as(who).await {
             Supported::Done => true,
@@ -136,6 +137,7 @@ impl<'a> Cx<'a> {
     }
 
     /// Move the clock: `true` when moved; not offered = skipped (named by `rule`); a failed move is a failure.
+    #[must_use]
     pub(crate) async fn advance(&mut self, by: Duration, rule: &str) -> bool {
         match self.fx.advance(by).await {
             Supported::Done => true,
@@ -150,9 +152,10 @@ impl<'a> Cx<'a> {
         }
     }
 
-    pub(crate) async fn act_me(&mut self) {
+    #[must_use]
+    pub(crate) async fn act_me(&mut self) -> bool {
         let me = self.me.clone();
-        self.act(&me).await;
+        self.act(&me).await
     }
 
     /// The group as stored now.

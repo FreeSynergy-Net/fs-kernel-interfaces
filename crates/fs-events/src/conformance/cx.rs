@@ -54,6 +54,7 @@ impl<'a> Cx<'a> {
     }
 
     /// Change who asks: `true` when done; not offered = skipped (named by `rule`); a failed change is a failure.
+    #[must_use]
     pub(crate) async fn act(&mut self, who: Asker, rule: &str) -> bool {
         match self.fx.act_as(&who).await {
             Supported::Done => true,
@@ -70,10 +71,11 @@ impl<'a> Cx<'a> {
 
     /// Back to the owner after a rule: a failed reset fails the rule.
     pub(crate) async fn reset_asker(&mut self, rule: &str) {
-        self.act(Asker::Owner, rule).await;
+        let _reset = self.act(Asker::Owner, rule).await;
     }
 
     /// Move the clock: `true` when moved; not offered = skipped (named by `rule`); a failed move is a failure.
+    #[must_use]
     pub(crate) async fn advance(&mut self, millis: i64, rule: &str) -> bool {
         let by = Duration::from_millis(u64::try_from(millis).unwrap_or(0));
         match self.fx.advance(by).await {

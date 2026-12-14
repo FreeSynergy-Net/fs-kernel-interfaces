@@ -132,7 +132,9 @@ async fn transfer(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
                 .is_ok(),
             "transfer_ownership: the owner hands over to q",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     cx.ensure(
         v.owners(g.id)
@@ -178,7 +180,7 @@ async fn withheld(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
             ),
             "resolve_owner: a group she may not read is Withheld",
         );
-        cx.act_me().await;
+        let _reset = cx.act_me().await;
     }
 }
 

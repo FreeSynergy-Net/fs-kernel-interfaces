@@ -99,6 +99,7 @@ impl<'a> Cx<'a> {
     }
 
     /// Whether the clock can be moved (a zero move asks). A failed probe is a failure, not a skip.
+    #[must_use]
     pub(crate) async fn clock_offered(&mut self, rule: &str) -> bool {
         match self.fx.advance(Duration::ZERO).await {
             Supported::Done => true,

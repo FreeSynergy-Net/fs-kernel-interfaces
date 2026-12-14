@@ -47,7 +47,9 @@ async fn decline_and_withdraw(cx: &mut Cx<'_>) {
             ),
             "withdraw: a stranger is Forbidden",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     if cx.act(&h3).await {
         let w = cx.nest().withdraw_nesting_request(r2.id, r2.revision).await;
@@ -65,7 +67,9 @@ async fn decline_and_withdraw(cx: &mut Cx<'_>) {
             ),
             "withdraw: twice is RequestClosed",
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     let Some((c3, p3, h4, r3)) = asked(cx, NestingMode::BottomUp).await else {
         return;
@@ -86,7 +90,7 @@ async fn decline_and_withdraw(cx: &mut Cx<'_>) {
                 .any(|x| x.id == r3.id && x.state == RequestState::Withdrawn),
             "delete: the open requests of the group are Withdrawn",
         );
-        cx.act_me().await;
+        let _reset = cx.act_me().await;
     }
 }
 
@@ -116,7 +120,9 @@ async fn mode_requests(cx: &mut Cx<'_>) {
         .nest()
         .change_nesting_mode(edge.id, edge.revision, NestingMode::BottomUp)
         .await;
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     let Ok(NestOutcome::Requested(req)) = up else {
         cx.ensure(
             false,
@@ -203,7 +209,9 @@ async fn mode_requests(cx: &mut Cx<'_>) {
         .nest()
         .change_nesting_mode(weak.id, weak.revision, NestingMode::TopDown)
         .await;
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     let Ok(NestOutcome::Requested(open)) = again else {
         return;
     };

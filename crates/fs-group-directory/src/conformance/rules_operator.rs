@@ -27,7 +27,9 @@ async fn operator_group(v: &dyn GroupGovernance) -> Option<ObjectId> {
 /// The rules that need no group Betreiber and no local entry: they run for EVERY provider, also one that offers
 /// no `LocalOperator` (like `RemoteGroups`). Without them such a provider could never be caught.
 async fn contract_rules(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     let (Some(q), Some(own), Some(agent)) = (
         cx.person(Kind::Human).await,
         owned(cx, "op own").await,
@@ -71,9 +73,11 @@ async fn contract_rules(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
             );
         }
     }
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     super::rules_operator_names::rules(cx, &own).await;
-    cx.act_me().await;
+    let _reset = cx.act_me().await;
 }
 
 pub(crate) async fn rules(cx: &mut Cx<'_>) {
@@ -85,7 +89,9 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
         );
         return;
     };
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     let Some(p) = local_rules(cx, v, local).await else {
         return;
     };
@@ -176,7 +182,9 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
                 "remove_member: an operator does not leave over the contract either (only the local command)",
             );
         }
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     cx.ensure(
         !listed(v, &q).await && !listed(v, &cx.me.clone()).await,
@@ -186,14 +194,18 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
         listed(v, &p).await,
         "operators: the operator is still the one the local command made",
     );
-    cx.act_me().await;
+    let _reset = cx.act_me().await;
 }
 
 /// `x` holds the `Project` scope and is the asker: no scope and no intervention makes her an operator (user
 /// decision 16: operator and Project administration are two separate roles).
 pub(crate) async fn by_project_holder(cx: &mut Cx<'_>, v: &dyn GroupGovernance, x: &PersonRef) {
-    cx.act_me().await;
-    cx.act(x).await;
+    if !cx.act_me().await {
+        return;
+    }
+    if !cx.act(x).await {
+        return;
+    }
     if let Some(g) = cx.group("op project holder").await {
         cx.ensure(
             denied(&v.grant_scope(g.id, Scope::Server).await),
@@ -207,7 +219,9 @@ pub(crate) async fn by_project_holder(cx: &mut Cx<'_>, v: &dyn GroupGovernance, 
     if let Some(local) = cx.fx.local_operator()
         && operator_group(v).await.is_none()
     {
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
         let Some(first) = cx.person(Kind::Human).await else {
             return;
         };
@@ -215,10 +229,14 @@ pub(crate) async fn by_project_holder(cx: &mut Cx<'_>, v: &dyn GroupGovernance, 
             local.operator_set_local(&first).await.is_ok(),
             "setup: the local command makes an operator",
         );
-        cx.act(x).await;
+        if !cx.act(x).await {
+            return;
+        }
     }
     let Some(og) = operator_group(v).await else {
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
         return;
     };
     cx.ensure(
@@ -253,5 +271,5 @@ pub(crate) async fn by_project_holder(cx: &mut Cx<'_>, v: &dyn GroupGovernance, 
         !listed(v, x).await,
         "operators: a Project holder is not an operator",
     );
-    cx.act_me().await;
+    let _reset = cx.act_me().await;
 }

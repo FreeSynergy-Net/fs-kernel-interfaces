@@ -92,7 +92,9 @@ pub(super) async fn rules(
             );
         }
     }
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return None;
+    }
     // a mark that changes later: fail-closed read
     cx.fx.mark(&p, Kind::Agent).await;
     cx.ensure(

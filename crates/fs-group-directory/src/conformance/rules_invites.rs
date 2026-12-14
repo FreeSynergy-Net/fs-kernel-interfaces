@@ -101,7 +101,9 @@ async fn invitations(cx: &mut Cx<'_>) {
         err(&again).is_some(),
         "answer_invitation: answering twice fails",
     );
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     cx.ensure(
         cx.inv()
             .invitations(g.id)
@@ -159,7 +161,9 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
             "answer_invitation: Decline makes no membership",
         );
     }
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     let rv = cx.inv().revoke_invitation(iq.id, iq.revision).await;
     cx.ensure(
         rv.as_ref()
@@ -212,6 +216,6 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
             ),
             "answer_invitation: an expired one cannot be accepted",
         );
-        cx.act_me().await;
+        let _reset = cx.act_me().await;
     }
 }

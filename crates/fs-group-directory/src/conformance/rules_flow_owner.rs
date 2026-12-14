@@ -41,7 +41,9 @@ async fn level_and_rights(
     }
     let level = v.my_level(g).await.ok();
     let rights = cx.rig().my_rights(g).await.ok();
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return None;
+    }
     Some((level?, rights?.contains(&Right::Manage)))
 }
 
@@ -121,7 +123,9 @@ async fn flows_no_rights(cx: &mut Cx<'_>, v: &dyn GroupGovernance, label: &str, 
             ),
             &format!("{label}: an owner of the top group appoints no owner of the low group"),
         );
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
     }
     if cx.act(&lo).await {
         cx.ensure(
@@ -131,7 +135,7 @@ async fn flows_no_rights(cx: &mut Cx<'_>, v: &dyn GroupGovernance, label: &str, 
             ),
             &format!("{label}: an owner of the low group appoints no owner of the top group"),
         );
-        cx.act_me().await;
+        let _reset = cx.act_me().await;
     }
 }
 

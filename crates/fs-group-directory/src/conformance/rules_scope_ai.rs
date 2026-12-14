@@ -15,7 +15,9 @@ fn denied<T>(r: &Result<T, Error>) -> bool {
 
 /// `holder` holds the `Project` scope and is the asker when this runs.
 pub(crate) async fn rules(cx: &mut Cx<'_>, v: &dyn GroupGovernance, holder: &PersonRef) {
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     let (Some(q), Some(target), Some(admin_c), Some(admin_d)) = (
         cx.person(Kind::Human).await,
         owned(cx, "sc ai target").await,
@@ -25,7 +27,9 @@ pub(crate) async fn rules(cx: &mut Cx<'_>, v: &dyn GroupGovernance, holder: &Per
         return;
     };
     cx.member(admin_c.id, &q).await;
-    cx.act(holder).await;
+    if !cx.act(holder).await {
+        return;
+    }
     cx.ensure(
         v.grant_scope(admin_c.id, Scope::AllGroups).await.is_ok(),
         "setup: a scope for a group with a later AI member",
@@ -34,9 +38,13 @@ pub(crate) async fn rules(cx: &mut Cx<'_>, v: &dyn GroupGovernance, holder: &Per
         (Kind::Agent, "an AI account"),
         (Kind::Unknown, "an unknown account"),
     ] {
-        cx.act_me().await;
+        if !cx.act_me().await {
+            return;
+        }
         cx.ensure(cx.fx.mark(&q, kind).await, "setup: the mark changes");
-        cx.act(&q).await;
+        if !cx.act(&q).await {
+            return;
+        }
         cx.ensure(
             denied(
                 &v.open_intervention(target.id, Scope::AllGroups, "Zzconf ki")
@@ -45,17 +53,23 @@ pub(crate) async fn rules(cx: &mut Cx<'_>, v: &dyn GroupGovernance, holder: &Per
             &format!("open_intervention: a scope does not work for {what}"),
         );
     }
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     cx.fx.mark(&q, Kind::Human).await;
     cx.ensure(
         cx.fx.mark(holder, Kind::Agent).await,
         "setup: the holder becomes an AI mark",
     );
-    cx.act(holder).await;
+    if !cx.act(holder).await {
+        return;
+    }
     cx.ensure(
         denied(&v.grant_scope(admin_d.id, Scope::AllGroups).await),
         "grant_scope: the Project scope does not work for an AI account",
     );
-    cx.act_me().await;
+    if !cx.act_me().await {
+        return;
+    }
     cx.fx.mark(holder, Kind::Human).await;
 }
