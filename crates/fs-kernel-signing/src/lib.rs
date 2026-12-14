@@ -13,13 +13,19 @@ pub mod conformance;
 mod digest;
 #[cfg(feature = "conformance")]
 pub mod fake;
+mod fingerprint;
 mod key;
+mod purpose;
 mod signer;
 mod stage;
 mod verifier;
 
 pub use digest::{Digest, DigestError};
+pub use fingerprint::{Fingerprint, FingerprintError};
 pub use key::{KeyRef, SignatureKind};
+pub use purpose::{PURPOSE_NOTATION, Purpose};
 pub use signer::{PublicKey, SignError, SignRequest, Signature, Signer};
 pub use stage::{Stage, Staged, Unmatched};
 pub use verifier::{Verified, Verifier, VerifyError, VerifyRequest};
+// `CheckedName` is the trait that parses a `Purpose`.
+pub use fs_types::contract_name::CheckedName;

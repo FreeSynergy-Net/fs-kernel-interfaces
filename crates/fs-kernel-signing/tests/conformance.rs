@@ -13,7 +13,7 @@ fn fake() -> FakeSigning {
 }
 
 #[test]
-fn the_fake_passes_every_rule_except_the_named_skips() {
+fn the_fake_passes_every_rule() {
     let report = run_conformance(&fake());
     assert!(
         report.failures().is_empty(),
@@ -21,20 +21,13 @@ fn the_fake_passes_every_rule_except_the_named_skips() {
         report.failures()
     );
     assert!(
-        report.checked() >= 75,
+        report.checked() >= 90,
         "only {} checks ran",
         report.checked()
     );
-    let skipped: Vec<_> = report.skipped().iter().map(ToString::to_string).collect();
-    // The contract is silent on these (listed as questions in the report of the kit): named, never passed.
-    assert_eq!(skipped.len(), 3, "skipped: {skipped:#?}");
-    assert!(
-        skipped
-            .iter()
-            .all(|s| s.contains("not part of the contract")),
-        "{skipped:#?}"
-    );
-    assert!(!report.is_complete(), "a named skip is never complete");
+    // The fake offers every hook: no rule is skipped, so the run is complete.
+    assert!(report.skipped().is_empty(), "{:#?}", report.skipped());
+    assert!(report.is_complete());
 }
 
 #[test]
@@ -81,6 +74,11 @@ fn a_fixture_without_the_optional_hooks_is_skipped_never_passed() {
         "cannot sign",
         "fill a stage",
         "second key",
+        "without a purpose",
+        "several purposes",
+        "outside the signed part",
+        "change the purpose",
+        "detached kind",
     ] {
         assert!(
             report.skipped().iter().any(|s| s.contains(part)),

@@ -10,7 +10,18 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use crate::{KeyRef, SignError, SignRequest, Signature, Signer, Stage, Staged, Verifier};
+use crate::{KeyRef, Purpose, SignError, SignRequest, Signature, Signer, Stage, Staged, Verifier};
+
+/// A signer and a verifier of a kind that carries ONE purpose and nothing else (an EMBEDDED kind: the platform defines
+/// what its signature means). Offered by a fixture for the rules of the implicit purpose.
+pub struct SinglePurpose {
+    /// The signer: refuses every other purpose with `SignError::Refused`.
+    pub signer: Box<dyn Signer>,
+    /// The verifier: refuses a request that expects another purpose.
+    pub verifier: Box<dyn Verifier>,
+    /// The one purpose.
+    pub purpose: Purpose,
+}
 
 /// Pattern: Adapter - The signer, verifier and stage under test, for DETACHED signatures.
 pub trait ConformanceFixture: Send + Sync {
@@ -58,6 +69,34 @@ pub trait ConformanceFixture: Send + Sync {
     /// A stage that holds all of `held`, each under the hash of its proof. `None`: the rules of a filled stage are
     /// skipped.
     fn stage_holding(&self, _held: &[Arc<Staged>]) -> Option<Box<dyn Stage>> {
+        None
+    }
+
+    /// Signs like the signer, but the signed part names exactly `purposes`: none (a signature from before purposes
+    /// existed) or several. `None`: the rules of a missing and of several purposes are skipped.
+    fn sign_naming(
+        &self,
+        _request: &SignRequest<'_>,
+        _purposes: &[Purpose],
+    ) -> Option<Result<Signature, SignError>> {
+        None
+    }
+
+    /// The same detached signature with the purpose INSIDE its signed part replaced by `to` and nothing else changed
+    /// (the signature itself is not made again). `None`: the rule that the purpose is signed is skipped.
+    fn with_purpose_changed(&self, _signature: &[u8], _to: &Purpose) -> Option<Vec<u8>> {
+        None
+    }
+
+    /// The same detached signature with a purpose put into the part anyone can change without breaking it (the
+    /// unhashed area of an OpenPGP signature). `None`: the rules of the unsigned area are skipped.
+    fn with_unhashed_purpose(&self, _signature: &[u8], _purpose: &Purpose) -> Option<Vec<u8>> {
+        None
+    }
+
+    /// A signer and verifier of a kind that carries one purpose only (embedded kinds). `None` for a detached kind:
+    /// the rule is skipped.
+    fn single_purpose(&self) -> Option<SinglePurpose> {
         None
     }
 }

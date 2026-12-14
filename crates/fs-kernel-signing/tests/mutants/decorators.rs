@@ -5,10 +5,10 @@
 use std::sync::Arc;
 
 use fs_kernel_registry::Keyed;
-use fs_kernel_signing::fake::{FakeSigner, FakeVerifier};
+use fs_kernel_signing::fake::{FakeSigner, FakeVerifier, primary_fingerprint, subkey_fingerprint};
 use fs_kernel_signing::{
-    Digest, KeyRef, PublicKey, SignError, SignRequest, Signature, Signer, Stage, Staged, Verified,
-    Verifier, VerifyError, VerifyRequest,
+    CheckedName, Digest, Fingerprint, KeyRef, PublicKey, SignError, SignRequest, Signature, Signer,
+    Stage, Staged, Verified, Verifier, VerifyError, VerifyRequest,
 };
 
 use super::Fault;
@@ -55,6 +55,7 @@ impl Signer for MSigner {
                 }
                 made
             }
+            Fault::SignerDropsPurpose => self.inner.sign_naming(request, &[]),
             _ => self.inner.sign(request),
         }
     }
@@ -81,8 +82,8 @@ impl Keyed for MVerifier {
 }
 
 impl MVerifier {
-    fn yes(&self, digest: &Digest, fingerprint: &str) -> Result<Verified, VerifyError> {
-        Verified::by(self, digest.clone(), fingerprint.to_owned()).ok_or(VerifyError::Invalid)
+    fn yes(&self, digest: &Digest, fingerprint: &Fingerprint) -> Result<Verified, VerifyError> {
+        Verified::by(self, digest.clone(), fingerprint.clone()).ok_or(VerifyError::Invalid)
     }
 }
 
@@ -91,7 +92,7 @@ impl Verifier for MVerifier {
         let answer = match self.fault {
             Fault::VerifyIgnoresDigest => {
                 let measured = Digest::of(&std::fs::read(request.artifact).unwrap_or_default());
-                let mut other = VerifyRequest::new(request.artifact, &measured);
+                let mut other = VerifyRequest::new(request.artifact, &measured, request.purpose);
                 other.signature = request.signature;
                 other.now = request.now;
                 self.inner.verify(&other)
@@ -107,27 +108,64 @@ impl Verifier for MVerifier {
             }
             _ => self.inner.verify(request),
         };
-        let fp = "fp-release";
+        let fp = &primary_fingerprint("release");
+        let line = |tag: &str| {
+            let text = String::from_utf8_lossy(request.signature.unwrap_or_default()).into_owned();
+            let rest = text
+                .lines()
+                .find_map(|l| l.strip_prefix(tag).map(str::to_owned));
+            rest.unwrap_or_default()
+        };
+        let names = |tag: &str, p: &fs_kernel_signing::Purpose| {
+            line(tag).split(',').any(|n| n == p.as_str())
+        };
         match (self.fault, answer) {
-            (Fault::AnySignatureAccepted, Err(VerifyError::Invalid))
+            (
+                Fault::VerifierIgnoresPurpose,
+                Err(VerifyError::WrongPurpose { .. } | VerifyError::SeveralPurposes { .. }),
+            )
+            | (Fault::MissingPurposeAccepted, Err(VerifyError::WrongPurpose { found: None, .. }))
+            | (Fault::AnySignatureAccepted, Err(VerifyError::Invalid))
             | (Fault::MissingSignatureAccepted, Err(VerifyError::Missing)) => {
                 self.yes(request.digest, fp)
             }
+            (Fault::ReadsUnhashedArea, Err(VerifyError::WrongPurpose { expected, .. }))
+                if names("unhashed:", &expected) =>
+            {
+                self.yes(request.digest, fp)
+            }
+            (
+                Fault::AnyPurposeNotationAccepted,
+                Err(VerifyError::SeveralPurposes { expected, .. }),
+            ) if names("hashed:", &expected) => self.yes(request.digest, fp),
+            (Fault::SubkeyNotMappedToPrimary, Ok(_)) => {
+                let issuer = request.signature.and_then(|s| {
+                    let text = String::from_utf8_lossy(s).into_owned();
+                    Fingerprint::parse(text.lines().next()?).ok()
+                });
+                self.yes(
+                    request.digest,
+                    &issuer.unwrap_or_else(|| subkey_fingerprint("release")),
+                )
+            }
+            (Fault::ExpiredAsInvalid, Err(VerifyError::Expired)) => Err(VerifyError::Invalid),
             (Fault::UnknownKeyAccepted, Err(VerifyError::UnknownKey(fp))) => {
                 self.yes(request.digest, &fp)
             }
             (Fault::ReadErrorAccepted, Err(VerifyError::Failed(_))) => self.yes(request.digest, fp),
             (Fault::SignatureNotBoundToFile, Err(VerifyError::Invalid))
-                if request
-                    .signature
-                    .is_some_and(|s| s.starts_with(b"fp-release\n")) =>
+                if request.signature.is_some_and(|s| {
+                    s.starts_with(subkey_fingerprint("release").as_str().as_bytes())
+                }) =>
             {
                 self.yes(request.digest, fp)
             }
             (Fault::ProofForOtherDigest, Ok(_)) => {
                 self.yes(&Digest::of(b"zzconf mutant: another file"), fp)
             }
-            (Fault::ProofWithOtherFingerprint, Ok(_)) => self.yes(request.digest, "fp-other"),
+            (Fault::ProofWithOtherFingerprint, Ok(_)) => {
+                self.yes(request.digest, &primary_fingerprint("other"))
+            }
             (_, answer) => answer,
         }
     }

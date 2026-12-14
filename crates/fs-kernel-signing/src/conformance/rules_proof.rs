@@ -5,7 +5,8 @@
 
 use super::cx::Cx;
 use crate::{
-    Digest, KeyRef, SignatureKind, Staged, Verified, Verifier, VerifyError, VerifyRequest,
+    CheckedName, Digest, Fingerprint, KeyRef, Purpose, SignatureKind, Staged, Verified, Verifier,
+    VerifyError, VerifyRequest,
 };
 use fs_kernel_registry::Keyed;
 
@@ -24,10 +25,14 @@ impl Verifier for Nobody {
     }
 }
 
+fn fingerprint() -> Fingerprint {
+    Fingerprint::parse(&"ab".repeat(20)).expect("40 hex digits")
+}
+
 pub(super) fn rules(cx: &mut Cx<'_>) {
     let digest = Digest::of(b"zzconf proof: the proved bytes");
     cx.expect(
-        Verified::by(&Nobody, digest.clone(), "fp".into()).is_none(),
+        Verified::by(&Nobody, digest.clone(), fingerprint()).is_none(),
         "proof: nothing is vouched for under the kind none",
         String::new,
     );
@@ -102,6 +107,56 @@ fn values(cx: &mut Cx<'_>) {
             || bad.to_owned(),
         );
     }
+    let fp = "ab".repeat(20);
+    let spelled = format!("0x{}", fp.to_uppercase());
+    let grouped: Vec<String> = fp
+        .as_bytes()
+        .chunks(4)
+        .map(|c| String::from_utf8_lossy(c).to_uppercase())
+        .collect();
+    cx.expect(
+        [spelled.as_str(), grouped.join(" ").as_str(), fp.as_str()]
+            .iter()
+            .all(|t| Fingerprint::parse(t).is_ok_and(|f| f.as_str() == fp)),
+        "values: every spelling of a fingerprint folds into ONE canonical form",
+        String::new,
+    );
+    for bad in [
+        "",
+        "abc",
+        &"ab".repeat(8),
+        &"g".repeat(40),
+        &"a".repeat(41),
+        "../x",
+    ] {
+        cx.expect(
+            Fingerprint::parse(bad).is_err(),
+            "values: a text that is no fingerprint (a key id, a path) is refused",
+            || bad.to_owned(),
+        );
+    }
+    for bad in [
+        "",
+        "Package",
+        "-a",
+        "a-",
+        "a--b",
+        "a/b",
+        "a b",
+        "a\n",
+        &"a".repeat(65),
+    ] {
+        cx.expect(
+            Purpose::parse(bad).is_err(),
+            "values: a purpose is lower-case words joined by a dash",
+            || format!("{bad:?}"),
+        );
+    }
+    cx.expect(
+        Purpose::standard().contains(&Purpose::embedded()) && Purpose::embedded().fits_embedded(),
+        "values: the standard purposes are data and the embedded one is among them",
+        String::new,
+    );
     for bad in [
         "",
         "Release",

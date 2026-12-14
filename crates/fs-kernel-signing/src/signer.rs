@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 
 use fs_kernel_registry::Keyed;
 
-use crate::{Digest, KeyRef};
+use crate::{Digest, Fingerprint, KeyRef, Purpose};
 
-/// What is to be signed: the file, the hash the caller measured, and the name of the key.
+/// What is to be signed: the file, the hash the caller measured, the name of the key, and what the signature is FOR.
 #[derive(Debug, Clone)]
 pub struct SignRequest<'a> {
     /// The file. A signer that only needs the hash (detached kinds over a remote key store) does not read it.
@@ -15,6 +15,10 @@ pub struct SignRequest<'a> {
     pub digest: &'a Digest,
     /// Which key. The signer resolves the name; an unknown name is [`SignError::UnknownKey`].
     pub key: &'a KeyRef,
+    /// What the signature is for (`package`, `catalog`, ...), set by the caller that knows what it signs, never derived
+    /// from the file. There is no default. A detached kind writes it into the signed part of the signature; a signer
+    /// of an EMBEDDED kind refuses any purpose but [`Purpose::embedded`] with [`SignError::Refused`].
+    pub purpose: &'a Purpose,
 }
 
 /// What signing produced.
@@ -36,8 +40,8 @@ pub enum Signature {
 /// The public half a reader needs to check a signature (a key file, a certificate chain), as the bytes to publish.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PublicKey {
-    /// Fingerprint or certificate hash, as the signature kind writes it.
-    pub fingerprint: String,
+    /// The fingerprint of the PRIMARY key (certificate), the one a [`Verified`](crate::Verified) names.
+    pub fingerprint: Fingerprint,
     /// The public material in the kind's own open format (e.g. an armored OpenPGP key).
     pub bytes: Vec<u8>,
 }
@@ -49,7 +53,8 @@ pub enum SignError {
     UnknownKey(String),
     /// The file does not have the hash of the request.
     DigestMismatch,
-    /// The key store said no or cannot be reached; the text is for the log and never contains key material.
+    /// The key store said no, the kind cannot carry the purpose of the request (an embedded kind signs for
+    /// [`Purpose::embedded`] only), or the store cannot be reached; the text is for the log and never contains key material.
     Refused(String),
     /// The signing tool failed; first error line.
     Failed(String),
