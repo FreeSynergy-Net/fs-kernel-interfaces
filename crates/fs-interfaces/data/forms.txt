@@ -417,3 +417,22 @@ offer@1.0.0 | Offer | planned | One software offer as a tree: releases, files, c
 > compare | text | - | 0..1
 > value | text | - | 0..1
 = parent parent
+
+# ai-settings@1.0.0 and ai-choices@1.0.0 (person module, the AI section; written 14.12.2026 with AI help). A form name is one word (no dot): the module form of the AI settings is `ai-settings`, served by the module `person`.
+# ai-settings: the settings of ONE AI actor (scope = the id of its record): name, holder, transport, model, role. The holder changes them by four commands, one per channel; the module refuses every other caller, so a form of a reader that is no holder carries no command in `may`.
+# ai-choices: the names a catalog of the AI section allows, one row per name (scope = the sort: transport, model or role); it is the source of the options of a command field, so a value is chosen, never typed.
+ai-settings@1.0.0 | AI settings | planned | The settings of one AI actor: name, holder, transport, model and role, changed by the holder (person module)
+> item | records | ! | 1
+> name | text | ! | 1
+> holder | reference | ! | 1
+> transport | text | ! | 1
+> model | text | ! | 1
+> role | text | ! | 1
+> rename | command | - | 0..1 | name!
+> set-transport | command | - | 0..1 | transport!
+> set-model | command | - | 0..1 | model!
+> set-role | command | - | 0..1 | role!
+
+ai-choices@1.0.0 | AI choices | planned | The names one catalog of the AI section allows, one row each, as the options of a field (person module)
+> items | records | ! | 1
+> label | text | ! | 1
