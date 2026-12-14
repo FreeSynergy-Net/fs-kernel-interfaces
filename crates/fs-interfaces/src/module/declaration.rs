@@ -10,7 +10,7 @@
 use crate::module::kinds;
 use std::collections::{BTreeMap, BTreeSet};
 
-use fs_kernel_decision::Decide;
+use fs_kernel_decision::{Decide, Ruling, Why};
 
 use super::{Context, HasAudience, Refusal, Sees};
 use crate::function_sets::FunctionSets;
@@ -37,6 +37,10 @@ pub struct CommandFacts {
     pub activity: String,
     /// Only a person may send it; a bot is refused whatever its rights say.
     pub human_only: bool,
+    /// Only the seat of a module may send it ([`Context::module_seat`]); a person, a bot, an AI, a run and a sender without a seat
+    /// are refused (`seat-only`) whatever their rights say. Which module may is the permit profile `seat.<provider>`, data of the
+    /// module that is called. Never together with `human_only` or `reads`.
+    pub seat_only: bool,
     /// The function word of the set `records.read` this command IS (`get`, `list`, `search`); such a command is
     /// answered by the wrapper through its own read door and never reaches `apply`.
     pub reads: Option<String>,
@@ -57,6 +61,7 @@ impl CommandFacts {
             kind,
             activity: activity.into(),
             human_only: false,
+            seat_only: false,
             reads: None,
             sees: Vec::new(),
             import: false,
@@ -67,6 +72,13 @@ impl CommandFacts {
     #[must_use]
     pub fn for_people_only(mut self) -> Self {
         self.human_only = true;
+        self
+    }
+
+    /// The same command, only for the seat of a module.
+    #[must_use]
+    pub fn for_module_seats_only(mut self) -> Self {
+        self.seat_only = true;
         self
     }
 
@@ -154,6 +166,18 @@ impl Declaration {
                     "is a read word and declared for import",
                 ));
             }
+            if facts.seat_only && facts.human_only {
+                return Err(incomplete(
+                    facts.key.as_str(),
+                    "is for people only and for module seats only",
+                ));
+            }
+            if facts.seat_only && facts.reads.is_some() {
+                return Err(incomplete(
+                    facts.key.as_str(),
+                    "is a read word and for module seats only",
+                ));
+            }
             if let Some(fault) = facts.sees_fault() {
                 return Err(incomplete(facts.key.as_str(), fault));
             }
@@ -181,18 +205,20 @@ impl Declaration {
     ///
     /// # Errors
     /// `unknown-command` 404: not declared (the detail shows at most [`KEY_SHOWN_MAX`] characters of the key, and
-    /// only key characters). `forbidden` 403 (`human-only`): declared for people only and the sender is not a person
-    /// at their own connection - a bot, a sort of actor that comes later, and ALSO a person's context that belongs to
+    /// only key characters). `forbidden` 403 (`human-only` or `seat-only`): declared for people only and the sender is not a person
+    /// at their own connection (`seat-only` the same, for a command declared for module seats only and a sender that is not the seat of a module, or is a run) - a bot, a sort of actor that comes later, and ALSO a person's context that belongs to
     /// a run ([`Context::run`]): a workflow step is not the person, whoever started the workflow.
     #[allow(clippy::result_large_err)]
     pub fn admit(&self, key: &str, who: &Context) -> Result<&CommandFacts, Refusal> {
         let Some(facts) = self.commands.get(key) else {
             return Err(Refusal::saying(&kinds::UNKNOWN_COMMAND, &shown(key)));
         };
-        if facts.audience().decide(who).granted().is_none() {
-            return Err(Refusal::forbidden("human-only"));
+        match facts.audience().decide(who) {
+            Ruling::Yes(_) => Ok(facts),
+            Ruling::No(why) => Err(Refusal::forbidden(&why.code().to_string())),
+            // An audience only says yes or no; anything else closes.
+            _ => Err(Refusal::forbidden("human-only")),
         }
-        Ok(facts)
     }
 
     /// "Declared = handled": `handlers` are the keys a module has a handler for. Every declared command that is not

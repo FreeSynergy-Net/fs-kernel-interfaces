@@ -77,7 +77,8 @@ pub use self::os_state_rules::{StateCase, check_package_state, check_state_unask
 pub use self::parent::{Object, ObjectRef};
 pub use self::permit::Permit;
 pub use self::profile::{
-    PROFILE_NAME_MAX, Permits, ProfileRef, ProfileSubject, refuse_profile_write,
+    PROFILE_NAME_MAX, Permits, ProfileRef, ProfileSubject, SEAT_PROFILE_PREFIX,
+    refuse_profile_write,
 };
 pub use self::proof::{
     NOT_SHOWN, PROOF_MAX, PROOFS_MAX, PROVABLE, ProofAsk, Redeem, Sight, not_shown,

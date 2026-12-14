@@ -5,6 +5,7 @@ use fs_interfaces::decision::{Decide, Ruling, Why};
 use fs_interfaces::module::{
     Actor, Audience, Caller, CommandFacts, Context, Declaration, HasAudience,
 };
+use fs_interfaces::module::{ModuleSeat, ProviderName};
 use fs_interfaces::object::{CheckedName, CommandKey, KindName, ProfileRef};
 use fs_interfaces::owner::fake::person;
 
@@ -77,4 +78,103 @@ fn a_no_is_forbidden_with_the_known_code() {
     };
     assert_eq!(why.kind().status().code(), 403);
     assert_eq!(why.code().to_string(), "human-only");
+}
+
+fn seat(name: &str) -> ModuleSeat {
+    ModuleSeat::verified_by_door(ProviderName::parse(name).expect("a provider name"))
+}
+
+/// Name, sender, and whether a module's seat is proven there (a bot, no run, a seat).
+fn seat_senders() -> Vec<(&'static str, Context, bool)> {
+    let run = || ProfileRef::named("sealed").expect("a name");
+    vec![
+        ("no seat at all", context(Actor::Bot), false),
+        ("person", context(Actor::Person), false),
+        ("person's run", context(Actor::Person).in_run(run()), false),
+        ("bot's run", context(Actor::Bot).in_run(run()), false),
+        (
+            "module seat",
+            context(Actor::Bot).as_module_seat(seat("groups")),
+            true,
+        ),
+        // R-run: a run that carries a module seat is refused.
+        (
+            "run on a module seat",
+            context(Actor::Bot)
+                .as_module_seat(seat("groups"))
+                .in_run(run()),
+            false,
+        ),
+        // A person that carries a seat is no seat and no person.
+        (
+            "person actor with a seat",
+            context(Actor::Person).as_module_seat(seat("groups")),
+            false,
+        ),
+    ]
+}
+
+#[test]
+fn only_a_module_seat_that_is_no_run_passes_module_seats() {
+    let declared = Declaration::of(vec![
+        facts("a.open"),
+        facts("a.seat").for_module_seats_only(),
+    ])
+    .expect("a declaration");
+    assert_eq!(
+        facts("a.seat").for_module_seats_only().audience(),
+        Audience::module_seats()
+    );
+    for (name, sender, is_seat) in seat_senders() {
+        let ruled = Audience::module_seats().decide(&sender);
+        assert_eq!(ruled.granted().is_some(), is_seat, "{name}");
+        assert_eq!(declared.admit("a.seat", &sender).is_ok(), is_seat, "{name}");
+        assert!(declared.admit("a.open", &sender).is_ok(), "{name}");
+    }
+}
+
+#[test]
+fn a_seat_only_no_is_forbidden_with_the_code_seat_only() {
+    let (_, person, _) = seat_senders().remove(1);
+    let Ruling::No(why) = Audience::module_seats().decide(&person) else {
+        panic!("a person is no module seat");
+    };
+    assert_eq!(why.kind().status().code(), 403);
+    assert_eq!(why.code().to_string(), "seat-only");
+    let declared =
+        Declaration::of(vec![facts("a.seat").for_module_seats_only()]).expect("a declaration");
+    let refused = declared.admit("a.seat", &person).expect_err("seat only");
+    assert_eq!(refused.detail(), "seat-only");
+}
+
+#[test]
+fn a_module_seat_is_no_person_and_human_only_keeps_refusing_it() {
+    for (name, sender, _) in seat_senders() {
+        let carries = sender.module_seat().is_some();
+        assert!(!(carries && sender.in_person()), "{name}");
+    }
+    let (_, seat_cx, _) = seat_senders().remove(4);
+    assert!(
+        Audience::people_in_person()
+            .decide(&seat_cx)
+            .granted()
+            .is_none()
+    );
+}
+
+#[test]
+fn a_declaration_never_says_people_only_and_seat_only_or_reads_with_seat_only() {
+    let both = facts("a.b").for_people_only().for_module_seats_only();
+    assert!(Declaration::of(vec![both]).is_err());
+    let read = facts("a.b").reading("list").for_module_seats_only();
+    assert!(Declaration::of(vec![read]).is_err());
+}
+
+#[test]
+fn a_seat_has_its_profile_and_a_name_that_does_not_map_has_none() {
+    assert_eq!(
+        seat("groups").profile().expect("maps").name(),
+        "seat.groups"
+    );
+    assert!(seat("Groups").profile().is_none());
 }

@@ -151,6 +151,8 @@ pub struct DeclaredCommand {
     pub activity: Option<String>,
     /// Only a person may send it (`"human_only"`); `false` when not declared. A word that is not a JSON flag is read as `true`: an unclear word closes.
     pub human_only: bool,
+    /// Only the seat of a module may send it (`"seat_only"`); `false` when not declared. A word that is not a JSON flag is read as `true`: an unclear word closes.
+    pub seat_only: bool,
     /// The function word of the set `records.read` this command IS (`"reads"`: `get`, `list`, `search`); `None` = it is not a read word.
     pub reads: Option<String>,
     /// An imported file may ask for this command (`"import"`); `false` when not declared = never from a file. A value that is no JSON flag refuses the file.
@@ -175,6 +177,7 @@ impl DeclaredCommand {
             object: None,
             activity: None,
             human_only: false,
+            seat_only: false,
             reads: None,
             import: false,
             expect: Expect::None,

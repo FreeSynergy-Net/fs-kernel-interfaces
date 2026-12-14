@@ -10,13 +10,13 @@ use std::sync::{Arc, Weak};
 
 use fs_types::PersonRef;
 
-use super::ProgramName;
+use super::{ModuleSeat, ProgramName};
 use crate::object::ProfileRef;
 
 /// Pattern: Context Object - who asks, for ONE connection until it ends.
 ///
 /// The fields are private: they are read with the functions below and written only by the makers [`Context::from_connection`],
-/// [`Context::over`], [`Context::in_run`], [`Context::of_program`] and [`Context::with_claimed`]. Whoever holds a context (or a clone) cannot turn
+/// [`Context::over`], [`Context::in_run`], [`Context::of_program`], [`Context::as_module_seat`] and [`Context::with_claimed`]. Whoever holds a context (or a clone) cannot turn
 /// a bot into a person or take a run off it:
 ///
 /// ```compile_fail,E0616
@@ -52,6 +52,8 @@ pub struct Context {
     claimed: Claimed,
     run: Option<ProfileRef>,
     program: Option<ProgramName>,
+    // Boxed: a seat is rare, and a context is held by every future that serves a call (keeps them under the large-future limit).
+    module: Option<Box<ModuleSeat>>,
     link: ConnectionMark,
 }
 
@@ -66,6 +68,7 @@ impl Context {
             claimed: Claimed::default(),
             run: None,
             program: None,
+            module: None,
             link: ConnectionMark::default(),
         }
     }
@@ -159,13 +162,29 @@ impl Context {
         self.program.as_ref()
     }
 
+    /// The module whose seat this connection is, as the door wrote it; `None` = no module seat (a person, a bot, a run, or a
+    /// door that could not tell). Never a right by itself: what the seat may call is its permit profile ([`ModuleSeat::profile`]).
+    #[must_use]
+    pub fn module_seat(&self) -> Option<&ModuleSeat> {
+        self.module.as_deref()
+    }
+
+    /// The same connection as the seat of the module `seat`. Only the layer that owns the connection calls this, once, with
+    /// what IT proved about the peer ([`ModuleSeat::verified_by_door`]); it is never copied from a call argument. A context that
+    /// already holds a seat KEEPS it, as at [`Context::in_run`]. The door makes such a context a bot's, never in a run.
+    #[must_use]
+    pub fn as_module_seat(mut self, seat: ModuleSeat) -> Self {
+        self.module.get_or_insert_with(|| Box::new(seat));
+        self
+    }
+
     /// Whether a person acts here THEMSELVES: the actor is a person AND the connection belongs to no run (a workflow step on a
-    /// person's seat carries the person, but nobody typed it). The ONE place of this sentence: a module asks it for what only
+    /// person's seat carries the person, but nobody typed it) AND it is no module's seat (a module is never a person). The ONE place of this sentence: a module asks it for what only
     /// a person in person may do, and never puts it together from
     /// [`actor`](Self::actor) and [`run`](Self::run). `false` for everything that is not proven a person. It says nothing about WHICH person and nothing about whether the connection still lives ([`Context::link`]).
     #[must_use]
     pub fn in_person(&self) -> bool {
-        self.actor == Actor::Person && self.run.is_none()
+        self.actor == Actor::Person && self.run.is_none() && self.module.is_none()
     }
 
     /// Whether this connection is the seat of a run, whoever the actor is. Not a right: what the run may do is the permit

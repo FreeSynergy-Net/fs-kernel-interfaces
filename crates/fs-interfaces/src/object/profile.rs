@@ -11,6 +11,10 @@ use crate::module::{Context, Refusal};
 
 use super::{Keyed, Node, Permit, Reply};
 
+/// The prefix of the permit profile of a module seat (`seat.<provider>`). Reserved: nobody starts a run under it, the module that
+/// is called ships these profiles as data.
+pub const SEAT_PROFILE_PREFIX: &str = "seat.";
+
 /// The longest name of a profile, in bytes.
 pub const PROFILE_NAME_MAX: usize = 64;
 

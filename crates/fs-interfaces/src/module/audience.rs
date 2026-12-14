@@ -1,35 +1,50 @@
 //! Who may send a command.
 //!
 //! Pattern: Specification - the audience of a command is one object that rules about a sender; the declaration says which
-//! one (cut decision-standard: `Audience` takes the place of the flag `human_only`). Deviation: today it knows the two
-//! audiences the flag can say; the filter by actor kinds is added inside it, without changing who asks.
+//! one (cut decision-standard: `Audience` takes the place of the flags `human_only` and `seat_only`). Deviation: today it knows
+//! the three audiences the flags can say; the filter by actor kinds is added inside it, without changing who asks.
 
 use fs_kernel_decision::{Decide, ProblemKind, ReasonCode, Ruling, Status, Why};
 use fs_kernel_registry::Keyed;
 
-use super::{CommandFacts, Context};
+use super::{Actor, CommandFacts, Context};
 
 /// Pattern: Specification - who may send one command. Its yes is necessary, never sufficient: the rules and the profile of
 /// the seat are asked after it. No `Default`: an audience is always said, and none is open by silence.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Audience {
-    only_in_person: bool,
+    who: Who,
+}
+
+/// The closed set of audiences; matched in ONE place, [`Audience::decide`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum Who {
+    Anyone,
+    PeopleInPerson,
+    ModuleSeats,
 }
 
 impl Audience {
     /// Every sender the connection allows, also a bot and a run.
     #[must_use]
     pub const fn anyone() -> Self {
-        Self {
-            only_in_person: false,
-        }
+        Self { who: Who::Anyone }
     }
 
     /// Only a person at their own connection ([`Context::in_person`]): no bot, no run on a person's seat.
     #[must_use]
     pub const fn people_in_person() -> Self {
         Self {
-            only_in_person: true,
+            who: Who::PeopleInPerson,
+        }
+    }
+
+    /// Only a module's seat ([`Context::module_seat`]) that is no run: no person, no bot, no AI, no run, and nobody without a
+    /// seat. The audience says WHICH sort may ask; which module may ask is the permit profile `seat.<provider>`.
+    #[must_use]
+    pub const fn module_seats() -> Self {
+        Self {
+            who: Who::ModuleSeats,
         }
     }
 
@@ -42,6 +57,17 @@ impl Audience {
             Self::anyone()
         }
     }
+
+    /// The audience of a declaration's flags: `seat_only` wins over nothing (a declaration never says both, it is refused).
+    /// The ONE place the flags become an audience.
+    #[must_use]
+    pub const fn from_flags(human_only: bool, seat_only: bool) -> Self {
+        if seat_only {
+            Self::module_seats()
+        } else {
+            Self::from_human_only(human_only)
+        }
+    }
 }
 
 /// Pattern: Strategy - something that says who may send it; asked instead of reading a flag.
@@ -52,7 +78,7 @@ pub trait HasAudience {
 
 impl HasAudience for CommandFacts {
     fn audience(&self) -> Audience {
-        Audience::from_human_only(self.human_only)
+        Audience::from_flags(self.human_only, self.seat_only)
     }
 }
 
@@ -84,7 +110,9 @@ impl ProblemKind for Forbidden {
 /// `human-only` (what the wrapper has always answered).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
-pub struct NotForThisActor;
+pub struct NotForThisActor {
+    seat_only: bool,
+}
 
 impl Why for NotForThisActor {
     fn kind(&self) -> &'static dyn ProblemKind {
@@ -92,7 +120,28 @@ impl Why for NotForThisActor {
     }
 
     fn code(&self) -> ReasonCode {
-        const CODE: ReasonCode = ReasonCode::fixed("human-only");
+        if self.seat_only {
+            SeatOnly.code()
+        } else {
+            const CODE: ReasonCode = ReasonCode::fixed("human-only");
+            CODE
+        }
+    }
+}
+
+/// Pattern: Strategy - why the audience of module seats says no: the command is only for the seat of a module. `forbidden`
+/// 403, code `seat-only`. A person, a bot, an AI, a run and a connection without a seat all get this one answer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct SeatOnly;
+
+impl Why for SeatOnly {
+    fn kind(&self) -> &'static dyn ProblemKind {
+        &Forbidden
+    }
+
+    fn code(&self) -> ReasonCode {
+        const CODE: ReasonCode = ReasonCode::fixed("seat-only");
         CODE
     }
 }
@@ -102,10 +151,20 @@ impl Decide<Context> for Audience {
     type No = NotForThisActor;
 
     fn decide(&self, sender: &Context) -> Ruling<Admitted, NotForThisActor> {
-        if !self.only_in_person || sender.in_person() {
+        let yes = match self.who {
+            Who::Anyone => true,
+            Who::PeopleInPerson => sender.in_person(),
+            // A seat that is a bot's and no run's: a person actor or a run that carries a seat stays out.
+            Who::ModuleSeats => {
+                sender.module_seat().is_some() && sender.actor() == Actor::Bot && !sender.in_a_run()
+            }
+        };
+        if yes {
             Ruling::Yes(Admitted)
         } else {
-            Ruling::No(NotForThisActor)
+            Ruling::No(NotForThisActor {
+                seat_only: self.who == Who::ModuleSeats,
+            })
         }
     }
 }
