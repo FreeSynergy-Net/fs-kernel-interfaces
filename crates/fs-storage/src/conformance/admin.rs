@@ -192,7 +192,7 @@ pub(super) async fn bot(fx: &Fixture) -> Check {
     // Decision F5: the bot gets Forbidden everywhere except capabilities, state and roots, also where an empty answer
     // would be "safe": it must not even learn that there is nothing.
     refused(
-        p.scope(&nm("capture"), PageReq::first(10)).await,
+        p.scope("capture", PageReq::first(10)).await,
         "bot asks a scope",
         forbidden,
     )?;

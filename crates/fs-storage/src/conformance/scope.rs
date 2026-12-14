@@ -3,7 +3,6 @@
 //! Pattern: Rule (one function, `Ok` or the reason).
 
 use super::fixture::{Check, Fixture, s, walk, want};
-use crate::conformance::fixture::nm;
 use crate::entry::{PageReq, RootKind};
 
 pub(super) async fn scope_generator(fx: &Fixture) -> Check {
@@ -11,7 +10,7 @@ pub(super) async fn scope_generator(fx: &Fixture) -> Check {
         fx.anna.capabilities().scope,
         "the provider does not offer scope",
     )?;
-    let hits = s(fx.anna.scope(&nm("capture"), PageReq::first(100)).await)?;
+    let hits = s(fx.anna.scope("capture", PageReq::first(100)).await)?;
     want(
         hits.items.len() == 3 && hits.next.is_none(),
         &format!("anna should see 3 captures, got {}", hits.items.len()),
@@ -35,7 +34,7 @@ pub(super) async fn scope_generator(fx: &Fixture) -> Check {
     let mut ids = Vec::new();
     let mut req = PageReq::first(1);
     loop {
-        let page = s(fx.anna.scope(&nm("capture"), req.clone()).await)?;
+        let page = s(fx.anna.scope("capture", req.clone()).await)?;
         ids.extend(page.items.into_iter().map(|e| e.id));
         match page.next {
             Some(c) => req.cursor = Some(c),
@@ -47,26 +46,26 @@ pub(super) async fn scope_generator(fx: &Fixture) -> Check {
         "paged scope differs from one page",
     )?;
     want(
-        s(fx.anna.scope(&nm("nothing"), PageReq::first(5)).await)?
+        s(fx.anna.scope("nothing", PageReq::first(5)).await)?
             .items
             .is_empty(),
         "an unknown generator must give nothing",
     )?;
     want(
-        s(fx.ben.scope(&nm("capture"), PageReq::first(5)).await)?
+        s(fx.ben.scope("capture", PageReq::first(5)).await)?
             .items
             .len()
             == 1,
         "a member sees only the group's capture",
     )?;
     want(
-        s(fx.fremd.scope(&nm("capture"), PageReq::first(5)).await)?
+        s(fx.fremd.scope("capture", PageReq::first(5)).await)?
             .items
             .is_empty(),
         "a stranger sees captures through scope",
     )?;
     want(
-        s(fx.admin.scope(&nm("capture"), PageReq::first(5)).await)?
+        s(fx.admin.scope("capture", PageReq::first(5)).await)?
             .items
             .is_empty(),
         "a manager sees private content through scope",
@@ -76,7 +75,7 @@ pub(super) async fn scope_generator(fx: &Fixture) -> Check {
         .delete(&capture.id, crate::entry::Delete::Trash)
         .await)?;
     want(
-        s(fx.anna.scope(&nm("capture"), PageReq::first(5)).await)?
+        s(fx.anna.scope("capture", PageReq::first(5)).await)?
             .items
             .len()
             == 2,
@@ -86,7 +85,7 @@ pub(super) async fn scope_generator(fx: &Fixture) -> Check {
         .restore(&capture.id, None, crate::entry::OnConflict::Fail)
         .await)?;
     want(
-        s(fx.operator.scope(&nm("capture"), PageReq::first(5)).await)?
+        s(fx.operator.scope("capture", PageReq::first(5)).await)?
             .items
             .len()
             == 3,

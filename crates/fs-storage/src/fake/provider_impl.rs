@@ -142,9 +142,9 @@ impl StorageProvider for FakeStorage {
     async fn restore(&self, id: &EntryId, to: Option<&EntryId>, on: OnConflict) -> Result<Entry> {
         self.run(|w, a| w.restore_node(a, id, to, on))
     }
-    async fn scope(&self, generator: &EntryName, page: PageReq) -> Result<Page<Entry>> {
+    async fn scope(&self, generator: &str, page: PageReq) -> Result<Page<Entry>> {
         self.run(|w, a| {
-            w.scope_of(a, generator.as_str(), &page)
+            w.scope_of(a, generator, &page)
                 .map(|(items, next)| Page { items, next })
         })
     }
