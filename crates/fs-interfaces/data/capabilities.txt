@@ -88,6 +88,12 @@ person.facts | Facts about a person | stable | Whether a person is an agent and 
 # people.names.get, people.names.find (0.6.19, appended): the narrow read commands of the person module for the group module (access read, audience anyone-local); they answer a display name and, for get, the agent mark, never facts, supervision, contacts or notes. Wire: one key=value per line (`fs-person-directory` names).
 people.names.get | Name of a person | stable | The display name of one person (param ref) and whether it is an agent (agent=yes|no|unknown; unknown is never a human)
 people.names.find | Find names | stable | A page of display names matching a text (params text, limit, cursor); rows person= and name=, a last cursor= when more follow
+# person.ai.* (0.6.19, appended): command keys of the person module for AI actors (a person-kind record marked core.ai); holder only (a person in a human session, never an AI seat), the door's holder check sits on top.
+person.ai.create | Create an AI actor | stable | Creating an AI actor (a person-kind record marked core.ai) with its holder, transport, model and role; only the holder, a person, never an AI seat. Params: name, holder, transport, model, role
+person.ai.rename | Rename an AI actor | stable | Changing the name of one AI actor; holder only
+person.ai.set-transport | Set the transport of an AI actor | stable | Changing the registered transport of one AI actor; holder only
+person.ai.set-model | Set the model of an AI actor | stable | Changing the model key (provider/model) of one AI actor; holder only
+person.ai.set-role | Set the role of an AI actor | stable | Changing the role of one AI actor; holder only
 # event.create, event.update, event.delete: command keys of the event module (FormSource commands, commands.json of the module, contract `event`); an appointment is a JSCalendar Event (RFC 8984) in the own calendar of the one person of this installation. `event` is no topic (the topic is `events`).
 event.create | Create an appointment | stable | Creating an appointment in the own calendar with a title, a start and an end (or whole days, the end is the last day) and an optional place and note; the answer is the id of the new appointment
 event.update | Change an appointment | stable | Changing the given fields of an appointment (title, start, end, all-day, place, note); the others stay

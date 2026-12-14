@@ -253,3 +253,18 @@ fn the_names_read_keys_are_on_the_list() {
         assert!(capabilities::is_well_formed(key), "{key}");
     }
 }
+
+#[test]
+fn the_ai_actor_keys_are_on_the_list_as_stable() {
+    for key in [
+        "person.ai.create",
+        "person.ai.rename",
+        "person.ai.set-transport",
+        "person.ai.set-model",
+        "person.ai.set-role",
+    ] {
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(!capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_well_formed(key), "{key}");
+    }
+}
