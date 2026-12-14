@@ -32,6 +32,13 @@ jobs:
         with:
           package: fs-kernel-decision
           version: "0.7.0"
+      # New crate, never published: the baseline step finds no registry version and passes by design ("no baseline: first
+      # registry version"). Raise `version` to 0.7.0 after the first publish (card C4).
+      - name: semver fs-kernel-license
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-license
+          version: "0.7.0"
       - name: semver fs-kernel-formats
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
