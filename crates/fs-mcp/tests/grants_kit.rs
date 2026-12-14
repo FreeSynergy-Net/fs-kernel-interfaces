@@ -7,7 +7,7 @@
 
 use fs_mcp::conformance::grants::{ConformanceFixture, run_conformance};
 use fs_mcp::fake::FakeGrantsFixture;
-use fs_mcp::serve::{DenyAll, Grants, Recipient};
+use fs_mcp::serve::{DenyAll, Grants, PlacePath, Recipient, ToolName};
 
 #[test]
 fn the_fake_passes_every_rule_except_the_named_skips() {
@@ -18,19 +18,13 @@ fn the_fake_passes_every_rule_except_the_named_skips() {
         report.failures()
     );
     assert!(
-        report.checked() >= 150,
+        report.checked() >= 120,
         "only {} checks ran",
         report.checked()
     );
-    let skipped: Vec<_> = report.skipped().iter().map(ToString::to_string).collect();
-    assert_eq!(skipped.len(), 2, "skipped: {skipped:#?}");
-    assert!(
-        skipped
-            .iter()
-            .all(|s| s.contains("not part of the contract")),
-        "{skipped:#?}"
-    );
-    assert!(!report.is_complete(), "a named skip is never complete");
+    // no point is left open any more: a grant for a place is exact, and an empty grant cannot exist
+    assert!(report.skipped().is_empty(), "{:#?}", report.skipped());
+    assert!(report.is_complete());
 }
 
 /// `DenyAll` as a fixture: it can make no grant.
@@ -47,7 +41,7 @@ fn deny_all_passes_what_it_can_and_skips_the_rest() {
     let report = run_conformance(&DenyAllFixture);
     assert!(report.failures().is_empty(), "{:#?}", report.failures());
     assert!(
-        report.checked() >= 60,
+        report.checked() >= 45,
         "only {} checks ran",
         report.checked()
     );
@@ -68,7 +62,12 @@ impl ConformanceFixture for NoRevoke {
     fn nobody(&self) -> Box<dyn Grants> {
         FakeGrantsFixture.nobody()
     }
-    fn granting(&self, who: &Recipient, tool: &str, path: &str) -> Option<Box<dyn Grants>> {
+    fn granting(
+        &self,
+        who: &Recipient,
+        tool: &ToolName,
+        path: &PlacePath,
+    ) -> Option<Box<dyn Grants>> {
         FakeGrantsFixture.granting(who, tool, path)
     }
 }

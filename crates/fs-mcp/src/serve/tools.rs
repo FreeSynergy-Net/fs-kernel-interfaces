@@ -15,6 +15,7 @@ use super::calls::Calls;
 use super::fit::fits;
 use super::input::JsonInput;
 use super::lifecycle::{Meta, ServerInfo, result_meta};
+use super::names::ToolName;
 use super::output::JsonOutput;
 use super::rpc::{INVALID_PARAMS, RpcError};
 
@@ -22,6 +23,7 @@ use super::rpc::{INVALID_PARAMS, RpcError};
 pub struct Offered {
     /// The table entry.
     pub spec: &'static ToolSpec,
+    name: ToolName,
     input: Value,
     output: Value,
 }
@@ -35,8 +37,11 @@ impl Offered {
         let read = |what: &str, text: &str| {
             serde_json::from_str(text).map_err(|e| format!("{}: {what}: {e}", spec.name))
         };
+        let name = ToolName::parse(spec.name)
+            .ok_or_else(|| format!("{}: the name of a tool must be plain text", spec.name))?;
         Ok(Self {
             spec,
+            name,
             input: read("inputSchema", spec.input_schema)?,
             output: read("outputSchema", spec.output_schema)?,
         })
@@ -145,7 +150,7 @@ pub async fn call<C: Calls>(
     let mut output = JsonOutput::new(&tool.output).with_access(Access {
         connection: who,
         grants,
-        tool: tool.spec.name,
+        tool: &tool.name,
     });
     let Some(run) = calls.call(tool.spec, who, &mut input, &mut output) else {
         return error("this tool has no command in this program");

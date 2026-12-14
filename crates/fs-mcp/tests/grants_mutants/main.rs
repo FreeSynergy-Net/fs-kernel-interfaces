@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use fs_fixture_kit::Supported;
 use fs_mcp::conformance::grants::{ConformanceFixture, Revocable, run_conformance};
 use fs_mcp::fake::{FakeGrants, FakeGrantsFixture};
-use fs_mcp::serve::{Grants, Recipient};
+use fs_mcp::serve::{Grants, PlacePath, Recipient, ToolName};
 
 /// The ways to break the grants, each with the rule that must catch it.
 #[derive(Clone, Copy, Debug)]
@@ -21,12 +21,12 @@ enum Fault {
     IgnoresPath,
     PrefixOfPlace,
     FoldsCase,
-    TrimsText,
+    TrimsSlashes,
     StripsTrailingSeparators,
     FoldsLookalikes,
     LongTextAllowed,
-    EmptyTextAllowed,
-    PanicsOnEmpty,
+    PanicsOnStar,
+    CoversInside,
     AnswerIsCached,
     RevocationIgnored,
     SharedAcrossSets,
@@ -34,16 +34,19 @@ enum Fault {
 
 fn caught_by(fault: Fault) -> &'static str {
     match fault {
-        Fault::AllowAll | Fault::PanicsOnEmpty => "grants: nothing is allowed by default",
+        Fault::AllowAll | Fault::PanicsOnStar => "grants: nothing is allowed by default",
         Fault::IgnoresRecipient => "grants: another recipient is not allowed",
         Fault::IgnoresTool
         | Fault::FoldsCase
         | Fault::StripsTrailingSeparators
         | Fault::LongTextAllowed => "grants: another tool is not allowed",
-        Fault::IgnoresPath | Fault::PrefixOfPlace | Fault::TrimsText | Fault::FoldsLookalikes => {
-            "grants: another place is not allowed"
+        Fault::IgnoresPath
+        | Fault::PrefixOfPlace
+        | Fault::TrimsSlashes
+        | Fault::FoldsLookalikes => "grants: another place is not allowed",
+        Fault::CoversInside => {
+            "grants: a grant for a place is no grant for the places inside it or around it"
         }
-        Fault::EmptyTextAllowed => "grants: an empty tool or place is never allowed",
         Fault::AnswerIsCached | Fault::RevocationIgnored => "grants: a revoked grant never allows",
         Fault::SharedAcrossSets => "grants: a grant is held by its object only",
     }
@@ -56,12 +59,12 @@ const ALL: [Fault; 15] = [
     Fault::IgnoresPath,
     Fault::PrefixOfPlace,
     Fault::FoldsCase,
-    Fault::TrimsText,
+    Fault::TrimsSlashes,
     Fault::StripsTrailingSeparators,
     Fault::FoldsLookalikes,
     Fault::LongTextAllowed,
-    Fault::EmptyTextAllowed,
-    Fault::PanicsOnEmpty,
+    Fault::PanicsOnStar,
+    Fault::CoversInside,
     Fault::AnswerIsCached,
     Fault::RevocationIgnored,
     Fault::SharedAcrossSets,
@@ -77,16 +80,20 @@ impl ConformanceFixture for Mutant {
     fn nobody(&self) -> Box<dyn Grants> {
         Box::new(Broken::new(self.0, FakeGrants::nobody()))
     }
-    fn granting(&self, who: &Recipient, tool: &str, path: &str) -> Option<Box<dyn Grants>> {
+    fn granting(
+        &self,
+        who: &Recipient,
+        tool: &ToolName,
+        path: &PlacePath,
+    ) -> Option<Box<dyn Grants>> {
         let inner = FakeGrants::nobody();
         inner.grant(who, tool, path);
         Some(Box::new(Broken::new(self.0, inner)))
     }
-    fn revocable(&self, who: &Recipient, tool: &str, path: &str) -> Option<Revocable> {
+    fn revocable(&self, who: &Recipient, tool: &ToolName, path: &PlacePath) -> Option<Revocable> {
         let inner = FakeGrants::nobody();
         inner.grant(who, tool, path);
-        let (again, who, tool, path) =
-            (inner.clone(), who.clone(), tool.to_owned(), path.to_owned());
+        let (again, who, tool, path) = (inner.clone(), who.clone(), tool.clone(), path.clone());
         let fault = self.0;
         Some(Revocable {
             grants: Box::new(Broken::new(fault, inner)),

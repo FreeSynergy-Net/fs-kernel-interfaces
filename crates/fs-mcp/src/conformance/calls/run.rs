@@ -12,6 +12,6 @@ pub fn run_conformance(fixture: &dyn ConformanceFixture) -> Report {
     rules::declared(&mut cx, fixture);
     rules::undeclared(&mut cx, fixture);
     rules::malformed(&mut cx, fixture);
-    rules::sensitive(&mut cx, fixture);
+    super::sensitive::sensitive(&mut cx, fixture);
     cx.into_report()
 }

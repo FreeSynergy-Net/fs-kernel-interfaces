@@ -8,7 +8,7 @@
 
 use fs_fixture_kit::Supported;
 
-use crate::serve::{Grants, Recipient};
+use crate::serve::{Grants, PlacePath, Recipient, ToolName};
 
 /// A set of grants that holds exactly one grant, and the move that takes it back.
 pub struct Revocable {
@@ -26,12 +26,22 @@ pub trait ConformanceFixture: Send + Sync {
     /// A set that holds exactly ONE grant: `who` may see the place `path` of the result of the tool `tool`, and nothing
     /// else. `None`: the fixture cannot make a grant (a set that never grants anything, like `DenyAll`); the rules that
     /// need a grant are skipped.
-    fn granting(&self, _who: &Recipient, _tool: &str, _path: &str) -> Option<Box<dyn Grants>> {
+    fn granting(
+        &self,
+        _who: &Recipient,
+        _tool: &ToolName,
+        _path: &PlacePath,
+    ) -> Option<Box<dyn Grants>> {
         None
     }
 
     /// Like [`Self::granting`], with the move that revokes the grant. `None`: the rules of a revocation are skipped.
-    fn revocable(&self, _who: &Recipient, _tool: &str, _path: &str) -> Option<Revocable> {
+    fn revocable(
+        &self,
+        _who: &Recipient,
+        _tool: &ToolName,
+        _path: &PlacePath,
+    ) -> Option<Revocable> {
         None
     }
 }

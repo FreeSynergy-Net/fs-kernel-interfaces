@@ -7,12 +7,13 @@
 //! empty or a very long text); a revoked grant never allows again; a panic of the object under test is a failure.
 //! A thing the fixture cannot offer makes the rules that need it SKIPPED, never passed.
 //!
-//! Where the contract is silent the kit asks for the weakest answer that is still safe and lists the point as a
-//! named skip: whether a grant for a place covers the places inside it, and what a grant made for an empty scope means.
+//! A grant for an empty, blank or malformed name cannot exist (the value objects refuse it once, at the edge), and a grant for a
+//! place is for that place only (`entries` is no grant for `entries.text`).
 //!
-//! Files (each <= 300 lines): `fixture.rs`, `probes.rs` (the near misses), `rules.rs`, `run.rs`.
+//! Files (each <= 300 lines): `fixture.rs`, `names.rs` (what a grant is made of), `probes.rs` (the near misses), `rules.rs`, `run.rs`.
 
 mod fixture;
+mod names;
 mod probes;
 mod rules;
 mod run;

@@ -5,14 +5,16 @@ use std::cell::Cell;
 
 use capnp_compiler::cligen::rt::{Output, Value as V};
 use fs_mcp::serve::output::{JsonOutput, WITHHELD};
-use fs_mcp::serve::{Access, Connection, ConnectionKey, DenyAll, Grants, Recipient};
+use fs_mcp::serve::{
+    Access, Connection, ConnectionKey, DenyAll, Grants, PlacePath, Recipient, ToolName,
+};
 use serde_json::{Value, json};
 
 struct Counting<'conn>(&'conn Cell<usize>, bool);
 impl Grants for Counting<'_> {
-    fn allows(&self, _: &Recipient, _: &str, path: &str) -> bool {
+    fn allows(&self, _: &Recipient, _: &ToolName, path: &PlacePath) -> bool {
         self.0.set(self.0.get() + 1);
-        assert_ne!(path, "");
+        assert_ne!(path.as_str(), "");
         self.1
     }
 }
@@ -50,13 +52,14 @@ fn without_access_every_marked_place_is_held_back_and_the_error_names_nothing() 
 #[test]
 fn a_connection_without_a_key_has_no_recipient_even_with_open_grants() {
     let sch = schema();
+    let tn = ToolName::parse("t").unwrap();
     let asked = Cell::new(0);
     let conn = Connection::keyless();
     let grants = Counting(&asked, true);
     let mut out = JsonOutput::new(&sch).with_access(Access {
         connection: &conn,
         grants: &grants,
-        tool: "t",
+        tool: &tn,
     });
     write(&mut out);
     assert!(out.finish().is_err());
@@ -70,13 +73,14 @@ fn a_connection_without_a_key_has_no_recipient_even_with_open_grants() {
 #[test]
 fn with_a_release_the_places_are_written_and_each_one_is_asked_each_time() {
     let sch = schema();
+    let tn = ToolName::parse("t").unwrap();
     let asked = Cell::new(0);
     let conn = Connection::keyed(&ConnectionKey::verified("A"));
     let grants = Counting(&asked, true);
     let mut out = JsonOutput::new(&sch).with_access(Access {
         connection: &conn,
         grants: &grants,
-        tool: "t",
+        tool: &tn,
     });
     write(&mut out);
     let value = out.finish().unwrap();
@@ -87,7 +91,7 @@ fn with_a_release_the_places_are_written_and_each_one_is_asked_each_time() {
     let mut again = JsonOutput::new(&sch).with_access(Access {
         connection: &conn,
         grants: &grants,
-        tool: "t",
+        tool: &tn,
     });
     write(&mut again);
     assert_eq!(asked.get(), 8);
@@ -96,11 +100,12 @@ fn with_a_release_the_places_are_written_and_each_one_is_asked_each_time() {
 #[test]
 fn a_denied_value_is_in_no_part_of_the_result() {
     let sch = schema();
+    let tn = ToolName::parse("t").unwrap();
     let conn = Connection::keyed(&ConnectionKey::verified("A"));
     let mut out = JsonOutput::new(&sch).with_access(Access {
         connection: &conn,
         grants: &DenyAll,
-        tool: "t",
+        tool: &tn,
     });
     write(&mut out);
     assert!(out.problem().is_some());

@@ -10,3 +10,20 @@ pub(super) const TOOL: &str = "tasks.caf\u{e9}.get";
 pub(super) const PATH: &str = "entries.text";
 
 pub(super) use crate::conformance::near::near_misses;
+
+use crate::serve::{PlacePath, Recipient, ToolName};
+
+/// The granted tool as a name object (the constant is plain text, so it parses).
+pub(super) fn tool() -> ToolName {
+    ToolName::parse(TOOL).expect("the probe tool is a plain name")
+}
+
+/// The granted place as a place object.
+pub(super) fn place() -> PlacePath {
+    PlacePath::parse(PATH).expect("the probe place is a plain place")
+}
+
+/// The recipient a key with the holder `id` stands for; `None` if the text names nobody.
+pub(super) fn who(id: &str) -> Option<Recipient> {
+    Recipient::of_key(&crate::serve::ConnectionKey::verified(id))
+}

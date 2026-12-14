@@ -10,7 +10,9 @@ use capnp_compiler::cligen::rt::{Input, Outcome, Output, Value as V};
 use capnp_compiler::mcpgen::rt::{Danger, ToolSpec};
 use fs_mcp::canary::{CanaryTable, Class};
 use fs_mcp::serve::calls::{Call, Calls};
-use fs_mcp::serve::{Connection, Grants, Recipient, Server, ServerInfo, Started};
+use fs_mcp::serve::{
+    Connection, Grants, PlacePath, Recipient, Server, ServerInfo, Started, ToolName,
+};
 use futures::executor::LocalPool;
 use serde_json::json;
 
@@ -202,14 +204,14 @@ impl Calls for DiaryCalls {
 #[derive(Clone, Default)]
 pub struct Released(pub Rc<RefCell<HashSet<String>>>);
 impl Grants for Released {
-    fn allows(&self, who: &Recipient, _tool: &str, _path: &str) -> bool {
+    fn allows(&self, who: &Recipient, _tool: &ToolName, _path: &PlacePath) -> bool {
         self.0.borrow().contains(who.id())
     }
 }
 /// Everybody is released: the answer of a program that has no say about WHO (the mutant of "release for all").
 pub struct Everybody;
 impl Grants for Everybody {
-    fn allows(&self, _: &Recipient, _: &str, _: &str) -> bool {
+    fn allows(&self, _: &Recipient, _: &ToolName, _: &PlacePath) -> bool {
         true
     }
 }

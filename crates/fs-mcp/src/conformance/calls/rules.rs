@@ -6,24 +6,22 @@ use capnp_compiler::cligen::rt::{CallError, Discard, Output};
 use capnp_compiler::mcpgen::rt::ToolSpec;
 use serde_json::Value;
 
-use super::fixture::{ConformanceFixture, SensitiveTool};
+use super::fixture::ConformanceFixture;
 use super::probes::lookalikes;
 use crate::conformance::cx::Cx;
-use crate::fake::FakeGrants;
 use crate::serve::input::JsonInput;
-use crate::serve::output::JsonOutput;
-use crate::serve::{Access, Calls, Connection, ConnectionKey, DenyAll, Grants, Recipient};
+use crate::serve::{Calls, Connection, ConnectionKey};
 
-const WHO: &str = "anna@example.org";
+pub(super) const WHO: &str = "anna@example.org";
 
 /// How a call ended: no command, a finished call (with its error, if any), or a panic (already reported).
-enum Ended {
+pub(super) enum Ended {
     NoCommand,
     Finished(Option<CallError>),
     Panicked,
 }
 
-fn run(
+pub(super) fn run(
     cx: &mut Cx,
     calls: &dyn Calls,
     tool: &ToolSpec,
@@ -45,7 +43,7 @@ fn run(
     }
 }
 
-fn keyed() -> Connection {
+pub(super) fn keyed() -> Connection {
     Connection::keyed(&ConnectionKey::verified(WHO))
 }
 
@@ -140,115 +138,5 @@ pub(super) fn malformed(cx: &mut Cx, fx: &dyn ConformanceFixture) {
     }
     if !tried {
         cx.skip("calls: malformed arguments are refused (the fixture offers none)");
-    }
-}
-
-/// What a call wrote, as one text, with the error of the call if it failed.
-fn shown(out: JsonOutput<'_>, ended: &Ended) -> String {
-    let result = match out.finish() {
-        Ok(v) => v.to_string(),
-        Err(why) => why,
-    };
-    match ended {
-        Ended::Finished(Some(e)) => format!("{result} {e:?}"),
-        _ => result,
-    }
-}
-
-fn sensitive_run(
-    cx: &mut Cx,
-    fx: &dyn ConformanceFixture,
-    s: &SensitiveTool,
-    who: &Connection,
-    grants: &dyn Grants,
-    rule: &str,
-) -> Option<String> {
-    let schema: Value = match serde_json::from_str(s.spec.output_schema) {
-        Ok(v) => v,
-        Err(e) => {
-            cx.fail(
-                &format!("{rule}: setup"),
-                &format!("the output schema is no JSON: {e}"),
-            );
-            return None;
-        }
-    };
-    let mut out = JsonOutput::new(&schema).with_access(Access {
-        connection: who,
-        grants,
-        tool: s.spec.name,
-    });
-    let ended = run(
-        cx,
-        fx.calls().as_ref(),
-        &s.spec,
-        who,
-        fx.arguments(&s.spec),
-        &mut out,
-        rule,
-    );
-    (!matches!(ended, Ended::Panicked)).then(|| shown(out, &ended))
-}
-
-/// A sensitive place is written only for a recipient with a grant for exactly that tool and place.
-pub(super) fn sensitive(cx: &mut Cx, fx: &dyn ConformanceFixture) {
-    let Some(s) = fx.sensitive() else {
-        cx.skip("calls: a sensitive place is held back without its grant (the fixture has no sensitive tool)");
-        return;
-    };
-    let rule = "calls: a sensitive place is held back without its grant";
-    let only = |who: &str, tool: &str, path: &str| {
-        let g = FakeGrants::nobody();
-        g.grant(
-            &Recipient::of_key(&ConnectionKey::verified(who)),
-            tool,
-            path,
-        );
-        g
-    };
-    let with_grant = only(WHO, s.spec.name, &s.path);
-    let shown_with = sensitive_run(
-        cx,
-        fx,
-        &s,
-        &keyed(),
-        &with_grant,
-        "calls: a sensitive place is shown with its grant",
-    );
-    cx.expect(
-        shown_with.is_some_and(|t| t.contains(&s.marker)),
-        "calls: a sensitive place is shown with its grant",
-        || "the marker is not in the result of the tool, so the rules below prove nothing".into(),
-    );
-    let cases: Vec<(&str, Connection, Box<dyn Grants>)> = vec![
-        (
-            "no key",
-            Connection::keyless(),
-            Box::new(only(WHO, s.spec.name, &s.path)),
-        ),
-        ("a key and no grant", keyed(), Box::new(DenyAll)),
-        (
-            "a grant of another recipient",
-            keyed(),
-            Box::new(only("bob@example.org", s.spec.name, &s.path)),
-        ),
-        (
-            "a grant of another tool",
-            keyed(),
-            Box::new(only(WHO, "zzconf.other", &s.path)),
-        ),
-        (
-            "a grant of another place",
-            keyed(),
-            Box::new(only(WHO, s.spec.name, &format!("{}x", s.path))),
-        ),
-    ];
-    for (what, who, grants) in &cases {
-        let text = sensitive_run(cx, fx, &s, who, grants.as_ref(), rule);
-        if let Some(text) = text {
-            cx.expect(!text.contains(&s.marker), rule, || {
-                format!("{what}: the sensitive text is in the result")
-            });
-        }
     }
 }

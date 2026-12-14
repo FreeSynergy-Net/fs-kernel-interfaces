@@ -12,6 +12,7 @@ use capnp_compiler::cligen::rt::{Output, Value as V};
 use serde_json::{Map, Number, Value};
 
 use super::access::Access;
+use super::names::PlacePath;
 use super::{base64, schema};
 
 /// The schema of a place that the output schema does not know: it declares nothing.
@@ -151,7 +152,10 @@ impl<'s> JsonOutput<'s> {
         if !(inherited || self.declared_sensitive(name)) {
             return true;
         }
-        let ok = self.access.is_some_and(|a| a.may_see(&self.path_of(name)));
+        // a place that does not parse as a place is held back (fail closed)
+        let ok = self
+            .access
+            .is_some_and(|a| PlacePath::parse(&self.path_of(name)).is_some_and(|p| a.may_see(&p)));
         if !ok {
             self.mark(WITHHELD.to_owned());
         }

@@ -12,12 +12,13 @@
 //! Where the contract is silent the kit asks for the weakest answer that is still safe and lists the point as a named
 //! skip: whether a call may refuse a connection without a key, and whether a command is found by the words or the name.
 //!
-//! Files (each <= 300 lines): `fixture.rs`, `probes.rs` (look-alike tools), `rules.rs`, `run.rs`.
+//! Files (each <= 300 lines): `fixture.rs`, `probes.rs` (look-alike tools), `rules.rs`, `run.rs`, `sensitive.rs`.
 
 mod fixture;
 mod probes;
 mod rules;
 mod run;
+mod sensitive;
 
 pub use fixture::{ConformanceFixture, SensitiveTool};
 pub use fs_fixture_kit::Report;

@@ -9,6 +9,8 @@
 //! the only constructor takes a [`ConnectionKey`], and a key is made by the program that has verified it. Without a key
 //! there is no recipient, and every sensitive field is held back.
 
+use super::names::{PlacePath, ToolName};
+
 /// A connection key that the program has verified (a place of a bot, an access key). It names WHO the key stands for
 /// (`holder`, as the issuer wrote it); the secret itself never gets here.
 pub struct ConnectionKey {
@@ -37,10 +39,11 @@ impl std::fmt::Debug for ConnectionKey {
 pub struct Recipient(String);
 
 impl Recipient {
-    /// The recipient that a verified key stands for.
+    /// The recipient that a verified key stands for; `None` if the key names nobody (a blank holder), so a grant for
+    /// "nobody" cannot exist.
     #[must_use]
-    pub fn of_key(key: &ConnectionKey) -> Self {
-        Self(key.holder.clone())
+    pub fn of_key(key: &ConnectionKey) -> Option<Self> {
+        (!key.holder.trim().is_empty()).then(|| Self(key.holder.clone()))
     }
 
     /// The name the grants know it by.
@@ -69,11 +72,11 @@ impl Connection {
         Self { recipient: None }
     }
 
-    /// A connection with a verified key.
+    /// A connection with a verified key. A key that names nobody gives a connection without a recipient (fail closed).
     #[must_use]
     pub fn keyed(key: &ConnectionKey) -> Self {
         Self {
-            recipient: Some(Recipient::of_key(key)),
+            recipient: Recipient::of_key(key),
         }
     }
 
@@ -88,7 +91,8 @@ impl Connection {
 /// is kept, so a revoked release stops the next call.
 pub trait Grants {
     /// `tool` is the name of the tool, `path` the place in its result (`entries.text`, names as the schema writes them).
-    fn allows(&self, who: &Recipient, tool: &str, path: &str) -> bool;
+    /// Exact: a grant for `entries` is no grant for `entries.text`.
+    fn allows(&self, who: &Recipient, tool: &ToolName, path: &PlacePath) -> bool;
 }
 
 /// Nobody is released (the default).
@@ -96,7 +100,7 @@ pub trait Grants {
 pub struct DenyAll;
 
 impl Grants for DenyAll {
-    fn allows(&self, _: &Recipient, _: &str, _: &str) -> bool {
+    fn allows(&self, _: &Recipient, _: &ToolName, _: &PlacePath) -> bool {
         false
     }
 }
@@ -109,13 +113,13 @@ pub struct Access<'a> {
     /// The question.
     pub grants: &'a dyn Grants,
     /// The tool that runs.
-    pub tool: &'a str,
+    pub tool: &'a ToolName,
 }
 
 impl Access<'_> {
     /// May the place be written into the result now? No recipient, no.
     #[must_use]
-    pub fn may_see(&self, path: &str) -> bool {
+    pub fn may_see(&self, path: &PlacePath) -> bool {
         self.connection
             .recipient()
             .is_some_and(|who| self.grants.allows(who, self.tool, path))
