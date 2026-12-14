@@ -2,7 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.6.19
+
+- Names read for the group module (additive, appended only; written with AI help, Claude Sonnet 5.5, worker). `crates/fs-interfaces/data/capabilities.txt`: the command keys `people.names.get` and `people.names.find` (stable), with the constants `capabilities::name::PEOPLE_NAMES_GET` and `PEOPLE_NAMES_FIND`; test `the_names_read_keys_are_on_the_list`. `fs-person-directory`, new module `names`: the value objects `DisplayName` (one line, white space collapses), `PersonName`, `PersonNamesAnswer` (person, name, `agent` as the decision `Answer`: yes AI, no human, `Open` not known, never a human) and `PersonNamesPage` (rows plus an optional `cursor`), each with `parse` and `encode` for one grammar: UTF-8 text, one `key=value` per line, the value is everything after the first `=`; `get` has `person=`, `name=`, `agent=<yes|no|unknown>`; `find` has records (`person=`, `name=`) separated by one blank line and a last block `cursor=<opaque>` when more pages follow, the empty result is the empty text; any other key is refused. Kit row `conformance::run_names_conformance` ("a names answer returns no fact field"; mutants in `tests/names.rs`). `fs-person-directory` now depends on `fs-kernel-decision` (same version). The person module serves the two commands; the group module reads names through them.
+
+- Capability list, AI actors (appended only, additive): `person.ai.create`, `person.ai.rename`, `person.ai.set-transport`, `person.ai.set-model`, `person.ai.set-role` (stable), the command keys of the person module for AI actors; holder only, the door's holder check sits on top. Test `the_ai_actor_keys_are_on_the_list_as_stable`.
 
 - Capability list, the files commands (`crates/fs-interfaces/data/capabilities.txt`, appended only, additive; written with AI help, Claude Sonnet 5.5 as builder): the eight command keys that `fs-module-files` declares in `catalog/commands.json` are on the list as `stable`: `files.list`, `files.get`, `files.folder.create`, `files.rename`, `files.move`, `files.trash`, `files.restore`, `files.delete`, with the constants `capabilities::name::FILES_LIST` and so on. Reason: the starter keeps only known keys, so these commands would never reach `--list-commands` or a form. No schema changes. Test `the_files_commands_are_on_the_list_as_stable`.
 
