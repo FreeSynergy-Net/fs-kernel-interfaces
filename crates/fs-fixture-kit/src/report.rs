@@ -1,13 +1,18 @@
 //! The result of one run of a conformance kit, the same for every kit.
 //!
-//! Pattern: Collecting Parameter (a kit tells it what it checked; only a run adds, nobody clears or edits).
+//! Pattern: Collecting Parameter (a kit tells it what it checked; the kit's runner owns it and only adds; the guarantee is by what is handed out).
 
 use crate::{Failure, Reason, RuleName};
 
 /// The failed, skipped and unverifiable rules of a run.
 ///
-/// The fields are private: a run only ADDS (`ensure`, `fail`, `skip`, `unverifiable`); anyone who holds a
-/// `&mut Report` can neither clear a failure nor invent a pass. Read it with the accessors.
+/// The fields are private and the API only ADDS (`ensure`, `fail`, `skip`, `cannot_verify`): there is no `clear`,
+/// `reset` or edit method, so a rule cannot remove a failure or invent a pass through it. Read it with the accessors.
+///
+/// What holds is held by what is handed out, not by the type: only the owner (the kit's runner) holds the
+/// `&mut Report`; it gives fixtures and rules only what they need, never the report. The type is `Default` and
+/// `Clone`, so a holder of a `&mut Report` could still overwrite it (`*r = Report::default()`); keep the
+/// `&mut` inside the runner.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Report {
     passed: Vec<RuleName>,
