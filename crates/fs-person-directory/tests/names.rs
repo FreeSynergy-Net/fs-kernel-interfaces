@@ -3,8 +3,8 @@
 //! Pattern: Contract test (the grammar of `people.names.get` / `people.names.find` and its kit row with a mutant).
 
 use fs_kernel_decision::Answer;
-use fs_person_directory::conformance::run_names_conformance;
-use fs_person_directory::{
+use fs_kernel_person_directory::conformance::run_names_conformance;
+use fs_kernel_person_directory::{
     DisplayName, NamesWireError, PersonName, PersonNamesAnswer, PersonNamesPage,
 };
 use fs_types::{BasicValue as _, PageCursor, Reference};
@@ -138,7 +138,7 @@ fn the_kit_passes_a_good_answer_and_catches_a_fact_field() {
     let good_get = format!("person={A}\nname=Mia\nagent=no");
     let good_find = format!("person={A}\nname=Mia\n\ncursor=x");
     let ok = run_names_conformance(&good_get, &good_find);
-    assert!(ok.failures.is_empty(), "{:?}", ok.failures);
+    assert!(ok.failures().is_empty(), "{:?}", ok.failures());
     // mutants: a provider that leaks a fact field
     let leaky_get = format!("{good_get}\nsupervised=no");
     let leaky_find = format!("person={A}\nname=Mia\nagent=no");
@@ -147,6 +147,9 @@ fn the_kit_passes_a_good_answer_and_catches_a_fact_field() {
         (good_get.as_str(), leaky_find.as_str()),
     ] {
         let bad = run_names_conformance(g, f);
-        assert!(!bad.failures.is_empty(), "mutant not caught: {g:?} / {f:?}");
+        assert!(
+            !bad.failures().is_empty(),
+            "mutant not caught: {g:?} / {f:?}"
+        );
     }
 }

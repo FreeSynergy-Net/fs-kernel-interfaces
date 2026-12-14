@@ -16,7 +16,7 @@ mod run;
 mod write;
 
 pub use fixture::ConformanceFixture;
-pub use names::run_names_conformance;
 pub use fs_kernel_fixture_kit::Report;
+pub use names::run_names_conformance;
 pub(crate) use run::{Seeds, address, entry, is_err};
 pub use run::{run_conformance, run_fixture_conformance, run_unsupported};
