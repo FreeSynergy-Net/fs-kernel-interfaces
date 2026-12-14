@@ -66,7 +66,7 @@ fn fx(gov: GovMutant, base: Mutant, local: LocalMutant) -> Fx {
 async fn failures(gov: GovMutant, base: Mutant, local: LocalMutant) -> Vec<String> {
     run_conformance_governance(&fx(gov, base, local))
         .await
-        .failures
+        .failures()
         .iter()
         .map(ToString::to_string)
         .collect()
@@ -75,7 +75,7 @@ async fn failures(gov: GovMutant, base: Mutant, local: LocalMutant) -> Vec<Strin
 #[tokio::test]
 async fn the_operator_rules_pass_on_the_fake_and_none_is_skipped() {
     let r = run_conformance_governance(&fx(GovMutant::None, Mutant::None, LocalMutant::None)).await;
-    assert!(r.failures.is_empty(), "{:#?}", r.failures);
+    assert!(r.failures().is_empty(), "{:#?}", r.failures());
     assert!(r.is_complete(), "{r:#?}");
 }
 
@@ -91,8 +91,8 @@ fn fx_no_local(gov: GovMutant, base: Mutant) -> Fx {
 #[tokio::test]
 async fn a_provider_without_a_local_entry_is_not_fully_conformant_but_not_red() {
     let r = without_local(GovMutant::None, Mutant::None).await;
-    assert!(r.failures.is_empty(), "{:#?}", r.failures);
-    assert!(!r.unverifiable.is_empty() && !r.is_complete(), "{r:#?}");
+    assert!(r.failures().is_empty(), "{:#?}", r.failures());
+    assert!(!r.unverifiable().is_empty() && !r.is_complete(), "{r:#?}");
 }
 
 #[tokio::test]
@@ -103,13 +103,13 @@ async fn holes_in_a_provider_without_a_local_entry_are_found() {
     )
     .await;
     assert!(
-        r.failures
+        r.failures()
             .iter()
             .any(|x| x.contains("Server is never handed out")),
         "{r:#?}"
     );
     assert!(
-        r.failures.iter().any(|x| x.starts_with("add_member:")),
+        r.failures().iter().any(|x| x.starts_with("add_member:")),
         "{r:#?}"
     );
     assert!(!r.is_complete());

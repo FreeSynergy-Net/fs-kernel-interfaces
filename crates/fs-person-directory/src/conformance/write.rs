@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template method (rules as plain checks collected in a `Report`).
 
-use super::{Report, Seeds, address, entry};
+use super::{Report, Seeds, address, entry, is_err};
 use crate::person_directory_v1::{ChangeKind, Error, ObjectId, PersonDirectory};
 use fs_types::{BasicValue, Reference};
 
@@ -42,7 +42,8 @@ pub(super) async fn propose_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut 
         "propose: a known address returns the existing reference",
     );
     let empty = dir.propose_in(&entry("  ", None), None).await;
-    r.is_err(
+    is_err(
+        r,
         &empty,
         "propose: no hint and no address is Invalid",
         is_invalid,
@@ -50,7 +51,8 @@ pub(super) async fn propose_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut 
     let closed = dir
         .propose_in(&entry("Zzconf Delta", None), Some(ObjectId([0xEE; 16])))
         .await;
-    r.is_err(
+    is_err(
+        r,
         &closed,
         "propose: a never opened batch is BatchClosed",
         |e| matches!(e, Error::BatchClosed(_)),
@@ -74,7 +76,8 @@ pub(super) async fn propose_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut 
 }
 
 pub(super) async fn changes_rules(dir: &dyn PersonDirectory, r: &mut Report) {
-    r.is_err(
+    is_err(
+        r,
         &dir.changes(None, 0).await,
         "changes: size 0 is Invalid",
         is_invalid,

@@ -10,9 +10,21 @@ use fs_proposal_directory::proposals_v1::*;
 #[tokio::test]
 async fn the_fake_passes_every_rule() {
     let report = run_conformance(&FakeProposals::new()).await;
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert!(report.skipped.is_empty(), "skipped: {:#?}", report.skipped);
-    assert!(report.checked >= 64, "only {} checks ran", report.checked);
+    assert!(
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert!(
+        report.skipped().is_empty(),
+        "skipped: {:#?}",
+        report.skipped()
+    );
+    assert!(
+        report.checked() >= 64,
+        "only {} checks ran",
+        report.checked()
+    );
     assert!(report.is_complete());
 }
 
@@ -24,7 +36,7 @@ async fn a_second_run_on_the_same_home_passes_too() {
     assert!(
         first.is_complete() && again.is_complete(),
         "{:#?}",
-        again.failures
+        again.failures()
     );
 }
 
@@ -78,8 +90,8 @@ impl ConformanceFixture for ReadOnly {
 #[tokio::test]
 async fn a_provider_without_a_seat_is_skipped_never_passed() {
     let report = run_conformance(&NothingFixture).await;
-    assert!(report.failures.is_empty(), "{:#?}", report.failures);
-    assert!(!report.skipped.is_empty() && !report.is_complete());
+    assert!(report.failures().is_empty(), "{:#?}", report.failures());
+    assert!(!report.skipped().is_empty() && !report.is_complete());
 }
 
 #[tokio::test]
@@ -87,12 +99,12 @@ async fn a_read_only_provider_that_reads_nothing_fails_and_checks_the_null_objec
     let report = run_conformance(&ReadOnly(FakeProposals::new())).await;
     assert!(
         report
-            .failures
+            .failures()
             .iter()
             .any(|f| f.starts_with("capabilities")),
         "{:#?}",
-        report.failures
+        report.failures()
     );
-    assert!(report.checked >= 5, "{}", report.checked);
+    assert!(report.checked() >= 5, "{}", report.checked());
     assert!(!report.is_complete());
 }

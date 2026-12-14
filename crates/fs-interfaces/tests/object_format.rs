@@ -145,7 +145,7 @@ fn notes() -> Declaration {
 
 fn failures(flaw: Flaw) -> Vec<String> {
     run_format(&Lines::new(flaw), SAMPLE, GARBAGE, &notes())
-        .failures
+        .failures()
         .iter()
         .map(ToString::to_string)
         .collect()
@@ -154,8 +154,8 @@ fn failures(flaw: Flaw) -> Vec<String> {
 #[test]
 fn an_honest_format_keeps_every_rule() {
     let report = run_format(&Lines::new(Flaw::None), SAMPLE, GARBAGE, &notes());
-    assert_eq!(report.failures, Vec::<String>::new());
-    assert_eq!(report.checked, 10);
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
+    assert_eq!(report.checked(), 10);
 }
 
 #[test]
@@ -216,7 +216,7 @@ fn each_other_broken_rule_turns_the_suite_red() {
     let mut odd = Lines::new(Flaw::None);
     odd.spec.open_reason.clear();
     assert_eq!(
-        run_format(&odd, SAMPLE, GARBAGE, &notes()).failures,
+        run_format(&odd, SAMPLE, GARBAGE, &notes()).failures(),
         ["the declaration has no fault"]
     );
 }

@@ -121,7 +121,7 @@ impl Dispatch for Shelf {
 fn no_catalog_refuses_everything() {
     let asked = OfferRef::any_source(name("org.example.one"));
     let report = now(run_offers(&NoCatalog, &[], std::slice::from_ref(&asked)));
-    assert!(report.failures.is_empty(), "{:?}", report.failures);
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
     assert_eq!(now(NoCatalog.offer(&asked)), Err(OfferRefusal::Unreachable));
 }
 
@@ -137,14 +137,14 @@ fn by_link_gives_what_is_held_and_refuses_the_rest() {
         OfferRef::from_source(SourceId("other".into()), one),
     ];
     let report = now(run_offers(&ByLink::new(Shelf(sample())), &held, &absent));
-    assert!(report.failures.is_empty(), "{:?}", report.failures);
-    assert_eq!(report.checked, 6);
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
+    assert_eq!(report.checked(), 6);
 }
 
 #[test]
 fn the_mapping_keeps_its_rules() {
     let report = run_offer_codec(&sample());
-    assert!(report.failures.is_empty(), "{:?}", report.failures);
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
 }
 
 #[test]
@@ -154,8 +154,8 @@ fn the_adapter_keeps_its_rules() {
         name("org.example.none"),
         SourceId("other".into()),
     ));
-    assert!(report.failures.is_empty(), "{:?}", report.failures);
-    assert_eq!(report.checked, 10);
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
+    assert_eq!(report.checked(), 10);
 }
 
 /// No signature, the signature kind `none` and an embedded one stay three different things.

@@ -11,9 +11,21 @@ use fs_kernel_scene_stage::{Anchor, SceneChange, Signal, Stage};
 #[test]
 fn the_fake_passes_every_rule() {
     let report = run_conformance(&FakeStageFixture::new());
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert!(report.skipped.is_empty(), "skipped: {:#?}", report.skipped);
-    assert!(report.checked >= 39, "only {} checks ran", report.checked);
+    assert!(
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert!(
+        report.skipped().is_empty(),
+        "skipped: {:#?}",
+        report.skipped()
+    );
+    assert!(
+        report.checked() >= 39,
+        "only {} checks ran",
+        report.checked()
+    );
     assert!(report.is_complete());
 }
 
@@ -53,11 +65,11 @@ impl ConformanceFixture for NothingFixture {
 #[test]
 fn an_engine_that_accepts_everything_fails_and_cannot_cause_signals() {
     let report = run_conformance(&NothingFixture);
-    assert_ne!(report.failures, Vec::<String>::new());
+    assert!(!report.failures().is_empty(), "no failure was noticed");
     assert!(
-        report.skipped.iter().any(|s| s.starts_with("signals")),
+        report.skipped().iter().any(|s| s.starts_with("signals")),
         "{:#?}",
-        report.skipped
+        report.skipped()
     );
     assert!(!report.is_complete());
 }
@@ -79,10 +91,10 @@ fn a_failed_cause_is_a_failure() {
     let report = run_conformance(&Failing(FakeStageFixture::new()));
     assert!(
         report
-            .failures
+            .failures()
             .iter()
             .any(|f| f.contains("failed to cause")),
         "{:#?}",
-        report.failures
+        report.failures()
     );
 }

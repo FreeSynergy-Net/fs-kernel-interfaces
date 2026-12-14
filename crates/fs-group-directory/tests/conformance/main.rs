@@ -20,19 +20,19 @@ const FLOOR: usize = 500;
 async fn the_fake_is_conformant_on_an_empty_provider() {
     let report = run_conformance(&Fx::new(FakeGroups::new())).await;
     assert!(
-        report.failures.is_empty(),
+        report.failures().is_empty(),
         "failed rules: {:#?}",
-        report.failures
+        report.failures()
     );
     assert!(
-        report.skipped.is_empty(),
+        report.skipped().is_empty(),
         "skipped rules: {:#?}",
-        report.skipped
+        report.skipped()
     );
     assert!(
-        report.checked >= FLOOR,
+        report.checked() >= FLOOR,
         "only {} checks ran",
-        report.checked
+        report.checked()
     );
 }
 
@@ -46,14 +46,14 @@ async fn the_fake_is_conformant_on_the_sample() {
     );
     let report = run_conformance(&Fx::new(sample.groups)).await;
     assert!(
-        report.failures.is_empty(),
+        report.failures().is_empty(),
         "failed rules: {:#?}",
-        report.failures
+        report.failures()
     );
     assert!(
-        report.checked >= FLOOR,
+        report.checked() >= FLOOR,
         "only {} checks ran",
-        report.checked
+        report.checked()
     );
 }
 
@@ -63,7 +63,7 @@ async fn broken(mutant: Mutant) -> Vec<String> {
     let fx = Fx::with(Arc::clone(&fake), Box::new(Wrap(fake, mutant)));
     run_conformance(&fx)
         .await
-        .failures
+        .failures()
         .iter()
         .map(ToString::to_string)
         .collect()
@@ -130,7 +130,7 @@ fn fx_gov(mutant: GovMutant) -> Fx {
 async fn broken_gov(mutant: GovMutant) -> Vec<String> {
     run_conformance_governance(&fx_gov(mutant))
         .await
-        .failures
+        .failures()
         .iter()
         .map(ToString::to_string)
         .collect()
@@ -140,19 +140,19 @@ async fn broken_gov(mutant: GovMutant) -> Vec<String> {
 async fn the_fake_is_conformant_to_groups() {
     let report = run_conformance_governance(&fx_gov(GovMutant::None)).await;
     assert!(
-        report.failures.is_empty(),
+        report.failures().is_empty(),
         "failed rules: {:#?}",
-        report.failures
+        report.failures()
     );
     assert!(
-        report.skipped.is_empty(),
+        report.skipped().is_empty(),
         "skipped rules: {:#?}",
-        report.skipped
+        report.skipped()
     );
     assert!(
-        report.checked >= FLOOR_GOVERNANCE,
+        report.checked() >= FLOOR_GOVERNANCE,
         "only {} checks ran",
-        report.checked
+        report.checked()
     );
 }
 
@@ -160,16 +160,21 @@ async fn the_fake_is_conformant_to_groups() {
 async fn the_fake_still_passes_the_base_rules_after_governance() {
     let report = run_conformance(&fx_gov(GovMutant::None)).await;
     assert!(
-        report.failures.is_empty(),
+        report.failures().is_empty(),
         "failed rules: {:#?}",
-        report.failures
+        report.failures()
     );
 }
 
 #[tokio::test]
 async fn governance_without_a_view_is_skipped_not_passed() {
     let report = run_conformance_governance(&Fx::new(FakeGroups::new())).await;
-    assert!(report.failures.is_empty() && !report.skipped.is_empty());
+    assert!(
+        report.failures().is_empty() && !report.skipped().is_empty(),
+        "{:?} {:?}",
+        report.failures(),
+        report.skipped()
+    );
 }
 
 #[tokio::test]
@@ -223,7 +228,7 @@ async fn broken_base(mutant: Mutant) -> Vec<String> {
     let fake = Arc::new(FakeGroups::new());
     run_conformance(&Fx::with(Arc::clone(&fake), Box::new(Wrap(fake, mutant))))
         .await
-        .failures
+        .failures()
         .iter()
         .map(ToString::to_string)
         .collect()
@@ -273,7 +278,8 @@ async fn a_provider_where_the_founder_keeps_a_personal_manage_grant_fails() {
         Box::new(Wrap(fake, Mutant::CreatorKeepsManage)),
     )
     .with_governance(gov);
-    let f = run_conformance_governance(&fx).await.failures;
+    let report = run_conformance_governance(&fx).await;
+    let f = report.failures();
     assert!(
         f.iter().any(|x| x.contains("former owner holds no Manage")),
         "{f:#?}"

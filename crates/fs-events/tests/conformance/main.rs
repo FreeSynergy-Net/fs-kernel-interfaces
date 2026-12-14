@@ -18,19 +18,19 @@ const FLOOR: usize = 150;
 async fn the_fake_is_conformant_on_an_empty_provider() {
     let report = run_conformance(&Fx::plain(&new_fake())).await;
     assert!(
-        report.failures.is_empty(),
+        report.failures().is_empty(),
         "failed rules: {:#?}",
-        report.failures
+        report.failures()
     );
     assert!(
-        report.skipped.is_empty(),
+        report.skipped().is_empty(),
         "skipped rules: {:#?}",
-        report.skipped
+        report.skipped()
     );
     assert!(
-        report.checked >= FLOOR,
+        report.checked() >= FLOOR,
         "only {} checks ran",
-        report.checked
+        report.checked()
     );
 }
 
@@ -43,14 +43,14 @@ async fn the_fake_is_conformant_on_the_sample() {
     );
     let report = run_conformance(&Fx::plain(&fake)).await;
     assert!(
-        report.failures.is_empty(),
+        report.failures().is_empty(),
         "failed rules: {:#?}",
-        report.failures
+        report.failures()
     );
     assert!(
-        report.checked >= FLOOR,
+        report.checked() >= FLOOR,
         "only {} checks ran",
-        report.checked
+        report.checked()
     );
 }
 
@@ -58,7 +58,7 @@ async fn the_fake_is_conformant_on_the_sample() {
 async fn broken(mutant: Mutant) -> Vec<String> {
     run_conformance(&Fx::with(new_fake(), mutant))
         .await
-        .failures
+        .failures()
         .iter()
         .map(ToString::to_string)
         .collect()

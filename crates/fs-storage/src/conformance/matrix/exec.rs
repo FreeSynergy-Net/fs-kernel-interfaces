@@ -6,11 +6,12 @@
 use super::model::{ACTORS, Actor, Expect, Op, Row, Target};
 use super::setup::{Setup, build, provider};
 use crate::conformance::fixture::nm;
-use crate::conformance::fixture::{Check, Fixture, Report, walk};
+use crate::conformance::fixture::{Check, Fixture, record, walk};
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Delete, Kind, OnConflict, PageReq, WriteOpts};
 use crate::error::Result;
 use crate::ids::EntryId;
+use fs_fixture_kit::Report;
 
 fn folder_op(op: Op) -> bool {
     matches!(
@@ -193,6 +194,6 @@ pub(in crate::conformance) async fn run_rows(
                 break;
             }
         }
-        report.record(row.rule(), verdict);
+        record(report, &row.rule(), verdict);
     }
 }

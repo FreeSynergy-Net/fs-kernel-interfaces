@@ -33,11 +33,11 @@ async fn report(fault: Option<Fault>, local: FakeLocal, limit: Option<u64>) -> R
 #[tokio::test]
 async fn the_fake_passes_every_rule() {
     let r = report(None, FakeLocal::new(), None).await;
-    assert!(r.failed.is_empty(), "failed: {:?}", r.failed);
+    assert!(r.failures().is_empty(), "failed: {:?}", r.failures());
     assert!(
-        r.passed.len() > 150,
+        r.passed().len() > 150,
         "the matrix rows ran: {}",
-        r.passed.len()
+        r.passed().len()
     );
 }
 
@@ -46,7 +46,7 @@ async fn every_mutant_breaks_a_rule_named_for_it() {
     for &fault in ALL_FAULTS {
         let r = report(Some(fault), FakeLocal::new(), None).await;
         let wanted = rules_for(fault);
-        let hit = r.failed.iter().any(|(rule, _)| {
+        let hit = r.failures().iter().any(|rule| {
             wanted
                 .iter()
                 .any(|w| rule == w || rule.starts_with(&format!("{w}:")))
@@ -54,7 +54,10 @@ async fn every_mutant_breaks_a_rule_named_for_it() {
         assert!(
             hit,
             "{fault:?} survived {wanted:?}; failed: {:?}",
-            r.failed.iter().map(|f| &f.0).collect::<Vec<_>>()
+            r.failures()
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
         );
     }
 }
@@ -73,11 +76,11 @@ async fn a_read_only_tree_that_changes_is_caught() {
     for m in mutants {
         let r = report(None, m.clone(), None).await;
         assert!(
-            r.failed
+            r.failures()
                 .iter()
-                .any(|(rule, _)| rule.contains("T13") || rule == "local.import-only"),
+                .any(|rule| rule.contains("T13") || *rule == "local.import-only"),
             "{m:?} survived: {:?}",
-            r.failed
+            r.failures()
         );
     }
 }
@@ -85,7 +88,7 @@ async fn a_read_only_tree_that_changes_is_caught() {
 #[tokio::test]
 async fn a_provider_with_short_reads_passes_every_rule() {
     let r = report(None, FakeLocal::new(), Some(3)).await;
-    assert!(r.failed.is_empty(), "failed: {:?}", r.failed);
+    assert!(r.failures().is_empty(), "failed: {:?}", r.failures());
 }
 
 /// Every fault a row names must break THAT row (not just some other rule). The table's column is a claim; this proves it.
@@ -96,7 +99,7 @@ async fn every_named_fault_breaks_its_row() {
     for &fault in ALL_FAULTS {
         let r = report(Some(fault), FakeLocal::new(), None).await;
         for row in &rows {
-            let broken = r.failed_rule(&row.rule());
+            let broken = r.failed(&row.rule());
             if row.faults.contains(&fault) && !broken {
                 false_claims.push(format!("{fault:?} does not break {}", row.rule()));
             }

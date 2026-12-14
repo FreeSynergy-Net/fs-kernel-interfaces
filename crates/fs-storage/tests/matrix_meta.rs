@@ -84,7 +84,7 @@ async fn the_named_rules_exist() {
     for (m, names) in COVERED_BY_RULES {
         for n in *names {
             assert!(
-                r.passed.iter().any(|p| p == n),
+                r.passed().iter().any(|p| p == n),
                 "{m:?}: the rule {n} does not exist"
             );
         }

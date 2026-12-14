@@ -124,7 +124,7 @@ fn the_card_wrapper_without_a_fault_passes() {
         fault: CardFault::None,
     });
     let r = now(run_cards(&fx));
-    assert!(r.is_complete(), "{:#?}", r.failures);
+    assert!(r.is_complete(), "{:#?}", r.failures());
 }
 
 #[test]
@@ -136,9 +136,9 @@ fn every_card_mutant_is_noticed_by_its_rule() {
         });
         let report = now(run_cards(&fx));
         assert!(
-            report.failures.iter().any(|f| f.starts_with(rule)),
+            report.failures().iter().any(|f| f.starts_with(rule)),
             "{fault:?} not caught by {rule:?}: {:#?}",
-            report.failures
+            report.failures()
         );
     }
 }
@@ -233,9 +233,9 @@ fn columns(fault: ColumnFault) -> ColumnsFx<Columns> {
 #[test]
 fn the_column_wrapper_without_a_fault_passes() {
     let r = now(run_columns(&columns(ColumnFault::None)));
-    assert!(r.is_complete(), "{:#?}", r.failures);
+    assert!(r.is_complete(), "{:#?}", r.failures());
     let r = now(run_columns(&columns(ColumnFault::EmptyToFirst)));
-    assert!(r.is_complete(), "{:#?}", r.failures);
+    assert!(r.is_complete(), "{:#?}", r.failures());
 }
 
 #[test]
@@ -243,9 +243,9 @@ fn every_column_mutant_is_noticed_by_its_rule() {
     for (fault, rule) in COLUMN_MUTANTS {
         let report = now(run_columns(&columns(fault)));
         assert!(
-            report.failures.iter().any(|f| f.starts_with(rule)),
+            report.failures().iter().any(|f| f.starts_with(rule)),
             "{fault:?} not caught by {rule:?}: {:#?}",
-            report.failures
+            report.failures()
         );
     }
 }

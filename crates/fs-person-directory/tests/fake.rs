@@ -58,11 +58,11 @@ fn seeded() -> FakeDirectory {
 
 #[tokio::test]
 async fn fake_is_conformant() {
-    let failures = run_conformance(&FakeDirectory::new()).await;
-    assert!(failures.is_empty(), "{failures:?}");
+    let report = run_conformance(&FakeDirectory::new()).await;
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
     // Also on a filled directory.
-    let failures = run_conformance(&seeded()).await;
-    assert!(failures.is_empty(), "{failures:?}");
+    let report = run_conformance(&seeded()).await;
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
 }
 
 #[tokio::test]
@@ -175,8 +175,8 @@ async fn closed_batch_is_refused() {
 
 #[tokio::test]
 async fn optional_methods_are_unsupported() {
-    let failures = run_unsupported(&ReadOnly).await;
-    assert!(failures.is_empty(), "{failures:?}");
+    let report = run_unsupported(&ReadOnly).await;
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
     let x = ReadOnly
         .excerpt(&person(1, PersonArt::Person), &[ExcerptField::FullName])
         .await;

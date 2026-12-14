@@ -114,10 +114,10 @@ fn a_delivery_that_keeps_the_limit_passes_the_rules() {
     let (source, absent) = (one(false), FileName::parse("2.root.json").expect("a name"));
     let report = run_proofs(&source, (&source.name, &source.bytes), &absent);
     assert_eq!(
-        (report.failures.len(), report.checked),
+        (report.failures().len(), report.checked()),
         (0, 4),
         "{:?}",
-        report.failures
+        report.failures()
     );
 }
 
@@ -125,5 +125,5 @@ fn a_delivery_that_keeps_the_limit_passes_the_rules() {
 fn a_delivery_that_cuts_a_large_file_fails_the_rules() {
     let (source, absent) = (one(true), FileName::parse("2.root.json").expect("a name"));
     let report = run_proofs(&source, (&source.name, &source.bytes), &absent);
-    assert_eq!(report.failures.len(), 1, "{:?}", report.failures);
+    assert_eq!(report.failures().len(), 1, "{:?}", report.failures());
 }

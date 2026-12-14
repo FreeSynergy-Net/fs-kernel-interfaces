@@ -8,6 +8,7 @@ use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
+use fs_fixture_kit::Report;
 use sha2::{Digest, Sha256};
 
 /// A rule's verdict: `Ok` or the reason it failed.
@@ -33,27 +34,11 @@ pub struct Fixture {
     pub bot_ref: fs_types::PersonRef,
 }
 
-/// Which rules held and which did not.
-#[derive(Debug, Default)]
-pub struct Report {
-    /// Rules that held.
-    pub passed: Vec<String>,
-    /// Rules that did not, with the reason.
-    pub failed: Vec<(String, String)>,
-}
-
-impl Report {
-    pub(super) fn record(&mut self, id: impl Into<String>, c: Check) {
-        let id = id.into();
-        match c {
-            Ok(()) => self.passed.push(id),
-            Err(why) => self.failed.push((id, why)),
-        }
-    }
-    /// Whether the rule `id` failed.
-    #[must_use]
-    pub fn failed_rule(&self, id: &str) -> bool {
-        self.failed.iter().any(|(r, _)| r == id)
+/// Note the verdict of the rule `id` in the report: a failed rule keeps its reason.
+pub(super) fn record(report: &mut Report, id: &str, c: Check) {
+    match c {
+        Ok(()) => report.ensure(true, id),
+        Err(why) => report.fail(id, Some(&why)),
     }
 }
 

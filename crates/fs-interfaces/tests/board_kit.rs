@@ -13,23 +13,39 @@ fn the_fake_card_source_passes_every_rule() {
         "Task",
         board_common::rows(),
     ))));
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert!(report.checked >= 12, "only {} checks ran", report.checked);
+    assert!(
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert!(
+        report.checked() >= 12,
+        "only {} checks ran",
+        report.checked()
+    );
     assert!(report.is_complete());
 }
 
 #[test]
 fn the_fake_column_source_passes_every_rule() {
     let report = now(run_columns(&ColumnsFx::new(FakeColumns)));
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert!(report.checked >= 14, "only {} checks ran", report.checked);
+    assert!(
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert!(
+        report.checked() >= 14,
+        "only {} checks ran",
+        report.checked()
+    );
     assert!(report.is_complete());
 }
 
 #[test]
 fn a_card_source_without_cards_fails() {
     let report = now(run_cards(&CardsFx::new(FakeCards::new("Task", Vec::new()))));
-    assert!(!report.failures.is_empty() && !report.is_complete());
+    assert!(!report.failures().is_empty() && !report.is_complete());
 }
 
 #[test]

@@ -72,20 +72,20 @@ fn of_rows<T: AsRef<str>>(lines: &[T]) -> Vec<&str> {
 #[tokio::test(flavor = "current_thread")]
 async fn a_bot_cannot_take_back_what_only_a_person_may_do() {
     let r = LocalSet::new().run_until(run(Mode::Strict, true)).await;
-    assert!(r.failures.is_empty(), "{:#?}", r.failures);
-    assert!(of_rows(&r.skipped).is_empty(), "{:#?}", r.skipped);
+    assert!(r.failures().is_empty(), "{:#?}", r.failures());
+    assert!(of_rows(r.skipped()).is_empty(), "{:#?}", r.skipped());
 }
 
 #[tokio::test(flavor = "current_thread")]
 async fn a_fake_that_lets_the_bot_revert_turns_the_rows_red() {
     let r = LocalSet::new().run_until(run(Mode::BotReverts, true)).await;
     // HR1 red: the bot took the change back. HR2 red by consequence: nothing is left for the person to take back.
-    assert_eq!(of_rows(&r.failures), ["HR1", "HR2"], "{:#?}", r.failures);
+    assert_eq!(of_rows(r.failures()), ["HR1", "HR2"], "{:#?}", r.failures());
     assert_eq!(
-        of_rows(&r.skipped),
+        of_rows(r.skipped()),
         ["HR3", "HR4", "HR5", "HR6"],
         "{:#?}",
-        r.skipped
+        r.skipped()
     );
 }
 
@@ -93,7 +93,7 @@ async fn a_fake_that_lets_the_bot_revert_turns_the_rows_red() {
 async fn a_module_that_keeps_no_people_only_command_fails_the_rows_it_claims() {
     // the fixture says "human_only", the service does not keep it: the bot's revert goes through
     let r = LocalSet::new().run_until(run(Mode::Strict, false)).await;
-    assert_eq!(of_rows(&r.failures), ["HR1", "HR2"], "{:#?}", r.failures);
+    assert_eq!(of_rows(r.failures()), ["HR1", "HR2"], "{:#?}", r.failures());
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -101,12 +101,12 @@ async fn a_seat_that_may_take_nothing_back_proves_nothing() {
     let r = LocalSet::new()
         .run_until(run(Mode::BotNeverReverts, true))
         .await;
-    assert_eq!(of_rows(&r.failures), ["HR0"], "{:#?}", r.failures);
+    assert_eq!(of_rows(r.failures()), ["HR0"], "{:#?}", r.failures());
     assert_eq!(
-        of_rows(&r.skipped),
+        of_rows(r.skipped()),
         ["HR1", "HR2", "HR3", "HR4", "HR5", "HR6"],
         "{:#?}",
-        r.skipped
+        r.skipped()
     );
 }
 
@@ -115,7 +115,7 @@ async fn the_control_may_not_be_a_people_only_command() {
     let r = LocalSet::new()
         .run_until(run_case(Mode::Strict, true, COMMAND, Lookup::Own))
         .await;
-    assert_eq!(of_rows(&r.failures), ["HR0"], "{:#?}", r.failures);
+    assert_eq!(of_rows(r.failures()), ["HR0"], "{:#?}", r.failures());
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -127,12 +127,12 @@ async fn a_declared_people_only_command_without_a_case_is_red() {
             run_conformance(&fx).await
         })
         .await;
-    assert_eq!(of_rows(&r.failures), ["HR1"], "{:#?}", r.failures);
+    assert_eq!(of_rows(r.failures()), ["HR1"], "{:#?}", r.failures());
     assert_eq!(
-        of_rows(&r.skipped),
+        of_rows(r.skipped()),
         ["HR2", "HR3", "HR4", "HR5", "HR6"],
         "{:#?}",
-        r.skipped
+        r.skipped()
     );
 }
 
@@ -141,7 +141,7 @@ async fn a_command_of_that_does_not_know_the_changes_is_red() {
     let r = LocalSet::new()
         .run_until(run_case(Mode::Strict, true, OPEN, Lookup::OfAnotherModule))
         .await;
-    assert_eq!(of_rows(&r.failures), ["HR4"], "{:#?}", r.failures);
+    assert_eq!(of_rows(r.failures()), ["HR4"], "{:#?}", r.failures());
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -154,5 +154,5 @@ async fn a_command_of_that_answers_a_stranger_is_red() {
             Lookup::OpenToTheStranger,
         ))
         .await;
-    assert_eq!(of_rows(&r.failures), ["HR6"], "{:#?}", r.failures);
+    assert_eq!(of_rows(r.failures()), ["HR6"], "{:#?}", r.failures());
 }

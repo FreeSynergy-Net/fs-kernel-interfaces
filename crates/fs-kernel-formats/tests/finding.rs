@@ -50,25 +50,23 @@ fn the_rules_pass_an_honest_sniffer_and_turn_red_on_one_that_believes_a_claim() 
         media_type: media("application/pdf"),
     }];
     let report = run_sniffer(&Magic, &pdf, &[]);
-    assert_eq!(report.failures, Vec::<String>::new());
-    assert_eq!(report.checked, 2 + 4);
-    assert_eq!(
-        run_sniffer(&Hearsay, &[], &[]).failures,
-        Vec::<String>::new()
-    );
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
+    assert_eq!(report.checked(), 2 + 4);
+    let report = run_sniffer(&Hearsay, &[], &[]);
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
     let red = run_sniffer(&Gullible, &[], &[]);
     assert_eq!(
-        red.failures,
+        red.failures(),
         ["a claim and a name without bytes never become content evidence"]
     );
     let blind = run_sniffer(&Hearsay, &pdf, &[]);
     assert!(
         blind
-            .failures
+            .failures()
             .iter()
             .any(|f| f.contains("recognised from its bytes")),
         "{:#?}",
-        blind.failures
+        blind.failures()
     );
 }
 
@@ -133,13 +131,11 @@ fn a_sniffer_that_names_a_more_special_type_than_the_bytes_prove_turns_the_rules
         name: "notes.md",
         at_most: vec![media("text/plain")],
     }];
-    assert_eq!(
-        run_sniffer(&System, &[], &general).failures,
-        Vec::<String>::new()
-    );
+    let report = run_sniffer(&System, &[], &general);
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
     let red = run_sniffer(&Eager, &[], &general);
     assert_eq!(
-        red.failures,
+        red.failures(),
         ["notes.md: a content answer names no more special type than the bytes prove"]
     );
 }

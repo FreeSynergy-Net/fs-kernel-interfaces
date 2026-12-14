@@ -22,16 +22,20 @@ async fn the_six_entries_run_the_same_rules_as_the_whole() {
         run_group_log(&fx).await,
     ];
     for part in &parts {
-        assert!(part.failures.is_empty(), "failed: {:#?}", part.failures);
-        assert!(part.skipped.is_empty(), "skipped: {:#?}", part.skipped);
+        assert!(part.failures().is_empty(), "failed: {:#?}", part.failures());
+        assert!(part.skipped().is_empty(), "skipped: {:#?}", part.skipped());
     }
-    let sum: usize = parts.iter().map(|p| p.checked).sum();
+    let sum: usize = parts.iter().map(fs_fixture_kit::Report::checked).sum();
     // The records rules come on top of the whole's own rules (they are part of the whole as well).
     assert_eq!(
-        sum, whole.checked,
+        sum,
+        whole.checked(),
         "every rule runs under exactly one entry"
     );
-    assert!(parts.iter().all(|p| p.checked > 0), "an entry ran nothing");
+    assert!(
+        parts.iter().all(|p| p.checked() > 0),
+        "an entry ran nothing"
+    );
 }
 
 /// Stage 1 (records + memberships): its two entries are green and complete; the rules that need more are skipped.
@@ -41,21 +45,25 @@ async fn a_stage_one_provider_passes_its_entries_and_skips_the_rest() {
     let records = run_group_records(&fx).await;
     let members = run_group_memberships(&fx).await;
     for r in [&records, &members] {
-        assert!(r.failures.is_empty(), "failed: {:#?}", r.failures);
-        assert!(r.skipped.is_empty(), "skipped: {:#?}", r.skipped);
-        assert!(r.checked > 0);
+        assert!(r.failures().is_empty(), "failed: {:#?}", r.failures());
+        assert!(r.skipped().is_empty(), "skipped: {:#?}", r.skipped());
+        assert!(r.checked() > 0);
     }
     let nest = run_group_nestings(&fx).await;
-    assert!(nest.failures.is_empty(), "failed: {:#?}", nest.failures);
-    assert_eq!(nest.checked, 0, "nothing of a missing trait is checked");
+    assert!(nest.failures().is_empty(), "failed: {:#?}", nest.failures());
+    assert_eq!(nest.checked(), 0, "nothing of a missing trait is checked");
     assert!(
-        nest.skipped.iter().any(|s| s.contains("GroupNestings")),
+        nest.skipped().iter().any(|s| s.contains("GroupNestings")),
         "{:#?}",
-        nest.skipped
+        nest.skipped()
     );
     let whole = run_conformance(&fx).await;
-    assert!(whole.failures.is_empty(), "failed: {:#?}", whole.failures);
-    assert!(!whole.skipped.is_empty() && !whole.is_complete());
+    assert!(
+        whole.failures().is_empty(),
+        "failed: {:#?}",
+        whole.failures()
+    );
+    assert!(!whole.skipped().is_empty() && !whole.is_complete());
 }
 
 /// A provider with `GroupRecords` alone: the records entry is green, the memberships entry is skipped.
@@ -63,9 +71,9 @@ async fn a_stage_one_provider_passes_its_entries_and_skips_the_rest() {
 async fn a_records_only_provider_skips_the_memberships_rules() {
     let fx = Partial::records_only();
     let records = run_group_records(&fx).await;
-    assert!(records.failures.is_empty(), "{:#?}", records.failures);
-    assert!(records.skipped.is_empty(), "{:#?}", records.skipped);
+    assert!(records.failures().is_empty(), "{:#?}", records.failures());
+    assert!(records.skipped().is_empty(), "{:#?}", records.skipped());
     let members = run_group_memberships(&fx).await;
-    assert_eq!(members.checked, 0);
-    assert!(!members.skipped.is_empty() && !members.is_complete());
+    assert_eq!(members.checked(), 0);
+    assert!(!members.skipped().is_empty() && !members.is_complete());
 }

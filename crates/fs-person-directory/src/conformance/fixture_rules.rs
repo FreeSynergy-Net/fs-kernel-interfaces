@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template method (rules as plain checks; the states come from the `ConformanceFixture`).
 
-use super::{ConformanceFixture, Report, Seeds};
+use super::{ConformanceFixture, Report, Seeds, is_err};
 use crate::person_directory_v1::{
     ChangeKind, Error, ExcerptField, NoExcerptReason, PersonArt, PersonDirectory, PersonRef, Place,
     Resolved, Suggest,
@@ -86,7 +86,8 @@ async fn gone_rules(fx: &dyn ConformanceFixture, which: &str, from: &Place, r: &
         &format!("resolve: {which} is {which}, not Unknown"),
     );
     let excerpt = dir.excerpt(&p, &[ExcerptField::FullName]).await;
-    r.is_err(
+    is_err(
+        r,
         &excerpt,
         &format!("excerpt: {which} is NoExcerpt with the reason {which}"),
         match reason {
@@ -251,7 +252,8 @@ async fn forbidden_rules(fx: &dyn ConformanceFixture, r: &mut Report) {
     };
     let e = super::entry("Zzconf Foreign", None);
     let result = foreign.propose_in(&e, None).await;
-    r.is_err(
+    is_err(
+        r,
         &result,
         "propose: a foreign address book is Forbidden",
         |e| matches!(e, Error::Forbidden { .. }),

@@ -24,5 +24,6 @@ mod run;
 mod scope;
 mod write;
 
-pub use fixture::{Fixture, Report};
+pub use fixture::Fixture;
+pub use fs_fixture_kit::Report;
 pub use run::run;

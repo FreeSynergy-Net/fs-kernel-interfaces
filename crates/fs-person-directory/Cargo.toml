@@ -14,6 +14,8 @@ rust-version.workspace = true
 fs-actor-kinds = { path = "../fs-actor-kinds", version = "0.7.0", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 async-trait = "0.1"
+# The one `Report` of every conformance kit.
+fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros", "time"] }

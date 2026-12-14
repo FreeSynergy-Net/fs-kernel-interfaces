@@ -59,10 +59,10 @@ async fn red(path: &'static str, check: &'static str, own: Checks) -> Vec<String
     LocalSet::new()
         .run_until(async { run_conformance(&fx).await })
         .await
-        .failures
-        .into_iter()
+        .failures()
+        .iter()
         .filter(|f| f.starts_with("22 "))
-        .map(|f| f.to_string())
+        .map(ToString::to_string)
         .collect()
 }
 

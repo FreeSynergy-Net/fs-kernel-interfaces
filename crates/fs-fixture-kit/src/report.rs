@@ -1,47 +1,87 @@
 //! The result of one run of a conformance kit, the same for every kit.
 //!
-//! Pattern: Value Object (a kit tells it what it checked; it says whether the provider is conformant).
+//! Pattern: Collecting Parameter (a kit tells it what it checked; only a run adds, nobody clears or edits).
 
-use crate::RuleName;
+use crate::{Failure, Reason, RuleName};
 
-/// The failed, skipped and unverifiable rules of a run; empty `failures` means nothing broke.
+/// The failed, skipped and unverifiable rules of a run.
 ///
-/// `#[non_exhaustive]`: only a run builds it (`Report::default()` and the methods); everyone may read the fields.
-///
-/// ```compile_fail,E0639
-/// let _ = fs_fixture_kit::Report { failures: vec![], skipped: vec![], unverifiable: vec![], checked: 0 };
-/// ```
+/// The fields are private: a run only ADDS (`ensure`, `fail`, `skip`, `unverifiable`); anyone who holds a
+/// `&mut Report` can neither clear a failure nor invent a pass. Read it with the accessors.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-#[non_exhaustive]
 pub struct Report {
-    /// Rules that failed.
-    pub failures: Vec<RuleName>,
-    /// Rules a fixture could not set up; not a failure, but not proven either.
-    pub skipped: Vec<RuleName>,
-    /// Rules that CANNOT be checked on this provider (it offers no way in that the rule needs). Its own result,
-    /// never a pass: a provider with entries here is not fully conformant.
-    pub unverifiable: Vec<RuleName>,
-    /// How many checks ran (a rule whose setup ended early is not counted).
-    pub checked: usize,
+    passed: Vec<RuleName>,
+    failures: Vec<Failure>,
+    skipped: Vec<RuleName>,
+    unverifiable: Vec<RuleName>,
+    checked: usize,
 }
 
 impl Report {
-    /// One check ran; it failed when `ok` is false.
+    /// One check ran; it failed (without a reason) when `ok` is false.
     pub fn ensure(&mut self, ok: bool, rule: &str) {
-        self.checked += 1;
         if !ok {
-            self.failures.push(RuleName::of(rule));
+            self.fail(rule, None);
+            return;
         }
+        self.checked += 1;
+        self.passed.push(RuleName::of(rule));
     }
 
-    /// Note a rule the fixture could not set up.
+    /// One check ran and failed; `reason` says why (blank text is no reason). The one place a failure is added.
+    pub fn fail(&mut self, rule: &str, reason: Option<&str>) {
+        self.checked += 1;
+        self.failures.push(Failure::new(
+            RuleName::of(rule),
+            reason.and_then(|r| Reason::new(r).ok()),
+        ));
+    }
+
+    /// Note a rule the fixture could not set up; not a failure, but not proven either.
     pub fn skip(&mut self, rule: &str) {
         self.skipped.push(RuleName::of(rule));
     }
 
-    /// Note a rule this provider cannot be checked on.
-    pub fn unverifiable(&mut self, rule: &str) {
+    /// Note a rule this provider cannot be checked on (it offers no way in that the rule needs). Its own result,
+    /// never a pass.
+    pub fn cannot_verify(&mut self, rule: &str) {
         self.unverifiable.push(RuleName::of(rule));
+    }
+
+    /// The checks that held, in the order they ran (a rule with several checks is named once per check).
+    #[must_use]
+    pub fn passed(&self) -> &[RuleName] {
+        &self.passed
+    }
+
+    /// The rules that failed.
+    #[must_use]
+    pub fn failures(&self) -> &[Failure] {
+        &self.failures
+    }
+
+    /// The rules a fixture could not set up.
+    #[must_use]
+    pub fn skipped(&self) -> &[RuleName] {
+        &self.skipped
+    }
+
+    /// The rules that cannot be checked on this provider.
+    #[must_use]
+    pub fn unverifiable(&self) -> &[RuleName] {
+        &self.unverifiable
+    }
+
+    /// How many checks ran (a rule whose setup ended early is not counted).
+    #[must_use]
+    pub fn checked(&self) -> usize {
+        self.checked
+    }
+
+    /// Whether the rule failed.
+    #[must_use]
+    pub fn failed(&self, rule: &str) -> bool {
+        self.failures.iter().any(|f| f.rule() == rule)
     }
 
     /// Fully conformant: something ran, nothing failed, nothing was skipped or unverifiable. A skipped or
@@ -64,8 +104,10 @@ mod tests {
         let mut r = Report::default();
         r.ensure(true, "a");
         r.ensure(false, "b: broke");
-        assert_eq!(r.checked, 2);
-        assert_eq!(r.failures, [RuleName::of("b: broke")]);
+        assert_eq!(r.checked(), 2);
+        assert_eq!(r.failures().len(), 1);
+        assert_eq!(r.passed().len(), 1);
+        assert!(r.failed("b: broke"));
         assert!(!r.is_complete());
     }
 
@@ -79,14 +121,27 @@ mod tests {
         assert!(!r.is_complete(), "skipped");
         let mut u = Report::default();
         u.ensure(true, "a");
-        u.unverifiable("u");
+        u.cannot_verify("u");
         assert!(!u.is_complete(), "unverifiable");
+    }
+
+    #[test]
+    fn a_failure_keeps_its_reason() {
+        let mut r = Report::default();
+        r.fail("x", Some("wrong error NotFound"));
+        r.fail("y", Some("  "));
+        assert_eq!(
+            r.failures()[0].reason().unwrap().as_str(),
+            "wrong error NotFound"
+        );
+        assert!(r.failures()[1].reason().is_none());
+        assert_eq!(r.checked(), 2);
     }
 
     #[test]
     fn a_blank_rule_still_fails() {
         let mut r = Report::default();
         r.ensure(false, " ");
-        assert_eq!(r.failures.len(), 1);
+        assert_eq!(r.failures().len(), 1);
     }
 }

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template method (rules as plain checks collected in a `Report`).
 
-use super::{Report, Seeds, address};
+use super::{Report, Seeds, address, is_err};
 use crate::person_directory_v1::{
     EntryState, Error, ExcerptField, Matched, NoExcerptReason, PersonArt, PersonDirectory,
     PersonRef, Resolved, Suggest,
@@ -63,12 +63,14 @@ pub(super) async fn resolve_rules(dir: &dyn PersonDirectory, seeds: &Seeds, r: &
 
 pub(super) async fn suggest_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut Report) {
     let bad = |e: &Error| matches!(e, Error::Invalid(_));
-    r.is_err(
+    is_err(
+        r,
         &dir.suggest(&query("", 0, true)).await,
         "suggest: limit 0 is Invalid",
         bad,
     );
-    r.is_err(
+    is_err(
+        r,
         &dir.suggest(&query("", 51, true)).await,
         "suggest: limit 51 is Invalid",
         bad,
@@ -178,11 +180,12 @@ pub(super) async fn find_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut Rep
 pub(super) async fn excerpt_rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut Report) {
     let Some(nobody) = unknown() else { return };
     let empty = dir.excerpt(&s.a, &[]).await;
-    r.is_err(&empty, "excerpt: an empty field list is Invalid", |e| {
+    is_err(r, &empty, "excerpt: an empty field list is Invalid", |e| {
         matches!(e, Error::Invalid(_))
     });
     let unknown_ref = dir.excerpt(&nobody, &[ExcerptField::FullName]).await;
-    r.is_err(
+    is_err(
+        r,
         &unknown_ref,
         "excerpt: an unknown reference is NoExcerpt Unknown",
         |e| {

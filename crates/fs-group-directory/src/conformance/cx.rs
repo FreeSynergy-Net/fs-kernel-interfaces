@@ -44,7 +44,7 @@ impl<'a> Cx<'a> {
     }
 
     pub(crate) fn unverifiable(&mut self, rule: &str) {
-        self.report.unverifiable(rule);
+        self.report.cannot_verify(rule);
     }
 
     pub(crate) fn skip(&mut self, rule: &str) {

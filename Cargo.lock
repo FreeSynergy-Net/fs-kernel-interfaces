@@ -723,6 +723,7 @@ version = "0.7.0"
 dependencies = [
  "async-trait",
  "fs-actor-kinds",
+ "fs-fixture-kit",
  "fs-types",
  "tokio",
 ]
@@ -753,6 +754,7 @@ name = "fs-storage"
 version = "0.7.0"
 dependencies = [
  "async-trait",
+ "fs-fixture-kit",
  "fs-types",
  "sha2",
  "tokio",

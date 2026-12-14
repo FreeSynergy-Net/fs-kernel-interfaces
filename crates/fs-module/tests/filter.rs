@@ -61,14 +61,14 @@ async fn red(broken: Broken) -> Vec<String> {
         .run_until(async { run_conformance(&Fixture(broken)).await })
         .await;
     assert!(
-        !r.skipped.iter().any(|s| s.starts_with('W')),
+        !r.skipped().iter().any(|s| s.starts_with('W')),
         "{:#?}",
-        r.skipped
+        r.skipped()
     );
-    r.failures
-        .into_iter()
+    r.failures()
+        .iter()
         .filter(|f| f.starts_with('W'))
-        .map(|f| f.to_string())
+        .map(ToString::to_string)
         .collect()
 }
 

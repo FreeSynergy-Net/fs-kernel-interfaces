@@ -147,12 +147,12 @@ fn failures(look: Look) -> (Vec<String>, Vec<String>) {
     let format = Format { look };
     (
         run_exchange(&format, &sample())
-            .failures
+            .failures()
             .iter()
             .map(ToString::to_string)
             .collect(),
         run_catalog(&mut Shelf::default(), &format, &sample())
-            .failures
+            .failures()
             .iter()
             .map(ToString::to_string)
             .collect(),

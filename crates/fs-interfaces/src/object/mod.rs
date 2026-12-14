@@ -92,8 +92,6 @@ pub use self::proof_secret::{Proof, Proven};
 pub use self::registry::{Keyed, Refused, Registry};
 pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};
-#[cfg(feature = "conformance")]
-pub use fs_fixture_kit::Report as FormatReport;
 /// The three answers of a [`Condition`]; the type and its logic live in the decision standard ([`crate::decision`]).
 pub use fs_kernel_decision::Answer;
 /// The checked names the object model speaks in. They live in `fs_types::contract_name`, where every contract crate can reach them.

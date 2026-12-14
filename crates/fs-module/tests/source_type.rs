@@ -148,49 +148,49 @@ fn rows<T: AsRef<str>>(lines: &[T]) -> Vec<&str> {
 #[tokio::test(flavor = "current_thread")]
 async fn a_source_keyed_by_type_and_form_passes() {
     let r = run(Source::Reads, true).await;
-    assert!(rows(&r.failures).is_empty(), "{:#?}", r.failures);
-    assert!(rows(&r.skipped).is_empty(), "{:#?}", r.skipped);
+    assert!(rows(r.failures()).is_empty(), "{:#?}", r.failures());
+    assert!(rows(r.skipped()).is_empty(), "{:#?}", r.skipped());
     // The rules of before read only what a caller without a type reaches: the first declared.
     assert!(
-        !r.failures.iter().any(|f| f.starts_with("3 ")),
+        !r.failures().iter().any(|f| f.starts_with("3 ")),
         "{:#?}",
-        r.failures
+        r.failures()
     );
 }
 
 #[tokio::test(flavor = "current_thread")]
 async fn two_types_under_one_form_need_a_source_that_reads_the_type() {
     let r = run(Source::Ignores, false).await;
-    assert_eq!(rows(&r.failures), ["T0"], "{:#?}", r.failures);
-    assert_eq!(rows(&r.skipped), ["T3"], "{:#?}", r.skipped);
+    assert_eq!(rows(r.failures()), ["T0"], "{:#?}", r.failures());
+    assert_eq!(rows(r.skipped()), ["T3"], "{:#?}", r.skipped());
     // Claiming to read it while ignoring it is red too.
     let r = run(Source::Ignores, true).await;
-    assert!(rows(&r.failures).contains(&"T1"), "{:#?}", r.failures);
-    assert!(rows(&r.failures).contains(&"T3"), "{:#?}", r.failures);
+    assert!(rows(r.failures()).contains(&"T1"), "{:#?}", r.failures());
+    assert!(rows(r.failures()).contains(&"T3"), "{:#?}", r.failures());
 }
 
 #[tokio::test(flavor = "current_thread")]
 async fn another_types_records_and_a_moved_default_turn_red() {
     let r = run(Source::FallsBack, true).await;
     assert!(
-        rows(&r.failures).iter().all(|row| *row == "T3"),
+        rows(r.failures()).iter().all(|row| *row == "T3"),
         "{:#?}",
-        r.failures
+        r.failures()
     );
-    assert_ne!(rows(&r.failures), [] as [&str; 0]);
+    assert_ne!(rows(r.failures()), [] as [&str; 0]);
     let r = run(Source::LastWins, true).await;
-    assert!(rows(&r.failures).contains(&"T2"), "{:#?}", r.failures);
+    assert!(rows(r.failures()).contains(&"T2"), "{:#?}", r.failures());
 }
 
 #[tokio::test(flavor = "current_thread")]
 async fn a_missing_echo_on_any_page_turns_red() {
     for source in [Source::NoEcho, Source::EchoesOnce] {
         let r = run(source, true).await;
-        assert!(!rows(&r.failures).is_empty(), "{:#?}", r.failures);
+        assert!(!rows(r.failures()).is_empty(), "{:#?}", r.failures());
         assert!(
-            rows(&r.failures).iter().all(|row| *row == "T4"),
+            rows(r.failures()).iter().all(|row| *row == "T4"),
             "{:#?}",
-            r.failures
+            r.failures()
         );
     }
 }
@@ -200,21 +200,21 @@ async fn rights_and_hidden_rows_reach_the_second_type() {
     let r = run(Source::LeaksPerson, true).await;
     for row in ["11 RecordView.may", "19 a1:"] {
         assert!(
-            r.failures
+            r.failures()
                 .iter()
                 .any(|f| f.starts_with(row) && f.ends_with("(tiles@1.1.0 of Person)")),
             "{row}: {:#?}",
-            r.failures
+            r.failures()
         );
     }
     let clean = run(Source::Reads, true).await;
     assert!(
         !clean
-            .failures
+            .failures()
             .iter()
             .any(|f| f.starts_with("11 RecordView") || f.starts_with("19 ")),
         "{:#?}",
-        clean.failures
+        clean.failures()
     );
 }
 
@@ -241,5 +241,5 @@ async fn reading_the_type_without_a_typed_form_fails() {
     let r = LocalSet::new()
         .run_until(async { run_conformance(&Untyped).await })
         .await;
-    assert_eq!(rows(&r.failures), ["T0"], "{:#?}", r.failures);
+    assert_eq!(rows(r.failures()), ["T0"], "{:#?}", r.failures());
 }

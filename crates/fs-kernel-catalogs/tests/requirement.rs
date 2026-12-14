@@ -57,8 +57,8 @@ fn the_order_rules_hold_for_an_order_that_can_place_and_for_the_default_place() 
     // `Believing` is handed no unreadable text here: the next test shows what happens when it is.
     for order in [&Strict as &dyn VersionOrder, &Believing] {
         let report = run_order(order, &name(), &release("1.2.0"), &release("1.10.0"), &[]);
-        assert_eq!(report.failures, Vec::<String>::new());
-        assert_eq!(report.checked, 4 + 6 * 6 + 1);
+        assert!(report.failures().is_empty(), "{:?}", report.failures());
+        assert_eq!(report.checked(), 4 + 6 * 6 + 1);
     }
     let odd = [release("26.11_6"), release("nightly")];
     let report = run_order(
@@ -68,8 +68,8 @@ fn the_order_rules_hold_for_an_order_that_can_place_and_for_the_default_place() 
         &release("1.10.0"),
         &odd,
     );
-    assert_eq!(report.failures, Vec::<String>::new());
-    assert_eq!(report.checked, 4 + 6 * 6 + 1 + 2 * 7);
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
+    assert_eq!(report.checked(), 4 + 6 * 6 + 1 + 2 * 7);
 }
 
 /// The counter-proof: an order whose `compare` falls back for a text it cannot read and that did NOT override `place`
@@ -86,19 +86,19 @@ fn an_order_that_falls_back_and_forgot_to_override_place_turns_the_rules_red() {
     );
     assert!(
         report
-            .failures
+            .failures()
             .iter()
             .any(|f| f.contains("cannot place it")),
         "{:#?}",
-        report.failures
+        report.failures()
     );
     assert!(
         report
-            .failures
+            .failures()
             .iter()
             .any(|f| f.contains("is not fulfilled")),
         "{:#?}",
-        report.failures
+        report.failures()
     );
 }
 

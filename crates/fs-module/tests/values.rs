@@ -22,11 +22,11 @@ async fn lax_values_must_turn_rule_22_red_for_each_of_the_eight_channels() {
         "assignee",
     ] {
         assert!(
-            r.failures
+            r.failures()
                 .iter()
                 .any(|f| f.starts_with("22 ") && f.contains(&format!("22 {path} "))),
             "{path}: {:#?}",
-            r.failures
+            r.failures()
         );
     }
 }
@@ -37,24 +37,24 @@ async fn a_repeated_value_at_another_channel_than_assignee_must_turn_rule_22_red
         .run_until(run(Mode::LaxRepeat, true, 1))
         .await;
     assert!(
-        r.failures
+        r.failures()
             .iter()
             .any(|f| f.starts_with("22 priority ") && f.contains("at most one value")),
         "{:#?}",
-        r.failures
+        r.failures()
     );
     // Only the repeat is wrong: the assignee (two values) and every value itself stay accepted.
     assert!(
-        r.failures.iter().all(|f| f.contains("22 priority ")),
+        r.failures().iter().all(|f| f.contains("22 priority ")),
         "{:#?}",
-        r.failures
+        r.failures()
     );
 }
 
 #[tokio::test(flavor = "current_thread")]
 async fn the_strict_fake_serves_two_assignees_and_rule_22_accepts_them() {
     let r = LocalSet::new().run_until(run(Mode::Strict, true, 1)).await;
-    assert!(r.failures.is_empty(), "{:#?}", r.failures);
+    assert!(r.failures().is_empty(), "{:#?}", r.failures());
     let rows = LocalSet::new()
         .run_until(async {
             let c = FakeSource::client(Mode::Strict);

@@ -102,10 +102,10 @@ async fn red(broken: Broken) -> Vec<String> {
     LocalSet::new()
         .run_until(async { run_conformance(&Fixture(broken)).await })
         .await
-        .failures
-        .into_iter()
+        .failures()
+        .iter()
         .filter(|f| f.starts_with("TC"))
-        .map(|f| f.to_string())
+        .map(ToString::to_string)
         .collect()
 }
 

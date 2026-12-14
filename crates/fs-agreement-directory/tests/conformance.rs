@@ -85,9 +85,21 @@ impl ConformanceFixture for NothingFixture {
 #[tokio::test]
 async fn the_fake_desk_passes_every_rule() {
     let report = run_conformance(&FakeFixture(FakeDesk::new())).await;
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert!(report.skipped.is_empty(), "skipped: {:#?}", report.skipped);
-    assert!(report.checked >= 205, "only {} checks ran", report.checked);
+    assert!(
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert!(
+        report.skipped().is_empty(),
+        "skipped: {:#?}",
+        report.skipped()
+    );
+    assert!(
+        report.checked() >= 205,
+        "only {} checks ran",
+        report.checked()
+    );
     assert!(report.is_complete());
 }
 
@@ -97,19 +109,19 @@ async fn a_second_run_on_the_same_home_passes_too() {
     let first = run_conformance(&fx).await;
     let again = run_conformance(&fx).await;
     assert!(
-        first.failures.is_empty() && again.failures.is_empty(),
+        first.failures().is_empty() && again.failures().is_empty(),
         "{:#?}",
-        again.failures
+        again.failures()
     );
 }
 
 #[tokio::test]
 async fn a_desk_that_carries_nothing_fails_and_a_provider_without_minimum_skips() {
     let report = run_conformance(&NothingFixture).await;
-    assert!(!report.failures.is_empty() && !report.is_complete());
+    assert!(!report.failures().is_empty() && !report.is_complete());
     assert!(
-        report.skipped.iter().any(|s| s.starts_with("K7")),
+        report.skipped().iter().any(|s| s.starts_with("K7")),
         "{:#?}",
-        report.skipped
+        report.skipped()
     );
 }

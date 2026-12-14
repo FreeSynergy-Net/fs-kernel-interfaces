@@ -17,21 +17,21 @@ fn r(n: u8) -> fs_person_directory::PersonRef {
 #[tokio::test]
 async fn fixture_rules_run_against_the_fake_without_skips() {
     let report = run_fixture_conformance(&FakeFixture::new()).await;
-    assert_eq!(report.failures, Vec::<String>::new());
-    assert_eq!(report.skipped, Vec::<String>::new());
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
+    assert!(report.skipped().is_empty(), "{:?}", report.skipped());
     let report = run_fixture_conformance(&FakeFixture::over(sample())).await;
-    assert_eq!(report.failures, Vec::<String>::new());
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
 }
 
 #[tokio::test]
 async fn fixture_rules_run_against_a_composite_without_skips() {
     let report = run_fixture_conformance(&fs_person_directory::CompositeFixture::new()).await;
-    assert_eq!(report.failures, Vec::<String>::new());
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
     // The chain can add two entries at one address: the ambiguity rules ran (they are not in the skipped list).
     assert!(
-        !report.skipped.iter().any(|s| s.starts_with("lookup:")),
+        !report.skipped().iter().any(|s| s.starts_with("lookup:")),
         "{:?}",
-        report.skipped
+        report.skipped()
     );
 }
 
@@ -47,21 +47,23 @@ async fn a_fixture_that_cannot_add_says_so_in_the_output() {
     let report = run_fixture_conformance(&Cannot(FakeDirectory::new())).await;
     assert!(
         report
-            .skipped
+            .skipped()
             .iter()
             .any(|s| s == "lookup: fixture cannot add two entries with one address"),
         "{:?}",
-        report.skipped
+        report.skipped()
     );
 }
 
 #[tokio::test]
 async fn composite_is_conformant_too() {
     let one = CompositeDirectory::new(vec![Box::new(FakeDirectory::new())]);
-    assert_eq!(run_conformance(&one).await, Vec::<String>::new());
+    let report = run_conformance(&one).await;
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
     // A member that is down would make an unknown reference `Unavailable` (documented), so the second member is a fake.
     let two = CompositeDirectory::new(vec![Box::new(FakeDirectory::new()), Box::new(sample())]);
-    assert_eq!(run_conformance(&two).await, Vec::<String>::new());
+    let report = run_conformance(&two).await;
+    assert!(report.failures().is_empty(), "{:?}", report.failures());
 }
 
 #[tokio::test]

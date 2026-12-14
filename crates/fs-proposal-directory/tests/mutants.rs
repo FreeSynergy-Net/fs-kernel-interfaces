@@ -208,7 +208,7 @@ async fn the_wrapper_without_a_fault_passes() {
         fault: Fault::None,
     };
     let r = run_conformance(&m).await;
-    assert!(r.is_complete(), "{:#?} {:#?}", r.failures, r.skipped);
+    assert!(r.is_complete(), "{:#?} {:#?}", r.failures(), r.skipped());
 }
 
 #[tokio::test]
@@ -220,9 +220,9 @@ async fn every_mutant_is_noticed_by_its_rule() {
         };
         let report = run_conformance(&m).await;
         assert!(
-            report.failures.iter().any(|f| f.starts_with(rule)),
+            report.failures().iter().any(|f| f.starts_with(rule)),
             "{fault:?} not caught by {rule:?}: {:#?}",
-            report.failures
+            report.failures()
         );
     }
 }

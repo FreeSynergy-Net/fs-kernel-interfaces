@@ -4,36 +4,17 @@
 
 use super::{ConformanceFixture, extra, fixture_rules, lookup, read, write};
 use crate::person_directory_v1::{CAPABILITIES, Error, PersonDirectory, PersonRef, ProposeEntry};
+use fs_fixture_kit::Report;
 use fs_types::{BasicValue, ContactAddress};
 
-/// Collects the failed rules; empty at the end means conformant.
-#[derive(Default)]
-pub struct Report {
-    /// Rules that failed.
-    pub failures: Vec<String>,
-    /// Rules a fixture could not set up (it has no such mutator); not a failure, but not proven either.
-    pub skipped: Vec<String>,
-}
-
-impl Report {
-    pub(crate) fn skip(&mut self, rule: &str) {
-        self.skipped.push(rule.to_owned());
-    }
-
-    pub(crate) fn ensure(&mut self, ok: bool, rule: &str) {
-        if !ok {
-            self.failures.push(rule.to_owned());
-        }
-    }
-
-    pub(crate) fn is_err<T>(
-        &mut self,
-        result: &Result<T, Error>,
-        rule: &str,
-        want: fn(&Error) -> bool,
-    ) {
-        self.ensure(result.as_ref().err().is_some_and(want), rule);
-    }
+/// `result` must be an error that `want` accepts.
+pub(crate) fn is_err<T>(
+    r: &mut Report,
+    result: &Result<T, Error>,
+    rule: &str,
+    want: fn(&Error) -> bool,
+) {
+    r.ensure(result.as_ref().err().is_some_and(want), rule);
 }
 
 /// The seeded entries every rule works on.
@@ -76,12 +57,12 @@ pub(crate) async fn base(dir: &dyn PersonDirectory, r: &mut Report) -> Option<Se
 }
 
 /// Run every rule that needs only the trait against `dir` (data is seeded through `propose`, so the provider
-/// needs `person.propose`). Returns the failed rules (empty = conformant). Rules that need `Deleted`, `NotShared`,
+/// needs `person.propose`). Returns the report (no failures = conformant). Rules that need `Deleted`, `NotShared`,
 /// `Merged`, `Restored` or `Forbidden` states are in [`run_fixture_conformance`].
-pub async fn run_conformance(dir: &dyn PersonDirectory) -> Vec<String> {
+pub async fn run_conformance(dir: &dyn PersonDirectory) -> Report {
     let mut r = Report::default();
     base(dir, &mut r).await;
-    r.failures
+    r
 }
 
 /// All rules: those of [`run_conformance`] plus the state rules, with the states set up by the fixture.
@@ -96,7 +77,7 @@ pub async fn run_fixture_conformance(fixture: &dyn ConformanceFixture) -> Report
 
 /// Rules for a provider WITHOUT `person.propose` / `person.excerpt`: the optional methods say `Unsupported`
 /// (Null Object), and `capabilities` says the same.
-pub async fn run_unsupported(dir: &dyn PersonDirectory) -> Vec<String> {
+pub async fn run_unsupported(dir: &dyn PersonDirectory) -> Report {
     let mut r = Report::default();
     let is_unsupported = |e: &Error| matches!(e, Error::Unsupported { .. });
     let caps = dir.capabilities();
@@ -104,10 +85,10 @@ pub async fn run_unsupported(dir: &dyn PersonDirectory) -> Vec<String> {
     let origin = fs_types::Reference::parse("urn:uuid:00000000-0000-7000-8000-00000000ffff");
     if let Ok(origin) = origin {
         let opened = dir.open_batch(&origin).await;
-        r.is_err(&opened, "open_batch: Unsupported", is_unsupported);
+        is_err(&mut r, &opened, "open_batch: Unsupported", is_unsupported);
     }
     let proposed = dir.propose_in(&entry("x", None), None).await;
-    r.is_err(&proposed, "propose: Unsupported", is_unsupported);
+    is_err(&mut r, &proposed, "propose: Unsupported", is_unsupported);
     r.ensure(off("person.propose"), "capabilities: person.propose is off");
-    r.failures
+    r
 }

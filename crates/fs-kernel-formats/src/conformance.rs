@@ -39,7 +39,6 @@ pub use fs_fixture_kit::Report;
 ///
 /// # Panics
 /// Never: the one text it reads as a media type is a fixed, valid one.
-#[must_use]
 pub fn run_sniffer(sniffer: &dyn Sniffer, known: &[Known<'_>], general: &[General<'_>]) -> Report {
     let mut report = Report::default();
     let empty = Sample::new(&[]);
