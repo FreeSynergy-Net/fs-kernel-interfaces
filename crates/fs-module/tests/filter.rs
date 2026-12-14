@@ -68,6 +68,7 @@ async fn red(broken: Broken) -> Vec<String> {
     r.failures
         .into_iter()
         .filter(|f| f.starts_with('W'))
+        .map(|f| f.to_string())
         .collect()
 }
 

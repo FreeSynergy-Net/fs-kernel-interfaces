@@ -7,25 +7,7 @@ use fs_kernel_formats::{CheckedName, KindKey};
 
 use super::{Format, FormatProblem, Node, ReadLimits};
 use crate::module::Declaration;
-
-/// What a run of [`run_format`] found.
-#[derive(Debug, Default)]
-#[non_exhaustive]
-pub struct FormatReport {
-    /// Rules that failed.
-    pub failures: Vec<String>,
-    /// How many checks ran.
-    pub checked: usize,
-}
-
-impl FormatReport {
-    fn check(&mut self, holds: bool, rule: &str) {
-        self.checked += 1;
-        if !holds {
-            self.failures.push(rule.to_owned());
-        }
-    }
-}
+use fs_fixture_kit::Report;
 
 /// The rules of every [`Format`]. `sample` is a real file of the format that makes at least one thing for the first
 /// kind of the declaration; `garbage` is bytes that are not the format; `declared` is the declaration of the module of
@@ -43,17 +25,17 @@ pub fn run_format(
     sample: &[u8],
     garbage: &[u8],
     declared: &Declaration,
-) -> FormatReport {
-    let mut report = FormatReport::default();
+) -> Report {
+    let mut report = Report::default();
     let spec = format.spec();
     let wide = ReadLimits::new(u64::MAX, usize::MAX);
-    report.check(
+    report.ensure(
         format.key() == spec.media_type.as_str(),
         "the key is the media type of the declaration",
     );
-    report.check(spec.faults().is_empty(), "the declaration has no fault");
+    report.ensure(spec.faults().is_empty(), "the declaration has no fault");
     if let Ok(undeclared) = KindKey::parse("conformance.not-a-kind") {
-        report.check(
+        report.ensure(
             format.read(&mut &*sample, &undeclared, wide) == Err(FormatProblem::NotOffered),
             "a kind that is not declared is not offered",
         );
@@ -61,7 +43,7 @@ pub fn run_format(
     let mut sink = Vec::new();
     let any_tree = Node::new(spec.shapes.first().map_or("", KindKey::as_str), "");
     if !spec.writes {
-        report.check(
+        report.ensure(
             format.write(&any_tree, &mut sink) == Err(FormatProblem::NotOffered) && sink.is_empty(),
             "a format that does not write writes nothing",
         );
@@ -70,40 +52,40 @@ pub fn run_format(
         return report;
     };
     if !spec.reads {
-        report.check(
+        report.ensure(
             format.read(&mut &*sample, kind, wide) == Err(FormatProblem::NotOffered),
             "a format that does not read reads nothing",
         );
         return report;
     }
     let first = format.read(&mut &*sample, kind, wide);
-    report.check(
+    report.ensure(
         first.as_ref().is_ok_and(|r| !r.made.is_empty()),
         "the sample makes at least one thing",
     );
     if let Ok(reading) = &first {
         let breaches = reading.breaches(kind, declared, wide);
-        report.check(
+        report.ensure(
             breaches.is_empty(),
             &format!("the reading only adds, and only to itself: {breaches:?}"),
         );
     }
-    report.check(
+    report.ensure(
         first == format.read(&mut &*sample, kind, wide),
         "the same bytes give the same reading",
     );
-    report.check(
+    report.ensure(
         format.read(&mut &*sample, kind, ReadLimits::new(u64::MAX, 0))
             == Err(FormatProblem::TooLarge),
         "told a bound of zero things the format stops as too large",
     );
-    report.check(
+    report.ensure(
         format
             .read(&mut std::io::empty(), kind, wide)
             .map_or(true, |r| r.made.is_empty()),
         "from an empty reader nothing is made",
     );
-    report.check(
+    report.ensure(
         matches!(
             format.read(&mut &*garbage, kind, wide),
             Err(FormatProblem::NotThisFormat | FormatProblem::Broken(_))

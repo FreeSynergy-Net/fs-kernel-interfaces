@@ -20,6 +20,6 @@ mod rules_write;
 mod run;
 mod scenes;
 
-pub use cx::Report;
 pub use fixture::ConformanceFixture;
+pub use fs_fixture_kit::Report;
 pub use run::run_conformance;

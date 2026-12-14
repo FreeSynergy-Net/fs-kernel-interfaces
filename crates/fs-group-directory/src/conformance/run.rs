@@ -4,13 +4,14 @@
 //! Interface (every rule names the parts it needs; a part the fixture does not offer makes the rule SKIPPED, never
 //! passed). A rule runs once, under the entry of the LAST trait it needs: it needs the earlier ones to set up data.
 
-use super::cx::{Cx, Report};
+use super::cx::Cx;
 use super::parts::{INV, LOG, MEM, NEST, Need, REC, RIG, entry_of, names};
 use super::{
     ConformanceFixture, rules_deep, rules_directions, rules_groups, rules_hidden, rules_invites,
     rules_leaving, rules_members, rules_mirror, rules_nesting, rules_records, rules_requests,
     rules_rights, rules_single_cycle, rules_until,
 };
+use fs_fixture_kit::Report;
 
 /// Every part of the contract.
 const ALL: Need = REC | MEM | NEST | INV | RIG | LOG;
@@ -32,10 +33,9 @@ macro_rules! rule {
 
 async fn run(fixture: &dyn ConformanceFixture, entry: Need) -> Report {
     let Some(mut cx) = Cx::new(fixture).await else {
-        return Report {
-            failures: vec!["setup: the fixture names no asking person".to_owned()],
-            ..Report::default()
-        };
+        let mut report = Report::default();
+        report.ensure(false, "setup: the fixture names no asking person");
+        return report;
     };
     if cx.parts.missing(REC) != 0 {
         cx.skip("records: the fixture offers no GroupRecords");
@@ -163,10 +163,9 @@ pub async fn run_group_log(fixture: &dyn ConformanceFixture) -> Report {
 /// fixture must offer `groups()` and `governance()`, else every rule is skipped. Run `run_conformance` too: the governance rules come on top of the base rules.
 pub async fn run_conformance_governance(fixture: &dyn ConformanceFixture) -> Report {
     let Some(mut cx) = Cx::new(fixture).await else {
-        return Report {
-            failures: vec!["setup: the fixture names no asking person".to_owned()],
-            ..Report::default()
-        };
+        let mut report = Report::default();
+        report.ensure(false, "setup: the fixture names no asking person");
+        return report;
     };
     if cx.gov.is_none() {
         cx.skip("groups: the fixture offers no GroupGovernance");

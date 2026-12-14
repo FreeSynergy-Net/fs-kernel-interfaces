@@ -54,8 +54,8 @@ mod rules_trash;
 mod rules_until;
 mod run;
 
-pub use cx::Report;
 pub use fixture::{ByHand, ConformanceFixture, Kind};
+pub use fs_fixture_kit::Report;
 pub use fs_fixture_kit::{FixtureClock, FixtureSeat, Supported};
 pub use run::{
     run_conformance, run_conformance_governance, run_group_invitations, run_group_log,

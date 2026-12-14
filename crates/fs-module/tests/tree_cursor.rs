@@ -105,6 +105,7 @@ async fn red(broken: Broken) -> Vec<String> {
         .failures
         .into_iter()
         .filter(|f| f.starts_with("TC"))
+        .map(|f| f.to_string())
         .collect()
 }
 

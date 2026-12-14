@@ -8,28 +8,9 @@ use crate::agreements_v1::{
     PositionId, PositionState, Reference, Utc,
 };
 use crate::sample::build::{draft, iri};
-use fs_fixture_kit::Supported;
+use fs_fixture_kit::{Report, Supported};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-
-/// The failed and the skipped rules of a run; empty `failures` means conformant.
-#[derive(Debug, Default)]
-pub struct Report {
-    /// Rules that failed.
-    pub failures: Vec<String>,
-    /// Rules a fixture could not set up; not a failure, but not proven either.
-    pub skipped: Vec<String>,
-    /// How many checks ran.
-    pub checked: usize,
-}
-
-impl Report {
-    /// Fully conformant: nothing failed, nothing skipped.
-    #[must_use]
-    pub fn is_complete(&self) -> bool {
-        self.failures.is_empty() && self.skipped.is_empty()
-    }
-}
 
 static RUNS: AtomicU64 = AtomicU64::new(0);
 
@@ -74,10 +55,7 @@ impl<'a> Cx<'a> {
     }
 
     pub(crate) fn ensure(&mut self, ok: bool, rule: &str) {
-        self.report.checked += 1;
-        if !ok {
-            self.report.failures.push(rule.to_owned());
-        }
+        self.report.ensure(ok, rule);
     }
 
     /// Let `by` pass at the home. Not offered after the probe said yes, or a failed move, is a failure of the rule.
@@ -110,7 +88,7 @@ impl<'a> Cx<'a> {
     }
 
     pub(crate) fn skip(&mut self, rule: &str) {
-        self.report.skipped.push(rule.to_owned());
+        self.report.skip(rule);
     }
 
     pub(crate) fn desk(&self, who: &PersonRef) -> Box<dyn AgreementDesk> {
@@ -173,8 +151,7 @@ impl<'a> Cx<'a> {
             Ok::<(), String>(())
         };
         if let Err(why) = run.await {
-            self.report.checked += 1;
-            self.report.failures.push(format!("setup: {label}: {why}"));
+            self.report.ensure(false, &format!("setup: {label}: {why}"));
             return None;
         }
         Some(deal)
@@ -203,8 +180,7 @@ impl<'a> Cx<'a> {
             Some(offer)
         };
         let Some(offer) = run.await else {
-            self.report.checked += 1;
-            self.report.failures.push(format!("setup: {label}"));
+            self.report.ensure(false, &format!("setup: {label}"));
             return None;
         };
         Some(Deal {
@@ -218,10 +194,10 @@ impl<'a> Cx<'a> {
     pub(crate) async fn get(&mut self, deal: &Deal, who: &PersonRef) -> Option<Agreement> {
         let got = self.desk(who).get(&deal.offer).await.ok();
         if got.is_none() {
-            self.report.checked += 1;
-            self.report
-                .failures
-                .push(format!("get: {} is not readable", deal.offer.canonical()));
+            self.report.ensure(
+                false,
+                &format!("get: {} is not readable", deal.offer.canonical()),
+            );
         }
         got
     }

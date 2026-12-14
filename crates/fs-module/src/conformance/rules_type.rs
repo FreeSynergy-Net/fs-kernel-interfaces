@@ -24,9 +24,7 @@ pub(crate) async fn source_type(cx: &mut Cx<'_>) {
                 "T0 source type: a service that reads it declares a form that names its type",
             );
         } else {
-            cx.report
-                .skipped
-                .push("T source type: no declared form names its type".into());
+            cx.skip("T source type: no declared form names its type");
         }
         return;
     }
@@ -77,9 +75,7 @@ pub(crate) async fn source_type(cx: &mut Cx<'_>) {
         );
     }
     if !reads {
-        cx.report
-            .skipped
-            .push("T3 source type: the service does not read it".into());
+        cx.skip("T3 source type: the service does not read it");
         return;
     }
     for (key, f) in &typed {

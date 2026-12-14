@@ -11,13 +11,15 @@ publish = ["freesynergy"]
 
 # A leaf by rule: the registry leaf, and `fs-types` for the one checked name it declares (`KindKey`). No parser, no I/O.
 [dependencies]
+# The one `Report` of every conformance kit.
+fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.0", registry = "freesynergy" }
 
 fs-types = { version = "0.1.4", registry = "freesynergy" }
 
 [features]
 # The shared conformance rules for sniffers and declarations. Test equipment, off by default.
-conformance = []
+conformance = ["dep:fs-fixture-kit"]
 
 [dev-dependencies]
 fs-kernel-formats = { path = ".", features = ["conformance"] }

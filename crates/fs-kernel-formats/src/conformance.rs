@@ -27,24 +27,7 @@ pub struct General<'a> {
     pub at_most: Vec<MediaType>,
 }
 
-/// What a run found.
-#[derive(Debug, Default)]
-#[non_exhaustive]
-pub struct Report {
-    /// Rules that failed.
-    pub failures: Vec<String>,
-    /// How many checks ran.
-    pub checked: usize,
-}
-
-impl Report {
-    fn check(&mut self, holds: bool, rule: &str) {
-        self.checked += 1;
-        if !holds {
-            self.failures.push(rule.to_owned());
-        }
-    }
-}
+pub use fs_fixture_kit::Report;
 
 /// The rules of a sniffer that reads bytes. `known` are files it must recognise (may be empty for a sniffer that only
 /// reads names; then only the general rules run).
@@ -60,7 +43,7 @@ impl Report {
 pub fn run_sniffer(sniffer: &dyn Sniffer, known: &[Known<'_>], general: &[General<'_>]) -> Report {
     let mut report = Report::default();
     let empty = Sample::new(&[]);
-    report.check(
+    report.ensure(
         sniffer
             .sniff(&empty)
             .iter()
@@ -69,7 +52,7 @@ pub fn run_sniffer(sniffer: &dyn Sniffer, known: &[Known<'_>], general: &[Genera
     );
     let lie = MediaType::new("application/pdf").expect("a media type");
     let claimed = Sample::new(&[]).named("report.pdf").claimed(&lie);
-    report.check(
+    report.ensure(
         sniffer
             .sniff(&claimed)
             .iter()
@@ -80,15 +63,15 @@ pub fn run_sniffer(sniffer: &dyn Sniffer, known: &[Known<'_>], general: &[Genera
         let sample = Sample::new(one.head);
         let first = sniffer.sniff(&sample);
         let name = one.media_type.as_str();
-        report.check(
+        report.ensure(
             first == sniffer.sniff(&sample),
             &format!("{name}: the same sample, the same answer"),
         );
-        report.check(
+        report.ensure(
             first.iter().all(|c| c.by == sniffer.key()),
             &format!("{name}: every answer carries the sniffer's key"),
         );
-        report.check(
+        report.ensure(
             first
                 .iter()
                 .any(|c| c.media_type == one.media_type && c.evidence == Evidence::Content),
@@ -98,14 +81,14 @@ pub fn run_sniffer(sniffer: &dyn Sniffer, known: &[Known<'_>], general: &[Genera
         long.resize(HEAD_LIMIT.max(long.len()), 0);
         let at_limit = sniffer.sniff(&Sample::new(&long));
         long.extend_from_slice(b"%PDF-1.7 MZ PK\x03\x04 beyond the limit");
-        report.check(
+        report.ensure(
             at_limit == sniffer.sniff(&Sample::new(&long)),
             &format!("{name}: bytes beyond the limit do not change the answer"),
         );
     }
     for one in general {
         let answers = sniffer.sniff(&Sample::new(one.head).named(one.name));
-        report.check(
+        report.ensure(
             answers
                 .iter()
                 .all(|c| c.evidence != Evidence::Content || one.at_most.contains(&c.media_type)),

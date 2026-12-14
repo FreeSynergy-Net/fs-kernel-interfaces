@@ -12,14 +12,13 @@
 //! the owner module hold (the door checks those), and anything about the second asker: a fixture with one asker proves
 //! "absent for this asker" only.
 //!
-//! Files (each <= 300 lines): `report.rs`, `fixture.rs`, `rules_cards.rs`, `rules_columns.rs`.
+//! Files (each <= 300 lines): `fixture.rs`, `rules_cards.rs`, `rules_columns.rs`.
 
 mod fixture;
-mod report;
 mod rules_cards;
 mod rules_columns;
 
 pub use fixture::{CardFixture, CardWorld, ColumnFixture, ColumnWorld};
-pub use report::Report;
+pub use fs_fixture_kit::Report;
 pub use rules_cards::run_cards;
 pub use rules_columns::run_columns;

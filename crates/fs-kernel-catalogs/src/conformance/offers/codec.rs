@@ -70,7 +70,7 @@ fn fields(report: &mut Report, good: &Node) {
             let problem = after(good, part, |n| {
                 n.values.retain(|v| v.path != field.as_str());
             });
-            report.check(
+            report.ensure(
                 problem == Some(TreeProblem::Missing(*field)),
                 &format!(
                     "codec: {} without {} is refused",
@@ -84,7 +84,7 @@ fn fields(report: &mut Report, good: &Node) {
 
 fn cut_and_hidden(report: &mut Report, good: &Node) {
     for part in [P::OFFER, P::RELEASE, P::ARTIFACT, P::MIRROR] {
-        report.check(
+        report.ensure(
             after(good, part, |n| n.more = "next".into()) == Some(TreeProblem::Incomplete),
             &format!("codec: a tree cut at the {} is refused", part.as_str()),
         );
@@ -100,7 +100,7 @@ fn cut_and_hidden(report: &mut Report, good: &Node) {
             n.hidden
                 .push(HiddenField::new(field.as_str(), HiddenReason::NoRight));
         });
-        report.check(
+        report.ensure(
             problem == Some(TreeProblem::Missing(field)),
             &format!("codec: a hidden {} is refused", field.as_str()),
         );
@@ -112,7 +112,7 @@ fn exact(report: &mut Report, good: &Node) {
         set(n, F::SIGNATURE_KIND, "-");
         set(n, F::SIGNATURE_URL, "https://example.org/a.asc");
     });
-    report.check(
+    report.ensure(
         unsigned == Some(TreeProblem::Unreadable(F::SIGNATURE_URL)),
         "codec: no signature and a signature address is refused",
     );
@@ -125,33 +125,33 @@ fn exact(report: &mut Report, good: &Node) {
             let again = n.values.iter().find(|v| v.path == field.as_str()).cloned();
             n.values.extend(again);
         });
-        report.check(
+        report.ensure(
             twice == Some(TreeProblem::Unreadable(field)),
             &format!("codec: {} twice is refused", field.as_str()),
         );
     }
-    report.check(
+    report.ensure(
         after(good, P::OFFER, |n| set(n, F::VOUCHED, "two names"))
             == Some(TreeProblem::Unreadable(F::VOUCHED)),
         "codec: who vouched is one plain name per value",
     );
-    report.check(
+    report.ensure(
         after(good, P::RELEASE, |n| set(n, F::DEVELOPMENT, "true"))
             == Some(TreeProblem::Unreadable(F::DEVELOPMENT)),
         "codec: development is yes or no",
     );
-    report.check(
+    report.ensure(
         after(good, P::REQUIREMENT, |n| {
             set(n, F::COMPARE, "-");
             set(n, F::VERSION, "1.0.0");
         }) == Some(TreeProblem::Unreadable(F::VERSION)),
         "codec: any release and a version is refused",
     );
-    report.check(
+    report.ensure(
         after(good, P::ARTIFACT, |n| n.kind = "Other".into()) == Some(TreeProblem::Misplaced),
         "codec: a node of another kind is refused",
     );
-    report.check(
+    report.ensure(
         after(good, P::ARTIFACT, |n| set(n, F::PART, P::MIRROR.as_str()))
             == Some(TreeProblem::Misplaced),
         "codec: a part in the wrong place is refused",
@@ -162,20 +162,20 @@ fn exact(report: &mut Report, good: &Node) {
 /// and the tree hangs on `parent`.
 fn form(report: &mut Report) {
     let Some(form) = forms::find_key(OFFER_FORM) else {
-        report.check(false, "form: it is in the catalog of forms");
+        report.ensure(false, "form: it is in the catalog of forms");
         return;
     };
     for field in F::ALL {
-        report.check(
+        report.ensure(
             form.channel(field.as_str()).is_some(),
             &format!("form: {} is a channel", field.as_str()),
         );
     }
-    report.check(
+    report.ensure(
         form.channels.len() == F::ALL.len() + 1,
         "form: no channel without a field",
     );
-    report.check(
+    report.ensure(
         matches!(form.relations.as_slice(), [Relation::Parent { channel }] if channel == F::PARENT.as_str()),
         "form: the tree hangs on parent",
     );
@@ -191,16 +191,16 @@ pub fn run_offer_codec(sample: &Offered) -> Report {
     let id = OfferId::of(&asked);
     let good = sample.to_node(&id);
     for (part, _) in DEMANDED {
-        report.check(
+        report.ensure(
             first(&mut good.clone(), part).is_some(),
             &format!("codec: the sample has a {}", part.as_str()),
         );
     }
-    report.check(
+    report.ensure(
         Offered::from_node(&good).as_ref() == Ok(sample),
         "codec: round trip",
     );
-    report.check(
+    report.ensure(
         id.asked().as_ref() == Some(&asked),
         "codec: the identity round trips",
     );

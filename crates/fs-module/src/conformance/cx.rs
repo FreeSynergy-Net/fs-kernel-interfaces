@@ -9,26 +9,9 @@ use std::cell::RefCell;
 use fs_interfaces::formsource_capnp::form_source;
 
 use crate::FormSourceFixture;
+use fs_fixture_kit::Report;
 
 pub(crate) use super::cx_page::{page_as, page_of};
-
-/// The failed and the skipped rules of a run; empty `failures` means conformant.
-///
-/// `#[non_exhaustive]`: only the run builds it.
-///
-/// ```compile_fail,E0639
-/// let _ = fs_module::conformance::Report { failures: vec![], skipped: vec![], checked: 0 };
-/// ```
-#[derive(Debug, Default)]
-#[non_exhaustive]
-pub struct Report {
-    /// Rules that failed.
-    pub failures: Vec<String>,
-    /// Rules a fixture could not set up; not a failure, but not proven either.
-    pub skipped: Vec<String>,
-    /// How many checks ran.
-    pub checked: usize,
-}
 
 /// Pattern: Value Object - one way to records: a declared form, with its type named or not.
 pub(crate) struct Reach {
@@ -105,10 +88,7 @@ impl<'a> Cx<'a> {
     }
 
     pub(crate) fn ensure(&mut self, ok: bool, rule: &str) {
-        self.report.checked += 1;
-        if !ok {
-            self.report.failures.push(rule.to_owned());
-        }
+        self.report.ensure(ok, rule);
     }
 
     /// An RPC exception that names the problem kind `form-source-<kind>` as a whole word (not a part of a longer name).
@@ -121,7 +101,7 @@ impl<'a> Cx<'a> {
     }
 
     pub(crate) fn skip(&mut self, rule: &str) {
-        self.report.skipped.push(rule.to_owned());
+        self.report.skip(rule);
     }
 
     /// The forms a caller that names no type reaches: of two types under one form only the first declared (rows T read

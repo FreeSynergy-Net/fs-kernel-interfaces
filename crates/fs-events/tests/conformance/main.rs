@@ -59,6 +59,9 @@ async fn broken(mutant: Mutant) -> Vec<String> {
     run_conformance(&Fx::with(new_fake(), mutant))
         .await
         .failures
+        .iter()
+        .map(ToString::to_string)
+        .collect()
 }
 
 async fn notices(mutant: Mutant, part: &str) {

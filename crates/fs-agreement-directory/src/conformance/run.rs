@@ -2,12 +2,13 @@
 //!
 //! Pattern: Template method (a fixed list of rule groups, each one checked against the provider under test).
 
-use super::cx::{Cx, Report};
+use super::cx::Cx;
 use super::{
     ConformanceFixture, rules_actor, rules_cancel, rules_cleanup, rules_draft, rules_fulfil,
     rules_holder, rules_holdlost, rules_issuer, rules_keys, rules_outbox, rules_r5, rules_state,
     rules_terms,
 };
+use fs_fixture_kit::Report;
 
 /// Run ALL rules against the provider.
 pub async fn run_conformance(fixture: &dyn ConformanceFixture) -> Report {

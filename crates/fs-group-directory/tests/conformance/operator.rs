@@ -67,6 +67,9 @@ async fn failures(gov: GovMutant, base: Mutant, local: LocalMutant) -> Vec<Strin
     run_conformance_governance(&fx(gov, base, local))
         .await
         .failures
+        .iter()
+        .map(ToString::to_string)
+        .collect()
 }
 
 #[tokio::test]

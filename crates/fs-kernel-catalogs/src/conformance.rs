@@ -37,23 +37,7 @@ pub struct Sample<'a> {
     pub other: Digest,
 }
 
-/// The failed rules of a run; empty `failures` means conformant.
-#[derive(Debug, Default)]
-pub struct Report {
-    /// Rules that failed.
-    pub failures: Vec<String>,
-    /// How many checks ran.
-    pub checked: usize,
-}
-
-impl Report {
-    fn check(&mut self, holds: bool, rule: &str) {
-        self.checked += 1;
-        if !holds {
-            self.failures.push(rule.to_owned());
-        }
-    }
-}
+pub use fs_fixture_kit::Report;
 
 /// The only maker of a [`Vouched`] here, and only for these rules: it is private and never in a registry.
 struct Bench;
@@ -79,17 +63,17 @@ fn proof(digest: &Digest) -> Vouched {
 pub fn run_exchange(format: &dyn Exchange, sample: &Sample<'_>) -> Report {
     let mut report = Report::default();
     let foreign = format.read(sample.bytes, &proof(&sample.other));
-    report.check(
+    report.ensure(
         matches!(foreign, Err(CatalogError::NotVouched)),
         "read: a proof of another file is refused with NotVouched",
     );
     let tampered = format.read(sample.tampered, &proof(&sample.digest));
-    report.check(
+    report.ensure(
         matches!(tampered, Err(CatalogError::NotVouched)),
         "read: changed bytes are refused with NotVouched",
     );
     let own = format.read(sample.bytes, &proof(&sample.digest));
-    report.check(
+    report.ensure(
         own.is_ok_and(|r| !r.entries.is_empty()),
         "read: the vouched bytes give entries",
     );
@@ -105,25 +89,25 @@ pub fn run_catalog(
 ) -> Report {
     let mut report = Report::default();
     let foreign = catalog.import(format, sample.bytes, &proof(&sample.other));
-    report.check(
+    report.ensure(
         matches!(foreign, Err(CatalogError::NotVouched)),
         "import: a proof of another file is refused with NotVouched",
     );
-    report.check(
+    report.ensure(
         count(catalog) == Some(0),
         "import: a refused file leaves nothing in the catalog",
     );
     let tampered = catalog.import(format, sample.tampered, &proof(&sample.digest));
-    report.check(
+    report.ensure(
         matches!(tampered, Err(CatalogError::NotVouched)),
         "import: changed bytes are refused with NotVouched",
     );
-    report.check(
+    report.ensure(
         count(catalog) == Some(0),
         "import: changed bytes leave nothing in the catalog",
     );
     let own = catalog.import(format, sample.bytes, &proof(&sample.digest));
-    report.check(
+    report.ensure(
         own.is_ok() && count(catalog).is_some_and(|n| n > 0),
         "import: the vouched bytes are taken",
     );
@@ -147,21 +131,21 @@ pub fn run_proofs(proofs: &dyn Proofs, present: (&FileName, &[u8]), absent: &Fil
     let mut report = Report::default();
     let (name, bytes) = present;
     let whole = proofs.proof(name, bytes.len());
-    report.check(
+    report.ensure(
         whole
             .as_ref()
             .is_ok_and(|got| got.as_deref() == Some(bytes)),
         "a file within the limit is handed over as it is",
     );
-    report.check(
+    report.ensure(
         proofs.proof(name, bytes.len()) == whole,
         "the same name asked twice gives the same bytes",
     );
-    report.check(
+    report.ensure(
         proofs.proof(name, bytes.len().saturating_sub(1)) == Err(ProofFault::TooLarge),
         "a file larger than the limit is TooLarge: not cut, and not `no such file`",
     );
-    report.check(
+    report.ensure(
         proofs.proof(absent, usize::MAX) == Ok(None),
         "a name the source does not have is `None`",
     );
@@ -192,19 +176,19 @@ pub fn run_order(
     use std::cmp::Ordering::{Equal, Greater, Less};
 
     let mut report = Report::default();
-    report.check(
+    report.ensure(
         order.place(low, high) == Some(Less),
         "the older release is placed before the newer one",
     );
-    report.check(
+    report.ensure(
         order.place(high, low) == Some(Greater),
         "turned round, the newer one is placed after",
     );
-    report.check(
+    report.ensure(
         order.place(low, low) == Some(Equal),
         "a release is equal to itself",
     );
-    report.check(
+    report.ensure(
         order.place(low, high) == Some(order.compare(low, high)),
         "place and compare agree where the order can tell",
     );
@@ -221,48 +205,48 @@ pub fn run_order(
         let word = compare.as_str();
         let above = Requirement::of(name.clone(), compare, high.clone());
         let below = Requirement::of(name.clone(), compare, low.clone());
-        report.check(
+        report.ensure(
             above.met_by(low, order) == by_older,
             &format!("{word}: an older installed release"),
         );
-        report.check(
+        report.ensure(
             above.met_by(high, order) == by_same,
             &format!("{word}: the same installed release"),
         );
-        report.check(
+        report.ensure(
             below.met_by(high, order) == by_newer,
             &format!("{word}: a newer installed release"),
         );
-        report.check(
+        report.ensure(
             Compare::parse(word) == Some(compare),
             &format!("{word}: the word of the standard reads back"),
         );
-        report.check(
+        report.ensure(
             !above.met_by(low, &Unplaced),
             &format!("{word}: not fulfilled when the order cannot place"),
         );
-        report.check(
+        report.ensure(
             !above.met_by(high, &Unplaced),
             &format!("{word}: not fulfilled when the order cannot place (same text)"),
         );
     }
     for odd in unreadable {
         let text = odd.as_str();
-        report.check(
+        report.ensure(
             order.place(odd, low).is_none() && order.place(low, odd).is_none(),
             &format!("{text}: the order says itself that it cannot place it (both ways)"),
         );
         for (compare, ..) in table {
             let wanted = Requirement::of(name.clone(), compare, low.clone());
             let turned = Requirement::of(name.clone(), compare, odd.clone());
-            report.check(
+            report.ensure(
                 !wanted.met_by(odd, order) && !turned.met_by(low, order),
                 &format!("{text}: {} is not fulfilled", compare.as_str()),
             );
         }
     }
     let any = Requirement::any(name.clone());
-    report.check(
+    report.ensure(
         any.met_by(low, order) && any.met_by(high, order),
         "without a release every installed one fulfils",
     );

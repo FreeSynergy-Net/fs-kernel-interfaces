@@ -144,7 +144,11 @@ fn notes() -> Declaration {
 }
 
 fn failures(flaw: Flaw) -> Vec<String> {
-    run_format(&Lines::new(flaw), SAMPLE, GARBAGE, &notes()).failures
+    run_format(&Lines::new(flaw), SAMPLE, GARBAGE, &notes())
+        .failures
+        .iter()
+        .map(ToString::to_string)
+        .collect()
 }
 
 #[test]

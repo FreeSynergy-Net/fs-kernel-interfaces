@@ -61,7 +61,12 @@ async fn the_fake_is_conformant_on_the_sample() {
 async fn broken(mutant: Mutant) -> Vec<String> {
     let fake = Arc::new(FakeGroups::new());
     let fx = Fx::with(Arc::clone(&fake), Box::new(Wrap(fake, mutant)));
-    run_conformance(&fx).await.failures
+    run_conformance(&fx)
+        .await
+        .failures
+        .iter()
+        .map(ToString::to_string)
+        .collect()
 }
 
 #[tokio::test]
@@ -123,7 +128,12 @@ fn fx_gov(mutant: GovMutant) -> Fx {
 }
 
 async fn broken_gov(mutant: GovMutant) -> Vec<String> {
-    run_conformance_governance(&fx_gov(mutant)).await.failures
+    run_conformance_governance(&fx_gov(mutant))
+        .await
+        .failures
+        .iter()
+        .map(ToString::to_string)
+        .collect()
 }
 
 #[tokio::test]
@@ -214,6 +224,9 @@ async fn broken_base(mutant: Mutant) -> Vec<String> {
     run_conformance(&Fx::with(Arc::clone(&fake), Box::new(Wrap(fake, mutant))))
         .await
         .failures
+        .iter()
+        .map(ToString::to_string)
+        .collect()
 }
 
 #[tokio::test]

@@ -3,8 +3,8 @@
 //! Pattern: Template method (the rules of one port, each one a few checks through the trait).
 
 use super::fixture::ColumnFixture;
-use super::report::Report;
 use crate::board::{Column, ColumnAsk};
+use fs_fixture_kit::Report;
 
 /// Run ALL rules of `ColumnSource` against the source of the fixture.
 pub async fn run_columns(fixture: &dyn ColumnFixture) -> Report {

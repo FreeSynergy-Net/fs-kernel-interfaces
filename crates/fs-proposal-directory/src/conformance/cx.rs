@@ -7,28 +7,8 @@ use crate::proposals_v1::{
     Audience, Capabilities, PersonRef, Proposal, ProposalDraft, ProposalSource, ProposalState,
     Reference,
 };
-use fs_fixture_kit::Supported;
+use fs_fixture_kit::{Report, Supported};
 use std::sync::atomic::{AtomicU64, Ordering};
-
-/// The failed and the skipped rules of a run; empty `failures` means conformant.
-#[derive(Debug, Default)]
-#[must_use]
-pub struct Report {
-    /// Rules that failed.
-    pub failures: Vec<String>,
-    /// Rules a fixture could not set up; not a failure, but not proven either.
-    pub skipped: Vec<String>,
-    /// How many checks ran.
-    pub checked: usize,
-}
-
-impl Report {
-    /// Fully conformant: nothing failed, nothing skipped.
-    #[must_use]
-    pub fn is_complete(&self) -> bool {
-        self.failures.is_empty() && self.skipped.is_empty()
-    }
-}
 
 static RUNS: AtomicU64 = AtomicU64::new(0);
 
@@ -57,14 +37,11 @@ impl<'a> Cx<'a> {
     }
 
     pub(crate) fn ensure(&mut self, ok: bool, rule: &str) {
-        self.report.checked += 1;
-        if !ok {
-            self.report.failures.push(rule.to_owned());
-        }
+        self.report.ensure(ok, rule);
     }
 
     pub(crate) fn skip(&mut self, rule: &str) {
-        self.report.skipped.push(rule.to_owned());
+        self.report.skip(rule);
     }
 
     /// Say who asks from now on. `false` = cannot (the rule is skipped) or failed (the rule failed).

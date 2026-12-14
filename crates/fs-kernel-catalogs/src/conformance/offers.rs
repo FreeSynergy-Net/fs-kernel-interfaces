@@ -21,18 +21,18 @@ pub async fn run_offers(offers: &dyn Offers, held: &[OfferRef], absent: &[OfferR
     for asked in held {
         match offers.offer(asked).await {
             Ok(first) => {
-                report.check(asked.accepts(&first), "offer: the answer is what was asked");
-                report.check(
+                report.ensure(asked.accepts(&first), "offer: the answer is what was asked");
+                report.ensure(
                     offers.offer(asked).await.as_ref() == Ok(&first),
                     "offer: unchanged catalog, same answer",
                 );
             }
-            Err(_) => report.check(false, "offer: a held package is answered"),
+            Err(_) => report.ensure(false, "offer: a held package is answered"),
         }
     }
     for asked in absent {
         let answer = offers.offer(asked).await;
-        report.check(
+        report.ensure(
             answer.is_err_and(|no| !matches!(no, OfferRefusal::Broken(_))),
             "offer: what is not held is refused, and not as broken",
         );

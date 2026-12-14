@@ -597,6 +597,7 @@ dependencies = [
  "capnp-compiler",
  "capnpc",
  "capnpc-embedded",
+ "fs-fixture-kit",
  "fs-kernel-decision",
  "fs-kernel-formats",
  "fs-kernel-registry",
@@ -625,6 +626,7 @@ dependencies = [
 name = "fs-kernel-catalogs"
 version = "0.7.0"
 dependencies = [
+ "fs-fixture-kit",
  "fs-interfaces",
  "fs-kernel-catalogs",
  "fs-kernel-formats",
@@ -649,6 +651,7 @@ dependencies = [
 name = "fs-kernel-formats"
 version = "0.7.0"
 dependencies = [
+ "fs-fixture-kit",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
@@ -704,6 +707,7 @@ version = "0.7.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
+ "fs-fixture-kit",
  "fs-interfaces",
  "fs-jscalendar",
  "fs-module",

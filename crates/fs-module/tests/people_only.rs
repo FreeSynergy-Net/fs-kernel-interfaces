@@ -60,9 +60,10 @@ async fn run(mode: Mode, declared: bool) -> Report {
     run_case(mode, declared, OPEN, Lookup::Own).await
 }
 
-fn of_rows(lines: &[String]) -> Vec<&str> {
+fn of_rows<T: AsRef<str>>(lines: &[T]) -> Vec<&str> {
     lines
         .iter()
+        .map(AsRef::as_ref)
         .filter(|l| l.starts_with("HR"))
         .map(|l| &l[..3])
         .collect()

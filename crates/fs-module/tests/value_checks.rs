@@ -62,6 +62,7 @@ async fn red(path: &'static str, check: &'static str, own: Checks) -> Vec<String
         .failures
         .into_iter()
         .filter(|f| f.starts_with("22 "))
+        .map(|f| f.to_string())
         .collect()
 }
 

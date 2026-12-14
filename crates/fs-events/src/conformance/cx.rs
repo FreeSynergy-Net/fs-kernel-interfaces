@@ -10,19 +10,8 @@ use crate::draft::{
 };
 use crate::sample::{at, timed};
 use crate::zone::iana;
-use fs_fixture_kit::Supported;
+use fs_fixture_kit::{Report, Supported};
 use std::time::Duration;
-
-/// The failed and the skipped rules of a run; empty `failures` means conformant.
-#[derive(Debug, Default)]
-pub struct Report {
-    /// Rules that failed.
-    pub failures: Vec<String>,
-    /// Rules a fixture could not set up (it has no such mutator); not a failure, but not proven either.
-    pub skipped: Vec<String>,
-    /// How many checks ran (a rule that returned early because its setup failed is not counted).
-    pub checked: usize,
-}
 
 /// Provider, report and zone of one run.
 pub(crate) struct Cx<'a> {
@@ -43,14 +32,11 @@ impl<'a> Cx<'a> {
     }
 
     pub(crate) fn ensure(&mut self, ok: bool, rule: &str) {
-        self.report.checked += 1;
-        if !ok {
-            self.report.failures.push(rule.to_owned());
-        }
+        self.report.ensure(ok, rule);
     }
 
     pub(crate) fn skip(&mut self, rule: &str) {
-        self.report.skipped.push(rule.to_owned());
+        self.report.skip(rule);
     }
 
     /// Change who asks: `true` when done; not offered = skipped (named by `rule`); a failed change is a failure.

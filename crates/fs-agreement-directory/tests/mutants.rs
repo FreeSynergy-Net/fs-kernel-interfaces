@@ -192,7 +192,12 @@ impl ConformanceFixture for MutantFixture {
 }
 
 async fn failures(hooks: Hooks) -> Vec<String> {
-    run_conformance(&MutantFixture::new(hooks)).await.failures
+    run_conformance(&MutantFixture::new(hooks))
+        .await
+        .failures
+        .iter()
+        .map(ToString::to_string)
+        .collect()
 }
 
 #[tokio::test]

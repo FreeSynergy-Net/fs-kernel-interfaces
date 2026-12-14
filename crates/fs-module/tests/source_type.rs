@@ -133,9 +133,10 @@ async fn run(source: Source, reads: bool) -> Report {
         .await
 }
 
-fn rows(lines: &[String]) -> Vec<&str> {
+fn rows<T: AsRef<str>>(lines: &[T]) -> Vec<&str> {
     lines
         .iter()
+        .map(AsRef::as_ref)
         .filter(|l| {
             l.get(2..)
                 .is_some_and(|rest| rest.starts_with(" source type"))

@@ -9,6 +9,8 @@ repository.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
+# The one `Report` of every conformance kit.
+fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
 capnp = "0.27"
 # Versions of forms: SemVer, read directly with the crate (ENTSCHEID-schnitt V-2, no adapter).
 semver = "1.0.28"
@@ -35,7 +37,7 @@ fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.0", regist
 fake = []
 # The shared rules of `object::Format` (`run_format`) and of a proof table (`run_proofs`). Test equipment for format
 # packages and providers, off by default.
-conformance = ["fs-types/conformance"]
+conformance = ["fs-types/conformance", "dep:fs-fixture-kit"]
 
 [[test]]
 name = "audience"

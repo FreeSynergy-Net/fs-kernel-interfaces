@@ -2,13 +2,14 @@
 //!
 //! Pattern: Template Method (the order of the rules is fixed here; each rule lives in `rules_*`).
 
-use super::cx::{Cx, Report};
+use super::cx::Cx;
 use super::{
     rules_blob, rules_errors, rules_filter, rules_level2, rules_limits, rules_order,
     rules_people_only, rules_read, rules_revision, rules_rights, rules_shape, rules_tree,
     rules_type, rules_values,
 };
 use crate::FormSourceFixture;
+use fs_fixture_kit::Report;
 
 /// Run all rules in `LocalSet` context (capnp clients are not `Send`). Writes happen last (rule 7).
 pub async fn run_conformance(fx: &dyn FormSourceFixture) -> Report {
