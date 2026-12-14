@@ -3,7 +3,7 @@
 //! Pattern: Test double (Null Object defaults and an unavailable provider).
 
 use async_trait::async_trait;
-use fs_person_directory::{
+use fs_kernel_person_directory::{
     Candidate, Capabilities, ContactAddress, DirectoryChange, Page, PersonDirectory, PersonRef,
     PersonView, Place, Resolved, Result, Suggest,
 };
@@ -11,7 +11,7 @@ use fs_person_directory::{
 /// A provider with only the required methods: the optional ones keep their Null Object default.
 pub struct ReadOnly;
 
-fs_person_directory::impl_person_lookup!(ReadOnly);
+fs_kernel_person_directory::impl_person_lookup!(ReadOnly);
 
 #[async_trait]
 impl PersonDirectory for ReadOnly {

@@ -22,7 +22,7 @@ pub fn object_number(id: ObjectId) -> u64 {
     u64::from_be_bytes(tail)
 }
 
-/// The numbers of the directory sample (`fs_person_directory::sample()`) the sample people 1 to 4 are: entries 1, 10,
+/// The numbers of the directory sample (`fs_kernel_person_directory::sample()`) the sample people 1 to 4 are: entries 1, 10,
 /// 12 and 4, all of the art Person (entries 2 and 3 are profiles). The map swaps 2 with 10 and 3 with 12, so it is its
 /// own inverse and no two numbers give one IRI.
 const fn directory_number(n: u64) -> u64 {

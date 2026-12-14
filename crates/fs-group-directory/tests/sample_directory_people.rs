@@ -3,8 +3,8 @@
 //! Pattern: none (tests). Red when a person goes back to an invented reference or name.
 
 use fs_group_directory::sample;
-use fs_person_directory::PersonLookup;
-use fs_person_directory::{sample_name, sample_ref};
+use fs_kernel_person_directory::PersonLookup;
+use fs_kernel_person_directory::{sample_name, sample_ref};
 
 #[tokio::test]
 async fn the_chair_the_deputy_the_lead_and_the_bot_are_directory_people() {
@@ -34,7 +34,7 @@ async fn the_chair_the_deputy_the_lead_and_the_bot_are_directory_people() {
         );
         assert_eq!(
             shown.second_line(),
-            fs_person_directory::sample_address(n),
+            fs_kernel_person_directory::sample_address(n),
             "{key} has the directory address"
         );
     }
@@ -50,7 +50,7 @@ fn the_other_people_stay_invented_here() {
 #[tokio::test]
 async fn propose_follows_the_lookup_rule_in_the_fake_too() {
     use fs_group_directory::FakePeople;
-    use fs_person_directory::{AddressMatch, ContactAddress, Error, ProposeEntry};
+    use fs_kernel_person_directory::{AddressMatch, ContactAddress, Error, ProposeEntry};
     let people = FakePeople::new();
     let one = people.human("Twin Person");
     let address = ContactAddress::parse("mailto:twin.person@example.org").expect("address");

@@ -1,7 +1,7 @@
 //! What fs-groups consumes from fs-people besides the person directory: the AI/supervision marks and the role book.
 //!
 //! The person directory itself is NOT stood in for here any more: its consumer role is
-//! `fs_person_directory::PersonLookup` (find by address, propose, display).
+//! `fs_kernel_person_directory::PersonLookup` (find by address, propose, display).
 //!
 //! Pattern: Adapter (the AI mark and the role book at the border, behind traits).
 

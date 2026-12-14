@@ -541,7 +541,7 @@ dependencies = [
  "chrono-tz",
  "fs-fixture-kit",
  "fs-jscalendar",
- "fs-person-directory",
+ "fs-kernel-person-directory",
  "fs-types",
  "tokio",
  "uuid",
@@ -562,7 +562,7 @@ dependencies = [
  "async-trait",
  "fs-fixture-kit",
  "fs-kernel-actor-kinds",
- "fs-person-directory",
+ "fs-kernel-person-directory",
  "fs-types",
  "tokio",
 ]
@@ -671,6 +671,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-person-directory"
+version = "0.7.0"
+dependencies = [
+ "async-trait",
+ "capnp",
+ "fs-fixture-kit",
+ "fs-interfaces",
+ "fs-kernel-actor-kinds",
+ "fs-kernel-decision",
+ "fs-types",
+ "tokio",
+]
+
+[[package]]
 name = "fs-kernel-proposal-directory"
 version = "0.7.0"
 dependencies = [
@@ -741,20 +755,6 @@ dependencies = [
  "serde_json",
  "tokio",
  "uuid",
-]
-
-[[package]]
-name = "fs-person-directory"
-version = "0.7.0"
-dependencies = [
- "async-trait",
- "capnp",
- "fs-fixture-kit",
- "fs-interfaces",
- "fs-kernel-actor-kinds",
- "fs-kernel-decision",
- "fs-types",
- "tokio",
 ]
 
 [[package]]

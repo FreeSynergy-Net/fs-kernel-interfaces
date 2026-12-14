@@ -8,7 +8,7 @@ use fs_group_directory::groups::{
 };
 use fs_group_directory::groups::{GroupInvitations, GroupMemberships, GroupNestings, GroupRecords};
 use fs_group_directory::{group_ref, sample};
-use fs_person_directory::PersonLookup;
+use fs_kernel_person_directory::PersonLookup;
 
 fn all() -> GroupQuery {
     GroupQuery {

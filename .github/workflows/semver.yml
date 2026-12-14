@@ -47,7 +47,7 @@ jobs:
       - name: semver fs-person-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
-          package: fs-person-directory
+          package: fs-kernel-person-directory
           version: "0.7.0"
       - name: semver fs-interfaces
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab

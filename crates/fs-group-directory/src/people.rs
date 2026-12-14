@@ -6,7 +6,7 @@ use crate::groups::shared::{PersonArt, PersonRef};
 use crate::groups::{PersonFacts, Result, RoleBook, RoleInfo, RoleRef};
 use crate::ids::{key, object_id, reference_of};
 use async_trait::async_trait;
-use fs_person_directory::{AddressMatch, DisplayExcerpt, PersonLookup, ProposeEntry};
+use fs_kernel_person_directory::{AddressMatch, DisplayExcerpt, PersonLookup, ProposeEntry};
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard};
 
@@ -83,13 +83,14 @@ impl FakePeople {
         person
     }
 
-    /// A person that IS entry `n` of the directory sample (`fs_person_directory::sample()`): its reference and its
+    /// A person that IS entry `n` of the directory sample (`fs_kernel_person_directory::sample()`): its reference and its
     /// display name come from there, so the same IRI means the same person in every sample. `None` for a number
     /// that is not a person of that sample. `agent` is the mark (`Some(true)` for an AI account such as entry 4).
     pub fn from_directory(&self, n: u8, agent: Option<bool>) -> Option<PersonRef> {
-        let person = fs_person_directory::sample_ref(n).filter(|p| p.art == PersonArt::Person)?;
-        let display = fs_person_directory::sample_name(n)?;
-        let address = fs_person_directory::sample_address(n);
+        let person =
+            fs_kernel_person_directory::sample_ref(n).filter(|p| p.art == PersonArt::Person)?;
+        let display = fs_kernel_person_directory::sample_name(n)?;
+        let address = fs_kernel_person_directory::sample_address(n);
         Some(Self::put(&mut self.lock(), person, display, address, agent))
     }
 
@@ -199,8 +200,8 @@ impl FakePeople {
 impl PersonLookup for FakePeople {
     async fn find_by_address(
         &self,
-        address: &fs_person_directory::ContactAddress,
-    ) -> fs_person_directory::Result<AddressMatch> {
+        address: &fs_kernel_person_directory::ContactAddress,
+    ) -> fs_kernel_person_directory::Result<AddressMatch> {
         let wanted = address.canonical();
         let book = self.lock();
         Ok(AddressMatch::from_persons(
@@ -212,7 +213,7 @@ impl PersonLookup for FakePeople {
         ))
     }
 
-    async fn propose(&self, entry: &ProposeEntry) -> fs_person_directory::Result<PersonRef> {
+    async fn propose(&self, entry: &ProposeEntry) -> fs_kernel_person_directory::Result<PersonRef> {
         if let Some(address) = &entry.address
             && let Some(found) = self.find_by_address(address).await?.existing_for(address)?
         {
@@ -221,14 +222,14 @@ impl PersonLookup for FakePeople {
         let address = entry
             .address
             .as_ref()
-            .map(fs_person_directory::ContactAddress::canonical);
+            .map(fs_kernel_person_directory::ContactAddress::canonical);
         Ok(self.add(&entry.display_hint, address.as_deref(), None))
     }
 
     async fn display(
         &self,
         person: &PersonRef,
-    ) -> fs_person_directory::Result<Option<DisplayExcerpt>> {
+    ) -> fs_kernel_person_directory::Result<Option<DisplayExcerpt>> {
         let book = self.lock();
         Ok(book
             .persons

@@ -2,15 +2,15 @@
 //!
 //! Pattern: Contract test (shared rules run against fake, composite and doubles).
 
-use fs_person_directory::conformance::{run_conformance, run_fixture_conformance};
-use fs_person_directory::{
+use fs_kernel_person_directory::conformance::{run_conformance, run_fixture_conformance};
+use fs_kernel_person_directory::{
     CompositeDirectory, EntryState, Error, ExcerptField, FailingDirectory, FakeDirectory,
     FakeFixture, Gate, PersonArt, PersonDirectory, ProposeEntry, Resolved, SlowDirectory, Suggest,
     sample, sample_ref,
 };
 use std::time::Duration;
 
-fn r(n: u8) -> fs_person_directory::PersonRef {
+fn r(n: u8) -> fs_kernel_person_directory::PersonRef {
     sample_ref(n).expect("a sample number")
 }
 
@@ -25,7 +25,8 @@ async fn fixture_rules_run_against_the_fake_without_skips() {
 
 #[tokio::test]
 async fn fixture_rules_run_against_a_composite_without_skips() {
-    let report = run_fixture_conformance(&fs_person_directory::CompositeFixture::new()).await;
+    let report =
+        run_fixture_conformance(&fs_kernel_person_directory::CompositeFixture::new()).await;
     assert!(report.failures().is_empty(), "{:?}", report.failures());
     // The chain can add two entries at one address: the ambiguity rules ran (they are not in the skipped list).
     assert!(
@@ -39,7 +40,7 @@ async fn fixture_rules_run_against_a_composite_without_skips() {
 async fn a_fixture_that_cannot_add_says_so_in_the_output() {
     struct Cannot(FakeDirectory);
     #[async_trait::async_trait]
-    impl fs_person_directory::conformance::ConformanceFixture for Cannot {
+    impl fs_kernel_person_directory::conformance::ConformanceFixture for Cannot {
         fn directory(&self) -> &dyn PersonDirectory {
             &self.0
         }
@@ -150,7 +151,7 @@ async fn composite_resolve_many_asks_each_member_once() {
 #[tokio::test]
 async fn composite_bad_limit_is_invalid_even_when_all_are_down() {
     let down = FailingDirectory::new(Error::Unavailable(
-        fs_person_directory::Unreachable::Timeout,
+        fs_kernel_person_directory::Unreachable::Timeout,
     ));
     let chain = CompositeDirectory::new(vec![Box::new(down)]);
     let q = Suggest {

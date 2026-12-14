@@ -2,7 +2,7 @@
 //!
 //! Pattern: none (tests). Red when a field of the card or a name goes missing.
 
-use fs_person_directory::{
+use fs_kernel_person_directory::{
     ExcerptField, ExcerptValue, PersonDirectory, Resolved, SAMPLE_NAMES, sample, sample_address,
     sample_card, sample_name, sample_ref,
 };

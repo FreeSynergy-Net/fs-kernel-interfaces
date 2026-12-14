@@ -17,7 +17,7 @@ use fs_events::draft::{
 };
 use fs_events::ids::{object_id, person};
 use fs_events::{DECISIONS, FailingAppointments, SlowAppointments, sample};
-use fs_person_directory::{AddressMatch, PersonDirectory, PersonLookup, ProposeEntry};
+use fs_kernel_person_directory::{AddressMatch, PersonDirectory, PersonLookup, ProposeEntry};
 
 #[tokio::test]
 async fn every_method_of_the_failing_provider_is_unavailable() {

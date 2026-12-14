@@ -2,8 +2,8 @@
 
 use fs_interfaces::people_capnp::{FactState, person_facts_answer};
 use fs_kernel_decision::Answer;
-use fs_person_directory::facts_wire::{decode, encode};
-use fs_person_directory::{PersonFactsAnswer, UnknownFactState};
+use fs_kernel_person_directory::facts_wire::{decode, encode};
+use fs_kernel_person_directory::{PersonFactsAnswer, UnknownFactState};
 
 const ALL: [Answer; 3] = [Answer::Yes, Answer::No, Answer::Open];
 

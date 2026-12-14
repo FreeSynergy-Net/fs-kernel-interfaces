@@ -6,7 +6,7 @@
 //! Pattern: none (test).
 #![deny(unreachable_patterns)]
 
-use fs_person_directory::{EntryState, Error, Resolved, Unreachable};
+use fs_kernel_person_directory::{EntryState, Error, Resolved, Unreachable};
 
 fn error(e: &Error) -> &'static str {
     match e {

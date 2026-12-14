@@ -2,7 +2,7 @@
 //!
 //! Pattern: Contract test (the bridge from `PersonDirectory`, the decision over several matches).
 
-use fs_person_directory::{
+use fs_kernel_person_directory::{
     AddressMatch, ContactAddress, FakeDirectory, PersonArt, PersonDirectory, PersonLookup,
     ProposeEntry, sample, sample_ref,
 };
@@ -96,7 +96,7 @@ async fn display_is_current_and_none_when_gone() {
 #[tokio::test]
 async fn works_through_a_trait_object() {
     let d = sample();
-    let dir: &dyn fs_person_directory::PersonDirectory = &d;
+    let dir: &dyn fs_kernel_person_directory::PersonDirectory = &d;
     let got = PersonLookup::find_by_address(dir, &addr("mailto:tariq.lindqvist@example.org")).await;
     assert!(matches!(got, Ok(AddressMatch::Found(_))));
 }
@@ -109,7 +109,10 @@ async fn propose_at_an_ambiguous_address_is_refused_and_creates_nothing() {
     assert!(before > 1, "the sample has more than one entry here");
     let got = PersonLookup::propose(&d, &entry("Dup", "mailto:amara@example.org")).await;
     assert!(
-        matches!(got, Err(fs_person_directory::Error::AmbiguousAddress(_))),
+        matches!(
+            got,
+            Err(fs_kernel_person_directory::Error::AmbiguousAddress(_))
+        ),
         "{got:?}"
     );
     let after = d.views_at_address(&amara).await.expect("views").len();

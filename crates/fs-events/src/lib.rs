@@ -5,7 +5,7 @@
 //!
 //! * [`FakeAppointments`]: in memory, every method, with a trash (period, retention), calendars, feeds; [`EmptyAppointments`] is the empty one (Z1).
 //! * [`SlowAppointments`]: any provider, delayed (Z2). [`FailingAppointments`]: always `Unavailable` (Z3).
-//! * [`Sample::directory`]: the person directory of the sample (`fs_person_directory::sample`, one source of names).
+//! * [`Sample::directory`]: the person directory of the sample (`fs_kernel_person_directory::sample`, one source of names).
 //! * [`sample`]: the fixed set of appointments (every case of the plan, section 5).
 
 pub mod cal_feed;

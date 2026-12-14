@@ -79,8 +79,8 @@ impl Sample {
 
     /// The people directory of the sample: the one of `fs-person-directory` (the four sample people are its entries).
     #[must_use]
-    pub fn directory(&self) -> fs_person_directory::FakeDirectory {
-        fs_person_directory::sample()
+    pub fn directory(&self) -> fs_kernel_person_directory::FakeDirectory {
+        fs_kernel_person_directory::sample()
     }
 }
 
@@ -120,10 +120,10 @@ pub fn sample() -> Sample {
 fn directory_known(n: u64) -> Known {
     let entry = crate::ids::directory_entry(n);
     let name = entry
-        .and_then(fs_person_directory::sample_name)
+        .and_then(fs_kernel_person_directory::sample_name)
         .unwrap_or("unknown sample person");
     let address = entry
-        .and_then(fs_person_directory::sample_address)
+        .and_then(fs_kernel_person_directory::sample_address)
         .unwrap_or("mailto:unknown@example.org");
     Known {
         person: person(n),

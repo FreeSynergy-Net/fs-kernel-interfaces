@@ -13,7 +13,9 @@ use fs_events::draft::PersonArt;
 use fs_events::instances::in_window;
 use fs_events::sample::{CUSTOM_OFFSET, CUSTOM_ZONE};
 use fs_events::{Sample, sample};
-use fs_person_directory::{PersonDirectory, Resolved, sample as directory_sample, sample_name};
+use fs_kernel_person_directory::{
+    PersonDirectory, Resolved, sample as directory_sample, sample_name,
+};
 
 fn rgb(text: &str) -> Option<[u8; 3]> {
     let hex = text.strip_prefix('#')?;
@@ -104,7 +106,7 @@ fn the_shared_people_have_the_address_of_the_directory_sample() {
     for (i, entry) in [1_u8, 10, 12, 4].into_iter().enumerate() {
         assert_eq!(
             Some(events.people[i].address.as_str()),
-            fs_person_directory::sample_address(entry),
+            fs_kernel_person_directory::sample_address(entry),
             "person {} is entry {entry}",
             i + 1
         );

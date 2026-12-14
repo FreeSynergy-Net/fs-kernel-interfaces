@@ -1,6 +1,6 @@
 //! The actor kind of a reference and of a view: the coarsest kind that is certainly true, and the AI mark first.
 
-use fs_person_directory::{
+use fs_kernel_person_directory::{
     ActorKindKey, BasicValue, EntryState, HasActorKind, PersonArt, PersonRef, PersonView,
     Reference, Revision,
 };
