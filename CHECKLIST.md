@@ -28,7 +28,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 0.7.0 N1: release note for the Invocation.expect and Param.carried breaks.
 - [ ] fs-storage tests copy_depth and matrix_meta do not compile under `cargo test --all-targets` without --all-features (same on main); fix the feature gating.
 - [ ] C-LC1 (license, trait review part A): the spelling `license` is decided for crate and types; check that docs, the checklist and the catalog texts of the other repos use it too (prose may say "licence").
-- [ ] C-LC2 (license, trait review part A): `Provenance` and `PersonProfileRef` come from `fs-types` once it is released; replace `crates/fs-kernel-license/src/stand_in.rs` by `pub use fs_types::{Origin, PersonProfileRef, Provenance};` and raise the `fs-types` requirement of the crate.
+- [x] C-LC2 (license, trait review part A): `Provenance` and `PersonProfileRef` come from `fs-types` once it is released; replace `crates/fs-kernel-license/src/stand_in.rs` by `pub use fs_types::{Origin, PersonProfileRef, Provenance};` and raise the `fs-types` requirement of the crate. Done 14.12.2026 (fs-types 0.1.10, stand_in.rs removed).
 - [ ] C-LC3 (license, trait review part A): re-check `typesec-odrl` at each LC step (it may grow the license vocabulary); if so, swap behind the `Constraint` / `Policy` traits.
 - [ ] LC-1 follow-up: `Term` is checked for its form only; membership in the ODRL 2.2 common vocabulary is data of the table (LC-2) and a check of the loader.
 - [ ] LC-1 follow-up: the kit rows ask the actions `reproduce`, `distribute`, `derive`, `commercialize`; add `shareAlike`-bearing actions and a constraint row (`Until`, `Purpose` compared against each other) once LC-2 brings real rows.

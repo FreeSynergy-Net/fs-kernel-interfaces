@@ -755,9 +755,9 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.7"
+version = "0.1.10"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "223d6ec66a06af0c93531b67c5c6f93650c162d2ac0fe11e4042a9921ccf176f"
+checksum = "edd688c0b9403561e55f7cf838119f22497e250ded545419140c1362c072872d"
 dependencies = [
  "capnp",
  "chrono",
@@ -766,6 +766,7 @@ dependencies = [
  "iri-string",
  "jiff-tzdb",
  "oxilangtag",
+ "percent-encoding",
  "rust_decimal",
  "semver",
  "strsim",
