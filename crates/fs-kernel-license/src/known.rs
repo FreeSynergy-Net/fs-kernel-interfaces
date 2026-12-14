@@ -6,8 +6,9 @@ use std::collections::BTreeMap;
 
 use crate::{LicenseKey, Policy};
 
-/// Pattern: Repository (port) - the policy of one known license, if a row exists. A row of `X WITH E` is the delta of the
-/// exception; when it is missing the license reads the row of `X` alone (stricter, never wider).
+/// Pattern: Repository (port) - the policy of one known license, if a row exists. A row of `X WITH E` is the FULL policy of X
+/// with the exception E (not a delta to add to the row of X; the table must fill it that way); when it is missing the
+/// license reads the row of `X` alone (stricter, never wider).
 pub trait KnownPolicies {
     /// The policy of the license `key`, if the table has a row for it.
     fn policy(&self, key: &LicenseKey) -> Option<Policy>;

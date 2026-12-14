@@ -67,6 +67,20 @@ impl Policy {
         }
     }
 
+    /// Every duty any permission of `action` attaches, whatever its constraints (stricter than any one answer).
+    #[must_use]
+    pub fn duties_of(&self, action: &Action) -> Vec<Duty> {
+        let mut duties: Vec<Duty> = self
+            .permissions
+            .iter()
+            .filter(|p| p.rule().action() == action)
+            .flat_map(|p| p.duties().iter().cloned())
+            .collect();
+        duties.sort();
+        duties.dedup();
+        duties
+    }
+
     /// Whether `action` is allowed around `around`, and with which duties. A prohibition that applies wins; a prohibition
     /// or permission that cannot answer yet makes the whole answer a not-yet, never a yes.
     pub fn grants(&self, action: &Action, around: &UseContext) -> Ruling<Vec<Duty>, Denial> {

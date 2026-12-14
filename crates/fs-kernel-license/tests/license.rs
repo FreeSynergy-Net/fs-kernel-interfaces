@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{around, claim, duty, four, key, permitting, six, term, with};
+use common::{around, claim, duty, four, key, operand, permitting, six, term, with};
 use fs_kernel_decision::{NeedKey, Needed, Ruling, Why};
 use fs_kernel_license::{
     Basis, Denial, Duty, KnownPolicies, License, LicenseName, LicenseProblem, NoTable, Permission,
@@ -194,7 +194,7 @@ fn an_exception_reads_its_own_row_else_the_stricter_license_alone() {
 #[test]
 fn a_constraint_that_needs_a_missing_fact_is_not_yet_never_yes() {
     let end = Utc::from_millis(1_000);
-    let rule = Rule::on(term("odrl:distribute")).when(Until::new(term("odrl:dateTime"), end));
+    let rule = Rule::on(term("odrl:distribute")).when(Until::new(operand("odrl:dateTime"), end));
     let table = PolicyTable::new().with_row(
         key("LicenseRef-dated"),
         Policy::nothing().permit(Permission::of(rule)),

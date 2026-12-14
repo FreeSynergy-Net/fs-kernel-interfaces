@@ -24,7 +24,7 @@ fn a_table_that_keeps_the_standard_passes_every_row() {
     let report = report(six());
     assert_eq!(failed(&report), []);
     assert_eq!(report.skipped.len(), 0);
-    assert_eq!(report.checked, 11);
+    assert_eq!(report.checked, 13);
 }
 
 #[test]
@@ -88,5 +88,5 @@ fn the_codes_are_listed_once_each() {
     let mut names: Vec<&str> = KitCode::ALL.iter().map(|code| code.as_str()).collect();
     names.sort_unstable();
     names.dedup();
-    assert_eq!(names.len(), 11);
+    assert_eq!(names.len(), 13);
 }

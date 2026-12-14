@@ -28,6 +28,10 @@ pub enum KitCode {
     OverrideTravelled,
     /// L10: a yes without a duty its license requires: a wrong yes.
     WrongYes,
+    /// L12: an export kept fewer duties than its source (several permissions, or a passed-on override).
+    ExportDropsDuty,
+    /// L13: a source prohibition under a constraint was passed over by an export that grants the action.
+    ProhibitionPassedOver,
     /// L11: with no table loaded something was allowed.
     FloorOpen,
 }
@@ -46,6 +50,8 @@ impl ErrorCode for KitCode {
         Self::OverrideTravelled,
         Self::WrongYes,
         Self::FloorOpen,
+        Self::ExportDropsDuty,
+        Self::ProhibitionPassedOver,
     ];
 
     fn as_str(self) -> &'static str {
@@ -61,6 +67,8 @@ impl ErrorCode for KitCode {
             Self::OverrideTravelled => "override-travelled",
             Self::WrongYes => "wrong-yes",
             Self::FloorOpen => "floor-open",
+            Self::ExportDropsDuty => "export-drops-duty",
+            Self::ProhibitionPassedOver => "prohibition-passed-over",
         }
     }
 }

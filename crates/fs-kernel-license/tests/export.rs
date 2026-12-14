@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{around, claim, duty, key, permitting, person, six, term, with};
+use common::{around, claim, duty, key, operand, permitting, person, six, term, with};
 use fs_kernel_decision::{Ruling, Why};
 use fs_kernel_license::{
     Basis, Excess, License, LicenseName, Loosening, Override, Permission, Policy, PolicyTable,
@@ -80,8 +80,10 @@ fn an_export_may_not_grant_what_a_source_prohibits() {
 #[test]
 fn a_dropped_or_widened_constraint_is_looser_and_constraints_of_other_kinds_are_not_yet() {
     let rule = |until: i64| {
-        Rule::on(term("odrl:distribute"))
-            .when(Until::new(term("odrl:dateTime"), Utc::from_millis(until)))
+        Rule::on(term("odrl:distribute")).when(Until::new(
+            operand("odrl:dateTime"),
+            Utc::from_millis(until),
+        ))
     };
     let table = PolicyTable::new()
         .with_row(
@@ -99,7 +101,7 @@ fn a_dropped_or_widened_constraint_is_looser_and_constraints_of_other_kinds_are_
         .with_row(
             key("LicenseRef-purpose"),
             Policy::nothing().permit(Permission::of(Rule::on(term("odrl:distribute")).when(
-                Purpose::any_of(term("odrl:purpose"), vec![term("dpv:Research")]),
+                Purpose::any_of(operand("odrl:purpose"), vec![term("dpv:Research")]),
             ))),
         );
     let (short, long, free, purpose) = (
@@ -117,7 +119,7 @@ fn a_dropped_or_widened_constraint_is_looser_and_constraints_of_other_kinds_are_
         looser.excess(),
         &Excess::on(
             term("odrl:distribute"),
-            Loosening::Loosens(term("odrl:dateTime"))
+            Loosening::Loosens(operand("odrl:dateTime"))
         )
     );
     assert!(matches!(accepts(&short, &purpose), Ruling::NotYet(_)));

@@ -7,7 +7,7 @@ use fs_conformance::{Cx, Rule, RuleId, Verdict};
 use fs_kernel_decision::Ruling;
 use fs_types::Utc;
 
-use super::facts::{named, term};
+use super::facts::{named, operand, term};
 use super::parse_rows::fail;
 use super::{Fixture, KitCode};
 use crate::{Duty, LicenseKey, Permission, Policy, PolicyTable, Rule as LicenseRule, Until};
@@ -72,7 +72,7 @@ impl<F: Fixture> Rule<F> for MissingFact {
     async fn check(&self, fixture: &mut F, _: &Cx) -> Verdict {
         let distribute = term("odrl:distribute");
         let end = Utc::from_millis(1_000_000);
-        let until = Until::new(term("odrl:dateTime"), end);
+        let until = Until::new(operand("odrl:dateTime"), end);
         let policy = Policy::nothing().permit(Permission::of(
             LicenseRule::on(distribute.clone()).when(until),
         ));

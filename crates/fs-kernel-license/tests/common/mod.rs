@@ -17,6 +17,10 @@ pub fn term(word: &str) -> Term {
     Term::parse(word).expect("a word")
 }
 
+pub fn operand(word: &str) -> fs_kernel_license::Operand {
+    fs_kernel_license::Operand::parse(word).expect("a word")
+}
+
 pub fn person(name: &str) -> PersonProfileRef {
     let id = Reference::parse(&format!("https://example.org/profiles/{name}")).expect("an IRI");
     PersonProfileRef::new(id)

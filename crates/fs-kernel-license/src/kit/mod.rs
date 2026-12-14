@@ -14,8 +14,10 @@
 //! | L7 | [`DETERMINISTIC`] | the same ask gives the same ruling |
 //! | L8 | [`CONTAINMENT`] | an accepted export never grants more, nor keeps fewer duties, than its source; CC-BY is not exportable as CC0 |
 //! | L9 | [`OVERRIDE`] | a personal override never reaches the export path; a passed-on one does |
-//! | L10 | [`DUTIES`] | every yes of CC0, MIT, Apache-2.0, CC-BY-4.0, CC-BY-SA-4.0 and ODbL-1.0 carries the duties its text requires |
+//! | L10 | [`DUTIES`] | every yes (also of a personal override, for all four actions) of CC0, MIT, Apache-2.0, CC-BY-4.0, CC-BY-SA-4.0 and ODbL-1.0 carries the duties its text requires |
 //! | L11 | [`FLOOR`] | with no table loaded nothing is allowed |
+//! | L12 | [`EXPORT_DUTIES`] | an export keeps the duties of every permission of its source and of a passed-on override |
+//! | L13 | [`PROHIBITION`] | a source prohibition under a constraint is not passed over: the export is a not-yet |
 //!
 //! L3, L4, L7, L8 and L10 need rows of the table under test; a license the table lacks is left out, and when nothing is
 //! left the row is a failure (`capability-missing`) unless the run is partial ([`Options::partial`]) or names the row in
@@ -25,6 +27,7 @@
 //! follows the ROWS, not semver: a new row is meant to break every fixture. Test equipment: feature `kit`.
 
 mod code;
+mod export_duty_rows;
 mod export_rows;
 mod facts;
 mod fixture;
@@ -34,6 +37,7 @@ mod suite;
 mod table_rows;
 
 pub use code::KitCode;
+pub use export_duty_rows::{EXPORT_DUTIES, PROHIBITION};
 pub use export_rows::{CONTAINMENT, OVERRIDE};
 pub use fixture::Fixture;
 pub use fs_conformance::{Need, Options, Report, RuleId, run};

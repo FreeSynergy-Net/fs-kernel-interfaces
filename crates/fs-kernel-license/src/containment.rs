@@ -60,6 +60,15 @@ fn within_some(mine: &Permission, source: &Policy) -> Ruling<(), Excess> {
     if theirs.is_empty() {
         return Ruling::No(Excess::on(action.clone(), Loosening::Grants));
     }
+    // `Policy::grants` unions the duties of every permission that applies, so an export keeps the duties of ALL of them.
+    for duty in theirs.iter().flat_map(|p| p.duties()) {
+        if !mine.duties().contains(duty) {
+            return Ruling::No(Excess::on(
+                action.clone(),
+                Loosening::DropsDuty(duty.clone()),
+            ));
+        }
+    }
     let mut waiting: Option<Pending> = None;
     let mut first_no: Option<Excess> = None;
     for one in theirs {

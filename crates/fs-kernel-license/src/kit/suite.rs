@@ -5,12 +5,13 @@
 use fs_conformance::{Rule, Suite, SuiteId};
 
 use super::Fixture;
+use super::export_duty_rows::{ExportDuties, Prohibition};
 use super::export_rows::{Containment, Overrides};
 use super::local_rows::{AndUnion, MissingFact};
 use super::parse_rows::{RefusesBroken, RoundTrip};
 use super::table_rows::{Choice, Deterministic, Duties, Floor, Unstated};
 
-/// The rows L1 to L11, for every table of known licenses.
+/// The rows L1 to L13, for every table of known licenses.
 #[derive(Clone, Copy, Debug)]
 pub struct LicenseSuite;
 
@@ -32,6 +33,8 @@ impl<F: Fixture> Suite<F> for LicenseSuite {
             Box::new(Overrides),
             Box::new(Duties),
             Box::new(Floor),
+            Box::new(ExportDuties),
+            Box::new(Prohibition),
         ]
     }
 }

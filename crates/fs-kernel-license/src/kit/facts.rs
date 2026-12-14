@@ -13,6 +13,11 @@ pub(super) fn term(word: &str) -> Term {
     Term::parse(word).expect("a word of the vocabulary")
 }
 
+/// A left operand of the vocabulary.
+pub(super) fn operand(word: &str) -> crate::Operand {
+    crate::Operand::parse(word).expect("a left operand")
+}
+
 /// The actions the rows ask about.
 pub(super) fn actions() -> Vec<Action> {
     ["reproduce", "distribute", "derive", "commercialize"]

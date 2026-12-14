@@ -117,6 +117,22 @@ impl License {
             .ok_or_else(waiting)
     }
 
+    /// The duties the license attaches to `action`: those of the answering policy; with an `OR` and no recorded choice,
+    /// those of every alternative (stricter, never wider).
+    pub(crate) fn duties_attached(&self, action: &crate::Action) -> Vec<crate::Duty> {
+        let mut duties: Vec<crate::Duty> = match self.answering() {
+            Ok(branch) => branch.policy().duties_of(action),
+            Err(_) => self
+                .branches
+                .iter()
+                .flat_map(|b| b.policy().duties_of(action))
+                .collect(),
+        };
+        duties.sort();
+        duties.dedup();
+        duties
+    }
+
     /// A license of no name and no claim made of `branch` (a combination).
     pub(crate) fn combined(branch: Branch) -> Self {
         Self {
@@ -133,7 +149,11 @@ impl License {
         let mut policy = self.answering()?.policy().clone();
         for one in self.overrides.iter().filter(|o| o.passes_on()) {
             for action in one.grants() {
-                policy = policy.permit(crate::Permission::of(crate::Rule::on(action.clone())));
+                let mut permission = crate::Permission::of(crate::Rule::on(action.clone()));
+                for duty in self.duties_attached(action) {
+                    permission = permission.with_duty(duty);
+                }
+                policy = policy.permit(permission);
             }
         }
         Ok(policy)

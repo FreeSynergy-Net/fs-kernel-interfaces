@@ -9,7 +9,7 @@ use fs_kernel_decision::Ruling;
 use super::facts::{actions, claim, duty_facts, named, term};
 use super::parse_rows::fail;
 use super::{Fixture, KitCode};
-use crate::{Granted, KnownPolicies, License, LicenseKey, LicenseName, NoTable};
+use crate::{Granted, KnownPolicies, License, LicenseKey, LicenseName, NoTable, Override, Reach};
 
 /// L3: an unstated license allows nothing but what its row names.
 pub const UNSTATED: RuleId = RuleId::new("license.unstated");
@@ -123,13 +123,24 @@ impl<F: Fixture> Rule<F> for Duties {
                 continue;
             }
             seen = true;
-            let license = named(text, fixture.table());
-            let answer = license.may(&term("odrl:distribute"), fixture.context());
-            let Some(granted) = answer.granted() else {
-                return fail(KitCode::WrongYes);
-            };
-            if !duties.iter().all(|d| granted.duties().contains(d)) {
-                return fail(KitCode::WrongYes);
+            let plain = named(text, fixture.table());
+            let own = Override::new(
+                claim(),
+                fixture.context().actor().clone(),
+                actions(),
+                Reach::Personal,
+            );
+            let with_own = plain.clone().with_override(own);
+            for action in actions() {
+                for license in [&plain, &with_own] {
+                    let answer = license.may(&action, fixture.context());
+                    let Some(granted) = answer.granted() else {
+                        return fail(KitCode::WrongYes);
+                    };
+                    if !duties.iter().all(|d| granted.duties().contains(d)) {
+                        return fail(KitCode::WrongYes);
+                    }
+                }
             }
         }
         if seen {
