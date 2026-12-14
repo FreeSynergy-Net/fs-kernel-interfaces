@@ -1864,6 +1864,22 @@ fn out_types_capnp_field_description(r: ::fs_types::types_capnp::field_descripti
         out.end();
     }
     out.field("readOnly", Value::Bool(r.get_read_only()));
+    {
+        let l = r.get_marks()?;
+        out.begin_list("marks", "Text");
+        for item in l.iter() {
+            out.field("", Value::Text(item?.to_str()?));
+        }
+        out.end();
+    }
+    {
+        let l = r.get_targets()?;
+        out.begin_list("targets", "Text");
+        for item in l.iter() {
+            out.field("", Value::Text(item?.to_str()?));
+        }
+        out.end();
+    }
     out.end();
     Ok(())
 }
@@ -1903,6 +1919,14 @@ fn out_types_capnp_type_description(r: ::fs_types::types_capnp::type_description
         out.begin_list("commands", "CommandDescription");
         for item in l.iter() {
             out_types_capnp_command_description(item, "", out)?;
+        }
+        out.end();
+    }
+    {
+        let l = r.get_extends()?;
+        out.begin_list("extends", "Text");
+        for item in l.iter() {
+            out.field("", Value::Text(item?.to_str()?));
         }
         out.end();
     }
@@ -1951,6 +1975,7 @@ fn enum_types_capnp_basic_type(v: ::fs_types::types_capnp::BasicType) -> Value<'
         ::fs_types::types_capnp::BasicType::TimeZone => Value::Enum("time-zone"),
         ::fs_types::types_capnp::BasicType::LocalDateTime => Value::Enum("local-date-time"),
         ::fs_types::types_capnp::BasicType::ObjectId => Value::Enum("object-id"),
+        ::fs_types::types_capnp::BasicType::InlineText => Value::Enum("inline-text"),
         #[allow(unreachable_patterns)]
         _ => Value::UnknownEnum(v as u16),
     }
