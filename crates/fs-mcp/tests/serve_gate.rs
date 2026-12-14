@@ -99,3 +99,11 @@ fn a_person_in_person_has_no_bot_seat() {
     );
     assert!(BotSeat::of(&seat_of(Actor::Bot)).is_ok());
 }
+
+#[test]
+fn a_run_on_a_persons_seat_is_accepted() {
+    let run = fs_interfaces::object::ProfileRef::named("sealed").unwrap();
+    let seat = seat_of(Actor::Person).in_run(run);
+    assert!(!seat.in_person());
+    assert!(BotSeat::of(&seat).is_ok());
+}

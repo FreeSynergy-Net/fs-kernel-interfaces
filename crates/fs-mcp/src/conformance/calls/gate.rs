@@ -7,6 +7,7 @@
 //! refused at startup, where the connection is known.
 
 use fs_interfaces::module::{Actor, Caller, Context};
+use fs_interfaces::object::ProfileRef;
 use fs_types::BasicValue;
 
 use super::door::Counting;
@@ -87,6 +88,12 @@ pub(super) fn seat(cx: &mut Cx, fx: &dyn ConformanceFixture) {
             cx.expect(on_person.is_err(), rule, || {
                 "the tools were composed on the seat of a person in person".into()
             });
+            let on_run = connection_of(Actor::Person).and_then(|c| Some(c.in_run(ProfileRef::named("probe").ok()?)));
+            cx.expect(
+                on_run.is_some_and(|seat| matches!(fx.compose(&seat), Some(Ok(_)))),
+                "calls: a run on a person's seat is accepted at startup",
+                || "a run on a person's seat was refused: only a person in person is".into(),
+            );
             let on_bot = fx.compose(&bot);
             cx.expect(
                 matches!(on_bot, Some(Ok(_))),

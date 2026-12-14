@@ -8,7 +8,7 @@ mod broken;
 
 use broken::Broken;
 use capnp_compiler::mcpgen::rt::ToolSpec;
-use fs_interfaces::module::Context;
+use fs_interfaces::module::{Actor, Context};
 use fs_mcp::conformance::calls::{ConformanceFixture, Door, SensitiveTool, run_conformance};
 use fs_mcp::fake::{FAKE_TOOLS, FakeCalls, FakeCallsFixture};
 use fs_mcp::serve::{BotSeat, Calls, PersonSeat};
@@ -24,6 +24,7 @@ pub(crate) enum Fault {
     FoundByWordsOnly,
     KeylessGate,
     PersonSeatAccepted,
+    PersonRunRefused,
     ExtraWordsIgnored,
     MalformedAccepted,
     PanicsOnLongWord,
@@ -43,6 +44,7 @@ fn caught_by(fault: Fault) -> &'static str {
         Fault::FoundByWordsOnly => "calls: another name with the same words has no command",
         Fault::KeylessGate => "calls: a connection without a key never reaches the command",
         Fault::PersonSeatAccepted => "calls: a person's own seat is refused at startup",
+        Fault::PersonRunRefused => "calls: a run on a person's seat is accepted at startup",
         Fault::MalformedAccepted => "calls: malformed arguments are refused",
         Fault::LeaksIntoPlainPlace | Fault::LeaksToKeyless => {
             "calls: a sensitive place is held back without its grant"
@@ -51,7 +53,7 @@ fn caught_by(fault: Fault) -> &'static str {
     }
 }
 
-const ALL: [Fault; 13] = [
+const ALL: [Fault; 14] = [
     Fault::AnyToolRuns,
     Fault::FirstWordPrefix,
     Fault::CaseInsensitiveWords,
@@ -59,6 +61,7 @@ const ALL: [Fault; 13] = [
     Fault::FoundByWordsOnly,
     Fault::KeylessGate,
     Fault::PersonSeatAccepted,
+    Fault::PersonRunRefused,
     Fault::ExtraWordsIgnored,
     Fault::MalformedAccepted,
     Fault::PanicsOnLongWord,
@@ -87,6 +90,8 @@ impl ConformanceFixture for Mutant {
         match self.0 {
             // the check of the seat is gone: every seat is accepted
             Fault::PersonSeatAccepted => Some(Ok(self.calls())),
+            // refuses by the actor alone, though a run on a person's seat is not a person in person
+            Fault::PersonRunRefused if seat.actor() == Actor::Person => Some(Err(PersonSeat)),
             _ => Some(BotSeat::of(seat).map(|_| self.calls())),
         }
     }
