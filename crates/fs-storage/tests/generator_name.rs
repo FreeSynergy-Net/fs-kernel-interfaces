@@ -2,10 +2,10 @@
 //!
 //! Pattern: Specification (cases of the rules; mutants of the parser).
 
+use fs_storage::GeneratorName;
 use fs_storage::conformance::generator_rule;
-use fs_storage::{GENERATOR_NAME_MAX, GeneratorName};
 use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_types::contract_name::{CheckedName, PROVIDER_NAME_MAX, ProviderName};
 
 #[test]
 fn takes_a_program_or_module_key_as_written() {
@@ -20,7 +20,7 @@ fn takes_a_program_or_module_key_as_written() {
 
 #[test]
 fn refuses_what_is_no_generator_with_the_reason() {
-    let long = "x".repeat(GENERATOR_NAME_MAX + 1);
+    let long = "x".repeat(PROVIDER_NAME_MAX + 1);
     assert_eq!(GeneratorName::new(""), Err(TypeProblem::Empty));
     assert_eq!(GeneratorName::new(&long), Err(TypeProblem::TooLong));
     for bad in [
@@ -51,23 +51,22 @@ fn the_kit_rule_passes_the_real_parser() {
 
 type Mutant = (&'static str, fn(&str) -> bool);
 
-/// Mutants of the parser, each caught by the rule.
+fn base(t: &str) -> bool {
+    ProviderName::parse(t).is_ok()
+}
+
+/// Mutants of the parser: the delegating parse plus one thing `ProviderName` refuses, each caught by the rule.
 #[test]
 fn the_kit_rule_catches_broken_parsers() {
     let mutants: [Mutant; 5] = [
         ("accepts everything", |_| true),
-        ("takes the empty text", |t| t.len() <= GENERATOR_NAME_MAX),
-        ("takes a separator", |t| {
-            !t.is_empty() && t.len() <= GENERATOR_NAME_MAX && !t.chars().any(char::is_control)
-        }),
+        ("takes the empty text", |t| t.is_empty() || base(t)),
+        ("takes a separator", |t| t.contains(['/', '\\']) || base(t)),
         ("takes control characters", |t| {
-            !t.is_empty() && t.len() <= GENERATOR_NAME_MAX && !t.contains(['/', '\\'])
+            t.chars().any(char::is_control) || base(t)
         }),
         ("no length limit", |t| {
-            !t.is_empty()
-                && t.starts_with(|c: char| c.is_ascii_alphabetic())
-                && t.bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+            t.len() > PROVIDER_NAME_MAX || base(t)
         }),
     ];
     for (name, accepts) in mutants {

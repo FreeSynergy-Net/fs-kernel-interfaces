@@ -5,7 +5,8 @@
 //! mutant of this rule) and see it caught.
 
 use super::fixture::{Check, want};
-use crate::generator_name::{GENERATOR_NAME_MAX, GeneratorName};
+use crate::generator_name::GeneratorName;
+use fs_types::contract_name::PROVIDER_NAME_MAX;
 
 /// Text no generator may be, with a word for the failure message.
 fn malformed() -> Vec<(String, &'static str)> {
@@ -24,7 +25,7 @@ fn malformed() -> Vec<(String, &'static str)> {
         ("capture\u{202E}".into(), "bidi override"),
         ("c\u{430}pture".into(), "lookalike letter"),
         ("*".into(), "wildcard"),
-        ("x".repeat(GENERATOR_NAME_MAX + 1), "over-long"),
+        ("x".repeat(PROVIDER_NAME_MAX + 1), "over-long"),
     ]
 }
 
@@ -44,7 +45,7 @@ pub fn generator_rule(accepts: &dyn Fn(&str) -> bool) -> Check {
         want(accepts(good), &format!("{good:?} must be a generator"))?;
     }
     want(
-        accepts(&"x".repeat(GENERATOR_NAME_MAX)),
+        accepts(&"x".repeat(PROVIDER_NAME_MAX)),
         "the longest generator must be accepted",
     )
 }
