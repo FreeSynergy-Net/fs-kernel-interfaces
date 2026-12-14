@@ -1,5 +1,5 @@
 [package]
-name = "fs-storage"
+name = "fs-kernel-storage"
 description = "The contract `storage` of FreeSynergy (one tree of everything a person may reach): the trait `StorageProvider`, a fake with a sample tree and conformance rules. Replaces `files.capnp` (ADR 0070)"
 version.workspace = true
 edition.workspace = true

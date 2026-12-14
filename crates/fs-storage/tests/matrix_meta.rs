@@ -1,11 +1,11 @@
 //! The meta test: every method of the traits is in the matrix (a table row or a named rule), the table is complete, and
 //! every fault has a rule. A new trait method or fault without an entry turns this red.
 
-use fs_storage::conformance::matrix::{
+use fs_kernel_storage::conformance::matrix::{
     COVERED_BY_RULES, Expect, METHODS, Method, Row, Target, rows,
 };
-use fs_storage::conformance::{Fixture, run};
-use fs_storage::{ALL_FAULTS, FakeLocal, FakeStorage, sample};
+use fs_kernel_storage::conformance::{Fixture, run};
+use fs_kernel_storage::{ALL_FAULTS, FakeLocal, FakeStorage, sample};
 use std::collections::BTreeSet;
 
 const PROVIDER_SRC: &str = include_str!("../src/provider.rs");

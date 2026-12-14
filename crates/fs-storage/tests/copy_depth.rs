@@ -2,7 +2,7 @@
 //! away: no stack overflow, no endless growth. The copy runs on a thread with a small stack, so a missing depth
 //! limit shows as a failed test and not as a lost process.
 
-use fs_storage::{
+use fs_kernel_storage::{
     Ctl, EntryId, EntryName, Error, FakeStorage, Fault, Kind, OnConflict, StorageProvider, sample,
 };
 

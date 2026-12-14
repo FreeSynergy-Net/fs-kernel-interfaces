@@ -726,6 +726,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-storage"
+version = "0.7.0"
+dependencies = [
+ "async-trait",
+ "fs-fixture-kit",
+ "fs-types",
+ "sha2",
+ "tokio",
+]
+
+[[package]]
 name = "fs-mcp"
 version = "0.7.0"
 dependencies = [
@@ -766,17 +777,6 @@ dependencies = [
  "io-lifetimes",
  "rustix 1.1.6",
  "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "fs-storage"
-version = "0.7.0"
-dependencies = [
- "async-trait",
- "fs-fixture-kit",
- "fs-types",
- "sha2",
- "tokio",
 ]
 
 [[package]]

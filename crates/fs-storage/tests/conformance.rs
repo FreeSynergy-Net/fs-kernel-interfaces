@@ -1,8 +1,8 @@
 //! The fake passes every conformance rule; every mutant (a fake with one switched-on defect) breaks the rules named by
 //! `rules_for`; a provider with short reads passes everything; a read-only tree that accepts a change is caught.
 
-use fs_storage::conformance::{Fixture, Report, run};
-use fs_storage::{ALL_FAULTS, FakeLocal, FakeStorage, Fault, rules_for, sample};
+use fs_kernel_storage::conformance::{Fixture, Report, run};
+use fs_kernel_storage::{ALL_FAULTS, FakeLocal, FakeStorage, Fault, rules_for, sample};
 
 fn fixture(fault: Option<Fault>, local: FakeLocal, limit: Option<u64>) -> Fixture {
     let s = sample();
@@ -94,7 +94,7 @@ async fn a_provider_with_short_reads_passes_every_rule() {
 /// Every fault a row names must break THAT row (not just some other rule). The table's column is a claim; this proves it.
 #[tokio::test]
 async fn every_named_fault_breaks_its_row() {
-    let rows = fs_storage::conformance::matrix::rows();
+    let rows = fs_kernel_storage::conformance::matrix::rows();
     let mut false_claims = Vec::new();
     for &fault in ALL_FAULTS {
         let r = report(Some(fault), FakeLocal::new(), None).await;

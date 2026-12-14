@@ -1,6 +1,6 @@
 //! The name guard on its own: traversal and control characters are refused before any provider sees them.
 
-use fs_storage::{Error, NameProblem, split_path, validate_name};
+use fs_kernel_storage::{Error, NameProblem, split_path, validate_name};
 
 fn why(name: &str) -> NameProblem {
     match validate_name(name) {
@@ -42,12 +42,15 @@ fn problems_carry_type_and_status() {
     assert_eq!(e.status(), 403);
     assert!(e.problem_type().ends_with("/storage/forbidden"));
     assert_eq!(Error::NameConflict { name: "x".into() }.status(), 409);
-    assert_eq!(Error::Cycle(fs_storage::EntryId("x".into())).status(), 508);
+    assert_eq!(
+        Error::Cycle(fs_kernel_storage::EntryId("x".into())).status(),
+        508
+    );
 }
 
 #[test]
 fn entry_name_is_checked_once() {
-    use fs_storage::EntryName;
+    use fs_kernel_storage::EntryName;
     assert_eq!(
         EntryName::new("Bericht (2).pdf").unwrap().as_str(),
         "Bericht (2).pdf"
@@ -124,7 +127,7 @@ fn windows_unsafe_names_are_refused() {
 /// `EntryName`, so no provider can be handed one.
 #[test]
 fn entry_name_refuses_every_bad_name_of_the_former_kit_rule() {
-    use fs_storage::EntryName;
+    use fs_kernel_storage::EntryName;
     let long = "n".repeat(256);
     for bad in [
         "",
