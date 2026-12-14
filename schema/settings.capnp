@@ -60,10 +60,12 @@ struct ProgramRules {
 
 # ---- bootstrap of `fs-settings serve` ----
 interface SettingsHub {
-  open   @0 () -> (store :Store);
+  open   @0 (obsoleteProgram :Text) -> (store :Store);
+  # `obsoleteProgram` is never read; the stamp decides (0.7.0). The slot stays so that a later parameter never reuses pointer 0 that a
+  # 0.6 client still fills. Nothing writes it, a service ignores any value (it cannot change the scope).
   # The store for the CALLING program, which comes from the stamp (`Context::program`, set only by the connection layer from the
   # connection itself, never from a message body): writes only `general` and `program(<the stamped one>)`, reads the same two scopes;
-  # any other scope answers `write-failed{kind=not-own}`. There is no `program` argument any more (0.7.0): a name the caller could
+  # any other scope answers `write-failed{kind=not-own}`. The 0.6 `program` argument is ignored (0.7.0): a name the caller could
   # state is the caller's word; the stamp is not. No program in the stamp (`None`) is never "any program": the store reads `general`
   # only and refuses every write with `not-own`. Same OS user only (fs-rpc transport); the stamp is an API promise, not a security
   # boundary until fs-access (draft O9).
