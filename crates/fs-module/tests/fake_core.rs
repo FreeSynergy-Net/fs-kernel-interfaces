@@ -10,7 +10,7 @@ use fs_kernel_interfaces::decision::{Decide as _, Ruling};
 use fs_kernel_interfaces::module::{
     Allowed, Ask, Denied, HiddenReason, ModuleCore, ModuleRead, Refusal, RightsRules,
 };
-use fs_module::{FakeCore, FakeRules, FakeSource, Mode};
+use fs_kernel_module::{FakeCore, FakeRules, FakeSource, Mode};
 use fs_types::Utc;
 
 // 1-3: the rights are in FakeRules, not in the module.
@@ -178,7 +178,7 @@ async fn blob_is_unsupported_unless_built_with_an_image() {
     let img = FakeCore::new(Mode::Strict).with_blob();
     assert_eq!(
         img.blob(&c, "c1", "image").await.unwrap().bytes,
-        fs_module::IMAGE
+        fs_kernel_module::IMAGE
     );
     assert_eq!(
         img.blob(&c, "c2", "image")

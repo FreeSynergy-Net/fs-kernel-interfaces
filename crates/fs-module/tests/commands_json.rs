@@ -2,7 +2,7 @@
 
 use fs_kernel_interfaces::forms::Art;
 use fs_kernel_interfaces::object::CheckedName;
-use fs_module::{Access, Choice, CommandKind, ParamKind, read_commands};
+use fs_kernel_module::{Access, Choice, CommandKind, ParamKind, read_commands};
 
 fn set(_: &str) -> CommandKind {
     CommandKind::Set
@@ -164,7 +164,7 @@ fn the_person_commands_carry_real_parameters_and_read_with_their_art() {
 fn access_is_read_from_the_real_files_and_delete_is_the_destructive_one() {
     let person = read_commands(include_str!("data/person-commands.json"), set).unwrap();
     let planning = read_commands(include_str!("data/planning-commands.json"), set).unwrap();
-    let access = |list: &[fs_module::DeclaredCommand], key: &str| {
+    let access = |list: &[fs_kernel_module::DeclaredCommand], key: &str| {
         list.iter()
             .find(|c| c.key.as_str() == key)
             .unwrap()

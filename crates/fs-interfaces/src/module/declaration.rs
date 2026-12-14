@@ -1,7 +1,7 @@
 //! What a module declares about its commands, as the checked value the wrapper asks before anything else.
 //!
 //! Pattern: Value Object (a checked set) - [`Declaration`] is built ONCE, at the start, from the module's installed
-//! `catalog/commands.json` (`fs_module::declaration`); the traits only hand it over ([`ModuleRead::declared`]). The
+//! `catalog/commands.json` (`fs_kernel_module::declaration`); the traits only hand it over ([`ModuleRead::declared`]). The
 //! declaration stays DATA: it is written by a person (`commands.toml`), never derived from the handlers, so
 //! "declared = handled" ([`Declaration::handled_by`]) can fail.
 //!

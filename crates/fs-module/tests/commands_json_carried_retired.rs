@@ -1,6 +1,6 @@
 //! The `carried` key of a parameter in `commands.json` is retired in 0.7.0: the file is refused (fail closed), never read as an unknown key.
 
-use fs_module::{CommandKind, read_commands};
+use fs_kernel_module::{CommandKind, read_commands};
 
 fn set(_: &str) -> CommandKind {
     CommandKind::default()

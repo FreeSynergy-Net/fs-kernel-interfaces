@@ -3,7 +3,9 @@
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::object::KindKey;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey};
-use fs_module::{Access, CommandKind, DeclaredCommand, DeclaredKind, check_sets, read_kinds};
+use fs_kernel_module::{
+    Access, CommandKind, DeclaredCommand, DeclaredKind, check_sets, read_kinds,
+};
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")

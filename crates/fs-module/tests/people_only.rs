@@ -9,8 +9,8 @@ mod common;
 use std::rc::Rc;
 
 use common::{bot_cx, cx};
-use fs_module::conformance::{Report, run_conformance};
-use fs_module::{FakeFixture, FakeSource, Mode, PeopleOnlyCase, Sample};
+use fs_kernel_module::conformance::{Report, run_conformance};
+use fs_kernel_module::{FakeFixture, FakeSource, Mode, PeopleOnlyCase, Sample};
 use tokio::task::LocalSet;
 
 const COMMAND: &str = "card.move";

@@ -5,7 +5,7 @@
 //! Pattern: none (test).
 #![deny(unreachable_patterns)]
 
-use fs_module::{CommandKind, Verify};
+use fs_kernel_module::{CommandKind, Verify};
 
 fn kind(k: CommandKind) -> &'static str {
     match k {

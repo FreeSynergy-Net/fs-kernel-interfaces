@@ -1,6 +1,6 @@
 //! W-16: a field a check hangs on, there with the wrong type, refuses the file; missing stays tolerated.
 
-use fs_module::{CommandKind, read_commands, read_kinds};
+use fs_kernel_module::{CommandKind, read_commands, read_kinds};
 
 fn read(command: &str, param: &str) -> bool {
     let json = format!(

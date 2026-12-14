@@ -3,7 +3,7 @@
 mod common;
 
 use common::run;
-use fs_module::{FakeSource, Mode};
+use fs_kernel_module::{FakeSource, Mode};
 use tokio::task::LocalSet;
 
 #[tokio::test(flavor = "current_thread")]

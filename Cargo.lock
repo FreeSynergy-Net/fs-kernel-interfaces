@@ -697,6 +697,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-module"
+version = "0.7.0"
+dependencies = [
+ "capnp",
+ "capnp-rpc",
+ "fs-jscalendar",
+ "fs-kernel-fixture-kit",
+ "fs-kernel-interfaces",
+ "fs-kernel-module",
+ "fs-types",
+ "serde_json",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "fs-kernel-person-directory"
 version = "0.7.0"
 dependencies = [
@@ -760,22 +776,6 @@ dependencies = [
  "fs-types",
  "sha2",
  "tokio",
-]
-
-[[package]]
-name = "fs-module"
-version = "0.7.0"
-dependencies = [
- "capnp",
- "capnp-rpc",
- "fs-jscalendar",
- "fs-kernel-fixture-kit",
- "fs-kernel-interfaces",
- "fs-module",
- "fs-types",
- "serde_json",
- "tokio",
- "uuid",
 ]
 
 [[package]]

@@ -4,7 +4,7 @@ mod common;
 
 use common::{run, run_level, run_with};
 use fs_kernel_interfaces::forms::{FORM_SOURCE_LEVEL, FORM_SOURCE_MIN_LEVEL};
-use fs_module::Mode;
+use fs_kernel_module::Mode;
 use tokio::task::LocalSet;
 
 #[tokio::test(flavor = "current_thread")]
@@ -181,8 +181,8 @@ async fn rule_1_refuses_below_min_and_takes_a_newer_level_using_only_what_it_kno
 #[tokio::test(flavor = "current_thread")]
 async fn a_function_neither_offered_nor_declared_away_must_turn_rule_23_red() {
     use fs_kernel_interfaces::object::{CheckedName, KindKey};
-    use fs_module::conformance::run_conformance;
-    use fs_module::{DeclaredKind, FakeFixture, FakeSource};
+    use fs_kernel_module::conformance::run_conformance;
+    use fs_kernel_module::{DeclaredKind, FakeFixture, FakeSource};
     let r = LocalSet::new()
         .run_until(async {
             let fake = FakeSource::new(Mode::Strict);
@@ -207,8 +207,8 @@ async fn a_function_neither_offered_nor_declared_away_must_turn_rule_23_red() {
 
 #[tokio::test(flavor = "current_thread")]
 async fn a_fixture_without_kinds_is_skipped_at_rule_23_not_passed() {
-    use fs_module::conformance::run_conformance;
-    use fs_module::{FakeFixture, FakeSource};
+    use fs_kernel_module::conformance::run_conformance;
+    use fs_kernel_module::{FakeFixture, FakeSource};
     let r = LocalSet::new()
         .run_until(async {
             let fake = FakeSource::new(Mode::Strict);

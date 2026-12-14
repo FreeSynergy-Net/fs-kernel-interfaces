@@ -3,7 +3,7 @@
 //! Pattern: none (test).
 
 use fs_kernel_interfaces::object::CheckedName;
-use fs_module::{CommandKind, ParamSource, read_commands};
+use fs_kernel_module::{CommandKind, ParamSource, read_commands};
 
 fn set(_: &str) -> CommandKind {
     CommandKind::Set

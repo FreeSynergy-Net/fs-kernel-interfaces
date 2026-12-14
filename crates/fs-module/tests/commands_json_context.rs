@@ -5,7 +5,7 @@
 //! Pattern: none (test).
 
 use fs_kernel_interfaces::object::{CheckedName, CommandKey};
-use fs_module::{CommandKind, read_commands};
+use fs_kernel_module::{CommandKind, read_commands};
 
 fn set(_: &str) -> CommandKind {
     CommandKind::Set
@@ -39,10 +39,10 @@ fn context_of_the_planning_catalog_round_trips_to_the_same_values() {
         .filter(|(k, p)| !(*k == "task.create" && p.name == "board"));
     assert!(others.into_iter().all(|(_, p)| p.context.is_none()));
     // the constructors give the same value as the reader
-    let built = fs_module::Param::new("board").with_context("boards");
+    let built = fs_kernel_module::Param::new("board").with_context("boards");
     assert_eq!(built.name, board.name);
     assert_eq!(built.context, board.context);
-    let cmd = fs_module::DeclaredCommand::new(
+    let cmd = fs_kernel_module::DeclaredCommand::new(
         CommandKey::parse("task.create").unwrap(),
         CommandKind::Set,
     );

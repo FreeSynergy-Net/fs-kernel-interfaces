@@ -2,8 +2,8 @@
 
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::object::Keyed;
-use fs_module::conformance::run_conformance;
-use fs_module::{
+use fs_kernel_module::conformance::run_conformance;
+use fs_kernel_module::{
     DeclaredCommand, DeclaredForm, FakeSource, FormSourceFixture, Mode, Sample, ValueCheck,
     ValueField,
 };

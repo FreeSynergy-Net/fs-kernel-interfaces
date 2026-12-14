@@ -71,7 +71,7 @@ fn no_crate_of_this_workspace_ships_the_fakes() {
                 section = line;
             }
             let ships = !section.contains("dev-dependencies")
-                && line.starts_with("fs-module")
+                && line.starts_with("fs-kernel-module")
                 && line.contains("\"fake\"");
             assert!(!ships, "{}: {line}", manifest.display());
         }

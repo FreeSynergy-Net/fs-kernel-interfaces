@@ -6,7 +6,7 @@ use fs_kernel_interfaces::object::{
     Answer, Answering, Bound, Condition, ConditionMaker, ConditionSpec, Dispatch, Keyed, Makers,
     Registry,
 };
-use fs_module::check_leaf_maker;
+use fs_kernel_module::check_leaf_maker;
 use fs_types::Utc;
 
 struct Always;

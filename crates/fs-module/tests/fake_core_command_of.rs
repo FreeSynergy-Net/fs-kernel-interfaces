@@ -13,7 +13,7 @@ use fs_kernel_interfaces::module::{
     Applied, ChangeKind, Context, ModuleCore, Refusal, StepRef, admit_revert,
 };
 use fs_kernel_interfaces::object::ProfileRef;
-use fs_module::{FakeCore, Mode};
+use fs_kernel_module::{FakeCore, Mode};
 
 const NEVER: &str = "00000000-0000-7000-8000-000000000000";
 

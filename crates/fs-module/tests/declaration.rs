@@ -9,7 +9,7 @@ use common::{at, call, cx};
 use fs_kernel_interfaces::module::{ModuleCore, ModuleRead};
 use fs_kernel_interfaces::object::CheckedName;
 use fs_kernel_interfaces::object::{Command, Frame, Trail};
-use fs_module::{
+use fs_kernel_module::{
     CommandKind, FakeCore, FakeSource, Mode, UnsaidField, check_param_fields, declaration,
     read_commands,
 };
@@ -25,7 +25,7 @@ fn bot() -> fs_kernel_interfaces::module::Context {
     common::bot_cx("p")
 }
 
-fn read(text: &str) -> Vec<fs_module::DeclaredCommand> {
+fn read(text: &str) -> Vec<fs_kernel_module::DeclaredCommand> {
     read_commands(text, |_| CommandKind::default()).expect("reads")
 }
 

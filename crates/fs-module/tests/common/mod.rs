@@ -1,4 +1,4 @@
-//! The runners shared by the suite tests (the fake in this process). The fixture itself is `fs_module::FakeFixture`.
+//! The runners shared by the suite tests (the fake in this process). The fixture itself is `fs_kernel_module::FakeFixture`.
 #![allow(dead_code)]
 
 use fs_kernel_interfaces::module::{
@@ -9,8 +9,8 @@ use fs_kernel_interfaces::object::CommandKey;
 use fs_kernel_interfaces::object::{CheckedName, KindName};
 use fs_kernel_interfaces::object::{Command, Stamped};
 use fs_kernel_interfaces::owner::fake::person;
-use fs_module::conformance::run_conformance;
-use fs_module::{FakeFixture, FakeSource, Mode};
+use fs_kernel_module::conformance::run_conformance;
+use fs_kernel_module::{FakeFixture, FakeSource, Mode};
 use fs_types::Utc;
 
 fn ck(text: &str) -> CommandKey {
@@ -22,12 +22,12 @@ fn kn(word: &str) -> KindName {
     KindName::parse(word).expect("a kind name")
 }
 
-pub async fn run(mode: Mode, blob: bool, boards: usize) -> fs_module::conformance::Report {
+pub async fn run(mode: Mode, blob: bool, boards: usize) -> fs_kernel_module::conformance::Report {
     run_level(mode, blob, boards, 2).await
 }
 
 /// The fake says `says` in `hello`; the fixture says `claims` (what the suite believes of the service).
-pub async fn run_with(mode: Mode, says: u32, claims: u32) -> fs_module::conformance::Report {
+pub async fn run_with(mode: Mode, says: u32, claims: u32) -> fs_kernel_module::conformance::Report {
     let fake = FakeSource::new(mode).with_level(says);
     let two = capnp_rpc::new_client(fake.connection());
     let fx = FakeFixture::new(capnp_rpc::new_client(fake))
@@ -41,7 +41,7 @@ pub async fn run_level(
     blob: bool,
     boards: usize,
     level: u32,
-) -> fs_module::conformance::Report {
+) -> fs_kernel_module::conformance::Report {
     let mut fake = FakeSource::new(mode).with_boards(boards).with_level(level);
     if blob {
         fake = fake.with_blob();
@@ -119,7 +119,7 @@ pub fn sent(cx: &Context, call: Invocation) -> Stamped {
 /// What the wrapper does for `revert`: first the question, then the change with the go-ahead.
 #[allow(clippy::result_large_err)] // `Refusal` is the error type of the contract
 pub async fn take_back(
-    core: &fs_module::FakeCore,
+    core: &fs_kernel_module::FakeCore,
     who: &Context,
     change: &str,
     step: StepRef,

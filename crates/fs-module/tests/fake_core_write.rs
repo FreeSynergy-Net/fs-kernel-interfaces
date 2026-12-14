@@ -11,7 +11,7 @@ use common::{FORM, call, cx, page_query, sent, take_back, with_step};
 use fs_kernel_interfaces::module::{
     ChangeKind, ChangesQuery, ModuleCore, ModuleRead, RevisionToken, StepRef,
 };
-use fs_module::{FakeCore, Mode};
+use fs_kernel_module::{FakeCore, Mode};
 
 // 10-14: writing, steps, conflict, undo.
 

@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::{AnsweredType, PageQuery, ServedKey, TargetType};
-use fs_module::conformance::{Report, run_conformance};
-use fs_module::{DeclaredCommand, DeclaredForm, FormSourceFixture, Sample};
+use fs_kernel_module::conformance::{Report, run_conformance};
+use fs_kernel_module::{DeclaredCommand, DeclaredForm, FormSourceFixture, Sample};
 use tokio::task::LocalSet;
 
 const FORM: &str = "tiles@1.1.0";

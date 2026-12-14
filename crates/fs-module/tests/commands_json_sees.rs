@@ -1,7 +1,7 @@
 //! `sees` of a parameter in `commands.json`: the argument names an object of another module the caller must be able to see.
 
 use fs_kernel_interfaces::object::Keyed as _;
-use fs_module::{CommandKind, read_commands};
+use fs_kernel_module::{CommandKind, read_commands};
 
 fn record(_: &str) -> CommandKind {
     CommandKind::Record
@@ -49,7 +49,7 @@ fn the_declaration_carries_sees_and_refuses_one_that_names_no_parameter() {
         r#""capability": "comment.create","#,
         r#""capability": "comment.create", "object": "Comment", "activity": "Create","#,
     );
-    let declared = fs_module::declaration(&read_commands(&said, record).unwrap()).unwrap();
+    let declared = fs_kernel_module::declaration(&read_commands(&said, record).unwrap()).unwrap();
     let facts = declared.get("comment.create").unwrap();
     let sees: Vec<(&str, &str)> = facts
         .sees
@@ -59,13 +59,13 @@ fn the_declaration_carries_sees_and_refuses_one_that_names_no_parameter() {
     assert_eq!(sees, [("context", "context.kind")]);
 
     let nowhere = said.replace(r#""sees": "context.kind""#, r#""sees": "context.sort""#);
-    let refused = fs_module::declaration(&read_commands(&nowhere, record).unwrap());
+    let refused = fs_kernel_module::declaration(&read_commands(&nowhere, record).unwrap());
     assert_eq!(
         refused.expect_err("names no parameter").kind().key(),
         "bad-arguments"
     );
     let itself = said.replace(r#""sees": "context.kind""#, r#""sees": "context""#);
-    let refused = fs_module::declaration(&read_commands(&itself, record).unwrap());
+    let refused = fs_kernel_module::declaration(&read_commands(&itself, record).unwrap());
     assert_eq!(
         refused.expect_err("names itself").kind().key(),
         "bad-arguments"

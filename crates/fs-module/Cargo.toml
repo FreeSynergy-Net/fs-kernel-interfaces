@@ -1,5 +1,5 @@
 [package]
-name = "fs-module"
+name = "fs-kernel-module"
 description = "The contract `module_v1` of FreeSynergy (a module serves FormSource level 1: hello, page, blob, invoke): reading `commands.json`; behind features the fixture trait, the conformance rules and a fake source"
 version.workspace = true
 edition.workspace = true
@@ -41,7 +41,7 @@ fake = ["conformance"]
 
 [dev-dependencies]
 # The crate itself with its test half, so `cargo test` always runs those tests.
-fs-module = { path = ".", features = ["fake"] }
+fs-kernel-module = { path = ".", features = ["fake"] }
 tokio = { version = "1", features = ["rt", "macros"] }
 # `owner::fake::person` builds the person of a test context.
 fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.7.0", registry = "freesynergy", features = ["fake"] }

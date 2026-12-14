@@ -8,8 +8,8 @@ mod filter_source;
 use filter_source::{Broken, FORM, PLAIN, Source, is};
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::object::ConditionSpec;
-use fs_module::conformance::{Report, run_conformance};
-use fs_module::{DeclaredCommand, DeclaredForm, FilterCase, FormSourceFixture, Sample};
+use fs_kernel_module::conformance::{Report, run_conformance};
+use fs_kernel_module::{DeclaredCommand, DeclaredForm, FilterCase, FormSourceFixture, Sample};
 use tokio::task::LocalSet;
 
 fn client(owner: bool, broken: Broken) -> form_source::Client {
