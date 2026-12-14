@@ -167,6 +167,14 @@ pub mod name {
     pub const FILES_RESTORE: &str = "files.restore";
     /// Deleting a folder or file from the trash for good (delete).
     pub const FILES_DELETE: &str = "files.delete";
+    /// Listing documents one page at a time (read).
+    pub const DOCUMENT_LIST: &str = "document.list";
+    /// Looking up one document by its id (read).
+    pub const DOCUMENT_GET: &str = "document.get";
+    /// Creating a document (write).
+    pub const DOCUMENT_CREATE: &str = "document.create";
+    /// Replacing the text of a document at the revision that was seen (write).
+    pub const DOCUMENT_EDIT: &str = "document.edit";
     /// Reading the display name and the agent mark of one person, nothing else (read).
     pub const PEOPLE_NAMES_GET: &str = "people.names.get";
     /// Finding display names by text one page at a time, nothing else (read).
