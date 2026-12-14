@@ -18,9 +18,10 @@ fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.0", regist
 fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.7.0", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 async-trait = "0.1"
+# The text carrier of `facts_wire` writes and reads the capnp message itself.
+capnp = "0.27"
 # The one `Report` of every conformance kit.
 fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy" }
 
 [dev-dependencies]
-capnp = "0.27"
 tokio = { version = "1", features = ["rt", "macros", "time"] }
