@@ -58,6 +58,13 @@ impl RiskClass {
         .find(|c| c.as_str() == s)
     }
 
+    /// The class of a mark that may be missing: no mark is `Unknown`. The ONE place that says so; a source answers `None`
+    /// for "no mark", which stays distinct from a mark that says `Unknown` (the generator lists only the first as unmarked).
+    #[must_use]
+    pub fn of_mark(mark: Option<&Mark>) -> Self {
+        mark.map_or(Self::Unknown, |m| m.class)
+    }
+
     /// Classes with no "always allow" (ADR 0054): destructive, in the person's name, and unknown.
     #[must_use]
     pub fn asks_always(self) -> bool {
@@ -95,8 +102,8 @@ pub struct ToolRelease {
 
 /// Pattern: Strategy - Where marks and releases come from.
 pub trait RiskSource {
-    /// The mark of a method or union member; `None` = no mark, which the generator treats as `unknown`
-    /// and lists. Never a default here.
+    /// The mark of a method or union member; `None` = no mark, which the generator treats as `unknown` and lists
+    /// ([`RiskClass::of_mark`] is the one place that maps it). `None` is not `Some(Unknown)`. Never a default here.
     fn mark(&self, target: &Target) -> Option<Mark>;
 
     /// A written release of a field, parameter or method whose name looks like a secret but is not

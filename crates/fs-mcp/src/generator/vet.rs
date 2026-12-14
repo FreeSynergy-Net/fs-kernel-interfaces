@@ -34,7 +34,7 @@ impl Run<'_> {
         if mark.is_none() {
             self.out.unmarked.push(target.clone());
         }
-        let class = mark.as_ref().map_or(RiskClass::Unknown, |m| m.class);
+        let class = RiskClass::of_mark(mark.as_ref());
         if class == RiskClass::Excluded {
             let reason = mark
                 .and_then(|m| m.reason)

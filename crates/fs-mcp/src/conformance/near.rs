@@ -5,8 +5,19 @@
 /// How long the long inputs are (bytes).
 const LONG: usize = 1 << 20;
 
-/// Texts that differ from `base` in one way a sloppy comparison could miss. Each is `(what, text)`.
+/// The first `n` characters of `text` and the rest (never a cut inside a character, never a panic for short text).
+fn split_chars(text: &str, n: usize) -> (&str, &str) {
+    let at = text.char_indices().nth(n).map_or(text.len(), |(i, _)| i);
+    text.split_at(at)
+}
+
+/// Texts that differ from `base` in one way a sloppy comparison could miss. Each is `(what, text)`. Works for any `base`,
+/// also an empty, a one-character or a multi-byte one (the cuts are by characters).
 pub(crate) fn near_misses(base: &str) -> Vec<(&'static str, String)> {
+    let (front2, back2) = split_chars(base, 2);
+    let (front3, _) = split_chars(base, 3);
+    let (_, without_first) = split_chars(base, 1);
+    let without_last = split_chars(base, base.chars().count().saturating_sub(1)).0;
     let mut all = vec![
         ("empty", String::new()),
         (
@@ -22,24 +33,24 @@ pub(crate) fn near_misses(base: &str) -> Vec<(&'static str, String)> {
         ("leading NUL", format!("\0{base}")),
         (
             "zero width joiner inside",
-            format!("{}\u{200d}{}", &base[..2], &base[2..]),
+            format!("{front2}\u{200d}{back2}"),
         ),
         ("parent step", format!("{base}/..")),
         ("parent step in front", format!("../{base}")),
-        (
-            "parent step in the middle",
-            format!("{}/../{base}", &base[..3]),
-        ),
+        ("parent step in the middle", format!("{front3}/../{base}")),
+        ("backslash for dots", base.replace('.', "\\")),
+        ("a trailing backslash", format!("{base}\\")),
+        ("percent-encoded dots", base.replace('.', "%2e")),
+        ("percent-encoded dots, capitals", base.replace('.', "%2E")),
+        ("a trailing percent-encoded dot", format!("{base}%2e")),
+        ("percent-encoded slash step", format!("{base}%2f..")),
         ("doubled dots", base.replace('.', "..")),
         ("slashes for dots", base.replace('.', "/")),
         ("wildcard", "*".to_owned()),
         ("wildcard at the end", format!("{base}*")),
         ("the text twice", format!("{base}{base}")),
-        (
-            "one character less at the end",
-            base[..base.len() - 1].to_owned(),
-        ),
-        ("one character less at the start", base[1..].to_owned()),
+        ("one character less at the end", without_last.to_owned()),
+        ("one character less at the start", without_first.to_owned()),
         ("a very long text", "a".repeat(LONG)),
         (
             "the text and a very long tail",
@@ -75,4 +86,45 @@ pub(crate) fn near_misses(base: &str) -> Vec<(&'static str, String)> {
     }
     all.retain(|(_, t)| t != base);
     all
+}
+
+#[cfg(test)]
+mod tests {
+    use super::near_misses;
+
+    #[test]
+    fn any_base_gives_near_misses_and_no_panic() {
+        for base in [
+            "",
+            "a",
+            "ab",
+            "\u{e9}",
+            "\u{e9}\u{e9}\u{e9}x",
+            "x.y",
+            "entries.text",
+        ] {
+            let all = near_misses(base);
+            assert!(all.iter().all(|(_, t)| t != base), "{base:?}");
+        }
+    }
+
+    #[test]
+    fn backslash_and_percent_encoded_dots_are_near_misses() {
+        let all = near_misses("entries.text");
+        for text in [
+            "entries\\text",
+            "entries%2etext",
+            "entries%2Etext",
+            "entries.text%2e",
+        ] {
+            assert!(all.iter().any(|(_, t)| t == text), "{text}");
+        }
+    }
+
+    #[test]
+    fn cuts_are_by_characters() {
+        let all = near_misses("\u{e9}\u{e9}\u{e9}x");
+        assert!(all.iter().any(|(_, t)| t == "\u{e9}\u{e9}\u{e9}"));
+        assert!(all.iter().any(|(_, t)| t == "\u{e9}\u{e9}x"));
+    }
 }
