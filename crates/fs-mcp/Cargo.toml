@@ -12,8 +12,8 @@ publish = false
 # The generated command code and tool tables and the server on them, with everything they need (the contracts, capnp-rpc, futures, the basic types). `regenerate` builds fs-mcp without it (default-features = false), so it never builds the crate whose files it writes.
 default = ["generated"]
 generated = ["dep:fs-interfaces", "dep:capnp-rpc", "dep:futures", "dep:fs-types"]
-# The canary test (markers and the search for them); in no default, it is a conformance tool, not part of a program.
-conformance = []
+# The canary test (markers and the search for them) and the conformance kits of `Grants`, `Calls` and `RiskSource` with their fakes; in no default, it is test equipment, not part of a program. The kits of `Grants` and `Calls` also need the feature `generated` (they use `serve`).
+conformance = ["dep:fs-fixture-kit"]
 
 [dependencies]
 capnp = "0.27"
@@ -28,6 +28,8 @@ fs-interfaces = { path = "../fs-interfaces", version = "0.7.0", optional = true 
 capnp-rpc = { version = "0.27", optional = true }
 # The server (stage 2) runs the calls of a line to the end on a local pool.
 futures = { version = "0.3", optional = true }
+# Only with the feature `conformance`: the one `Report` of every conformance kit.
+fs-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.0", registry = "freesynergy", optional = true }
 
 [dev-dependencies]
 # The answers of the tools are checked against the schemas of the table (tests only); no network, no resolvers.

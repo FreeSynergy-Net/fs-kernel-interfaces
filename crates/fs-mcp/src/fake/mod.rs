@@ -1,0 +1,9 @@
+//! Fakes that pass the conformance kits, for tests of the callers and as the reference of each kit.
+//!
+//! Pattern: Fake (test double) behind the traits `Grants`, `Calls` and `RiskSource`. Each fake is its own conformance fixture.
+
+#[cfg(feature = "generated")]
+mod grants;
+
+#[cfg(feature = "generated")]
+pub use grants::{FakeGrants, FakeGrantsFixture};

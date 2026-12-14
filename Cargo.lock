@@ -694,6 +694,7 @@ dependencies = [
  "capnp",
  "capnp-compiler",
  "capnp-rpc",
+ "fs-fixture-kit",
  "fs-interfaces",
  "fs-types",
  "futures",
