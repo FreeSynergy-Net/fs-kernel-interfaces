@@ -16,6 +16,7 @@ pub mod doubles;
 mod facts;
 pub mod facts_wire;
 pub mod fake;
+pub mod names;
 pub mod person_lookup;
 
 pub use composite::CompositeDirectory;
@@ -27,6 +28,11 @@ pub use fake::{
 };
 /// What kind of actor a view is: the trait the views of this crate implement.
 pub use fs_kernel_actor_kinds::{ActorKindKey, HasActorKind};
+/// The narrow names read: display name and human/AI mark only (`people.names.get`, `people.names.find`).
+pub use names::{
+    COMMAND_NAMES_FIND, COMMAND_NAMES_GET, DisplayName, NamesWireError, PersonName,
+    PersonNamesAnswer, PersonNamesPage,
+};
 pub use person_directory_v1::*;
 /// The consumer role: find by address, propose, display (`PersonDirectory` extends it).
 pub use person_lookup::{AddressMatch, DisplayExcerpt, PersonLookup};

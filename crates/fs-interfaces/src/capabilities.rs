@@ -119,6 +119,58 @@ pub mod name {
     pub const GROUP_LIST: &str = "group.list";
     /// Searching groups by text (read).
     pub const GROUP_SEARCH: &str = "group.search";
+    /// Inviting a person to a group (write).
+    pub const INVITATION_SEND: &str = "invitation.send";
+    /// Listing the invitations of a group (read).
+    pub const INVITATION_LIST: &str = "invitation.list";
+    /// Listing the open invitations of the asking person (read).
+    pub const INVITATION_MINE: &str = "invitation.mine";
+    /// Accepting or declining an invitation (write).
+    pub const INVITATION_ANSWER: &str = "invitation.answer";
+    /// Taking an invitation back (write).
+    pub const INVITATION_REVOKE: &str = "invitation.revoke";
+    /// Nesting a group under another group, or asking for it (write).
+    pub const NESTING_REQUEST: &str = "nesting.request";
+    /// Showing what a nesting edge would change, writing nothing (read).
+    pub const NESTING_EFFECT: &str = "nesting.effect";
+    /// Listing the confirmed nesting edges of a group (read).
+    pub const NESTING_LIST: &str = "nesting.list";
+    /// Listing the nesting requests of a group (read).
+    pub const NESTING_REQUESTS: &str = "nesting.requests";
+    /// Approving or declining a nesting request (write).
+    pub const NESTING_ANSWER: &str = "nesting.answer";
+    /// Taking a nesting request back (write).
+    pub const NESTING_WITHDRAW: &str = "nesting.withdraw";
+    /// Changing the mode of a nesting edge (write).
+    pub const NESTING_MODE: &str = "nesting.mode";
+    /// Dissolving a nesting edge (delete).
+    pub const NESTING_REMOVE: &str = "nesting.remove";
+    /// Listing every group above a group (read).
+    pub const GROUP_ANCESTORS: &str = "group.ancestors";
+    /// Listing every group below a group (read).
+    pub const GROUP_DESCENDANTS: &str = "group.descendants";
+    /// Listing the effective members of a group, nested groups included (read).
+    pub const MEMBER_EFFECTIVE: &str = "member.effective";
+    /// Listing the entries of a folder, the root or the trash (read).
+    pub const FILES_LIST: &str = "files.list";
+    /// Looking up one folder or file by its id (read).
+    pub const FILES_GET: &str = "files.get";
+    /// Creating a folder (write).
+    pub const FILES_FOLDER_CREATE: &str = "files.folder.create";
+    /// Giving a folder or file a new name (write).
+    pub const FILES_RENAME: &str = "files.rename";
+    /// Moving a folder or file into another folder (write).
+    pub const FILES_MOVE: &str = "files.move";
+    /// Moving a folder or file into the trash (delete).
+    pub const FILES_TRASH: &str = "files.trash";
+    /// Bringing a folder or file back from the trash (write).
+    pub const FILES_RESTORE: &str = "files.restore";
+    /// Deleting a folder or file from the trash for good (delete).
+    pub const FILES_DELETE: &str = "files.delete";
+    /// Reading the display name and the agent mark of one person, nothing else (read).
+    pub const PEOPLE_NAMES_GET: &str = "people.names.get";
+    /// Finding display names by text one page at a time, nothing else (read).
+    pub const PEOPLE_NAMES_FIND: &str = "people.names.find";
     /// Setting or changing the kind of an actor, a person in a human session only (write).
     pub const ACTOR_KIND_CHANGE: &str = "actor.kind.change";
     /// Creating an appointment in the own calendar (write).
