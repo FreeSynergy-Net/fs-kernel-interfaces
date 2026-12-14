@@ -2,15 +2,14 @@
 //!
 //! Pattern: Builder (fixed sample data, deterministic ids and times).
 //!
-//! Anna owns the group, Ben is a member, Fremd is nobody, Admin is a manager (admin level (a)/(b) without server access: structure of groups, only `usage` of
-//! private folders), Operator has server access and reads everything, Bot is an AI actor (member on paper, no right, no folder). Every person has "My files" (Ben's holds one file,
+//! Anna owns the group, Ben is a member, Fremd is nobody, Admin is a manager (admin level (a)/(b) without server access: structure of groups, only `usage` of private folders), Operator has server access and reads everything, Bot is an AI actor (member on paper, no right, no folder). Every person has "My files" (Ben's holds one file,
 //! for the manager and operator tests). Bot also stands in the operator list and still gets nothing.
 //!
 //! The group follows `helfa/UMFRAGE-ergebnis.md` (23.11.2026) and nothing else of Helfa: a local group ("Ortsgruppe") with
 //! the 4+1 rules, the three conflict steps and a moderator team. Everything the survey does not say (member lists, minutes,
 //! photos, Anna's private files) has neutral example names. The group folder's name ends in "(Beispieldaten)", and so does
-//! every example file that pretends to be real data. Three images are made by `capture` (`generator = "capture"`) and lie in
-//! three different places: that is the gallery, a `scope`, no folder. Trash: Alt.txt.
+//! every example file that pretends to be real data. Three images are made by `capture` (`generator = "capture"`) and lie in three
+//! different places: that is the gallery, a `scope`, no folder. Trash: Alt.txt.
 
 use super::state::{Group, Node, World};
 use crate::entry::{Entry, Kind, Root, RootKind};
