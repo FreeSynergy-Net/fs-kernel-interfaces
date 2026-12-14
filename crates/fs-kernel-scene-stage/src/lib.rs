@@ -17,6 +17,8 @@
 //! formats, the model data itself (module `model`).
 
 mod anchor;
+pub mod conformance;
+pub mod fake;
 mod on_signal;
 pub mod refuse;
 mod renderer;

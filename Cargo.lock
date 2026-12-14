@@ -669,6 +669,7 @@ dependencies = [
 name = "fs-kernel-scene-stage"
 version = "0.7.0"
 dependencies = [
+ "fs-fixture-kit",
  "fs-interfaces",
  "fs-kernel-registry",
 ]

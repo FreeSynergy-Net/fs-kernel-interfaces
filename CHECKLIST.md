@@ -41,7 +41,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] DC-5b: Opus review of the rights answer (`Verdict = Ruling<Allowed, Denied>`, `RightsRules: Decide<Ask>`) and the door move in fs-kernel-rpc `Guarded` (DC-5c, `may(..).is_allowed()` to `decide(..).granted()`, nothing/not-yet mapping); the heartbeat `Verdict` and the group-directory `Decision` are separate cards.
 - [x] 14.12. A8 (review item 10), kit for `fs-proposal-directory`: `conformance` (64 checks, `ConformanceFixture` extends `FixtureSeat<PersonRef>`; no clock in this contract), `FakeProposals` as its own fixture, 15 mutants each caught by a named rule.
 - [ ] A8 (review item 10), kit missing for `fs-kernel-signing` (security; full review before V1): a conformance kit for `Stage`, `Verifier` and the proofs, run by every implementor.
-- [ ] A8 (review item 10), kit missing for `fs-kernel-scene-stage`: a conformance kit for its traits, run by every implementor.
+- [x] 14.12. A8 (review item 10), kit for `fs-kernel-scene-stage`: `conformance` for `Stage` (39 checks; no clock and no seat in this contract), `FakeStage` as its own fixture, 12 mutants each caught by a named rule.
 - [ ] A8 (review item 10), kit missing for the board sources in `fs-interfaces` (`board/`): one kit per source trait.
 - [ ] A8 (review item 10), kits missing for `fs-mcp` `Grants`, `Calls` and `RiskSource` (RIGHTS/SECURITY kits: FULL Opus review before release, never a light gate).
 - [ ] A8 (review item 10), `fs-person-directory` fixture: extend `FixtureClock` / `FixtureSeat` as soon as a rule needs a clock or a seat (it has none today); `PartialFixture` / `Fx` of the other fixtures all delegate already.
