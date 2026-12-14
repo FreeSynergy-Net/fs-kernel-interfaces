@@ -1,0 +1,17 @@
+# generated - do not edit. Written by `fs-release check-pointers --write` from data/rename-stage2-map.toml; removed again when the old name is retired.
+[package]
+name = "fs-module"
+version.workspace = true
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Moved to fs-kernel-module. This crate only re-exports it; switch your dependency to fs-kernel-module."
+readme = "README.md"
+repository = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces"
+publish = ["freesynergy"]
+
+[dependencies]
+fs-kernel-module = { path = "../../../crates/fs-module", version = "0.7.0", registry = "freesynergy" }
+
+[features]
+conformance = ["fs-kernel-module/conformance"]
+fake = ["fs-kernel-module/fake"]

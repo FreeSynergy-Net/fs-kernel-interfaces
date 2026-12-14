@@ -523,6 +523,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-actor-kinds"
+version = "0.7.0"
+dependencies = [
+ "fs-kernel-actor-kinds",
+]
+
+[[package]]
+name = "fs-agreement-directory"
+version = "0.7.0"
+dependencies = [
+ "fs-kernel-agreement-directory",
+]
+
+[[package]]
 name = "fs-conformance"
 version = "0.1.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -530,6 +544,27 @@ checksum = "9616682b30eb6130b4ec2b7f9046ab521f280adfcae1c02a67fdf4a9afffc5fa"
 dependencies = [
  "async-trait",
  "fs-types",
+]
+
+[[package]]
+name = "fs-events"
+version = "0.7.0"
+dependencies = [
+ "fs-kernel-events",
+]
+
+[[package]]
+name = "fs-group-directory"
+version = "0.7.0"
+dependencies = [
+ "fs-kernel-group-directory",
+]
+
+[[package]]
+name = "fs-interfaces"
+version = "0.7.0"
+dependencies = [
+ "fs-kernel-interfaces",
 ]
 
 [[package]]
@@ -776,6 +811,27 @@ dependencies = [
  "fs-types",
  "sha2",
  "tokio",
+]
+
+[[package]]
+name = "fs-module"
+version = "0.7.0"
+dependencies = [
+ "fs-kernel-module",
+]
+
+[[package]]
+name = "fs-person-directory"
+version = "0.7.0"
+dependencies = [
+ "fs-kernel-person-directory",
+]
+
+[[package]]
+name = "fs-proposal-directory"
+version = "0.7.0"
+dependencies = [
+ "fs-kernel-proposal-directory",
 ]
 
 [[package]]

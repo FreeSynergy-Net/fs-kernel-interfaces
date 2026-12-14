@@ -1,0 +1,13 @@
+# generated - do not edit. Written by `fs-release check-pointers --write` from data/rename-stage2-map.toml; removed again when the old name is retired.
+[package]
+name = "fs-agreement-directory"
+version.workspace = true
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Moved to fs-kernel-agreement-directory. This crate only re-exports it; switch your dependency to fs-kernel-agreement-directory."
+readme = "README.md"
+repository = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces"
+publish = ["freesynergy"]
+
+[dependencies]
+fs-kernel-agreement-directory = { path = "../../../crates/fs-agreement-directory", version = "0.7.0", registry = "freesynergy" }
