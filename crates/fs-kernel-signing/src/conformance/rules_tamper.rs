@@ -35,7 +35,7 @@ fn changed_artifact(cx: &mut Cx<'_>, s: &Signed) {
         let Some((path, _)) = cx.file(&flipped(&s.bytes, at), &rule) else {
             continue;
         };
-        let request = VerifyRequest::new(&path, &s.digest)
+        let request = VerifyRequest::new(&path, &s.digest, &s.purpose)
             .with_signature(&s.sig)
             .at(NOW);
         if let Some(answer) = cx.verify(&request, &rule) {
@@ -52,7 +52,7 @@ fn changed_artifact(cx: &mut Cx<'_>, s: &Signed) {
         return;
     };
     let rule = "tamper: a new file with its own hash and the old signature is refused";
-    let request = VerifyRequest::new(&path, &digest)
+    let request = VerifyRequest::new(&path, &digest, &s.purpose)
         .with_signature(&s.sig)
         .at(NOW);
     if let Some(answer) = cx.verify(&request, rule) {
@@ -67,7 +67,7 @@ fn changed_artifact(cx: &mut Cx<'_>, s: &Signed) {
         let Some((path, _)) = cx.file(&other, rule) else {
             continue;
         };
-        let request = VerifyRequest::new(&path, &s.digest)
+        let request = VerifyRequest::new(&path, &s.digest, &s.purpose)
             .with_signature(&s.sig)
             .at(NOW);
         if let Some(answer) = cx.verify(&request, rule) {
@@ -84,7 +84,7 @@ fn changed_signature(cx: &mut Cx<'_>, s: &Signed) {
     let rule = "tamper: a changed byte of the signature is an Err";
     for at in [0, s.sig.len() / 2, s.sig.len() - 1] {
         let sig = flipped(&s.sig, at);
-        let request = VerifyRequest::new(&s.path, &s.digest)
+        let request = VerifyRequest::new(&s.path, &s.digest, &s.purpose)
             .with_signature(&sig)
             .at(NOW);
         if let Some(answer) = cx.verify(&request, rule) {
@@ -97,7 +97,7 @@ fn changed_signature(cx: &mut Cx<'_>, s: &Signed) {
         [&s.sig[..], b"x"].concat(),
         Vec::new(),
     ] {
-        let request = VerifyRequest::new(&s.path, &s.digest)
+        let request = VerifyRequest::new(&s.path, &s.digest, &s.purpose)
             .with_signature(&sig)
             .at(NOW);
         if let Some(answer) = cx.verify(&request, rule) {
@@ -105,7 +105,7 @@ fn changed_signature(cx: &mut Cx<'_>, s: &Signed) {
         }
     }
     let rule = "tamper: no signature delivered is Missing, never a yes on the hash alone";
-    let request = VerifyRequest::new(&s.path, &s.digest).at(NOW);
+    let request = VerifyRequest::new(&s.path, &s.digest, &s.purpose).at(NOW);
     if let Some(answer) = cx.verify(&request, rule) {
         cx.expect(matches!(answer, Err(VerifyError::Missing)), rule, || {
             format!("{answer:?}")
@@ -120,14 +120,14 @@ fn replay(cx: &mut Cx<'_>, s: &Signed) {
         return;
     };
     let rule = "replay: the signature of one file on another file is an Err";
-    let request = VerifyRequest::new(&path, &digest)
+    let request = VerifyRequest::new(&path, &digest, &s.purpose)
         .with_signature(&s.sig)
         .at(NOW);
     if let Some(answer) = cx.verify(&request, rule) {
         cx.expect(answer.is_err(), rule, || format!("{answer:?}"));
     }
     let rule = "replay: the other file under the first file's hash is DigestMismatch";
-    let request = VerifyRequest::new(&path, &s.digest)
+    let request = VerifyRequest::new(&path, &s.digest, &s.purpose)
         .with_signature(&s.sig)
         .at(NOW);
     if let Some(answer) = cx.verify(&request, rule) {
@@ -160,7 +160,7 @@ fn malformed(cx: &mut Cx<'_>, s: &Signed) {
     ];
     for (name, sig) in junk {
         let rule = format!("malformed: {name} as a signature is an Err, never a panic");
-        let request = VerifyRequest::new(&s.path, &s.digest)
+        let request = VerifyRequest::new(&s.path, &s.digest, &s.purpose)
             .with_signature(&sig)
             .at(NOW);
         if let Some(answer) = cx.verify(&request, &rule) {
@@ -175,7 +175,7 @@ fn malformed(cx: &mut Cx<'_>, s: &Signed) {
         .unwrap_or_default();
     for (name, path) in [("a file that is not there", gone), ("a directory", dir)] {
         let rule = format!("malformed: {name} as the artifact is an Err, never a panic");
-        let request = VerifyRequest::new(&path, &s.digest)
+        let request = VerifyRequest::new(&path, &s.digest, &s.purpose)
             .with_signature(&s.sig)
             .at(NOW);
         if let Some(answer) = cx.verify(&request, &rule) {
@@ -185,7 +185,7 @@ fn malformed(cx: &mut Cx<'_>, s: &Signed) {
     let rule = "malformed: an empty file with the hash of other bytes is DigestMismatch";
     if let Some((path, _)) = cx.file(&[], rule) {
         let wrong = Digest::of(b"x");
-        let request = VerifyRequest::new(&path, &wrong)
+        let request = VerifyRequest::new(&path, &wrong, &s.purpose)
             .with_signature(&s.sig)
             .at(NOW);
         if let Some(answer) = cx.verify(&request, rule) {

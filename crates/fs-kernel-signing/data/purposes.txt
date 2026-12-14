@@ -1,0 +1,9 @@
+# The standard purposes of a signature, one lower-case name per line (data, not an enum: a new purpose is a new line).
+# package: a file a person installs (a release package, an installer).
+# catalog: a catalog of offers.
+# repo-metadata: the index or metadata of a package repository.
+# release-index: the index of the files of one release.
+package
+catalog
+repo-metadata
+release-index

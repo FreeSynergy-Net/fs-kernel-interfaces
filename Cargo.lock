@@ -684,6 +684,7 @@ dependencies = [
  "fs-fixture-kit",
  "fs-kernel-registry",
  "fs-kernel-signing",
+ "fs-types",
  "sha2",
 ]
 

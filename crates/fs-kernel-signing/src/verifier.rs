@@ -6,7 +6,7 @@ use std::path::Path;
 
 use fs_kernel_registry::Keyed;
 
-use crate::{Digest, SignatureKind};
+use crate::{Digest, Fingerprint, Purpose, SignatureKind};
 
 /// What is to be checked: the file, the hash the catalog names for it, and the detached signature if the kind has one.
 #[derive(Debug, Clone)]
@@ -16,6 +16,9 @@ pub struct VerifyRequest<'a> {
     pub artifact: &'a Path,
     /// SHA-256 the description names. The verifier measures the file and refuses another hash BEFORE it looks at a signature.
     pub digest: &'a Digest,
+    /// The purpose the caller EXPECTS (the installer expects `package`, the catalog reader `catalog`). Never "any": a
+    /// signature made for another purpose, or for none, is refused.
+    pub purpose: &'a Purpose,
     /// The detached signature as fetched; `None` when none was delivered or the kind embeds its signature.
     pub signature: Option<&'a [u8]>,
     /// The time the check counts for, in Unix seconds: the clock of whoever asks, the same one the catalog was judged
@@ -25,12 +28,13 @@ pub struct VerifyRequest<'a> {
 }
 
 impl<'a> VerifyRequest<'a> {
-    /// A request for a file and the hash its description names; no detached signature yet.
+    /// A request for a file, the hash its description names and the purpose the caller expects; no detached signature yet.
     #[must_use]
-    pub fn new(artifact: &'a Path, digest: &'a Digest) -> Self {
+    pub fn new(artifact: &'a Path, digest: &'a Digest, purpose: &'a Purpose) -> Self {
         Self {
             artifact,
             digest,
+            purpose,
             signature: None,
             now: None,
         }
@@ -57,16 +61,16 @@ impl<'a> VerifyRequest<'a> {
 pub struct Verified {
     digest: Digest,
     kind: String,
-    fingerprint: String,
+    fingerprint: Fingerprint,
 }
 
 impl Verified {
-    /// For verifier objects only: call it after hash AND signature held. A reviewer says NO to any other caller.
+    /// For verifier objects only: call it after hash, signature AND purpose held. A reviewer says NO to any other caller.
     ///
     /// Fails closed: `None` for the kind [`SignatureKind::NONE`]. "No signature" is not a kind of signature, so no
     /// object can vouch under that name and an unsigned artifact never becomes `Verified`.
     #[must_use]
-    pub fn by(verifier: &dyn Verifier, digest: Digest, fingerprint: String) -> Option<Self> {
+    pub fn by(verifier: &dyn Verifier, digest: Digest, fingerprint: Fingerprint) -> Option<Self> {
         let kind = verifier.key();
         (kind != SignatureKind::NONE).then(|| Self {
             digest,
@@ -87,9 +91,9 @@ impl Verified {
         &self.kind
     }
 
-    /// The fingerprint of the key that signed.
+    /// The fingerprint of the PRIMARY key of the trusted certificate that signed (a subkey is mapped to its primary).
     #[must_use]
-    pub fn fingerprint(&self) -> &str {
+    pub fn fingerprint(&self) -> &Fingerprint {
         &self.fingerprint
     }
 }
@@ -104,8 +108,28 @@ pub enum VerifyError {
     Missing,
     /// The signature does not fit the file.
     Invalid,
-    /// The signature fits, but its key is not one this object trusts (or it is revoked); the fingerprint for the message.
-    UnknownKey(String),
+    /// The signature fits, but its key is not one this object trusts (or it is revoked); the fingerprint the signature
+    /// names, for the message.
+    UnknownKey(Fingerprint),
+    /// The signature was valid once, but its time is over (judged at `VerifyRequest::now`): the installer tells the
+    /// person "expired", which is not "does not fit" and not "not trusted".
+    Expired,
+    /// The signature fits and is trusted, but it was made for another purpose, or for none (a signature from before
+    /// purposes existed). `found` is the purpose the SIGNED part names, `None` for none.
+    WrongPurpose {
+        /// The purpose the request expected.
+        expected: Purpose,
+        /// The purpose the signed part names; `None` when it names none.
+        found: Option<Purpose>,
+    },
+    /// The signed part names SEVERAL purposes, which would make one signature valid for all of them: refused. `first`
+    /// is the first one, for the message.
+    SeveralPurposes {
+        /// The purpose the request expected.
+        expected: Purpose,
+        /// The first purpose the signed part names.
+        first: Purpose,
+    },
     /// The file could not be read or the check itself failed; first error line.
     Failed(String),
 }
@@ -117,7 +141,10 @@ pub enum VerifyError {
 /// artifact without a signature (`Artifact.signature = None`, or the kind `none`) is not installed. A matching hash
 /// alone proves nothing about who built the file; trusting it would need a proof type of its own and the word of the user.
 pub trait Verifier: Keyed + Send + Sync {
-    /// Checks hash, then signature.
+    /// Checks hash, then signature (key, time), then the purpose: exactly ONE purpose in the part the signature covers,
+    /// equal to the expected one. A purpose outside the covered part (the unhashed area of an OpenPGP signature) is
+    /// ignored. A verifier of an embedded kind refuses a request that expects another purpose than
+    /// [`Purpose::embedded`].
     ///
     /// # Errors
     /// [`VerifyError`]: which of the checks failed.

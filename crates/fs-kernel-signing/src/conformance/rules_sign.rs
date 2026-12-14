@@ -16,6 +16,7 @@ pub(super) fn rules(cx: &mut Cx<'_>) {
 
 fn sign_good(cx: &mut Cx<'_>) {
     let key = cx.fx.key();
+    let purpose = cx.purpose();
     let Some((path, digest)) = cx.file(BYTES, "sign") else {
         return;
     };
@@ -23,6 +24,7 @@ fn sign_good(cx: &mut Cx<'_>) {
         artifact: &path,
         digest: &digest,
         key: &key,
+        purpose: &purpose,
     });
     match made {
         Ok(Signature::Detached { file }) => {
@@ -57,6 +59,7 @@ fn refusals(cx: &mut Cx<'_>) {
     let Some((path, digest)) = cx.file(BYTES, "sign: refusals") else {
         return;
     };
+    let purpose = cx.purpose();
     let Some(unknown) = KeyRef::new("zzconf-no-such-key") else {
         return;
     };
@@ -66,6 +69,7 @@ fn refusals(cx: &mut Cx<'_>) {
             artifact: &path,
             digest: &digest,
             key: &unknown,
+            purpose: &purpose,
         })
     });
     if let Some(answer) = answer {
@@ -81,6 +85,7 @@ fn refusals(cx: &mut Cx<'_>) {
         artifact: &path,
         digest: &other,
         key: &key,
+        purpose: &purpose,
     });
     cx.expect(
         matches!(answer, Err(SignError::DigestMismatch)),
@@ -92,6 +97,7 @@ fn refusals(cx: &mut Cx<'_>) {
         artifact: &gone,
         digest: &digest,
         key: &key,
+        purpose: &purpose,
     });
     cx.expect(
         matches!(
@@ -108,10 +114,8 @@ fn public_keys(cx: &mut Cx<'_>) {
     let key = cx.fx.key();
     let first = signer.public_key(&key);
     cx.expect(
-        first
-            .as_ref()
-            .is_ok_and(|k| !k.fingerprint.trim().is_empty() && !k.bytes.is_empty()),
-        "public_key: a known key has a fingerprint and public bytes",
+        first.as_ref().is_ok_and(|k| !k.bytes.is_empty()),
+        "public_key: a known key has public bytes (and a fingerprint, by its type)",
         || format!("{first:?}"),
     );
     cx.expect(
@@ -149,10 +153,12 @@ fn unreachable(cx: &mut Cx<'_>) {
         return;
     };
     let key = cx.fx.key();
+    let purpose = cx.purpose();
     let answer = signer.sign(&SignRequest {
         artifact: &path,
         digest: &digest,
         key: &key,
+        purpose: &purpose,
     });
     cx.expect(
         matches!(answer, Err(SignError::Refused(_) | SignError::Failed(_))),
@@ -167,5 +173,4 @@ fn unreachable(cx: &mut Cx<'_>) {
         "sign: a refused signing leaves no signature file behind",
         || format!("{} exists", sig.display()),
     );
-    cx.skip("sign: a context or domain of a signature is not part of the contract (question)");
 }

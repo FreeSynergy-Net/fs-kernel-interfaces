@@ -3,7 +3,7 @@
 //! Pattern: Template method (the rules of one group, each one a few checks through the trait).
 
 use super::cx::{Cx, NOW, Signed};
-use crate::{SignatureKind, VerifyError, VerifyRequest};
+use crate::{Fingerprint, SignatureKind, VerifyError, VerifyRequest};
 
 const BYTES: &[u8] = b"zzconf verifier: the bytes of an artifact";
 
@@ -35,14 +35,15 @@ fn good(cx: &mut Cx<'_>) {
                 || proof.kind().to_owned(),
             );
             cx.expect(
-                !proof.fingerprint().trim().is_empty(),
-                "verify: the proof names the key that signed",
-                String::new,
+                Fingerprint::parse(proof.fingerprint().as_str()).as_ref()
+                    == Ok(proof.fingerprint()),
+                "verify: the proof names the key that signed, in the canonical form",
+                || proof.fingerprint().to_string(),
             );
             let public = cx.fx.signer().public_key(&key).map(|p| p.fingerprint);
             cx.expect(
-                public.as_deref() == Ok(proof.fingerprint()),
-                "verify: the proof's fingerprint is the signer's fingerprint of that key",
+                public.as_ref() == Ok(proof.fingerprint()),
+                "verify: the proof's fingerprint is the PRIMARY key's, the signer's fingerprint of that key",
                 || format!("{public:?} / {}", proof.fingerprint()),
             );
         }
@@ -61,9 +62,6 @@ fn good(cx: &mut Cx<'_>) {
         verifier.key() != SignatureKind::NONE,
         "verify: no verifier is registered under the kind none",
         || verifier.key().to_owned(),
-    );
-    cx.skip(
-        "verify: another kind or context of a signature is not part of the contract (question)",
     );
 }
 
@@ -109,6 +107,7 @@ fn other_keys(cx: &mut Cx<'_>) {
 /// A proof that stops counting: a yes before its end, an `Err` after it, whatever the system clock says.
 fn expiry(cx: &mut Cx<'_>) {
     let key = cx.fx.key();
+    let purpose = cx.purpose();
     let Some((path, digest)) = cx.file(BYTES, "time") else {
         return;
     };
@@ -118,6 +117,7 @@ fn expiry(cx: &mut Cx<'_>) {
             artifact: &path,
             digest: &digest,
             key: &key,
+            purpose: &purpose,
         },
         until,
     ) else {
@@ -136,7 +136,7 @@ fn expiry(cx: &mut Cx<'_>) {
         return;
     };
     let at = |cx: &mut Cx<'_>, rule: &str, now: Option<u64>| {
-        let mut request = VerifyRequest::new(&path, &digest).with_signature(&sig);
+        let mut request = VerifyRequest::new(&path, &digest, &purpose).with_signature(&sig);
         request.now = now;
         cx.verify(&request, rule)
     };
@@ -149,13 +149,15 @@ fn expiry(cx: &mut Cx<'_>) {
     }
     for (rule, now) in [
         (
-            "time: a proof after its end is an Err, judged at the caller's time",
+            "time: a proof after its end is Expired, judged at the caller's time",
             Some(until + 1),
         ),
-        ("time: a proof far after its end is an Err", Some(u64::MAX)),
+        ("time: a proof far after its end is Expired", Some(u64::MAX)),
     ] {
         if let Some(answer) = at(cx, rule, now) {
-            cx.expect(answer.is_err(), rule, || format!("{answer:?}"));
+            cx.expect(matches!(answer, Err(VerifyError::Expired)), rule, || {
+                format!("{answer:?}")
+            });
         }
     }
     // Ended in 1970: with no time in the request the verifier uses its own clock and must refuse.
@@ -164,6 +166,7 @@ fn expiry(cx: &mut Cx<'_>) {
             artifact: &path,
             digest: &digest,
             key: &key,
+            purpose: &purpose,
         },
         1,
     );
@@ -172,11 +175,12 @@ fn expiry(cx: &mut Cx<'_>) {
         _ => None,
     };
     if let Some(old) = old {
-        let rule = "time: with no time in the request an old proof is an Err at the system clock";
-        let request = VerifyRequest::new(&path, &digest).with_signature(&old);
+        let rule = "time: with no time in the request an old proof is Expired at the system clock";
+        let request = VerifyRequest::new(&path, &digest, &purpose).with_signature(&old);
         if let Some(answer) = cx.verify(&request, rule) {
-            cx.expect(answer.is_err(), rule, || format!("{answer:?}"));
+            cx.expect(matches!(answer, Err(VerifyError::Expired)), rule, || {
+                format!("{answer:?}")
+            });
         }
     }
-    cx.skip("time: the exact error of an expired proof is not part of the contract (question)");
 }
