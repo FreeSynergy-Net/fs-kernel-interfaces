@@ -7,6 +7,10 @@ license.workspace = true
 rust-version.workspace = true
 publish = false
 
+[[bin]]
+name = "regenerate"
+path = "src/main.rs"
+
 [dependencies]
 # Our own pure-Rust schema compiler (ADR 0040), from crates.io (0.2.3, enum fallback). This crate is not published.
 capnp-compiler = { version = "0.2.3", default-features = false }
