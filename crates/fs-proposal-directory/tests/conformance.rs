@@ -15,17 +15,25 @@ async fn the_fake_passes_every_rule() {
         "failed: {:#?}",
         report.failures()
     );
-    assert!(
-        report.skipped().is_empty(),
+    // The one named skip: no trait call makes an agreement on a draft yet.
+    assert_eq!(
+        report.skipped().len(),
+        1,
         "skipped: {:#?}",
         report.skipped()
     );
     assert!(
-        report.checked() >= 64,
+        report.skipped()[0]
+            .as_str()
+            .starts_with("delete_draft: a draft with an agreement"),
+        "skipped: {:#?}",
+        report.skipped()
+    );
+    assert!(
+        report.checked() >= 100,
         "only {} checks ran",
         report.checked()
     );
-    assert!(report.is_complete());
 }
 
 #[tokio::test]
@@ -34,7 +42,7 @@ async fn a_second_run_on_the_same_home_passes_too() {
     let first = run_conformance(&fx).await;
     let again = run_conformance(&fx).await;
     assert!(
-        first.is_complete() && again.is_complete(),
+        first.failures().is_empty() && again.failures().is_empty(),
         "{:#?}",
         again.failures()
     );

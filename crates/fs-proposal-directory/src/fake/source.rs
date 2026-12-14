@@ -15,9 +15,7 @@ fn allowed(from: ProposalState, to: ProposalState) -> bool {
     use ProposalState::{Closed, Draft, Open, Paused, Withdrawn};
     matches!(
         (from, to),
-        (Draft, Open | Withdrawn)
-            | (Open, Paused | Closed | Withdrawn)
-            | (Paused, Open | Closed | Withdrawn)
+        (Draft, Open) | (Open, Paused | Closed | Withdrawn) | (Paused, Open | Closed | Withdrawn)
     )
 }
 
