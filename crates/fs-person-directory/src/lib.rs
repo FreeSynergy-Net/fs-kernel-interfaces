@@ -14,12 +14,13 @@ pub mod composite;
 pub mod conformance;
 pub mod doubles;
 mod facts;
+pub mod facts_wire;
 pub mod fake;
 pub mod person_lookup;
 
 pub use composite::CompositeDirectory;
 pub use doubles::{FailingDirectory, Gate, SlowDirectory};
-pub use facts::{PersonFactsAnswer, UnknownTri};
+pub use facts::{PersonFactsAnswer, UnknownFactState};
 pub use fake::{
     CompositeFixture, Entry, FakeDirectory, FakeFixture, SAMPLE_NAMES, SharedDirectory, Status,
     sample, sample_address, sample_card, sample_name, sample_ref,

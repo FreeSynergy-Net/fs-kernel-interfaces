@@ -738,8 +738,10 @@ name = "fs-person-directory"
 version = "0.7.0"
 dependencies = [
  "async-trait",
+ "capnp",
  "fs-actor-kinds",
  "fs-fixture-kit",
+ "fs-interfaces",
  "fs-kernel-decision",
  "fs-types",
  "tokio",
