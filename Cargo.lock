@@ -533,21 +533,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-events"
-version = "0.7.0"
-dependencies = [
- "async-trait",
- "chrono",
- "chrono-tz",
- "fs-fixture-kit",
- "fs-jscalendar",
- "fs-kernel-person-directory",
- "fs-types",
- "tokio",
- "uuid",
-]
-
-[[package]]
 name = "fs-fixture-kit"
 version = "0.7.0"
 dependencies = [
@@ -633,6 +618,21 @@ dependencies = [
  "fs-kernel-decision",
  "fs-kernel-registry",
  "fs-types",
+]
+
+[[package]]
+name = "fs-kernel-events"
+version = "0.7.0"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "chrono-tz",
+ "fs-fixture-kit",
+ "fs-jscalendar",
+ "fs-kernel-person-directory",
+ "fs-types",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]

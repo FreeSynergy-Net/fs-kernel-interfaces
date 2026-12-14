@@ -62,7 +62,7 @@ jobs:
       - name: semver fs-events
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
-          package: fs-events
+          package: fs-kernel-events
           version: "0.7.0"
       - name: semver fs-group-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab

@@ -2,12 +2,12 @@
 //!
 //! Pattern: Decorator helpers (plain functions over the answer; the mutant says what is bent).
 
-use fs_events::FakeAppointments;
-use fs_events::draft::{
+use fs_kernel_events::FakeAppointments;
+use fs_kernel_events::draft::{
     Appointment, AppointmentDraft, AppointmentQuery, AppointmentSummary, Appointments,
     CalendarInfo, CalendarSource, Error, Recurrence, Restorable, Result, Trash,
 };
-use fs_events::zone::reference;
+use fs_kernel_events::zone::reference;
 
 use crate::mutant::{Mutant, is};
 
@@ -50,7 +50,10 @@ pub fn trash_view(m: Mutant, items: &mut [AppointmentSummary]) {
 }
 
 /// A feed address with the marker of the mutant is replaced by a good one (the mutant "accepts" it).
-pub fn feed(m: Mutant, url: &fs_events::draft::Reference) -> Option<fs_events::draft::Reference> {
+pub fn feed(
+    m: Mutant,
+    url: &fs_kernel_events::draft::Reference,
+) -> Option<fs_kernel_events::draft::Reference> {
     let Mutant::FeedAccepts(marker) = m else {
         return (is(m, Mutant::FeedAcceptsMetadata)
             && format!("{url:?}").contains("169.254.169.254"))
@@ -65,12 +68,12 @@ pub fn feed(m: Mutant, url: &fs_events::draft::Reference) -> Option<fs_events::d
 pub async fn held_not_restorable(
     m: Mutant,
     fake: &FakeAppointments,
-    id: fs_events::draft::ObjectId,
+    id: fs_kernel_events::draft::ObjectId,
 ) -> bool {
     is(m, Mutant::HeldCalendarNotRestorable)
         && fake.calendars(Trash::Only).await.is_ok_and(|l| {
             l.iter().any(|c| {
-                c.id == id && matches!(c.trash, Some(fs_events::draft::Restorable::Held(_)))
+                c.id == id && matches!(c.trash, Some(fs_kernel_events::draft::Restorable::Held(_)))
             })
         })
 }
@@ -89,7 +92,11 @@ pub async fn restore_calendar(
         if let Ok(p) = fake.list(&q, None, 10_000).await {
             for s in p.items {
                 let _ = fake
-                    .delete(s.id, s.revision, fs_events::draft::SeriesScope::Whole)
+                    .delete(
+                        s.id,
+                        s.revision,
+                        fs_kernel_events::draft::SeriesScope::Whole,
+                    )
                     .await;
             }
         }

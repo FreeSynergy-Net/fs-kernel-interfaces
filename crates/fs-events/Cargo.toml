@@ -1,5 +1,5 @@
 [package]
-name = "fs-events"
+name = "fs-kernel-events"
 description = "The contract `events` of FreeSynergy (appointments, calendars, invitations, free/busy): the trait `Appointments`, a fake, an empty, a failing and a slow provider, fixed sample data and conformance rules"
 version.workspace = true
 edition.workspace = true

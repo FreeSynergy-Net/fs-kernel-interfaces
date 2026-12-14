@@ -9,10 +9,10 @@ mod common;
 use std::collections::{HashMap, HashSet};
 
 use common::{utc, utc_zone};
-use fs_events::draft::PersonArt;
-use fs_events::instances::in_window;
-use fs_events::sample::{CUSTOM_OFFSET, CUSTOM_ZONE};
-use fs_events::{Sample, sample};
+use fs_kernel_events::draft::PersonArt;
+use fs_kernel_events::instances::in_window;
+use fs_kernel_events::sample::{CUSTOM_OFFSET, CUSTOM_ZONE};
+use fs_kernel_events::{Sample, sample};
 use fs_kernel_person_directory::{
     PersonDirectory, Resolved, sample as directory_sample, sample_name,
 };
@@ -49,11 +49,11 @@ fn every_calendar_has_its_own_fixed_colour() {
     };
     assert_eq!(
         by_name("Persönlich").as_deref(),
-        Some(fs_events::sample::COLOR_PERSONAL)
+        Some(fs_kernel_events::sample::COLOR_PERSONAL)
     );
     assert_eq!(
         by_name("Arbeit").as_deref(),
-        Some(fs_events::sample::COLOR_WORK)
+        Some(fs_kernel_events::sample::COLOR_WORK)
     );
 }
 

@@ -3,10 +3,12 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use fs_events::FakeAppointments;
-use fs_events::conformance::{Asker, ConformanceFixture, FixtureClock, FixtureSeat, Supported};
-use fs_events::draft::{Appointments, Attendee, ObjectId, PersonRef, Utc};
-use fs_events::ids::person;
+use fs_kernel_events::FakeAppointments;
+use fs_kernel_events::conformance::{
+    Asker, ConformanceFixture, FixtureClock, FixtureSeat, Supported,
+};
+use fs_kernel_events::draft::{Appointments, Attendee, ObjectId, PersonRef, Utc};
+use fs_kernel_events::ids::person;
 use std::time::Duration;
 
 use crate::mutant::Mutant;

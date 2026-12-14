@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use crate::mutant::{Mutant, is};
 use async_trait::async_trait;
-use fs_events::FakeAppointments;
-use fs_events::draft::{
+use fs_kernel_events::FakeAppointments;
+use fs_kernel_events::draft::{
     Answer, Appointment, AppointmentDraft, AppointmentPatch, AppointmentQuery, AppointmentSummary,
     Appointments, Attendee, Availability, CalendarDeleted, CalendarInfo, CalendarPatch,
     Capabilities, Change, Deleted, Error, FreeBusyAnswer, HistoryEntry, Invitee, ObjectId, Page,
@@ -76,7 +76,7 @@ impl Appointments for Wrap {
     }
     async fn restore_calendar(&self, id: ObjectId) -> Result<CalendarInfo> {
         if crate::tamper::held_not_restorable(self.1, &self.0, id).await {
-            return Err(fs_events::draft::Error::NotFound(id));
+            return Err(fs_kernel_events::draft::Error::NotFound(id));
         }
         let r = self.0.restore_calendar(id).await;
         crate::tamper::restore_calendar(self.1, &self.0, r).await
@@ -103,7 +103,8 @@ impl Appointments for Wrap {
         if let (Ok(Some(a)), true) = (&mut r, is(self.1, Mutant::FeedInOrigin))
             && let Some(o) = &mut a.origin
         {
-            o.source = fs_events::zone::reference("https://kalender.example.org/zzconf-feed.ics");
+            o.source =
+                fs_kernel_events::zone::reference("https://kalender.example.org/zzconf-feed.ics");
         }
         r
     }
@@ -121,8 +122,9 @@ impl Appointments for Wrap {
             crate::tamper::trash_view(self.1, &mut p.items);
             if is(self.1, Mutant::HeldCalendarLosesAppointments) {
                 let held = self.0.calendars(Trash::Only).await.is_ok_and(|l| {
-                    l.iter()
-                        .any(|c| matches!(c.trash, Some(fs_events::draft::Restorable::Held(_))))
+                    l.iter().any(|c| {
+                        matches!(c.trash, Some(fs_kernel_events::draft::Restorable::Held(_)))
+                    })
                 });
                 if held {
                     p.items.retain(|s| s.trash.is_none());

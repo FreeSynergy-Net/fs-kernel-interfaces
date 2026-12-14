@@ -1,8 +1,8 @@
 //! Keywords and categories are sets (plan section 11).
 
-use fs_events::draft::{AppointmentDraft, AppointmentPatch, Appointments};
-use fs_events::sample::{at, timed};
-use fs_events::{FakeAppointments, ids};
+use fs_kernel_events::draft::{AppointmentDraft, AppointmentPatch, Appointments};
+use fs_kernel_events::sample::{at, timed};
+use fs_kernel_events::{FakeAppointments, ids};
 
 #[tokio::test]
 async fn keywords_and_categories_are_sets() {

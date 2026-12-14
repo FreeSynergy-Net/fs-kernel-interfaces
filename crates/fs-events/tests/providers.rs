@@ -11,12 +11,12 @@ use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use common::{loaded, utc};
-use fs_events::draft::{
+use fs_kernel_events::draft::{
     AppointmentPatch, Appointments, BasicValue, CAPABILITIES, ContactAddress, Error, PersonArt,
     Revision, SeriesScope, Trash,
 };
-use fs_events::ids::{object_id, person};
-use fs_events::{DECISIONS, FailingAppointments, SlowAppointments, sample};
+use fs_kernel_events::ids::{object_id, person};
+use fs_kernel_events::{DECISIONS, FailingAppointments, SlowAppointments, sample};
 use fs_kernel_person_directory::{AddressMatch, PersonDirectory, PersonLookup, ProposeEntry};
 
 #[tokio::test]
@@ -108,10 +108,13 @@ fn the_sample_is_complete_and_has_no_names_in_appointments() {
     assert_eq!((uids.len(), ids.len()), (50, 50));
     let customs = std::iter::once(("/Custom/Aussenstelle".to_owned(), 19_800)).collect();
     for (slug, a) in &s.appointments {
-        fs_events::check::appointment(a, &customs).unwrap_or_else(|e| panic!("{slug}: {e:?}"));
+        fs_kernel_events::check::appointment(a, &customs)
+            .unwrap_or_else(|e| panic!("{slug}: {e:?}"));
         assert!(
-            a.participants.iter().all(|p| fs_events::ids::actor(p)
-                .is_none_or(|x| x.id.canonical().starts_with("urn:uuid:"))),
+            a.participants
+                .iter()
+                .all(|p| fs_kernel_events::ids::actor(p)
+                    .is_none_or(|x| x.id.canonical().starts_with("urn:uuid:"))),
             "{slug}: people are references"
         );
     }
@@ -142,7 +145,7 @@ async fn the_people_directory_finds_and_proposes_in_one_batch() {
             .unwrap(),
         AddressMatch::NotKnown
     );
-    let origin = fs_events::zone::reference(
+    let origin = fs_kernel_events::zone::reference(
         "urn:sha256:0000000000000000000000000000000000000000000000000000000000000002",
     );
     let batch = dir.open_batch(&origin).await.unwrap();
