@@ -681,6 +681,7 @@ dependencies = [
 name = "fs-kernel-signing"
 version = "0.7.0"
 dependencies = [
+ "fs-fixture-kit",
  "fs-kernel-registry",
  "fs-kernel-signing",
  "sha2",

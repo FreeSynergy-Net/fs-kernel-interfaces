@@ -4,8 +4,15 @@
 //! catalog file. Who implements it: today an object over the CI secrets, later fs-vault, and any community with its
 //! own key store. A target or a catalog names a signature KIND and a key REFERENCE; the key itself lives behind the
 //! signer object and is never part of a type, a plan or a file of ours.
+//!
+//! Feature `conformance`: [`conformance`] (the rules every signer, verifier and stage of one detached kind must pass)
+//! and [`fake`] (the in-memory implementation that passes them); test equipment, off by default.
 
+#[cfg(feature = "conformance")]
+pub mod conformance;
 mod digest;
+#[cfg(feature = "conformance")]
+pub mod fake;
 mod key;
 mod signer;
 mod stage;
