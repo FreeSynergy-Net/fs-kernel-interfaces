@@ -1,0 +1,8 @@
+# The defaults of the vault access (V0-a). DATA, not code (section 7a.10): a settings or permit profile may change them.
+# Security floors stay in code (`vault/window.rs`): the stamp window may be made shorter here, never longer than the ceiling.
+
+# The package whose person fields may manage entries and write consent (generate, rotate, forget, list, allow ...).
+management-package = "fs-vaults"
+
+# How old a door-made stamp may be when the host answers for a vault call, in seconds (a kept stamp is no pass, review R3).
+stamp-window-seconds = 30

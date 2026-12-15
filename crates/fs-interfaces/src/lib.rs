@@ -28,6 +28,7 @@
 //! * [`instance_capnp`] - the one window of a program: a second start hands its words to the running one (owner `fs-starter`, draft, ADR 0097)
 //! * [`board_capnp`] - boards: a stored arrangement of objects of any kind (owner module `board`, draft; Rust ports in [`board`])
 //! * [`scene_capnp`] - the 3D engine in its own process: the traits `FrameSource` and `Stage` on the wire (owner `fs-scene-runner`, draft)
+//! * [`vault`] - who may use a secret: `VaultAccess` (a capability), `VaultRules` (a decision), `NoVaultAccess`; the wire form is [`vault_capnp`]
 //! * [`owner`] - where a process takes the local owner from (`LocalOwner`; test sources behind the feature `fake`)
 //!
 //! The basic types (e-mail, phone, person reference, instant, `TypeCatalog` ...) and their schema live in the crate
@@ -133,5 +134,6 @@ pub mod module;
 pub mod object;
 pub mod owner;
 pub mod provider;
+pub mod vault;
 
 pub use provider::{Capabilities, Support, UNSUPPORTED_PROBLEM_TYPE, Unsupported};

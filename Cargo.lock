@@ -695,6 +695,7 @@ dependencies = [
 name = "fs-kernel-interfaces"
 version = "0.7.2"
 dependencies = [
+ "async-trait",
  "capnp",
  "capnp-compiler",
  "capnpc",
@@ -704,6 +705,7 @@ dependencies = [
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
+ "futures",
  "semver",
  "toml",
 ]

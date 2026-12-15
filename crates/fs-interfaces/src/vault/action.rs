@@ -1,0 +1,61 @@
+//! What a vault call does.
+//!
+//! Pattern: State (a closed set) - the thirteen things the vault access can do; the set is the trait `VaultAccess`, so a new action is a new method.
+
+/// Pattern: State (a closed set) - one method of the vault access, as the rules see it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum VaultAction {
+    /// Use a value once, in a handshake.
+    Lease,
+    /// Show a value once to the person.
+    ShowOnce,
+    /// Take a typed value from a secret field.
+    Input,
+    /// Let the vault make a value itself.
+    Generate,
+    /// Ask for a new value of an entry.
+    Rotate,
+    /// Make the new value the entry's value.
+    Confirm,
+    /// Give up a rotation.
+    CancelRotate,
+    /// Switch an entry off.
+    Disable,
+    /// Switch an entry on.
+    Enable,
+    /// Forget an entry.
+    Forget,
+    /// Read the metadata of one entry.
+    Meta,
+    /// List the entries.
+    List,
+    /// Write the consent of an access kind for an entry.
+    Allow,
+}
+
+impl VaultAction {
+    /// Every action, in the order of the methods of the trait.
+    pub const ALL: [Self; 13] = [
+        Self::Lease,
+        Self::ShowOnce,
+        Self::Input,
+        Self::Generate,
+        Self::Rotate,
+        Self::Confirm,
+        Self::CancelRotate,
+        Self::Disable,
+        Self::Enable,
+        Self::Forget,
+        Self::Meta,
+        Self::List,
+        Self::Allow,
+    ];
+
+    /// Whether this is an act on the entries themselves that only a person may do (management and consent): everything but
+    /// `Lease`. (`ShowOnce` and `Input` are the person's field work; they are person-only too.)
+    #[must_use]
+    pub fn is_person_work(self) -> bool {
+        self != Self::Lease
+    }
+}
