@@ -94,3 +94,23 @@ jobs:
         with:
           package: fs-kernel-catalogs
           version: "0.7.1"
+      - name: semver fs-kernel-fixture-kit
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-fixture-kit
+          version: "0.7.1"
+      - name: semver fs-kernel-registry
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-registry
+          version: "0.7.1"
+      - name: semver fs-kernel-scene-frame
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-scene-frame
+          version: "0.7.1"
+      - name: semver fs-kernel-scene-stage
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-scene-stage
+          version: "0.7.1"
