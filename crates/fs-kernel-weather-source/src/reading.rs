@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - a quantity and its amount with a unit.
 
-use fs_types::Measure;
+use fs_kernel_types::Measure;
 
 use crate::WeatherQuantity;
 

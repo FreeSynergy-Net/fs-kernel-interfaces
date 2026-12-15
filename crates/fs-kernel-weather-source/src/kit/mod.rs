@@ -18,7 +18,7 @@
 //! an edge of the source; a source without one names the row in the options or runs partial: a skipped row is never a passed
 //! row. What the types already forbid (unordered samples, a sample with two values of one quantity) is not a row.
 //!
-//! Pattern: Template Method (the frame of `fs-conformance` runs a fixed list) with one Strategy object per row. It follows the
+//! Pattern: Template Method (the frame of `fs-kernel-types-conformance` runs a fixed list) with one Strategy object per row. It follows the
 //! ROWS, not semver: a new row is meant to break every fixture. Test equipment: feature `kit`.
 
 mod answer_rows;
@@ -31,5 +31,5 @@ pub use answer_rows::{CELL_ECHO, FRESH, IN_WINDOW, NAMED, UNITS};
 pub use code::KitCode;
 pub use edge_rows::{BEYOND_HORIZON, DETERMINISTIC, OUTSIDE_COVERAGE};
 pub use fixture::Fixture;
-pub use fs_conformance::{Need, Options, Report, RuleId, run};
+pub use fs_kernel_types_conformance::{Need, Options, Report, RuleId, run};
 pub use suite::WeatherSourceSuite;

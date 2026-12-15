@@ -3,7 +3,7 @@
 //! Pattern: Strategy - each provider is one object behind this ONE trait.
 
 use async_trait::async_trait;
-use fs_types::ProviderName;
+use fs_kernel_types::ProviderName;
 
 use crate::{Cell, Forecast, Refused, TimeWindow, Vocabulary};
 

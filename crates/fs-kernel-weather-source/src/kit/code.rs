@@ -1,8 +1,8 @@
 //! What a row found wrong.
 //!
-//! Pattern: none, a catalog of stable codes as an enum with total `match`es (as `fs_conformance::ConformanceCode`).
+//! Pattern: none, a catalog of stable codes as an enum with total `match`es (as `fs_kernel_types_conformance::ConformanceCode`).
 
-use fs_types::coded::ErrorCode;
+use fs_kernel_types::coded::ErrorCode;
 
 /// A failure of a row of the kit. Message key: `weather-source-kit-` and the name.
 #[non_exhaustive]

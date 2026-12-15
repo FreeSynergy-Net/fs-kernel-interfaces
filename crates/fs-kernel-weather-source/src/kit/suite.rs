@@ -2,7 +2,7 @@
 //!
 //! Pattern: Abstract Factory - a suite makes its rows; the frame never knows the standard.
 
-use fs_conformance::{Rule, Suite, SuiteId};
+use fs_kernel_types_conformance::{Rule, Suite, SuiteId};
 
 use super::Fixture;
 use super::answer_rows::{CellEcho, Fresh, InWindow, Named, Units};

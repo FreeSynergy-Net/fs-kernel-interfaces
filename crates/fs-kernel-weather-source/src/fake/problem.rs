@@ -1,8 +1,8 @@
 //! Why the sample data could not be read.
 //!
-//! Pattern: none, a catalog of stable codes as an enum with total `match`es (as `fs_conformance::ConformanceCode`).
+//! Pattern: none, a catalog of stable codes as an enum with total `match`es (as `fs_kernel_types_conformance::ConformanceCode`).
 
-use fs_types::coded::ErrorCode;
+use fs_kernel_types::coded::ErrorCode;
 
 /// A sample file that is not well formed. Message key: `weather-source-fake-` and the name.
 #[non_exhaustive]

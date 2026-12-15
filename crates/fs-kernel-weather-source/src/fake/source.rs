@@ -3,7 +3,7 @@
 //! Pattern: Strategy - one more object behind `WeatherSource`; it answers from sample data, never from a network.
 
 use async_trait::async_trait;
-use fs_types::{ProviderName, Utc};
+use fs_kernel_types::{ProviderName, Utc};
 
 use super::DataProblem;
 use super::area::Area;

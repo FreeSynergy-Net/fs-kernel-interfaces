@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - a forecast of one cell, ordered, dated, attributed and with its expiry.
 
-use fs_types::{ProviderName, Utc};
+use fs_kernel_types::{ProviderName, Utc};
 
 use crate::{Attribution, Cell, ForecastProblem, Sample, TimeWindow};
 

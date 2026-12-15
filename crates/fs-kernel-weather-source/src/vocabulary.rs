@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_types::UnitRef;
+use fs_kernel_types::UnitRef;
 
 use crate::{Reading, WeatherQuantity};
 

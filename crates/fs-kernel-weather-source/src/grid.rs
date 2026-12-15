@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - the size of one cell, valid on construction, with a floor no setting may go under.
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 /// The finest grid there is, in hundredths of a degree (0.01 degree, about one kilometre). A security floor: a profile may
 /// choose a coarser grid, never a finer one.
@@ -18,7 +18,7 @@ pub struct Grid {
 }
 
 impl Grid {
-    /// The grid of cells `hundredths` of a hundredth degree wide (10 is 0.1 degree).
+    /// The grid of cells `hundredths` of a hundredth degree wide.
     ///
     /// # Errors
     /// `OutOfRange`: finer than the floor of 0.01 degree, or coarser than 10 degrees.

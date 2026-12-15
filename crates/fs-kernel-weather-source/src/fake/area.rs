@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - a box of two corners.
 
-use fs_types::GeoPoint;
+use fs_kernel_types::GeoPoint;
 
 use crate::Cell;
 

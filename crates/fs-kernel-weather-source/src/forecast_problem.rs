@@ -1,8 +1,8 @@
 //! Why a forecast or a sample could not be built.
 //!
-//! Pattern: none, a catalog of stable codes as an enum with total `match`es (as `fs_conformance::ConformanceCode`).
+//! Pattern: none, a catalog of stable codes as an enum with total `match`es (as `fs_kernel_types_conformance::ConformanceCode`).
 
-use fs_types::coded::ErrorCode;
+use fs_kernel_types::coded::ErrorCode;
 
 /// A forecast or sample that is not well formed. Message key: `weather-source-problem-` and the name.
 #[non_exhaustive]
