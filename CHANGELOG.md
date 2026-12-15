@@ -2,11 +2,15 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## 0.7.1
+## 0.7.2
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker).
 
 - Renderer contracts (additive, new items only; written with AI help, Claude Sonnet 5.5, worker): the vocabulary a renderer emits is written once as data beside the `Renderer` trait, `data/renderers/gantt.toml` (kinds `gantt.chart`, `gantt.row`, `gantt.bar`, `gantt.milestone`, `gantt.unplaced`, `gantt.doubt`, `gantt.edge`, their value paths, the doubt words, the edge relation words = RFC 9253 RELTYPE: `FINISHTOSTART`, `FINISHTOFINISH`, `STARTTOSTART`, `STARTTOFINISH`; no `lane` until G7). New module `object::renderer_contract`: `RendererContract` (generic reader, TOML parse only, new dependency `toml`), `GanttKind`, `GanttPath`, `GanttRelation` (value objects that exist only for words the contract declares), `gantt()`, `GANTT_SOURCE`. Kit row `run_renderer_contract` (feature `conformance`): every kind, value path (for its kind) and word a renderer emits is declared; fake renderer plus five mutants (wrong key, undeclared kind, undeclared path, path of another kind, undeclared word) in test `renderer_contract_kit`. Planning (fs-tasks-core) and `fs-components-timeline` read the names from here; components never depend on a module.
+
+## 0.7.1
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker).
 
 - `fs-kernel-license` is publishable (`publish = false` removed; strategy decision 15.12.2026: the weather-source contract needs it for `Attribution`).
 
