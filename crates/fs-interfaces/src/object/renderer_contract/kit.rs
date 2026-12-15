@@ -1,9 +1,10 @@
 //! Pattern: Template method (a fixed list of rules, each one checked on the tree the renderer under test gives) - the kit row
 //! "every kind, value and word a renderer emits is declared in its contract". Test equipment: only with the feature `conformance`.
 
-use super::RendererContract;
+use super::{RendererContract, ValueWord};
 use crate::module::Value;
 use crate::object::{KindName, Node, Renderer};
+use fs_kernel_decision::Decide;
 use fs_kernel_fixture_kit::Report;
 use fs_types::CheckedName;
 
@@ -26,7 +27,7 @@ fn walk(contract: &RendererContract, node: &Node, r: &mut Report) {
             );
             if let Some(known) = known {
                 r.ensure(
-                    known.allows(text),
+                    known.decide(&ValueWord::new(text)).granted().is_some(),
                     "contract.word: a word value is one of the words the contract lists",
                 );
             }
@@ -47,18 +48,26 @@ pub fn run_renderer_contract(
 ) -> Report {
     let mut r = Report::default();
     r.ensure(
-        renderer.key() == contract.renderer(),
+        contract.renderer().is_key_of(renderer),
         "contract.key: the renderer carries the key its contract names",
     );
     r.ensure(
         !inputs.is_empty(),
         "contract.world: the kit was given a tree to render",
     );
+    let mut served = 0_usize;
     for input in inputs {
         match renderer.render(input) {
-            Ok(out) => walk(contract, &out, &mut r),
+            Ok(out) => {
+                served += 1;
+                walk(contract, &out, &mut r);
+            }
             Err(_) => r.skip("contract.render: the renderer refused a tree of the sample"),
         }
     }
+    r.ensure(
+        served > 0 || inputs.is_empty(),
+        "contract.render: the renderer served at least one tree of the sample (all refused proves nothing)",
+    );
     r
 }

@@ -3,7 +3,7 @@
 //! The words come from `data/renderers/gantt.toml`; nothing here lists a kind or a path. A value of these types is a word the
 //! contract declares, so a producer (planning) and a reader (the timeline component) cannot disagree about spelling.
 
-use super::{ContractProblem, KindRule, RendererContract, ValuePath, ValueRule};
+use super::{ContractProblem, KindRule, NodeRole, RendererContract, ValuePath, ValueRule};
 use crate::object::KindName;
 use fs_types::CheckedName;
 use std::sync::OnceLock;
@@ -171,7 +171,7 @@ impl GanttRelation {
         gantt()
             .kinds()
             .iter()
-            .filter(|k| k.role() == EDGE_ROLE)
+            .filter(|k| NodeRole::parse(EDGE_ROLE).is_ok_and(|r| *k.role() == r))
             .find_map(|k| k.value(&path))
     }
 
@@ -181,7 +181,9 @@ impl GanttRelation {
     /// [`ContractProblem::Undeclared`] for any word the contract does not list (case counts).
     pub fn parse(word: &str) -> Result<Self, ContractProblem> {
         match Self::rule() {
-            Some(rule) if rule.words().iter().any(|w| w == word) => Ok(Self { word: word.into() }),
+            Some(rule) if rule.words().iter().any(|w| w.as_str() == word) => {
+                Ok(Self { word: word.into() })
+            }
             _ => Err(ContractProblem::Undeclared(word.into())),
         }
     }
@@ -190,7 +192,12 @@ impl GanttRelation {
     #[must_use]
     pub fn all() -> Vec<Self> {
         Self::rule().map_or_else(Vec::new, |r| {
-            r.words().iter().map(|w| Self { word: w.clone() }).collect()
+            r.words()
+                .iter()
+                .map(|w| Self {
+                    word: w.to_string(),
+                })
+                .collect()
         })
     }
 

@@ -15,6 +15,7 @@ enum Fault {
     UndeclaredPath,
     PathOfAnotherKind,
     UnknownWord,
+    Refuses,
 }
 
 struct FakeGantt(Fault);
@@ -32,6 +33,9 @@ impl Keyed for FakeGantt {
 impl Renderer for FakeGantt {
     #[allow(clippy::result_large_err)]
     fn render(&self, _tree: &Node) -> Result<Node, Refusal> {
+        if matches!(self.0, Fault::Refuses) {
+            return Err(Refusal::forbidden("no"));
+        }
         let mut bar = Node::new("gantt.bar", "");
         bar.values = vec![
             Value::new("start", "2026-12-15T08:00:00Z"),
@@ -51,7 +55,7 @@ impl Renderer for FakeGantt {
             Fault::UndeclaredPath => bar.values.push(Value::new("lane", "ann")),
             Fault::PathOfAnotherKind => bar.values.push(Value::new("title", "x")),
             Fault::UnknownWord => edge.values[0] = Value::new("relation", "FS"),
-            Fault::None | Fault::WrongKey => {}
+            Fault::None | Fault::WrongKey | Fault::Refuses => {}
         }
         row.children = vec![bar];
         let mut other = Node::new("gantt.row", "t2");
@@ -111,4 +115,9 @@ fn a_word_the_contract_does_not_list_is_caught() {
 fn a_kit_given_no_tree_is_not_green() {
     let r = run_renderer_contract(gantt(), &FakeGantt(Fault::None), &[]);
     assert!(red(&r));
+}
+
+#[test]
+fn a_renderer_that_refuses_every_tree_is_not_green() {
+    assert!(caught(Fault::Refuses));
 }

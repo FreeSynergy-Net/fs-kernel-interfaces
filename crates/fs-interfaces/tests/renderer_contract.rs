@@ -2,8 +2,10 @@
 //!
 //! Pattern: none (test).
 
+use fs_kernel_interfaces::decision::Decide;
 use fs_kernel_interfaces::object::renderer_contract::{
-    ContractProblem, GANTT_SOURCE, GanttKind, GanttPath, GanttRelation, RendererContract, gantt,
+    ContractProblem, GANTT_SOURCE, GanttKind, GanttPath, GanttRelation, RendererContract,
+    ValueWord, gantt,
 };
 
 #[test]
@@ -17,7 +19,8 @@ fn the_file_inside_the_crate_is_the_included_text() {
 
 #[test]
 fn the_contract_names_its_renderer_and_its_kinds() {
-    assert_eq!(gantt().renderer(), "gantt");
+    assert_eq!(gantt().renderer().to_string(), "gantt");
+    assert_eq!(gantt().version().to_string(), "0.1.0");
     let kinds: Vec<String> = GanttKind::all().iter().map(ToString::to_string).collect();
     for want in [
         "gantt.chart",
@@ -88,8 +91,18 @@ fn the_edge_words_are_the_rfc_9253_reltype_words() {
 fn a_doubt_value_takes_only_its_words() {
     let doubt = GanttKind::parse("gantt.doubt").unwrap();
     let what = GanttPath::of(&doubt, "what").unwrap();
-    assert!(what.rule().allows("no-duration"));
-    assert!(!what.rule().allows("lazy"));
+    assert!(
+        what.rule()
+            .decide(&ValueWord::new("no-duration"))
+            .granted()
+            .is_some()
+    );
+    assert!(
+        what.rule()
+            .decide(&ValueWord::new("lazy"))
+            .granted()
+            .is_none()
+    );
 }
 
 #[test]
@@ -102,14 +115,28 @@ fn a_broken_file_is_refused_with_the_reason() {
         RendererContract::parse("version = \"1\""),
         Err(ContractProblem::Missing(_))
     ));
-    let twice = "renderer = \"x\"\nversion = \"1\"\n[[kind]]\nname = \"a.b\"\nrole = \"r\"\nabout = \"-\"\n[[kind]]\nname = \"a.b\"\nrole = \"r\"\nabout = \"-\"\n";
+    let twice = "renderer = \"x\"\nversion = \"1.0.0\"\n[[kind]]\nname = \"a.b\"\nrole = \"r\"\n[[kind]]\nname = \"a.b\"\nrole = \"r\"\n";
     assert!(matches!(
         RendererContract::parse(twice),
         Err(ContractProblem::Twice(_))
     ));
-    let bad_type = "renderer = \"x\"\nversion = \"1\"\n[[kind]]\nname = \"a.b\"\nrole = \"r\"\nabout = \"-\"\n[[kind.value]]\npath = \"p\"\ntype = \"float\"\n";
+    let bad_type = "renderer = \"x\"\nversion = \"1.0.0\"\n[[kind]]\nname = \"a.b\"\nrole = \"r\"\n[[kind.value]]\npath = \"p\"\ntype = \"float\"\n";
     assert!(matches!(
         RendererContract::parse(bad_type),
+        Err(ContractProblem::Malformed(_))
+    ));
+}
+
+#[test]
+fn a_listed_word_that_is_not_text_is_refused() {
+    let bad = "renderer = \"x\"\nversion = \"1.0.0\"\n[[kind]]\nname = \"a.b\"\nrole = \"r\"\n[[kind.value]]\npath = \"p\"\ntype = \"word\"\nwords = [\"ok\", 3]\n";
+    assert!(matches!(
+        RendererContract::parse(bad),
+        Err(ContractProblem::Malformed(_))
+    ));
+    let no_version = "renderer = \"x\"\nversion = \"one\"\n";
+    assert!(matches!(
+        RendererContract::parse(no_version),
         Err(ContractProblem::Malformed(_))
     ));
 }

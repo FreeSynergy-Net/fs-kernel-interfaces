@@ -1,6 +1,6 @@
 //! Pattern: Builder (one pass over the TOML tables, every word checked once) - reads a renderer contract file.
 
-use super::{KindRule, ValueRule, ValueShape};
+use super::{KindRule, NodeRole, RendererKey, ValueRule, ValueShape, ValueWord};
 use crate::object::KindName;
 use fs_types::CheckedName;
 use toml::{Table, Value};
@@ -71,8 +71,8 @@ impl ValuePath {
 /// The vocabulary of one renderer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RendererContract {
-    renderer: String,
-    version: String,
+    renderer: RendererKey,
+    version: semver::Version,
     kinds: Vec<KindRule>,
 }
 
@@ -94,10 +94,14 @@ fn value_rule(v: &Value) -> Result<ValueRule, ContractProblem> {
         .as_table()
         .ok_or_else(|| ContractProblem::Missing("kind.value".into()))?;
     let shape = ValueShape::parse(&text(t, "type")?)?;
-    let words: Vec<String> = list(t, "words")
+    let words = list(t, "words")
         .iter()
-        .filter_map(|w| w.as_str().map(str::to_owned))
-        .collect();
+        .map(|w| {
+            w.as_str()
+                .map(ValueWord::new)
+                .ok_or_else(|| ContractProblem::Malformed("a listed word is not text".into()))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     if (shape == ValueShape::Word) == words.is_empty() {
         return Err(ContractProblem::Malformed(
             "words belong to word values only".into(),
@@ -130,8 +134,7 @@ fn kind_rule(v: &Value) -> Result<KindRule, ContractProblem> {
     }
     Ok(KindRule {
         name,
-        role: text(t, "role")?,
-        about: text(t, "about")?,
+        role: NodeRole::parse(&text(t, "role")?)?,
         values,
     })
 }
@@ -155,21 +158,24 @@ impl RendererContract {
             }
         }
         Ok(Self {
-            renderer: text(&table, "renderer")?,
-            version: text(&table, "version")?,
+            renderer: RendererKey::parse(&text(&table, "renderer")?)?,
+            version: {
+                let v = text(&table, "version")?;
+                semver::Version::parse(&v).map_err(|_| ContractProblem::Malformed(v))?
+            },
             kinds,
         })
     }
 
     /// The key of the renderer this vocabulary belongs to (`Keyed::key`).
     #[must_use]
-    pub fn renderer(&self) -> &str {
+    pub fn renderer(&self) -> &RendererKey {
         &self.renderer
     }
 
-    /// The version of the vocabulary (`SemVer` text; only appended to).
+    /// The version of the vocabulary (only appended to).
     #[must_use]
-    pub fn version(&self) -> &str {
+    pub fn version(&self) -> &semver::Version {
         &self.version
     }
 

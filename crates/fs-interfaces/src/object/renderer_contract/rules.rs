@@ -1,7 +1,8 @@
 //! Pattern: Value Object (the rules of one kind and of one value, as the data file states them).
 
-use super::{ContractProblem, ValuePath};
+use super::{ContractProblem, NodeRole, ValuePath, ValueWord, WordNotListed};
 use crate::object::KindName;
+use fs_kernel_decision::{Decide, Ruling};
 
 /// Pattern: Value Object - what a value is, in the closed set the data file may use (a `match` over it stands in ONE place: the
 /// reader). The value itself stays text on the wire.
@@ -47,7 +48,7 @@ impl ValueShape {
 pub struct ValueRule {
     pub(super) path: ValuePath,
     pub(super) shape: ValueShape,
-    pub(super) words: Vec<String>,
+    pub(super) words: Vec<ValueWord>,
 }
 
 impl ValueRule {
@@ -65,14 +66,23 @@ impl ValueRule {
 
     /// The words a [`ValueShape::Word`] value may take (empty for every other shape).
     #[must_use]
-    pub fn words(&self) -> &[String] {
+    pub fn words(&self) -> &[ValueWord] {
         &self.words
     }
+}
 
-    /// Whether the text `value` is allowed here: any text, except for a word value, which must be one of the listed words.
-    #[must_use]
-    pub fn allows(&self, value: &str) -> bool {
-        self.shape != ValueShape::Word || self.words.iter().any(|w| w == value)
+/// Pattern: Specification - the rule of one value as a decision: any text is fine, except for a word value, which must be one of
+/// the listed words. Yes carries the word, no says why.
+impl Decide<ValueWord> for ValueRule {
+    type Yes = ValueWord;
+    type No = WordNotListed;
+
+    fn decide(&self, given: &ValueWord) -> Ruling<ValueWord, WordNotListed> {
+        if self.shape != ValueShape::Word || self.words.contains(given) {
+            Ruling::Yes(given.clone())
+        } else {
+            Ruling::No(WordNotListed)
+        }
     }
 }
 
@@ -80,8 +90,7 @@ impl ValueRule {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KindRule {
     pub(super) name: KindName,
-    pub(super) role: String,
-    pub(super) about: String,
+    pub(super) role: NodeRole,
     pub(super) values: Vec<ValueRule>,
 }
 
@@ -94,14 +103,8 @@ impl KindRule {
 
     /// How the node hangs on its parent (`root`, `row`, `bar`, `edge`), as the contract says.
     #[must_use]
-    pub fn role(&self) -> &str {
+    pub fn role(&self) -> &NodeRole {
         &self.role
-    }
-
-    /// One sentence on what the kind is (for readers of the data, not for users).
-    #[must_use]
-    pub fn about(&self) -> &str {
-        &self.about
     }
 
     /// The values the kind may carry.
