@@ -87,6 +87,7 @@ struct ToolCallDecision {
   argumentsDigest @2 :Data;                                 # must equal ToolCall.argumentsDigest
   proof           @3 :Data;                                 # device signature over a fixed context string, engine identity, message id, toolCall, option, argumentsDigest; key type, context string and encoding are fixed with the first device
   signer          @4 :Text;                                 # actor IRI of the person who signed
+  revision        @5 :UInt64;                               # ToolCall.revision the person saw when answering; 0 = not known (an older sender), which the engine treats as no revision check being possible, never as a match
 }
 
 enum DeliveryState { unknown @0; sending @1; sent @2; delivered @3; read @4; failed @5; }  # stored locally (ADR 0037)
