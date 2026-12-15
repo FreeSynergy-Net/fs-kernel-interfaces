@@ -18,6 +18,7 @@ fs-types = { version = "0.1.7", registry = "freesynergy" }
 fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.7.1", registry = "freesynergy" }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.1", registry = "freesynergy" }
 # The leaf of the format contract: what a package declares about formats and services (no parser, no I/O).
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.1", registry = "freesynergy" }
 fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.7.1", registry = "freesynergy" }
 # Only for the feature `link`: the ONE link standard (`Dispatch`, `Node`) that offers travel over.
 fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.7.1", registry = "freesynergy", optional = true }

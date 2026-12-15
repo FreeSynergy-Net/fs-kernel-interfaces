@@ -611,6 +611,7 @@ name = "fs-kernel-catalogs"
 version = "0.7.1"
 dependencies = [
  "fs-kernel-catalogs",
+ "fs-kernel-decision",
  "fs-kernel-fixture-kit",
  "fs-kernel-formats",
  "fs-kernel-interfaces",

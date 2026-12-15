@@ -15,6 +15,8 @@
 
 mod offers;
 pub use offers::*;
+mod feed;
+pub use feed::{FeedFixture, run_feed};
 mod themes;
 pub use themes::run_themes;
 

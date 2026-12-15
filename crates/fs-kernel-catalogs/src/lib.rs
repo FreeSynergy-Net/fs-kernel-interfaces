@@ -15,6 +15,7 @@ pub mod conformance;
 mod delta;
 mod entry;
 mod exchange;
+mod feed;
 mod fresh;
 mod kind;
 pub mod open;
@@ -30,6 +31,10 @@ mod trust;
 pub use catalog::{Catalog, CatalogError, Imported};
 pub use delta::Delta;
 pub use entry::{Entry, EntryId};
+pub use feed::{
+    FeedRound, FeedSink, Grants, ImportNotice, KeptLastGood, PERMIT_PROFILE, PLACE_OUTSIDE, PlaceName,
+    SourceFeed, WATCH_NOT_SERVED, Watching,
+};
 pub use exchange::{Exchange, Reading, Skipped};
 pub use fresh::{Floor, Memory, freshness};
 pub use kind::CatalogKind;
