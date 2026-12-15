@@ -4,13 +4,13 @@ mod common;
 
 use async_trait::async_trait;
 use common::{Bench, bench, fake_bench, now};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{Decimal, Measure, ProviderName, UnitRef};
 use fs_kernel_weather_source::fake::FakeSource;
 use fs_kernel_weather_source::kit::{self, Options, Report, RuleId, WeatherSourceSuite, run};
 use fs_kernel_weather_source::{
     Cell, Forecast, Reading, Refused, Sample, SourceRefusal, TimeWindow, Vocabulary, WeatherSource,
 };
-use fs_types::contract_name::CheckedName;
-use fs_types::{Decimal, Measure, ProviderName, UnitRef};
 
 /// The fake, with one thing changed on the way out.
 enum Fault {
@@ -80,8 +80,8 @@ impl Broken {
             Fault::StaleOnArrival => expires = issued,
             Fault::Changing(n) => {
                 n.set(n.get() + 1);
-                issued = fs_types::Utc::from_millis(issued.millis() + n.get());
-                expires = fs_types::Utc::from_millis(expires.millis() + n.get());
+                issued = fs_kernel_types::Utc::from_millis(issued.millis() + n.get());
+                expires = fs_kernel_types::Utc::from_millis(expires.millis() + n.get());
             }
             _ => cell = *at,
         }

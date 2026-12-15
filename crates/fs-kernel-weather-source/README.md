@@ -11,7 +11,7 @@ Written with AI help (Claude Sonnet 5.5, worker); working version, only lightly 
 - What a source hears: a `Cell` (a point coarsened to a `Grid`; the finest grid is 0.01 degree, a floor no setting may go under)
   and a `TimeWindow`. Never a person, a place name or an exact position.
 - What it answers: a `Forecast` of `Sample`s of `Reading`s. A reading is a `WeatherQuantity` (a CF standard name such as
-  `air_temperature`) and a `Measure` (an exact decimal with a UCUM unit from `fs-types`). A sample may carry a `WeatherCode`
+  `air_temperature`) and a `Measure` (an exact decimal with a UCUM unit from `fs-kernel-types`). A sample may carry a `WeatherCode`
   (WMO table 4677). The forecast carries the source's own expiry and an `Attribution` (a licence key and a credit line).
 - `Vocabulary`: which quantities a source speaks, each in its one unit. It is data, not an enum.
 - `SourceRefusal` and `ForecastProblem`: stable codes, never sentences.

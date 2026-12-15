@@ -3,7 +3,7 @@
 //! Pattern: Value Object - a code of a closed set FIXED BY A STANDARD (WMO code table 4677, `ww` 0 to 99); its text and its
 //! icon are data looked up by name, never held here.
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 /// The highest present-weather code of WMO table 4677.
 const WMO_LAST: u8 = 99;

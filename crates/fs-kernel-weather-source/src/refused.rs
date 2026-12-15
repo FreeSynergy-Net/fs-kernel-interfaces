@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - the typed refusal of the standard.
 
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::SourceRefusal;
 

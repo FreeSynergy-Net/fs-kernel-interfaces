@@ -2,10 +2,10 @@
 //!
 //! Pattern: Value Object - valid on construction: every quantity at most once, never empty.
 
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::{ForecastProblem, Reading, WeatherCode, WeatherQuantity};
-use fs_types::Measure;
+use fs_kernel_types::Measure;
 
 /// Pattern: Value Object - the readings and the optional condition code at one instant.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -1,10 +1,10 @@
 //! The rows about what a good answer looks like: W2 to W6.
 //!
-//! Pattern: Strategy - one object per row behind `fs_conformance::Rule`.
+//! Pattern: Strategy - one object per row behind `fs_kernel_types_conformance::Rule`.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Rule, RuleId, Verdict};
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types_conformance::{Cx, Rule, RuleId, Verdict};
 
 use super::{Fixture, KitCode};
 use crate::{Forecast, Refused};

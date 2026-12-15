@@ -5,10 +5,10 @@ use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
 
+use fs_kernel_types::{GeoPoint, Utc};
 use fs_kernel_weather_source::fake::FakeSource;
 use fs_kernel_weather_source::kit::Fixture;
 use fs_kernel_weather_source::{Cell, Grid, TimeWindow, WeatherSource};
-use fs_types::{GeoPoint, Utc};
 
 pub fn at(text: &str) -> Utc {
     Utc::parse(text).expect("an instant")

@@ -1,9 +1,9 @@
 //! The rows about sameness and refusals: W7 to W9.
 //!
-//! Pattern: Strategy - one object per row behind `fs_conformance::Rule`.
+//! Pattern: Strategy - one object per row behind `fs_kernel_types_conformance::Rule`.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Need, Rule, RuleId, Verdict};
+use fs_kernel_types_conformance::{Cx, Need, Rule, RuleId, Verdict};
 
 use super::answer_rows::{asked, fail};
 use super::{Fixture, KitCode};

@@ -3,11 +3,11 @@
 mod common;
 
 use common::{at, cell, window};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{Decimal, GeoPoint, Measure, TypeProblem, UnitRef};
 use fs_kernel_weather_source::{
     ForecastProblem, Grid, Reading, Sample, WeatherCode, WeatherQuantity,
 };
-use fs_types::contract_name::CheckedName;
-use fs_types::{Decimal, GeoPoint, Measure, TypeProblem, UnitRef};
 
 fn quantity(name: &str) -> WeatherQuantity {
     WeatherQuantity::parse(name).expect("a quantity")

@@ -1,8 +1,8 @@
 //! Why a source said no.
 //!
-//! Pattern: none, a catalog of stable codes as an enum with total `match`es (as `fs_conformance::ConformanceCode`).
+//! Pattern: none, a catalog of stable codes as an enum with total `match`es (as `fs_kernel_types_conformance::ConformanceCode`).
 
-use fs_types::coded::ErrorCode;
+use fs_kernel_types::coded::ErrorCode;
 
 /// A refusal of a weather source. Message key: `weather-source-refusal-` and the name.
 #[non_exhaustive]

@@ -3,8 +3,8 @@
 //! Pattern: Adapter - text in, objects out; every check happens here, once.
 
 use fs_kernel_license::LicenseKey;
-use fs_types::contract_name::CheckedName;
-use fs_types::{
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{
     BasicValue, Decimal, GeoPoint, Measure, MultilineText, ProviderName, Translated, UnitRef, Utc,
 };
 

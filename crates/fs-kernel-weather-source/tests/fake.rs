@@ -3,9 +3,9 @@
 mod common;
 
 use common::{cell, now, window};
+use fs_kernel_types::contract_name::CheckedName;
 use fs_kernel_weather_source::fake::{DataProblem, FakeSource};
 use fs_kernel_weather_source::{Forecast, SourceRefusal, WeatherQuantity, WeatherSource};
-use fs_types::contract_name::CheckedName;
 
 fn ask(fake: &FakeSource, from: &str, to: &str) -> Result<Forecast, SourceRefusal> {
     now(fake.forecast(&cell(52.5, 7.2), &window(from, to))).map_err(|r| r.reason())

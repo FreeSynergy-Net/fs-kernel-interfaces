@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use fs_types::{GeoPoint, TypeProblem};
+use fs_kernel_types::{GeoPoint, TypeProblem};
 
 use crate::Grid;
 

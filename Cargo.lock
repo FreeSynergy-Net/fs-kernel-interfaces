@@ -875,14 +875,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-kernel-weather-source"
-version = "0.7.0"
+name = "fs-kernel-types-conformance"
+version = "0.1.13"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "1962acf0cfbd1ecf9a9e2bea0d153f2e3b0ce778a4c9d92f19c9a6abc9d2e94c"
 dependencies = [
  "async-trait",
- "fs-conformance",
+ "fs-kernel-types",
+]
+
+[[package]]
+name = "fs-kernel-weather-source"
+version = "0.7.1"
+dependencies = [
+ "async-trait",
  "fs-kernel-license",
+ "fs-kernel-types",
+ "fs-kernel-types-conformance",
  "fs-kernel-weather-source",
- "fs-types",
  "serde",
  "toml",
 ]
@@ -921,11 +931,25 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.11"
+version = "0.1.10"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "dbaec1089339de236d9c693b4d877bb66e82e09bd5f92ef56e7e7dbfd0a4732d"
+checksum = "edd688c0b9403561e55f7cf838119f22497e250ded545419140c1362c072872d"
 dependencies = [
- "fs-kernel-types",
+ "capnp",
+ "chrono",
+ "geo-uri",
+ "idna",
+ "iri-string",
+ "jiff-tzdb",
+ "oxilangtag",
+ "percent-encoding",
+ "rust_decimal",
+ "semver",
+ "strsim",
+ "strum",
+ "unicode-normalization",
+ "uuid",
+ "zeroize",
 ]
 
 [[package]]
