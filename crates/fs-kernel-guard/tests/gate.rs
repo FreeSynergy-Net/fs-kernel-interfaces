@@ -17,7 +17,7 @@ fn the_fake_passes_every_rule() {
     let report = run_gate_conformance(&FakeGateFixture);
     assert!(report.failures().is_empty(), "{:#?}", report.failures());
     assert!(
-        report.checked() >= 26,
+        report.checked() >= 28,
         "only {} checks ran",
         report.checked()
     );
@@ -70,6 +70,10 @@ enum Fault {
     IgnoresParticipant,
     ExcludedAsks,
     UnreadableAllows,
+    UnreadableAnswersNothing,
+    AsksForUnreleasedClass,
+    /// Breaks nothing: the gates of a mutant that breaks only the unreadable gate.
+    Honest,
 }
 
 struct Mutant {
@@ -96,11 +100,12 @@ impl DecideAsync<CallAsk> for Mutant {
             }
             let got = self.inner.decide_async(&given).await;
             match (self.fault, got) {
-                (Fault::AlwaysYes | Fault::UnreadableAllows, Ruling::No(_) | Ruling::NotYet(_))
+                (Fault::AlwaysYes, Ruling::No(_) | Ruling::NotYet(_))
                 | (Fault::AllowsWhatMustAsk, Ruling::NotYet(_)) => {
                     Ruling::Yes(Allowance::ByRelease(class))
                 }
-                (Fault::AsksInsteadOfRefusing, Ruling::No(r))
+                (Fault::UnreadableAnswersNothing, Ruling::No(_)) => Ruling::Nothing,
+                (Fault::AsksInsteadOfRefusing | Fault::AsksForUnreleasedClass, Ruling::No(r))
                     if r.reason() == GuardReason::NOT_RELEASED =>
                 {
                     Ruling::NotYet(person_answer())
@@ -143,14 +148,26 @@ impl GateFixture for MutantFixture {
         } else {
             releases.to_vec()
         };
+        let fault = match self.0 {
+            Fault::UnreadableAllows | Fault::UnreadableAnswersNothing => Fault::Honest,
+            other => other,
+        };
         Box::new(Mutant {
-            fault: self.0,
+            fault,
             inner: FakeGate::new(mode, &releases),
         })
     }
 
     fn unreadable(&self) -> Option<Box<dyn Gate>> {
-        Some(self.gate(GuardMode::default(), &[]))
+        // These two break ONLY the unreadable gate: the rest of the rules still hold for them.
+        let fault = match self.0 {
+            Fault::UnreadableAllows => Fault::AlwaysYes,
+            other => other,
+        };
+        Some(Box::new(Mutant {
+            fault,
+            inner: FakeGate::new(GuardMode::default(), &[]),
+        }))
     }
 }
 
@@ -165,6 +182,8 @@ fn every_broken_gate_is_caught() {
         Fault::IgnoresParticipant,
         Fault::ExcludedAsks,
         Fault::UnreadableAllows,
+        Fault::UnreadableAnswersNothing,
+        Fault::AsksForUnreleasedClass,
     ] {
         let report = run_gate_conformance(&MutantFixture(fault));
         assert!(
@@ -172,4 +191,35 @@ fn every_broken_gate_is_caught() {
             "the rules did not notice {fault:?}"
         );
     }
+}
+
+#[test]
+fn the_unreadable_mutants_break_only_that_rule() {
+    // A mutant that breaks the unreadable gate alone must fail the unreadable rule, and nothing else.
+    for fault in [Fault::UnreadableAllows, Fault::UnreadableAnswersNothing] {
+        let report = run_gate_conformance(&MutantFixture(fault));
+        assert!(!report.failures().is_empty(), "{fault:?}");
+        assert!(
+            report
+                .failures()
+                .iter()
+                .all(|f| format!("{f:?}").contains("unreadable")),
+            "{fault:?}: {:#?}",
+            report.failures()
+        );
+    }
+}
+
+#[test]
+fn only_read_released_asks_for_nothing_else() {
+    // The anti-flooding floor, named: the mutant that asks for an unreleased class fails exactly these rules.
+    let report = run_gate_conformance(&MutantFixture(Fault::AsksForUnreleasedClass));
+    assert!(
+        report
+            .failures()
+            .iter()
+            .any(|f| format!("{f:?}").contains("only read released")),
+        "{:#?}",
+        report.failures()
+    );
 }

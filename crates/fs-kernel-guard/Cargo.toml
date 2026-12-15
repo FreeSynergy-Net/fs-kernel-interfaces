@@ -1,6 +1,6 @@
 [package]
 name = "fs-kernel-guard"
-description = "The contract `guard` of FreeSynergy (skeleton): the AI brake as values and ONE decision. `Gate` is a `DecideAsync` over a `CallAsk` answering `Allowance`, `Refused` (a `Why`) or a not-yet that waits for the person's answer. Reuses `RiskClass` of fs-kernel-mcp; no state machine, no storage, no engine"
+description = "The contract `guard` of FreeSynergy (skeleton): the AI brake as values and ONE decision. `Gate` is a `DecideAsync` over a `CallAsk` answering `Allowance`, `Refused` (a `Why`) or a not-yet that waits for the person's answer. Reuses `RiskClass` of fs-kernel-risk; no state machine, no storage, no engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,8 +14,8 @@ publish = ["freesynergy"]
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.1", registry = "freesynergy" }
 # `ProgramName`.
 fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.7.1", registry = "freesynergy" }
-# `RiskClass` (the ONE runtime risk vocabulary), without the generated code and the server.
-fs-kernel-mcp = { path = "../fs-mcp", version = "0.7.1", default-features = false }
+# `RiskClass` (the ONE runtime risk vocabulary), a std-only leaf.
+fs-kernel-risk = { path = "../fs-kernel-risk", version = "0.7.1", registry = "freesynergy" }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.1", registry = "freesynergy" }
 # `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
 fs-types = { version = "0.1.7", registry = "freesynergy" }

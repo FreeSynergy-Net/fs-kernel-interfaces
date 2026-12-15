@@ -122,3 +122,10 @@ jobs:
         with:
           package: fs-kernel-guard
           version: "0.7.1"
+      # New crate, never published (leaf of `RiskClass` and `Mark`, moved from fs-kernel-mcp): green by design until the first
+      # registry version. Raised with every other `version` by the release commit.
+      - name: semver fs-kernel-risk
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-risk
+          version: "0.7.1"

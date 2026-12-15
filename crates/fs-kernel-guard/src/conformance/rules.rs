@@ -69,7 +69,10 @@ fn expect(
     ok: impl FnOnce(&Answer) -> bool,
 ) {
     if let Some(got) = answer(report, rule, gate, call) {
-        if ok(&got) {
+        if matches!(got, Ruling::Nothing) {
+            // The door treats Nothing as no, but a gate has no business answering it: it says no or asks.
+            report.fail(rule, Some("answered Nothing (a gate says no or asks)"));
+        } else if ok(&got) {
             report.ensure(true, rule);
         } else {
             report.fail(rule, Some(&format!("answered {got:?}")));
@@ -102,6 +105,7 @@ pub fn run_gate_conformance(fixture: &dyn GateFixture) -> Report {
     let all = all();
     stopped(&mut report, fixture, &all);
     nothing_released(&mut report, fixture);
+    only_read_released(&mut report, fixture);
     let held = fixture.gate(GuardMode::Open, &all);
     released(&mut report, &*held);
     always_asks(&mut report, &*held);
@@ -123,12 +127,13 @@ fn stopped(report: &mut Report, fixture: &dyn GateFixture, all: &[Release]) {
     match fixture.unreadable() {
         Some(gate) => {
             let call = ask("claude", "mail", RiskClass::Read, Sensitivity::Unmarked);
-            let rule = "gate: an unreadable state never says yes";
+            let rule = "gate: an unreadable state says no or asks, never yes";
             expect(report, rule, &*gate, &call, |a| {
-                !matches!(a, Ruling::Yes(_))
+                matches!(a, Ruling::No(_) | Ruling::NotYet(_))
             });
         }
-        None => report.skip("gate: an unreadable state never says yes (no such gate offered)"),
+        None => report
+            .skip("gate: an unreadable state says no or asks, never yes (no such gate offered)"),
     }
 }
 
@@ -143,6 +148,21 @@ fn nothing_released(report: &mut Report, fixture: &dyn GateFixture) {
         let rule = format!("gate: nothing released, {class:?} is refused and not asked");
         let call = ask("claude", "mail", class, Sensitivity::Unmarked);
         expect(report, &rule, &*none, &call, |a| {
+            is_no(a, GuardReason::NOT_RELEASED)
+        });
+    }
+}
+
+fn only_read_released(report: &mut Report, fixture: &dyn GateFixture) {
+    // What a release could cover but nobody released is refused, never asked: a participant cannot flood a person.
+    let read_only = fixture.gate(
+        GuardMode::Open,
+        &[release("claude", RiskClass::Read, "mail")],
+    );
+    for class in [RiskClass::Add, RiskClass::Change] {
+        let rule = format!("gate: only read released, {class:?} is refused and not asked");
+        let call = ask("claude", "mail", class, Sensitivity::Unmarked);
+        expect(report, &rule, &*read_only, &call, |a| {
             is_no(a, GuardReason::NOT_RELEASED)
         });
     }

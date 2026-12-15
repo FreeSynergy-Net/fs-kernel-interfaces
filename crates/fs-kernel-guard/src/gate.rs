@@ -18,7 +18,7 @@ pub fn person_answer() -> Pending {
 
 /// Pattern: Specification - the gate every AI call passes: a `DecideAsync` over a [`CallAsk`] with the answers
 /// `Yes(Allowance)`, `No(Refused)` and `NotYet(`[`person_answer`]`)` (ask). Fail shut: a gate that cannot read its state
-/// answers no or not-yet, never yes; it has no `Nothing` answer in practice.
+/// answers no or not-yet, never yes; it never answers `Nothing` (the kit fails it; a door treats `Nothing` as no).
 ///
 /// The door enforces the answer, once (rights and security checks stay in the door); a gate never excuses a call. Any
 /// object that implements the `DecideAsync` is a gate.

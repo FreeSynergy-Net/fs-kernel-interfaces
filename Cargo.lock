@@ -685,8 +685,8 @@ dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-guard",
  "fs-kernel-interfaces",
- "fs-kernel-mcp",
  "fs-kernel-registry",
+ "fs-kernel-risk",
  "fs-types",
  "futures",
 ]
@@ -740,6 +740,7 @@ dependencies = [
  "capnp-rpc",
  "fs-kernel-fixture-kit",
  "fs-kernel-interfaces",
+ "fs-kernel-risk",
  "fs-types",
  "futures",
  "jsonschema",
@@ -801,6 +802,10 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-registry"
+version = "0.7.1"
+
+[[package]]
+name = "fs-kernel-risk"
 version = "0.7.1"
 
 [[package]]

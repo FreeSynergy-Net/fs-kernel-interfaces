@@ -6,7 +6,9 @@
 use fs_kernel_decision::{DecideAsync, Deciding, Ruling};
 
 use super::fixture::GateFixture;
-use crate::{Allowance, CallAsk, Gate, GuardMode, GuardReason, Refused, Release, person_answer};
+use crate::{
+    Allowance, CallAsk, Gate, GuardMode, GuardReason, Refused, Release, RiskClass, person_answer,
+};
 
 /// A gate over a mode and a list of releases.
 #[derive(Debug, Clone)]
@@ -30,25 +32,27 @@ impl FakeGate {
             return Ruling::No(Refused::of(GuardReason::STOPPED));
         }
         let class = ask.class();
-        if class == crate::RiskClass::Excluded {
+        if class == RiskClass::Excluded {
             return Ruling::No(Refused::of(GuardReason::EXCLUDED));
         }
+        // What a release could cover is refused until it is given (so a participant cannot flood a person with
+        // questions); only what can never be released, or a sensitive read, is asked, and only where something is
+        // released in this program (ADR 0054).
+        let asks = class.asks_always()
+            || (class == RiskClass::Read && ask.sensitivity().asks_every_time());
         let mut here = self
             .releases
             .iter()
             .filter(|r| r.participant() == ask.participant() && r.program() == ask.program())
             .peekable();
         let released = here.clone().any(|r| r.class() == class);
-        if released
-            && class.releasable()
-            && !(ask.sensitivity().asks_every_time() && class == crate::RiskClass::Read)
-        {
+        if !asks && released && class.releasable() {
             return Ruling::Yes(Allowance::ByRelease(class));
         }
-        if here.peek().is_none() {
-            return Ruling::No(Refused::of(GuardReason::NOT_RELEASED));
+        if asks && here.peek().is_some() {
+            return Ruling::NotYet(person_answer());
         }
-        Ruling::NotYet(person_answer())
+        Ruling::No(Refused::of(GuardReason::NOT_RELEASED))
     }
 }
 

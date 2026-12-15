@@ -3,7 +3,7 @@
 //! * [`Gate`] - the decision. A `DecideAsync` over a [`CallAsk`] (who, which program, which [`RiskClass`], how sensitive)
 //!   that answers [`Allowance`] (yes), [`Refused`] (no, a `Why`), or not-yet waiting for [`PERSON_ANSWER`] (ask the person).
 //!   Enforced once, in the door; nothing here enforces anything.
-//! * [`RiskClass`] - reused from `fs-kernel-mcp`, the ONE runtime risk vocabulary; [`RiskClass::releasable`] is its fact
+//! * [`RiskClass`] - reused from `fs-kernel-risk` (also at the old path of `fs-kernel-mcp`), the ONE runtime risk vocabulary; [`RiskClass::releasable`] is its fact
 //!   (a security floor). There is no second enum here.
 //! * Values: [`ParticipantName`], [`CallId`], [`Release`] (was `AiGrant`), [`GuardMode`] (unset reads Stopped),
 //!   [`Sensitivity`] (unknown counts as marked), [`Allowance`], [`Refused`] with its [`GuardReason`].
@@ -36,7 +36,7 @@ pub mod conformance;
 
 pub use allowance::Allowance;
 pub use ask::CallAsk;
-pub use fs_kernel_mcp::RiskClass;
+pub use fs_kernel_risk::{Mark, RiskClass};
 pub use gate::{Gate, PERSON_ANSWER, person_answer};
 pub use ids::{CallId, ParticipantName};
 pub use mode::GuardMode;
