@@ -5,14 +5,14 @@
 
 use std::collections::BTreeMap;
 
-use super::{Origin, StyleName, ThemeError, ThemeFile, ThemeKind, ThemeRef, ThemeRegistry};
+use super::{Origin, ThemeError, ThemeFile, ThemeKind, ThemeName, ThemeRef, ThemeRegistry};
 
 /// Pattern: Adapter - a registry held in memory.
 #[derive(Debug, Clone, Default)]
 pub struct MemoryRegistry {
     origin: Option<Origin>,
-    items: BTreeMap<(ThemeKind, StyleName), String>,
-    indexes: BTreeMap<(ThemeKind, StyleName), String>,
+    items: BTreeMap<(ThemeKind, ThemeName), String>,
+    indexes: BTreeMap<(ThemeKind, ThemeName), String>,
 }
 
 impl MemoryRegistry {
@@ -27,14 +27,14 @@ impl MemoryRegistry {
 
     /// Add a theme.
     #[must_use]
-    pub fn with(mut self, kind: ThemeKind, name: &StyleName, text: &str) -> Self {
+    pub fn with(mut self, kind: ThemeKind, name: &ThemeName, text: &str) -> Self {
         self.items.insert((kind, name.clone()), text.to_owned());
         self
     }
 
     /// Add the index file of a set (`theme.toml`, `index.theme`).
     #[must_use]
-    pub fn with_index(mut self, kind: ThemeKind, name: &StyleName, text: &str) -> Self {
+    pub fn with_index(mut self, kind: ThemeKind, name: &ThemeName, text: &str) -> Self {
         self.indexes.insert((kind, name.clone()), text.to_owned());
         self
     }
@@ -43,7 +43,7 @@ impl MemoryRegistry {
         self.origin.unwrap_or(Origin::System)
     }
 
-    fn file(&self, name: &StyleName, text: &str) -> ThemeFile {
+    fn file(&self, name: &ThemeName, text: &str) -> ThemeFile {
         ThemeFile {
             name: name.clone(),
             origin: self.origin(),
@@ -53,7 +53,7 @@ impl MemoryRegistry {
 }
 
 impl ThemeRegistry for MemoryRegistry {
-    fn names(&self, kind: ThemeKind) -> Vec<StyleName> {
+    fn names(&self, kind: ThemeKind) -> Vec<ThemeName> {
         self.items
             .keys()
             .filter(|(k, n)| *k == kind && !n.is_part())
@@ -61,7 +61,7 @@ impl ThemeRegistry for MemoryRegistry {
             .collect()
     }
 
-    fn load(&self, kind: ThemeKind, name: &StyleName) -> Result<ThemeFile, ThemeError> {
+    fn load(&self, kind: ThemeKind, name: &ThemeName) -> Result<ThemeFile, ThemeError> {
         self.items
             .get(&(kind, name.clone()))
             .map(|text| self.file(name, text))
@@ -76,7 +76,7 @@ impl ThemeRegistry for MemoryRegistry {
             .collect()
     }
 
-    fn index(&self, kind: ThemeKind, name: &StyleName) -> Result<ThemeFile, ThemeError> {
+    fn index(&self, kind: ThemeKind, name: &ThemeName) -> Result<ThemeFile, ThemeError> {
         self.indexes
             .get(&(kind, name.clone()))
             .map(|text| self.file(name, text))

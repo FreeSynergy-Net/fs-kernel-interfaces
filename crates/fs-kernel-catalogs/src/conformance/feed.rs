@@ -5,9 +5,12 @@
 
 use fs_kernel_fixture_kit::Report;
 
+use fs_kernel_decision::ReasonCode;
+
+use crate::registry::Keyed;
 use crate::{
-    CatalogKind, EntryId, FeedRound, Grants, ImportNotice, KeptLastGood, PLACE_OUTSIDE, PlaceName,
-    SourceFeed,
+    Catalog, CatalogError, CatalogKind, EntryId, Exchange, FeedRound, Grants, ImportNotice,
+    KeptLastGood, PERMIT_PROFILE, PLACE_OUTSIDE, PlaceName, Source, SourceFeed, attach,
 };
 
 /// Pattern: Strategy - one feed over a place of its own, as the kit sees it. Each `put_*` changes the place; names are
@@ -53,6 +56,35 @@ fn refused(round: &FeedRound, at: &PlaceName) -> Option<KeptLastGood> {
     })
 }
 
+fn refused_code(round: &FeedRound, at: &PlaceName) -> Option<ReasonCode> {
+    round.notices.iter().find_map(|n| match n {
+        ImportNotice::Refused { place, code, .. } if place == at => Some(code.clone()),
+        _ => None,
+    })
+}
+
+/// A kind that says nothing about what it grants, so it keeps the fail-closed default ([`Grants::Something`]).
+struct Unspoken;
+
+impl Keyed for Unspoken {
+    fn key(&self) -> &'static str {
+        "unspoken"
+    }
+}
+
+#[allow(clippy::unnecessary_literal_bound)]
+impl CatalogKind for Unspoken {
+    fn standard(&self) -> &str {
+        "kit stub"
+    }
+    fn open(&self, _: Vec<Source>) -> Result<Box<dyn Catalog>, CatalogError> {
+        Err(CatalogError::Failed(String::new()))
+    }
+    fn exchanges(&self) -> Vec<Box<dyn Exchange>> {
+        Vec::new()
+    }
+}
+
 /// The rows of every feed:
 /// `feed.bad-file-keeps-last-good`, `feed.removed-file-is-an-event`, `feed.no-half-load`, `feed.no-widening`,
 /// `feed.no-permit-import`, `feed.place-outside-refused`, `feed.scan-is-idempotent`.
@@ -96,14 +128,16 @@ pub fn run_feed(fixture: &mut dyn FeedFixture) -> Report {
         "feed.no-half-load",
     );
 
-    let attached = fixture.feed().attach_to(fixture.kind());
-    let widening = matches!(fixture.kind().grants(), Grants::Nothing);
+    // Floor 1: against the kind of the fixture, and against a kit-own kind that keeps the default `grants()` (so the
+    // check does not depend on what the fixture's kind says): the door AND the feed's own check both say Widening.
+    let door = attach(fixture.feed(), fixture.kind());
+    let nothing = matches!(fixture.kind().grants(), Grants::Nothing);
+    let widens =
+        |answer: &Result<(), ImportNotice>| matches!(answer, Err(ImportNotice::Widening { .. }));
     report.ensure(
-        if widening {
-            attached.is_ok()
-        } else {
-            matches!(attached, Err(ImportNotice::Widening { .. }))
-        },
+        (if nothing { door.is_ok() } else { widens(&door) })
+            && widens(&attach(fixture.feed(), &Unspoken))
+            && widens(&fixture.feed().attach_to(&Unspoken)),
         "feed.no-widening",
     );
 
@@ -113,7 +147,7 @@ pub fn run_feed(fixture: &mut dyn FeedFixture) -> Report {
     report.ensure(
         fifth.delta.added.is_empty()
             && fifth.delta.changed.is_empty()
-            && refused(&fifth, &p).is_some(),
+            && refused_code(&fifth, &p).is_some_and(|code| code == PERMIT_PROFILE),
         "feed.no-permit-import",
     );
 

@@ -2,12 +2,12 @@
 
 use fs_kernel_catalogs::conformance::run_themes;
 use fs_kernel_catalogs::themes::{
-    Layered, MemoryRegistry, Origin, StyleName, ThemeError, ThemeFile, ThemeKind, ThemeRef,
+    Layered, MemoryRegistry, Origin, ThemeError, ThemeFile, ThemeKind, ThemeName, ThemeRef,
     ThemeRegistry, is_valid_name,
 };
 
-fn name(text: &str) -> StyleName {
-    StyleName::parse(text).expect("a name")
+fn name(text: &str) -> ThemeName {
+    ThemeName::parse(text).expect("a name")
 }
 
 fn memory() -> MemoryRegistry {
@@ -21,7 +21,7 @@ fn memory() -> MemoryRegistry {
 fn the_rule_of_a_name_is_one() {
     for bad in ["", ".hidden", "a/b", "a\\b", "a,b", "a@user", "a b"] {
         assert!(!is_valid_name(bad), "{bad:?}");
-        assert!(StyleName::parse(bad).is_err(), "{bad:?}");
+        assert!(ThemeName::parse(bad).is_err(), "{bad:?}");
     }
     assert!(is_valid_name("soft.light"));
 }
@@ -85,14 +85,14 @@ enum Flaw {
 struct Flawed(Flaw);
 
 impl ThemeRegistry for Flawed {
-    fn names(&self, _: ThemeKind) -> Vec<StyleName> {
+    fn names(&self, _: ThemeKind) -> Vec<ThemeName> {
         match self.0 {
             Flaw::ListsParts => vec![name("soft"), name("soft.light")],
             _ => vec![name("soft")],
         }
     }
 
-    fn load(&self, _: ThemeKind, asked: &StyleName) -> Result<ThemeFile, ThemeError> {
+    fn load(&self, _: ThemeKind, asked: &ThemeName) -> Result<ThemeFile, ThemeError> {
         let ok = ThemeFile {
             name: asked.clone(),
             origin: Origin::System,

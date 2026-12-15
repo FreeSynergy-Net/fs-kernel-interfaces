@@ -2,7 +2,7 @@
 //!
 //! Pattern: Composite - two registries answer as one; the system's first, the user's never replaces it in silence.
 
-use super::{Origin, StyleName, ThemeError, ThemeFile, ThemeKind, ThemeRef, ThemeRegistry};
+use super::{Origin, ThemeError, ThemeFile, ThemeKind, ThemeName, ThemeRef, ThemeRegistry};
 
 /// Pattern: Composite - a user source next to a system source. A name that both have is listed twice (with its origin);
 /// asked without an origin the system's answers, the user's is reached as `name@user`.
@@ -26,7 +26,7 @@ fn first_source<T>(
 }
 
 impl<S: ThemeRegistry, U: ThemeRegistry> ThemeRegistry for Layered<S, U> {
-    fn names(&self, kind: ThemeKind) -> Vec<StyleName> {
+    fn names(&self, kind: ThemeKind) -> Vec<ThemeName> {
         let mut all = self.system.names(kind);
         all.extend(self.user.names(kind));
         all.sort();
@@ -34,7 +34,7 @@ impl<S: ThemeRegistry, U: ThemeRegistry> ThemeRegistry for Layered<S, U> {
         all
     }
 
-    fn load(&self, kind: ThemeKind, name: &StyleName) -> Result<ThemeFile, ThemeError> {
+    fn load(&self, kind: ThemeKind, name: &ThemeName) -> Result<ThemeFile, ThemeError> {
         first_source(self.system.load(kind, name), || self.user.load(kind, name))
     }
 
@@ -54,7 +54,7 @@ impl<S: ThemeRegistry, U: ThemeRegistry> ThemeRegistry for Layered<S, U> {
         }
     }
 
-    fn index(&self, kind: ThemeKind, name: &StyleName) -> Result<ThemeFile, ThemeError> {
+    fn index(&self, kind: ThemeKind, name: &ThemeName) -> Result<ThemeFile, ThemeError> {
         first_source(self.system.index(kind, name), || {
             self.user.index(kind, name)
         })

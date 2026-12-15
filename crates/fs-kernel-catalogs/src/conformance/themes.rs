@@ -4,7 +4,7 @@
 
 use fs_kernel_fixture_kit::Report;
 
-use crate::themes::{StyleName, ThemeError, ThemeKind, ThemeRegistry, is_valid_name};
+use crate::themes::{ThemeError, ThemeKind, ThemeName, ThemeRegistry, is_valid_name};
 
 /// The rows of every [`ThemeRegistry`], for one kind it holds themes of (at least one theme listed).
 ///
@@ -14,7 +14,7 @@ use crate::themes::{StyleName, ThemeError, ThemeKind, ThemeRegistry, is_valid_na
 ///   the name asked.
 /// * `themes.unknown-name-refused`: `absent`, a name the registry does not have, is [`ThemeError::NotFound`].
 #[must_use]
-pub fn run_themes(registry: &dyn ThemeRegistry, kind: ThemeKind, absent: &StyleName) -> Report {
+pub fn run_themes(registry: &dyn ThemeRegistry, kind: ThemeKind, absent: &ThemeName) -> Report {
     let mut report = Report::default();
     let names = registry.names(kind);
     report.ensure(!names.is_empty(), "themes.lists-something");

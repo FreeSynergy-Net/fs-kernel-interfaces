@@ -7,7 +7,7 @@ use std::fmt;
 
 use fs_types::TypeProblem;
 
-use super::StyleName;
+use super::ThemeName;
 
 /// Which folder a theme came from.
 #[non_exhaustive]
@@ -28,6 +28,13 @@ impl Origin {
             Self::User => "user",
         }
     }
+
+    /// The old name of [`word`](Self::word), kept as an adapter until the next breaking release.
+    #[deprecated(since = "0.7.2", note = "renamed to `word`")]
+    #[must_use]
+    pub const fn key(self) -> &'static str {
+        self.word()
+    }
 }
 
 /// The key of a theme: its name and, when known, where it comes from.
@@ -37,7 +44,7 @@ impl Origin {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct ThemeRef {
     /// The name.
-    pub name: StyleName,
+    pub name: ThemeName,
     /// The source, `None` when the list does not say.
     pub origin: Option<Origin>,
 }
@@ -45,13 +52,13 @@ pub struct ThemeRef {
 impl ThemeRef {
     /// A theme of this name from any source.
     #[must_use]
-    pub fn any(name: StyleName) -> Self {
+    pub fn any(name: ThemeName) -> Self {
         Self { name, origin: None }
     }
 
     /// A theme of this name from this source.
     #[must_use]
-    pub fn of(name: StyleName, origin: Origin) -> Self {
+    pub fn of(name: ThemeName, origin: Origin) -> Self {
         Self {
             name,
             origin: Some(origin),
@@ -61,22 +68,22 @@ impl ThemeRef {
     /// Reads `name`, `name@system` or `name@user`.
     ///
     /// # Errors
-    /// The name is not a [`StyleName`] (this includes any other `@`).
+    /// The name is not a [`ThemeName`] (this includes any other `@`).
     pub fn parse(text: &str) -> Result<Self, TypeProblem> {
         for origin in [Origin::System, Origin::User] {
             if let Some(name) = text
                 .strip_suffix(origin.word())
                 .and_then(|t| t.strip_suffix('@'))
             {
-                return Ok(Self::of(StyleName::parse(name)?, origin));
+                return Ok(Self::of(ThemeName::parse(name)?, origin));
             }
         }
-        Ok(Self::any(StyleName::parse(text)?))
+        Ok(Self::any(ThemeName::parse(text)?))
     }
 
     /// The same source with another name (a part of the theme: `soft.light`).
     #[must_use]
-    pub fn with_name(&self, name: StyleName) -> Self {
+    pub fn with_name(&self, name: ThemeName) -> Self {
         Self {
             name,
             origin: self.origin,

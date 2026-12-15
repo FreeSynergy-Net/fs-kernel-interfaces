@@ -34,7 +34,7 @@ pub use entry::{Entry, EntryId};
 pub use exchange::{Exchange, Reading, Skipped};
 pub use feed::{
     FeedRound, FeedSink, Grants, ImportNotice, KeptLastGood, PERMIT_PROFILE, PLACE_OUTSIDE,
-    PlaceName, SourceFeed, WATCH_NOT_SERVED, Watching,
+    PlaceName, SourceFeed, WATCH_NOT_SERVED, Watching, attach,
 };
 pub use fresh::{Floor, Memory, freshness};
 pub use kind::CatalogKind;

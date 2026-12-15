@@ -102,4 +102,9 @@ fn a_kind_grants_something_unless_it_says_otherwise() {
         Quiet(source()).attach_to(&Plain),
         Err(ImportNotice::Widening { .. })
     ));
+    // The door refuses it whatever the feed says.
+    assert!(matches!(
+        fs_kernel_catalogs::attach(&Quiet(source()), &Plain),
+        Err(ImportNotice::Widening { .. })
+    ));
 }

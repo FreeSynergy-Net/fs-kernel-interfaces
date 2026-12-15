@@ -1,13 +1,13 @@
 //! The name of a theme: one rule for a name, in the name object.
 //!
-//! Pattern: Value Object - parse, don't validate: a `StyleName` is a name that stays in its folder and in a list.
+//! Pattern: Value Object - parse, don't validate: a `ThemeName` is a name that stays in its folder and in a list.
 
 use std::fmt;
 
 use fs_types::TypeProblem;
 
 /// Is `name` a name that stays in its folder and in a list: not empty, no `,`, no `@` (it names the source:
-/// `soft@user`), no blank, no path, not hidden? THE one rule; [`StyleName::parse`] asks it.
+/// `soft@user`), no blank, no path, not hidden? THE one rule; [`ThemeName::parse`] asks it.
 #[must_use]
 pub fn is_valid_name(name: &str) -> bool {
     !name.is_empty()
@@ -19,9 +19,9 @@ pub fn is_valid_name(name: &str) -> bool {
 /// Pattern: Value Object - the name of a style, icon set, font, motion or sound (`soft`, `soft.light`): never a path, a
 /// list or an origin. What a registry lists and loads by.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub struct StyleName(String);
+pub struct ThemeName(String);
 
-impl StyleName {
+impl ThemeName {
     /// The name `text`.
     ///
     /// # Errors
@@ -52,7 +52,7 @@ impl StyleName {
     }
 }
 
-impl fmt::Display for StyleName {
+impl fmt::Display for ThemeName {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0)
     }

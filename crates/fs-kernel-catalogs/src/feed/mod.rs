@@ -6,6 +6,7 @@
 //!
 //! Deliberately NOT here: reading any file format, validating an object (the kind's reader does), any watch crate.
 
+mod door;
 mod grants;
 mod notice;
 mod place;
@@ -14,6 +15,7 @@ mod sink;
 mod source_feed;
 mod watching;
 
+pub use door::attach;
 pub use grants::Grants;
 pub use notice::{ImportNotice, KeptLastGood};
 pub use place::PlaceName;

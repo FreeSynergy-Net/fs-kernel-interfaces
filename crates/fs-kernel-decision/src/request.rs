@@ -6,6 +6,11 @@
 //! Yes is [`Accepted`], no is a [`Refusal`], asking first is `NotYet(Pending::missing(Needed "confirm"))` ([`ask`]). The
 //! crate ships exactly two words the standard itself needs: the code [`NO_SAY`] and the need key [`CONFIRM`]. Every other
 //! code is data, owned by whoever refuses, with its sentences in text objects.
+//!
+//! One rule for "nobody owns it": `Ruling::Nothing` is SHOWN as a refusal with the code [`NO_SAY`] (an adapter turns the
+//! one into the other; there is no third way). The sentence of a refusal is trimmed: a blank text shows its code. Note for the
+//! kit row `request.said-never-empty`: the object itself guarantees a non-empty sentence, so the row can go red only through
+//! a fixture without samples (`NoSamples`).
 
 use fs_kernel_registry::Keyed;
 use fs_types::contract_name::CheckedName;
@@ -81,6 +86,7 @@ impl Refusal {
             .show(around)
             .into_value()
             .map(BasicValue::canonical)
+            .map(|text| text.trim().to_owned())
             .filter(|text| !text.is_empty())
             .unwrap_or_else(|| self.code.as_str().to_owned())
     }

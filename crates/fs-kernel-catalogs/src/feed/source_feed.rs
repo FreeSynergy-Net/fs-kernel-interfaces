@@ -39,7 +39,9 @@ pub trait SourceFeed: Keyed + Send + Sync {
         Err(CatalogError::Failed(WATCH_NOT_SERVED.to_owned()))
     }
 
-    /// Floor 1: attaches this feed to `kind`. A kind that grants something (the default of a kind) refuses it.
+    /// The feed's own say on attaching to `kind`: it may only NARROW. The door is [`attach`](super::attach), a free
+    /// function that asks the kind first and cannot be overridden; hosts call the door, not this. The default repeats the
+    /// kind's answer, and the kit demands that every feed does (a feed that says yes to a kind that grants fails).
     ///
     /// # Errors
     /// [`ImportNotice::Widening`] when the kind grants something.

@@ -16,6 +16,6 @@ mod registry;
 pub use kind::{Resolution, ThemeKind};
 pub use layered::Layered;
 pub use memory::MemoryRegistry;
-pub use name::{StyleName, is_valid_name};
+pub use name::{ThemeName, is_valid_name};
 pub use reference::{Origin, ThemeRef};
 pub use registry::{ThemeError, ThemeFile, ThemeRegistry};
