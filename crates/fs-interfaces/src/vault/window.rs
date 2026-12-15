@@ -34,6 +34,30 @@ impl StampWindow {
     }
 }
 
+/// Pattern: State (a closed set) - what is wrong with a settings text; a caller matches on it, never on words.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum VaultSettingsProblem {
+    /// The text is no TOML.
+    NotToml,
+    /// `management-package` is missing or not a provider name.
+    ManagementPackage,
+    /// `stamp-window-seconds` is missing or not a whole number of seconds.
+    StampWindowSeconds,
+}
+
+impl std::fmt::Display for VaultSettingsProblem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::NotToml => "the vault settings are no TOML",
+            Self::ManagementPackage => "management-package is missing or malformed",
+            Self::StampWindowSeconds => "stamp-window-seconds is missing or malformed",
+        })
+    }
+}
+
+impl std::error::Error for VaultSettingsProblem {}
+
 /// Pattern: Value Object - what the vault access reads from its defaults file: who may manage entries, and the stamp window.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VaultSettings {
@@ -57,20 +81,21 @@ impl VaultSettings {
     /// Settings from TOML text.
     ///
     /// # Errors
-    /// A word of the file is missing or not of its form; the answer names the word, never a value.
-    pub fn read(text: &str) -> Result<Self, String> {
-        let table: Table = text.parse().map_err(|_| "not toml".to_owned())?;
+    /// [`VaultSettingsProblem`]: the text is no TOML, or a word is missing or not of its form. It names the word, never a value.
+    pub fn read(text: &str) -> Result<Self, VaultSettingsProblem> {
+        let table: Table = text.parse().map_err(|_| VaultSettingsProblem::NotToml)?;
         let package = table
             .get("management-package")
             .and_then(toml::Value::as_str)
-            .ok_or("management-package")?;
+            .and_then(|p| ProviderName::parse(p).ok())
+            .ok_or(VaultSettingsProblem::ManagementPackage)?;
         let seconds = table
             .get("stamp-window-seconds")
             .and_then(toml::Value::as_integer)
             .and_then(|s| u64::try_from(s).ok())
-            .ok_or("stamp-window-seconds")?;
+            .ok_or(VaultSettingsProblem::StampWindowSeconds)?;
         Ok(Self {
-            management_package: ProviderName::parse(package).map_err(|_| "management-package")?,
+            management_package: package,
             window: StampWindow::seconds(seconds),
         })
     }

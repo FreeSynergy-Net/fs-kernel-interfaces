@@ -5,12 +5,13 @@
 use std::rc::Rc;
 
 use async_trait::async_trait;
+use fs_kernel_decision::Ruling;
 use fs_kernel_interfaces::object::Stamped;
 use fs_kernel_interfaces::vault::conformance::{
     FakeFixture, FakeFlaw, OpenVault, VaultFixture, VaultWorld, run_vault_access_conformance,
 };
 use fs_kernel_interfaces::vault::{
-    AccessName, EntryMeta, HostParts, Lease, NewEntry, Purpose, SecretField, VaultAccess,
+    AccessName, EntryMeta, HostParts, Lease, NewEntry, Purpose, RunAsk, SecretField, VaultAccess,
     VaultDenied, VaultRoot,
 };
 use fs_types::{Secret, SecretId};
@@ -52,11 +53,14 @@ enum Loose {
     NoWindow,
     /// Leasing needs no permit line.
     NoPermit,
+    /// A not-yet of the permit store counts as yes.
+    NotYetIsYes,
 }
 
 struct LooseHost {
     inner: Rc<dyn VaultAccess>,
     how: Loose,
+    parts: HostParts,
 }
 
 impl LooseHost {
@@ -66,7 +70,7 @@ impl LooseHost {
             Loose::ActorIsPerson => {
                 stamped.who().actor() == fs_kernel_interfaces::module::Actor::Person
             }
-            Loose::NoWindow | Loose::NoPermit => stamped.who().in_person(),
+            Loose::NoWindow | Loose::NoPermit | Loose::NotYetIsYes => stamped.who().in_person(),
         };
         if ok {
             Ok(())
@@ -79,6 +83,17 @@ impl LooseHost {
         match self.how {
             Loose::NoCheck | Loose::NoWindow | Loose::NoPermit => Ok(()),
             Loose::ActorIsPerson => self.person_ok(stamped),
+            Loose::NotYetIsYes => match stamped.profile() {
+                Some(run) => match self
+                    .parts
+                    .permits
+                    .decide(&RunAsk::new(run, &self.parts.runner))
+                {
+                    Ruling::Yes(_) | Ruling::NotYet(_) => Ok(()),
+                    _ => Err(VaultDenied::no_access()),
+                },
+                None => self.person_ok(stamped),
+            },
         }
     }
 }
@@ -147,8 +162,12 @@ impl VaultFixture for LooseFixture {
         FakeFixture::default().open(world)
     }
 
-    fn host(&self, inner: Rc<dyn VaultAccess>, _parts: HostParts) -> Rc<dyn VaultAccess> {
-        Rc::new(LooseHost { inner, how: self.0 })
+    fn host(&self, inner: Rc<dyn VaultAccess>, parts: HostParts) -> Rc<dyn VaultAccess> {
+        Rc::new(LooseHost {
+            inner,
+            how: self.0,
+            parts,
+        })
     }
 }
 
@@ -159,6 +178,7 @@ fn every_loose_host_turns_a_row_red() {
         (Loose::ActorIsPerson, "K4", "actor is person"),
         (Loose::NoWindow, "K13", "window ignored"),
         (Loose::NoPermit, "K5", "no permit line"),
+        (Loose::NotYetIsYes, "K5", "not-yet counts as yes"),
     ] {
         let report = run_vault_access_conformance(&LooseFixture(how));
         assert!(

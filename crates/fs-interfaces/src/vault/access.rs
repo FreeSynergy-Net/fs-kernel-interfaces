@@ -16,6 +16,7 @@ use crate::vault_capnp::EntryState;
 
 /// Pattern: Parameter Object - what a person types in to make an entry: its kind and label. No consent: that is `allow`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct NewEntry {
     /// The kind of the entry.
     pub kind: EntryKind,
@@ -23,8 +24,17 @@ pub struct NewEntry {
     pub label: EntryLabel,
 }
 
+impl NewEntry {
+    /// A new entry of `kind` called `label`.
+    #[must_use]
+    pub fn new(kind: EntryKind, label: EntryLabel) -> Self {
+        Self { kind, label }
+    }
+}
+
 /// Pattern: Value Object - the metadata of an entry, never the value. For the person's own surface only.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct EntryMeta {
     /// The reference.
     pub id: SecretId,
@@ -38,6 +48,28 @@ pub struct EntryMeta {
     pub allowed: Vec<AccessName>,
     /// `show_once` was used.
     pub shown: bool,
+}
+
+impl EntryMeta {
+    /// The metadata of one entry.
+    #[must_use]
+    pub fn new(
+        id: SecretId,
+        kind: EntryKind,
+        label: EntryLabel,
+        state: EntryState,
+        allowed: Vec<AccessName>,
+        shown: bool,
+    ) -> Self {
+        Self {
+            id,
+            kind,
+            label,
+            state,
+            allowed,
+            shown,
+        }
+    }
 }
 
 /// Pattern: Proxy (Capability) - the thirteen things one introduced access may ask. Every method takes the door-made `&Stamped`

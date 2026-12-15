@@ -163,3 +163,11 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] Vault access, `VaultRoot::introduce` takes the already parsed `AccessKind`; the wire edge (`Vault.introduce` server in fs-module-vault V6, client in fs-starter-host) must call `AccessKinds::parse_spec` exactly once and resolve `runs_with` and the package/part existence from the vault's OWN signature-checked catalog read (VA-M5).
 - [ ] Vault access, `allow` takes an `AccessName` (`runner:<module>` / `field:<package>/<field>`): the consent entry of V5 (`EntryMeta.allowed` holds these names); a path or an interpreter never parses (test `an_access_name_is_a_door_name_never_a_path`).
 - [ ] Vault access, `Purpose` still exists as a copy in fs-vault `meta.rs`: delete that copy and re-export this one when fs-module-vault moves to this release (section 7a.8).
+- [ ] Vault access review cards (Opus review of 89029c56), C1: host.rs `fresh()` counts a stamp from the future as fresh without a limit; refuse when the negative age exceeds the window too, plus a K13 row.
+- [ ] Vault access, C2: `denied.rs` repeats the `match` over `VaultReason` and the six code strings in `word()` and in `Why::code()`; `code()` should use `word()` (one place).
+- [ ] Vault access, C3: `schema/vault.capnp` old comments (lines ~19, ~64, ~94) still say "the vault checks the peer identity (trusted path)" and "ids of the programs (identity of the trusted path)"; contradicts D1/D5 (access names, hygiene only); fix with the V1/V1b words package.
+- [ ] Vault access, C4: K11 second half (every old root ordinal except `lock` answers `no-access`) cannot run here (no server); the V6 card must name it as a kit or integration row (T1).
+- [ ] Vault access, C5: `AccessKinds::kinds_mut` and the doc "a new kind is one register call": `AccessKind` has private fields, so a kind registered from outside this crate cannot build one; say in the doc that new kinds are added in this crate (the safer behaviour).
+- [ ] Vault access, C6: `EntryLabel` has `Display` while `Debug` hides the text; a `{}` in a log leaks labels; give it `as_str()` for the person's surface only and no `Display`.
+- [ ] Vault access, C7: `VaultAction::is_person_work` is public and unused; remove it or use it in `HostVaultAccess` so the person-work rule lives in one place.
+
