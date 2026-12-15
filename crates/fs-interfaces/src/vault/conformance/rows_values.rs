@@ -143,7 +143,7 @@ fn k10_closed_codes(fixture: &dyn VaultFixture, report: &mut Report) {
         Ok::<_, VaultDenied>(all)
     });
     let ok = got.is_some_and(|r| {
-        r.ok().is_some_and(|all| {
+        r.is_ok_and(|all| {
             all.iter().filter_map(|r| r.as_ref().err()).all(|d| {
                 let code = d.code();
                 let text = format!("{d:?}");

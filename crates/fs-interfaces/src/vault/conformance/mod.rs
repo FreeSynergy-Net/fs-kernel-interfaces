@@ -7,11 +7,12 @@
 //! users (T11), that the same-user limit holds (it does not: D8), or anything about the wire. K11 (schema rows) is the fs-mcp test
 //! `vault_gives_nothing`. The unreadable-facts half of K2 has no object to ask yet (card in CHECKLIST.md).
 //!
-//! Files: `fixture.rs` (world and fixture), `fake.rs` (the fake and its flaws), `fake_access.rs` (its access), `world.rs` (the stamps and
+//! Files: `fixture.rs` (world and fixture), `fake.rs` (the fake and its flaws), `fake_access.rs` (its access), `fake_state.rs` (its state), `world.rs` (the stamps and
 //! the standard world), `rows_service.rs`, `rows_host.rs`, `rows_values.rs` (the rows).
 
 mod fake;
 mod fake_access;
+mod fake_state;
 mod fixture;
 mod rows_host;
 mod rows_service;

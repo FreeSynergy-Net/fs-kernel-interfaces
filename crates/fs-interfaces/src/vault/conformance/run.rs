@@ -16,8 +16,7 @@ use super::world::standard_world;
 use super::{rows_host, rows_service, rows_values};
 use crate::object::ProfileRef;
 use crate::vault::{
-    AccessKinds, HostParts, RunPermits, StampClock, StampWindow, VaultAccess, VaultDenied,
-    VaultSettings,
+    AccessKinds, HostParts, RunPermits, StampClock, VaultAccess, VaultDenied, VaultSettings,
 };
 
 /// Pattern: Strategy - a clock that stands still, so the age of a stamp is exact.
@@ -88,10 +87,6 @@ impl<'a> Env<'a> {
         };
         self.fixture.host(inner, parts)
     }
-
-    pub fn window(&self) -> StampWindow {
-        VaultSettings::standard().window()
-    }
 }
 
 /// Runs `fut`; a panic is a failure of `rule` and gives `None`.
@@ -112,7 +107,7 @@ pub(super) fn refused<T>(
     got: Option<Result<T, VaultDenied>>,
     reason: crate::vault::VaultReason,
 ) -> bool {
-    matches!(got, Some(Err(d)) if d.reason() == reason)
+    got.is_some_and(|r| r.err().is_some_and(|d| d.reason() == reason))
 }
 
 /// Every row of the kit against `fixture`. See the module doc for what a green run does not show.
