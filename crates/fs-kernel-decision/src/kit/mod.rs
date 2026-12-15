@@ -18,6 +18,9 @@
 //! | D10 | [`LAW_KEEPING`] | `and_keeping` keeps every reason of two no, in order; every other pair is as `and` |
 //! | A1 | [`READY`] | `Ready(rule)` gives the ruling of `rule` (only [`ReadySuite`]) |
 //!
+//! The rows of the answer to a request ([`RequestSuite`], fixture [`RequestFixture`]): R1 [`SAID_NEVER_EMPTY`], R2
+//! [`CODE_IS_DOTTED`], R3 [`ASK_CARRIES_CONFIRM`].
+//!
 //! In the laws a nothing is "no say" and never a yes: without a no, an AND with a silent part is nothing; an OR with a
 //! silent part and no yes is not-yet if a part still waits, else nothing - never no.
 //!
@@ -36,6 +39,7 @@ mod fixture;
 mod laws;
 mod ready_row;
 mod replay;
+mod request;
 mod rows;
 mod suite;
 
@@ -44,5 +48,8 @@ pub use fixture::{Case, Fixture};
 pub use fs_conformance::{Need, Options, Report, RuleId, run};
 pub use laws::{LAW_KEEPING, LAW_KLEENE, LAW_SILENCE, LAW_TABLE};
 pub use ready_row::READY;
+pub use request::{
+    ASK_CARRIES_CONFIRM, CODE_IS_DOTTED, RequestFixture, RequestSuite, SAID_NEVER_EMPTY,
+};
 pub use rows::{DETERMINISTIC, FAIL_CLOSED, NOT_YET, PROMISED, QUERY_ONLY, REASON};
 pub use suite::{DecisionSuite, ReadySuite};

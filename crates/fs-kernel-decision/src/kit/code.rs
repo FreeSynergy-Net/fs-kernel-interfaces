@@ -35,6 +35,12 @@ pub enum KitCode {
     ReadyDiffers,
     /// D10: the collecting AND lost or reordered a reason, or answered otherwise than `and` where only one side is no.
     ReasonDropped,
+    /// R1: a refusal says nothing (not even its code).
+    EmptySaid,
+    /// R2: a code is not a dotted word.
+    CodeNotDotted,
+    /// R3: an ask-first answer does not wait for `confirm`.
+    AskWithoutConfirm,
 }
 
 impl ErrorCode for KitCode {
@@ -53,6 +59,9 @@ impl ErrorCode for KitCode {
         Self::NotYetMissing,
         Self::ReadyDiffers,
         Self::ReasonDropped,
+        Self::EmptySaid,
+        Self::CodeNotDotted,
+        Self::AskWithoutConfirm,
     ];
 
     fn as_str(self) -> &'static str {
@@ -70,6 +79,9 @@ impl ErrorCode for KitCode {
             Self::NotYetMissing => "not-yet-missing",
             Self::ReadyDiffers => "ready-differs",
             Self::ReasonDropped => "reason-dropped",
+            Self::EmptySaid => "empty-said",
+            Self::CodeNotDotted => "code-not-dotted",
+            Self::AskWithoutConfirm => "ask-without-confirm",
         }
     }
 }

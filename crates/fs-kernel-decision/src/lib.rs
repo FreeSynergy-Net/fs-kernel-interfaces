@@ -6,6 +6,7 @@
 //! * [`Why`] - what a no is: its [`ProblemKind`] (with a [`Status`]) and its [`ReasonCode`].
 //! * [`Needed`] ([`NeedKey`]) - one thing a not-yet waits for.
 //! * [`Answer`] - the three-valued projection of a ruling, the logic of the conditions of `fs-kernel-interfaces`.
+//! * [`RequestAnswer`] - the answer to a request, a name for `Ruling<Accepted, Refusal>`; [`ask`] asks first (need [`CONFIRM`]).
 //! * [`All`], [`Any`], [`Both`], [`Not`], [`Then`], [`FirstSays`] - rules made of rules, each a rule of both kinds;
 //!   [`Abstain`] is the rule with no say. Their reasons: [`Reasons`], [`Either`] ([`Stage`]), [`Contrary`].
 //!
@@ -39,6 +40,7 @@ mod problem_kind;
 mod ready;
 mod reason_code;
 mod reasons;
+mod request;
 mod ruling;
 mod ruling_logic;
 mod status;
@@ -64,6 +66,9 @@ pub use problem_kind::ProblemKind;
 pub use ready::Ready;
 pub use reason_code::ReasonCode;
 pub use reasons::Reasons;
+pub use request::{
+    Accepted, CONFIRM, Declined, NO_SAY, Refusal, RequestAnswer, ask, asks_confirm,
+};
 pub use ruling::Ruling;
 pub use status::Status;
 pub use then::Then;

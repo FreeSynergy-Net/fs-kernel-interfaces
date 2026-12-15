@@ -3,7 +3,11 @@
 //! Pattern: Value Object over a closed set - a thing is named either by a word or by a kind (a time is
 //! [`Pending::until`](crate::Pending::until)); the distinction stands only in this file.
 
+use std::cmp::Ordering;
+use std::hash::{Hash, Hasher};
+
 use fs_types::contract_name::KindName;
+use fs_types::{Text, TextObject};
 
 use crate::NeedKey;
 
@@ -19,9 +23,39 @@ enum Name {
 
 /// Pattern: Value Object - one thing a decision waits for: a fact (`ballots.closed`), an act (`holder.confirm`), a change
 /// of a kind of object (`Membership`), or [`unreadable`](Needed::unreadable) facts.
-#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+///
+/// It may carry the sentence that tells a reader what is asked ([`Needed::with_said`]); the sentence is for showing and
+/// is NOT part of the identity: two needs are equal when they wait for the same thing.
+#[derive(Clone, Debug)]
 pub struct Needed {
     name: Name,
+    said: Option<TextObject<Text>>,
+}
+
+impl PartialEq for Needed {
+    fn eq(&self, other: &Self) -> bool {
+        self.name == other.name
+    }
+}
+
+impl Eq for Needed {}
+
+impl Hash for Needed {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.name.hash(state);
+    }
+}
+
+impl PartialOrd for Needed {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Needed {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.name.cmp(&other.name)
+    }
 }
 
 impl Needed {
@@ -30,6 +64,7 @@ impl Needed {
     pub fn of(key: NeedKey) -> Self {
         Self {
             name: Name::Key(key),
+            said: None,
         }
     }
 
@@ -38,6 +73,7 @@ impl Needed {
     pub fn change_of(kind: KindName) -> Self {
         Self {
             name: Name::Kind(kind),
+            said: None,
         }
     }
 
@@ -45,6 +81,19 @@ impl Needed {
     #[must_use]
     pub fn unreadable() -> Self {
         Self::of(UNREADABLE)
+    }
+
+    /// The same need with the sentence that asks it, for the reader (the question of a confirmation).
+    #[must_use]
+    pub fn with_said(mut self, said: TextObject<Text>) -> Self {
+        self.said = Some(said);
+        self
+    }
+
+    /// The sentence that asks it, if one was given.
+    #[must_use]
+    pub fn said(&self) -> Option<&TextObject<Text>> {
+        self.said.as_ref()
     }
 
     /// The word to wait on, if this is a fact or an act.

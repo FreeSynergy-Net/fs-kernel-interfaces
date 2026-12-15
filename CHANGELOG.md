@@ -16,6 +16,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 - `fs-kernel-mcp`: `RiskClass::releasable()` (additive): `Read`, `Add` and `Change` only, derived from `asks_always()` and `Excluded` (a security floor, never a second list). Test `risk_releasable`. Note: `fs-kernel-mcp` is still `publish = false`, and `fs-kernel-guard` depends on it (without default features); publishing the guard needs that decision first (card in CHECKLIST.md).
 
+- `fs-kernel-decision`: the answer to a request (part E, additive, new items only; written with AI help, Claude Sonnet 5.5, worker). `RequestAnswer = Ruling<Accepted, Refusal>` is a NAME for the shape, no enum of its own: yes is `Accepted`, no is `Refusal` (an existing `ReasonCode` plus the sentence as the fs-types `TextObject`; with no text it says its code), asking first is `NotYet(Pending::missing(Needed "confirm"))` (`ask`, `asks_confirm`). The crate ships only the code `NO_SAY` (`no-say`) and the need key `CONFIRM`; every other code is data of the refuser. `Needed::with_said` / `said` (additive; the sentence is not part of the identity). Problem kind `Declined` (403). Kit (feature `conformance`): `RequestSuite` with the rows `request.said-never-empty`, `request.code-is-dotted`, `request.ask-carries-confirm`, fixture trait `RequestFixture`, three new `KitCode`s (non_exhaustive); mutants in test `request`. `fs-types` pin raised to 0.1.10. The old `Answer`/`Reason`/`Question` of fs-components-core become a deprecated adapter there (components side, not here).
+
 ## 0.7.1
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker).
