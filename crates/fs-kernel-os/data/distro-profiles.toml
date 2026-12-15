@@ -1,0 +1,12 @@
+# Distro profiles: a distro is DATA that names a code family; it adds no code and no part.
+# `matches` are words of os-release `ID` or `ID_LIKE`. A profile that names a family no repo brings fits nothing.
+
+[[profile]]
+name = "rocky"
+matches = ["rocky", "almalinux", "centos", "rhel"]
+family = "linux-fedora"
+
+[[profile]]
+name = "ubuntu"
+matches = ["ubuntu", "linuxmint", "pop", "raspbian"]
+family = "linux-debian"

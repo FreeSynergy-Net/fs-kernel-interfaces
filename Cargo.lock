@@ -748,6 +748,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-os"
+version = "0.7.1"
+dependencies = [
+ "fs-kernel-catalogs",
+ "fs-kernel-interfaces",
+ "fs-kernel-os",
+ "fs-kernel-registry",
+ "fs-types",
+ "toml",
+]
+
+[[package]]
 name = "fs-kernel-person-directory"
 version = "0.7.1"
 dependencies = [

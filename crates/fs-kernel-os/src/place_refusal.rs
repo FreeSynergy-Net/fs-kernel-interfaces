@@ -1,0 +1,35 @@
+//! Why a place or a program is refused.
+//!
+//! Pattern: Result Object - a typed no; the words are the rows of the trusted-path check.
+
+use std::fmt;
+
+/// Pattern: Result Object - why a path is no trusted program, or no place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum PlaceRefusal {
+    /// A relative path is no place.
+    NotAbsolute,
+    /// The program is not below a system place.
+    Outside,
+    /// A link lies on the way to the program.
+    LinkOnTheWay,
+    /// Someone but the owner may write to the program (or to a directory on its way).
+    WritableByOthers,
+    /// The facts of the path could not be read: never trusted.
+    Unreadable,
+}
+
+impl fmt::Display for PlaceRefusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::NotAbsolute => "place-not-absolute",
+            Self::Outside => "place-outside-system-places",
+            Self::LinkOnTheWay => "place-link-on-the-way",
+            Self::WritableByOthers => "place-writable-by-others",
+            Self::Unreadable => "place-unreadable",
+        })
+    }
+}
+
+impl std::error::Error for PlaceRefusal {}
