@@ -22,6 +22,16 @@
 # * Order of reading an answer of `lease` (and of `showOnce`, `confirm`): the caller checks `problem` FIRST; only when it is not set is `lease` (or `value`) present. A refused `lease` has an empty `lease` field. Methods without a `problem` field refuse with an RPC error.
 # * `list(owner)`: `owner` must be the IRI of the vault's own person ("me", resolved by the service). It is never chosen by the caller; any other owner is refused with the RPC error `not-owner`.
 #
+# * V0-a (0.7.2, additive; Pattern: Capability + Null Object): the root `Vault` hands out NOTHING by itself. `introduce` (@13) turns an
+#   introduction (`VaultAccessSpec`) into ONE `VaultAccess` for that connection; a second `introduce` on the same connection is
+#   refused. Every value method of the root (@0..@12 except `lock` @8) answers `no-access` from now on (a behaviour change of this
+#   DRAFT, named in CHANGELOG; no ordinal is renumbered or reused), and the same work is done through `VaultAccess`, which asks the
+#   vault rules before it acts. `lock` stays on the root because locking fails closed.
+# * Honest limit: the host that calls `introduce` is believed as far as it is introduced; there is no border between programs of
+#   one OS user. A spec is text, parsed ONCE at the vault's edge into a typed access kind and looked up in the vault's own read of
+#   the installed catalog; an unknown package, part or kind is refused and no access is made. Consent (`allow`) is written only
+#   through a fs-vaults field access of a person themselves, never through the access that wants it.
+#
 # Evolution rules (Cap'n Proto): never renumber or remove fields/methods; only append. The old methods with a clear-text
 # secret in streaming, messenger and surveys stay as they are; the vault adds methods with a `SecretId` next to them.
 
@@ -110,4 +120,40 @@ interface Vault {
   # Pattern: Command (the undo of `rotate`). Rotating -> active with the OLD value kept, the pending one wiped. Without it an entry whose
   # `submit` never comes would stay in `rotating` for good. Only a person, like `rotate`.
   cancelRotate @12 (id :SecretId) -> ();
+
+  # --- the introduction (V0-a, appended @13): the ONE way to a `VaultAccess`; once per connection, a second call is refused.
+  introduce @13 (spec :VaultAccessSpec) -> (access :VaultAccess, problem :C.Problem);
+}
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# V0-a (appended; ordinals only grow). The value methods of `Vault` @0..@12 (except `lock` @8) answer `no-access`; use `VaultAccess`.
+
+# Pattern: Value Object (wire form of an introduction) - text from the host, a KEY and never the facts: the vault parses it once
+# into a typed kind and resolves it itself (it never believes a name for what it may do). `kind`: `person-field` (`package`, `part` = the
+# form field of that package) or `runner` (`package` = the module, `part` empty). An unknown kind is refused.
+struct VaultAccessSpec {
+  kind    @0 :Text;
+  package @1 :Text;
+  part    @2 :Text;
+}
+
+# Pattern: Capability + Proxy - what ONE introduced connection may ask. Every method is decided by the vault rules first; a refusal
+# is a `problem` whose code comes from a closed set (`no-access`, `not-yet`, `lease-used`, `mismatch`, `bad-input`, `locked`):
+# no label, no kind, no id, no engine text. Check `problem` FIRST (as at `lease`).
+interface VaultAccess {
+  lease        @0 (id :SecretId, purpose :Text) -> (lease :Lease, problem :C.Problem);
+  input        @1 (kind :Text, label :Text) -> (field :SecretInput, problem :C.Problem);
+  showOnce     @2 (id :SecretId) -> (value :Data $Cli.secret, problem :C.Problem);
+  generate     @3 (kind :Text, label :Text, bytes :UInt16) -> (id :SecretId, problem :C.Problem);
+  rotate       @4 (id :SecretId) -> (field :SecretInput, problem :C.Problem);
+  confirm      @5 (id :SecretId) -> (problem :C.Problem);
+  cancelRotate @6 (id :SecretId) -> (problem :C.Problem);
+  disable      @7 (id :SecretId) -> (problem :C.Problem);
+  enable       @8 (id :SecretId) -> (problem :C.Problem);
+  forget       @9 (id :SecretId) -> (problem :C.Problem);
+  meta         @10 (id :SecretId) -> (meta :EntryMeta, problem :C.Problem);
+  list         @11 () -> (items :List(EntryMeta), problem :C.Problem);   # the vault's own person; there is no `owner` to choose
+  # The consent write (VA-M4): `access` is the NAME of an access kind (`runner:fs-module-broadcast`, `field:fs-broadcast/stream-key`),
+  # never a program path. Exists only for a fs-vaults field access of a person themselves.
+  allow        @12 (id :SecretId, access :Text) -> (problem :C.Problem);
 }
