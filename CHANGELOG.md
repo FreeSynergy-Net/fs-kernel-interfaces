@@ -2,6 +2,9 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- New crate `fs-kernel-weather-source` (additive, written with AI help, Claude Sonnet 5.5, worker): the weather-source standard (trait `WeatherSource`, value objects, typed refusal, conformance kit, fake source). Details in the crate's `CHANGELOG.md`.
 ## 0.7.2
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker).

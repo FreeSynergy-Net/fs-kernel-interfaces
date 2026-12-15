@@ -1,0 +1,62 @@
+# Sample data for the fake weather source: invented values for tests, NOT a real forecast and not recorded from a provider.
+# Read once into objects by `FakeSource::from_toml`; every number is text so no float ever stands for an amount.
+source = "fake.sample"
+license = "CC0-1.0"
+credit = "Sample data for tests, not a real forecast."
+issued = "2026-01-01T00:00:00Z"
+expires = "2026-01-01T01:00:00Z"
+horizon = "2026-01-04T00:00:00Z"
+
+# The area the fake covers, in degrees (south-west and north-east corner).
+[coverage]
+south = "50.0"
+west = "5.0"
+north = "54.0"
+east = "10.0"
+
+# One entry per quantity: its CF standard name and the one UCUM unit it is delivered in.
+[[quantity]]
+name = "air_temperature"
+unit = "Cel"
+
+[[quantity]]
+name = "precipitation_amount"
+unit = "mm"
+
+[[quantity]]
+name = "wind_speed"
+unit = "m/s"
+
+[[sample]]
+at = "2026-01-01T00:00:00Z"
+code = 3
+readings = [
+  { quantity = "air_temperature", value = "2.5" },
+  { quantity = "precipitation_amount", value = "0" },
+  { quantity = "wind_speed", value = "4.2" },
+]
+
+[[sample]]
+at = "2026-01-01T06:00:00Z"
+code = 61
+readings = [
+  { quantity = "air_temperature", value = "1.0" },
+  { quantity = "precipitation_amount", value = "1.4" },
+  { quantity = "wind_speed", value = "6.8" },
+]
+
+[[sample]]
+at = "2026-01-01T12:00:00Z"
+code = 1
+readings = [
+  { quantity = "air_temperature", value = "4.1" },
+  { quantity = "precipitation_amount", value = "0" },
+  { quantity = "wind_speed", value = "3.0" },
+]
+
+[[sample]]
+at = "2026-01-02T00:00:00Z"
+readings = [
+  { quantity = "air_temperature", value = "-1.2" },
+  { quantity = "wind_speed", value = "2.1" },
+]
