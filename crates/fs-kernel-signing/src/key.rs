@@ -14,6 +14,9 @@ impl SignatureKind {
     pub const AUTHENTICODE: &'static str = "authenticode";
     /// Apple code signature with notarisation, embedded (dmg, ipa). One Apple identity serves both.
     pub const APPLE_CODESIGN: &'static str = "apple-codesign";
+    /// Ed25519 (RFC 8032) over a message in memory: the key type of a device proof. Read by a
+    /// [`MessageVerifier`](crate::MessageVerifier), never by a file [`Verifier`](crate::Verifier).
+    pub const ED25519: &'static str = "ed25519";
     /// Android APK signature scheme, embedded (apk, aab).
     pub const ANDROID_APK: &'static str = "android-apk";
 

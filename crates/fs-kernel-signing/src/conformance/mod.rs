@@ -13,12 +13,16 @@
 //! signature (`rules_purpose.rs`), the exact error of an expired proof and the primary key in a proof are rules, not
 //! skips; only a hook a fixture cannot offer skips its rules, by name.
 //!
+//! The BYTES kind ([`MessageVerifier`](crate::MessageVerifier)) has its own rules in `message.rs`
+//! (`run_message_conformance`, fixture `MessageFixture`); the fake that passes them is `fake::FakeMessageSigning`.
+//!
 //! Files (each <= 300 lines): `fixture.rs`, `cx.rs` (report, helpers), `rules_sign.rs` (`Signer`),
 //! `rules_verify.rs` (the good path, keys, time), `rules_tamper.rs` (changed bytes, malformed input),
 //! `rules_stage.rs` (`Stage`), `rules_proof.rs` (the proofs and values), `rules_purpose.rs` (what a signature is for).
 
 mod cx;
 mod fixture;
+mod message;
 mod rules_proof;
 mod rules_purpose;
 mod rules_sign;
@@ -29,4 +33,5 @@ mod run;
 
 pub use fixture::{ConformanceFixture, SinglePurpose};
 pub use fs_kernel_fixture_kit::Report;
+pub use message::{MessageFixture, run_message_conformance};
 pub use run::run_conformance;

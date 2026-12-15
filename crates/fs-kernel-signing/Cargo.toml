@@ -39,3 +39,7 @@ required-features = ["conformance"]
 [[test]]
 name = "mutants"
 required-features = ["conformance"]
+
+[[test]]
+name = "message"
+required-features = ["conformance"]

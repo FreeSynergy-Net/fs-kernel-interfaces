@@ -10,12 +10,14 @@
 //! (the fake as its own conformance fixture).
 
 mod fixture;
+mod message;
 mod signer;
 mod stage;
 mod verifier;
 mod wire;
 
 pub use fixture::FakeSigning;
+pub use message::{FakeMessageSigning, FakeMessageVerifier};
 pub use signer::FakeSigner;
 pub use stage::FakeStage;
 pub use verifier::FakeVerifier;

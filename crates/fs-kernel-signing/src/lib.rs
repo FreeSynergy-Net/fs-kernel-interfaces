@@ -15,6 +15,7 @@ mod digest;
 pub mod fake;
 mod fingerprint;
 mod key;
+mod message;
 mod purpose;
 mod signer;
 mod stage;
@@ -23,6 +24,9 @@ mod verifier;
 pub use digest::{Digest, DigestError};
 pub use fingerprint::{Fingerprint, FingerprintError};
 pub use key::{KeyRef, SignatureKind};
+pub use message::{
+    MessageKey, MessageRequest, MessageVerified, MessageVerifier, MessageVerifyError,
+};
 pub use purpose::{PURPOSE_NOTATION, Purpose};
 pub use signer::{PublicKey, SignError, SignRequest, Signature, Signer};
 pub use stage::{Stage, Staged, Unmatched};
