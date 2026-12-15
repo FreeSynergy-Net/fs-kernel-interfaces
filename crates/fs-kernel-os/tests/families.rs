@@ -4,7 +4,7 @@ mod common;
 
 use std::sync::Arc;
 
-use common::{name, registry, tree};
+use common::{name, red, registry, tree};
 use fs_kernel_interfaces::module::Value;
 use fs_kernel_interfaces::object::Host;
 use fs_kernel_os::kit::{
@@ -47,12 +47,12 @@ fn k1_the_root_fails_closed() {
 #[test]
 fn k1_a_root_that_fits_a_host_is_caught() {
     let bad = FakeFamily::new(name("os"), Vec::new(), |_| Fit::Yes);
-    assert!(!check_root(&bad).is_empty());
+    assert!(red(check_root(&bad)));
 }
 
 #[test]
 fn k1_a_family_with_a_part_here_is_no_root() {
-    assert!(!check_root(tree().linux.as_ref()).is_empty());
+    assert!(red(check_root(tree().linux.as_ref())));
 }
 
 #[test]
@@ -80,13 +80,20 @@ fn k2_a_changed_answer_is_red_until_the_table_changes() {
     let t = tree();
     let mut table = golden();
     table[1] = row("unix", Some("linux"), None, None);
-    assert!(!check_security_table(&registry(&t, DistroProfiles::none()), &table).is_empty());
+    assert!(red(check_security_table(
+        &registry(&t, DistroProfiles::none()),
+        &table
+    )));
     let mut extra = golden();
     extra.push(row("haiku", None, None, None));
-    assert!(!check_security_table(&registry(&t, DistroProfiles::none()), &extra).is_empty());
-    assert!(
-        !check_security_table(&registry(&t, DistroProfiles::none()), &golden()[1..]).is_empty()
-    );
+    assert!(red(check_security_table(
+        &registry(&t, DistroProfiles::none()),
+        &extra
+    )));
+    assert!(red(check_security_table(
+        &registry(&t, DistroProfiles::none()),
+        &golden()[1..]
+    )));
 }
 
 #[test]
@@ -101,7 +108,7 @@ fn k2_an_inheritance_from_unix_becomes_visible() {
     }
     reg.register(Arc::new(sneaky)).unwrap();
     let broken = check_security_table(&reg, &golden()[..4]);
-    assert!(!broken.is_empty());
+    assert!(red(broken));
 }
 
 fn expectations() -> Vec<(ProfileName, fs_kernel_os::FamilyName)> {
@@ -130,8 +137,8 @@ fn k3_a_wrong_expectation_is_red() {
     let reg = registry(&t, DistroProfiles::defaults());
     let mut wrong = expectations();
     wrong[0].1 = name("linux-debian");
-    assert!(!check_one_family_per_host(&reg, &wrong).is_empty());
-    assert!(!check_one_family_per_host(&reg, &expectations()[1..]).is_empty());
+    assert!(red(check_one_family_per_host(&reg, &wrong)));
+    assert!(red(check_one_family_per_host(&reg, &expectations()[1..])));
 }
 
 #[test]

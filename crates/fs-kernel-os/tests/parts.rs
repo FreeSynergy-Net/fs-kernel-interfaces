@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{person, run};
+use common::{person, red, run};
 use fs_kernel_catalogs::software::PackageName;
 use fs_kernel_interfaces::Unsupported;
 use fs_kernel_os::kit::{
@@ -24,7 +24,9 @@ fn k4_privilege_asks_every_time() {
 
 #[test]
 fn k4_a_cached_yes_is_caught() {
-    assert!(!check_privilege(&FakePrivilege::new(run()).with_cached_yes()).is_empty());
+    assert!(red(check_privilege(
+        &FakePrivilege::new(run()).with_cached_yes()
+    )));
 }
 
 #[test]
@@ -34,7 +36,7 @@ fn k5_only_a_proved_program_is_trusted() {
 
 #[test]
 fn k5_a_places_that_forgets_who_may_write_is_caught() {
-    assert!(!check_trusted(&FakePlaces::standard().lax()).is_empty());
+    assert!(red(check_trusted(&FakePlaces::standard().lax())));
 }
 
 #[test]
@@ -54,12 +56,16 @@ fn k6_places_are_floors_apart_and_ignore_the_environment() {
 
 #[test]
 fn k6_an_environment_variable_that_moves_an_anchor_is_caught() {
-    assert!(!check_places(&FakePlaces::standard().reading_the_environment()).is_empty());
+    assert!(red(check_places(
+        &FakePlaces::standard().reading_the_environment()
+    )));
 }
 
 #[test]
 fn k6_two_persons_sharing_an_anchor_is_caught() {
-    assert!(!check_places(&FakePlaces::standard().with_shared_data()).is_empty());
+    assert!(red(check_places(
+        &FakePlaces::standard().with_shared_data()
+    )));
 }
 
 fn processes(good: FakeProcesses, blind: FakeProcesses) -> ProcessesCase {
@@ -86,7 +92,7 @@ fn k7_starting_as_root_is_caught() {
         FakeProcesses::readable().starting_as_root(),
         FakeProcesses::blind(),
     );
-    assert!(!check_processes(&case).is_empty());
+    assert!(red(check_processes(&case)));
 }
 
 #[test]
@@ -95,7 +101,7 @@ fn k7_a_guess_when_blind_is_caught() {
         FakeProcesses::readable(),
         FakeProcesses::blind().guessing_no_when_blind(),
     );
-    assert!(!check_processes(&case).is_empty());
+    assert!(red(check_processes(&case)));
 }
 
 fn pk(text: &str) -> PackageName {
@@ -117,9 +123,12 @@ fn k8_cannot_ask_is_never_absent() {
     let liar = FakePackageSystem::new(system("rpm"), &[])
         .unaskable()
         .guessing_absent();
-    assert!(
-        !check_package_system(&ok, &pk("fs-none"), (&pk("fs-demo"), "1.2.3"), &liar).is_empty()
-    );
+    assert!(red(check_package_system(
+        &ok,
+        &pk("fs-none"),
+        (&pk("fs-demo"), "1.2.3"),
+        &liar
+    )));
 }
 
 #[test]
@@ -133,5 +142,9 @@ fn k9_unavailable_is_an_answer() {
         check_activity(&active, &idle, &FakeActivity::answering(unavailable)),
         Vec::<&str>::new()
     );
-    assert!(!check_activity(&active, &idle, &FakeActivity::answering(Activity::Active)).is_empty());
+    assert!(red(check_activity(
+        &active,
+        &idle,
+        &FakeActivity::answering(Activity::Active)
+    )));
 }

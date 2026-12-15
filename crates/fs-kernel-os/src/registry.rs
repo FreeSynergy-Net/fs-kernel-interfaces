@@ -93,10 +93,10 @@ impl FamilyRegistry {
             .filter(|family| family.fits(host).is_yes())
             .collect();
         for named in self.profiles.named_for(host) {
-            if let Some(family) = self.get(named) {
-                if candidates.iter().all(|seen| seen.name() != family.name()) {
-                    candidates.push(family);
-                }
+            if let Some(family) = self.get(named)
+                && candidates.iter().all(|seen| seen.name() != family.name())
+            {
+                candidates.push(family);
             }
         }
         let names: Vec<FamilyName> = candidates.iter().map(|f| f.name().clone()).collect();

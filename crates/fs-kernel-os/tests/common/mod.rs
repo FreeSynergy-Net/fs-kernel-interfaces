@@ -129,3 +129,8 @@ pub fn registry(tree: &Tree, profiles: DistroProfiles) -> FamilyRegistry {
     }
     registry
 }
+
+/// Whether a kit run found broken rows.
+pub fn red(rows: impl AsRef<[&'static str]>) -> bool {
+    !rows.as_ref().is_empty()
+}

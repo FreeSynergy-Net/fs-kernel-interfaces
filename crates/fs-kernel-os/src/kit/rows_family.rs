@@ -84,8 +84,7 @@ pub fn check_security_table(
             Some(_) => {}
         }
     }
-    let unknown = |row: &&SecurityRow| registry.get(&row.family).is_none();
-    if golden.iter().filter(unknown).next().is_some() {
+    if golden.iter().any(|row| registry.get(&row.family).is_none()) {
         broken.push("K2 every row of the security table is a registered family");
     }
     broken

@@ -20,6 +20,8 @@
 
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
+// `Refusal` is the one refusal type of the contract (as in `fs-kernel-interfaces`).
+#![allow(clippy::result_large_err)]
 
 mod activity;
 mod anchor;

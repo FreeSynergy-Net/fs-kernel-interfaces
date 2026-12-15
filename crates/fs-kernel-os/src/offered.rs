@@ -48,7 +48,7 @@ impl<'a, T: ?Sized> Offered<'a, T> {
     #[must_use]
     pub fn address(&self) -> Option<usize> {
         self.here()
-            .map(|part| (part as *const T).cast::<()>() as usize)
+            .map(|part| std::ptr::from_ref(part).cast::<()>() as usize)
     }
 }
 

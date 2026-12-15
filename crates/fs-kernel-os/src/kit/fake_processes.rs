@@ -56,6 +56,9 @@ impl FakeProcesses {
     }
 
     /// The identity of the last start.
+    ///
+    /// # Panics
+    /// The record of the fake was poisoned by a panic.
     #[must_use]
     pub fn last_started_as(&self) -> Option<SessionPerson> {
         self.started_as
