@@ -129,3 +129,9 @@ jobs:
         with:
           package: fs-kernel-risk
           version: "0.7.2"
+      # New crate, never published (weather-source standard): green by design until the first registry version.
+      - name: semver fs-kernel-weather-source
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-weather-source
+          version: "0.7.2"
