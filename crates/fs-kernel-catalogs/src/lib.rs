@@ -22,6 +22,7 @@ mod proofs;
 mod query;
 pub use fs_kernel_registry as registry;
 pub mod software;
+pub mod themes;
 mod source;
 mod translated;
 mod trust;

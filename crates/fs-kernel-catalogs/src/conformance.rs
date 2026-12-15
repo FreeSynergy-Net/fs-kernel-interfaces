@@ -15,6 +15,8 @@
 
 mod offers;
 pub use offers::*;
+mod themes;
+pub use themes::run_themes;
 
 use fs_kernel_signing::Digest;
 
