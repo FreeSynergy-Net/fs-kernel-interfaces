@@ -1,0 +1,110 @@
+//! What ONE introduced connection may ask of the vault.
+//!
+//! Pattern: Proxy (Capability) - made by the composition root only (`Vault.introduce`), never asked for by a module. It does the
+//! work and asks the service-side `VaultRules` first; it is NOT a decision (review VA-M1).
+
+use std::rc::Rc;
+
+use async_trait::async_trait;
+use fs_types::{Secret, SecretId};
+
+use super::{
+    AccessKind, AccessName, EntryKind, EntryLabel, Lease, Purpose, SecretField, VaultDenied,
+};
+use crate::object::Stamped;
+use crate::vault_capnp::EntryState;
+
+/// Pattern: Parameter Object - what a person types in to make an entry: its kind and label. No consent: that is `allow`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NewEntry {
+    /// The kind of the entry.
+    pub kind: EntryKind,
+    /// What the person calls it.
+    pub label: EntryLabel,
+}
+
+/// Pattern: Value Object - the metadata of an entry, never the value. For the person's own surface only.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EntryMeta {
+    /// The reference.
+    pub id: SecretId,
+    /// The kind.
+    pub kind: EntryKind,
+    /// What the person calls it.
+    pub label: EntryLabel,
+    /// Where it is in its steps.
+    pub state: EntryState,
+    /// The access names the person agreed to.
+    pub allowed: Vec<AccessName>,
+    /// `show_once` was used.
+    pub shown: bool,
+}
+
+/// Pattern: Proxy (Capability) - the thirteen things one introduced access may ask. Every method takes the door-made `&Stamped`
+/// of the command being served (never a name) and answers a refusal from the closed set of [`VaultDenied`]. Async and local
+/// (`?Send`), as `Start` is `Rc`.
+///
+/// Management (`generate` ... `allow`) is granted only to a person field of the management package, for a person themselves.
+#[async_trait(?Send)]
+pub trait VaultAccess {
+    /// Use a value once, in a handshake.
+    async fn lease(
+        &self,
+        id: &SecretId,
+        purpose: &Purpose,
+        stamped: &Stamped,
+    ) -> Result<Lease, VaultDenied>;
+    /// Show a value once to the person.
+    async fn show_once(
+        &self,
+        id: &SecretId,
+        stamped: &Stamped,
+    ) -> Result<Secret<Vec<u8>>, VaultDenied>;
+    /// The capability of a secret field for a new entry.
+    async fn input(&self, entry: &NewEntry, stamped: &Stamped) -> Result<SecretField, VaultDenied>;
+    /// Let the vault make a value of `bytes` random bytes itself.
+    async fn generate(
+        &self,
+        entry: &NewEntry,
+        bytes: u16,
+        stamped: &Stamped,
+    ) -> Result<SecretId, VaultDenied>;
+    /// Ask for a new value of an entry.
+    async fn rotate(&self, id: &SecretId, stamped: &Stamped) -> Result<SecretField, VaultDenied>;
+    /// Make the new value the entry's value.
+    async fn confirm(&self, id: &SecretId, stamped: &Stamped) -> Result<(), VaultDenied>;
+    /// Give up a rotation.
+    async fn cancel_rotate(&self, id: &SecretId, stamped: &Stamped) -> Result<(), VaultDenied>;
+    /// Switch an entry off.
+    async fn disable(&self, id: &SecretId, stamped: &Stamped) -> Result<(), VaultDenied>;
+    /// Switch an entry on.
+    async fn enable(&self, id: &SecretId, stamped: &Stamped) -> Result<(), VaultDenied>;
+    /// Forget an entry.
+    async fn forget(&self, id: &SecretId, stamped: &Stamped) -> Result<(), VaultDenied>;
+    /// The metadata of one entry.
+    async fn meta(&self, id: &SecretId, stamped: &Stamped) -> Result<EntryMeta, VaultDenied>;
+    /// The metadata of the vault's own person's entries.
+    async fn list(&self, stamped: &Stamped) -> Result<Vec<EntryMeta>, VaultDenied>;
+    /// The consent write (review VA-M4): the person agrees that `access` may use the entry. Exists only on a management field.
+    async fn allow(
+        &self,
+        id: &SecretId,
+        access: &AccessName,
+        stamped: &Stamped,
+    ) -> Result<(), VaultDenied>;
+}
+
+/// Pattern: Proxy (the root of one connection) - the ONLY things a connection can do without an access: `introduce`, once, and `lock`.
+/// Every other method of the old root answers `no-access` on the wire and has no Rust form.
+#[async_trait(?Send)]
+pub trait VaultRoot {
+    /// The one access of this connection, for the already parsed `access` (see `AccessKinds::parse_spec`). The vault resolves the
+    /// facts itself (its catalog: does the package or part exist, which entry kinds the module runs with).
+    ///
+    /// # Errors
+    /// `no-access`: unknown package or part, an undeclared kind, or a second `introduce` on this connection. `locked`.
+    async fn introduce(&self, access: AccessKind) -> Result<Rc<dyn VaultAccess>, VaultDenied>;
+
+    /// The quick lock: the key leaves the memory and every access held answers `locked`. Locking fails closed, so it stays on the root.
+    fn lock(&self);
+}
