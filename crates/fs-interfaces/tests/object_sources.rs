@@ -185,7 +185,7 @@ fn the_commit_and_the_running_question_are_command_keys_of_their_own() {
             "package.install",
             "package.update",
             "package.uninstall",
-            "package.restore",
+            fs_kernel_interfaces::object::PACKAGE_RESTORE,
             "package.commit",
             "package.running",
             "package.state"

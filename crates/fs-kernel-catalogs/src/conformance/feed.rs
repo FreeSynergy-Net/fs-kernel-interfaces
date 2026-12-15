@@ -6,7 +6,8 @@
 use fs_kernel_fixture_kit::Report;
 
 use crate::{
-    CatalogKind, EntryId, FeedRound, Grants, ImportNotice, KeptLastGood, PLACE_OUTSIDE, PlaceName, SourceFeed,
+    CatalogKind, EntryId, FeedRound, Grants, ImportNotice, KeptLastGood, PLACE_OUTSIDE, PlaceName,
+    SourceFeed,
 };
 
 /// Pattern: Strategy - one feed over a place of its own, as the kit sees it. Each `put_*` changes the place; names are
@@ -110,7 +111,9 @@ pub fn run_feed(fixture: &mut dyn FeedFixture) -> Report {
     fixture.put_permit(&p);
     let fifth = fixture.feed().scan();
     report.ensure(
-        fifth.delta.added.is_empty() && fifth.delta.changed.is_empty() && refused(&fifth, &p).is_some(),
+        fifth.delta.added.is_empty()
+            && fifth.delta.changed.is_empty()
+            && refused(&fifth, &p).is_some(),
         "feed.no-permit-import",
     );
 

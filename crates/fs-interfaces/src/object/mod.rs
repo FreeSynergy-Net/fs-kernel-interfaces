@@ -71,7 +71,9 @@ pub use self::link_plan::{
     EVERY_PART, LINK_KEY, LINKED, LinkPlan, PLAN_PARTS_MAX, PLAN_TEXT_MAX, PLAN_WAYS_MAX, PROCESS,
     Way,
 };
-pub use self::os::{ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend};
+pub use self::os::{
+    ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend, PACKAGE_RESTORE,
+};
 pub use self::os_presence::{PACKAGE_STATE, Presence, SystemVersion};
 #[cfg(feature = "conformance")]
 pub use self::os_state_rules::{StateCase, check_package_state, check_state_unaskable};

@@ -66,9 +66,7 @@ pub use problem_kind::ProblemKind;
 pub use ready::Ready;
 pub use reason_code::ReasonCode;
 pub use reasons::Reasons;
-pub use request::{
-    Accepted, CONFIRM, Declined, NO_SAY, Refusal, RequestAnswer, ask, asks_confirm,
-};
+pub use request::{Accepted, CONFIRM, Declined, NO_SAY, Refusal, RequestAnswer, ask, asks_confirm};
 pub use ruling::Ruling;
 pub use status::Status;
 pub use then::Then;

@@ -54,9 +54,17 @@ fn layers_never_replace_in_silence() {
         user,
     };
     assert_eq!(both.entries(ThemeKind::Style).len(), 3);
-    assert_eq!(both.load(ThemeKind::Style, &name("soft")).expect("loads").text, "a");
+    assert_eq!(
+        both.load(ThemeKind::Style, &name("soft"))
+            .expect("loads")
+            .text,
+        "a"
+    );
     let mine = ThemeRef::parse("soft@user").expect("a ref");
-    assert_eq!(both.load_from(ThemeKind::Style, &mine).expect("loads").text, "mine");
+    assert_eq!(
+        both.load_from(ThemeKind::Style, &mine).expect("loads").text,
+        "mine"
+    );
     assert!(ThemeKind::from_word("icon-set").is_some());
 }
 
@@ -91,9 +99,8 @@ impl ThemeRegistry for Flawed {
             text: String::new(),
         };
         match self.0 {
-            Flaw::ListsParts => Ok(ok),
             Flaw::ListsUnloadable => Err(ThemeError::NotFound(ThemeRef::any(asked.clone()))),
-            Flaw::InventsUnknown => Ok(ok),
+            Flaw::ListsParts | Flaw::InventsUnknown => Ok(ok),
         }
     }
 }

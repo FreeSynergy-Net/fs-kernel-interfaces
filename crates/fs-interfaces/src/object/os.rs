@@ -78,6 +78,9 @@ use crate::module::{Applied, Value};
 
 use super::{Keyed, Reply, Stamped};
 
+/// The command key of the way back of a failed install or update (additive contract constant). It is `planned` on the
+/// capability list and stays so: nothing here serves it yet.
+pub const PACKAGE_RESTORE: &str = "package.restore";
 /// Argument of `package.install`, `package.update` and `package.restore`: the version, the text of `software::Release`
 /// (as its publisher wrote it; compared exactly, never ordered by a backend). In `package.restore` it is the version
 /// that was active before; absent = there was none.

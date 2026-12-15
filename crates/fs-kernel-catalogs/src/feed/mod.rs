@@ -6,18 +6,18 @@
 //!
 //! Deliberately NOT here: reading any file format, validating an object (the kind's reader does), any watch crate.
 
-mod feed;
 mod grants;
 mod notice;
 mod place;
 mod round;
 mod sink;
+mod source_feed;
 mod watching;
 
-pub use feed::{PERMIT_PROFILE, PLACE_OUTSIDE, SourceFeed, WATCH_NOT_SERVED};
 pub use grants::Grants;
 pub use notice::{ImportNotice, KeptLastGood};
 pub use place::PlaceName;
 pub use round::FeedRound;
 pub use sink::FeedSink;
+pub use source_feed::{PERMIT_PROFILE, PLACE_OUTSIDE, SourceFeed, WATCH_NOT_SERVED};
 pub use watching::Watching;

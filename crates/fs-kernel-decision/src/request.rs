@@ -98,7 +98,6 @@ impl Why for Refusal {
 
 /// Ask first: the request is not answered until it comes again with the confirmation set. `question` is the sentence
 /// for the reader, if there is one.
-#[must_use]
 pub fn ask(question: Option<TextObject<Text>>) -> RequestAnswer {
     let need = Needed::of(CONFIRM);
     Ruling::NotYet(Pending::missing(match question {

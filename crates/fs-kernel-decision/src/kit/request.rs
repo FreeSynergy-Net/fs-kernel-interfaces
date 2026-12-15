@@ -7,8 +7,8 @@ use fs_conformance::{Cx, Rule, RuleId, Suite, SuiteId, Verdict};
 use fs_types::Surroundings;
 use fs_types::contract_name::CheckedName;
 
-use super::rows::{fail, fail_at};
 use super::KitCode;
+use super::rows::{fail, fail_at};
 use crate::{ReasonCode, RequestAnswer, Ruling, asks_confirm};
 
 /// R1: a refusal always has a sentence to say (an empty text says the code).

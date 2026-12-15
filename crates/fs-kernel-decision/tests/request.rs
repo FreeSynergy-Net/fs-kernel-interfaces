@@ -5,8 +5,8 @@ use std::task::{Context, Poll, Waker};
 
 use fs_kernel_decision::kit::{self, Options, RequestFixture, RequestSuite, RuleId, run};
 use fs_kernel_decision::{
-    Accepted, CONFIRM, NO_SAY, NeedKey, Needed, Pending, ReasonCode, Refusal, RequestAnswer, Ruling, ask,
-    asks_confirm,
+    Accepted, CONFIRM, NO_SAY, NeedKey, Needed, Pending, ReasonCode, Refusal, RequestAnswer,
+    Ruling, ask, asks_confirm,
 };
 use fs_types::contract_name::CheckedName;
 use fs_types::variants::{CommonSets, LanguageChain};
@@ -29,7 +29,10 @@ fn sentence(words: &str) -> TextObject<Text> {
 }
 
 fn empty() -> TextObject<Text> {
-    TextObject::new(ObjectName::parse("request.sample").expect("a name"), Translated::default())
+    TextObject::new(
+        ObjectName::parse("request.sample").expect("a name"),
+        Translated::default(),
+    )
 }
 
 fn code(word: &str) -> ReasonCode {
@@ -59,7 +62,10 @@ fn good() -> Bench {
     Bench {
         answers: vec![
             Ruling::Yes(Accepted::new()),
-            Ruling::No(Refusal::new(code("no-such-item"), sentence("There is no such item."))),
+            Ruling::No(Refusal::new(
+                code("no-such-item"),
+                sentence("There is no such item."),
+            )),
             Ruling::No(Refusal::new(NO_SAY, empty())),
             ask(Some(sentence("Really delete it?"))),
             ask(None),
@@ -95,11 +101,16 @@ fn an_empty_text_says_the_code() {
 fn ask_waits_for_confirm_and_keeps_its_question() {
     let answer = ask(Some(sentence("Sure?")));
     assert!(asks_confirm(&answer));
-    let Ruling::NotYet(pending) = answer else { panic!("not yet") };
+    let Ruling::NotYet(pending) = answer else {
+        panic!("not yet")
+    };
     assert_eq!(pending.wake().1[0].key(), Some(&CONFIRM));
     assert!(pending.wake().1[0].said().is_some());
     // The question is for showing, not identity.
-    assert_eq!(Needed::of(CONFIRM), Needed::of(CONFIRM).with_said(sentence("x")));
+    assert_eq!(
+        Needed::of(CONFIRM),
+        Needed::of(CONFIRM).with_said(sentence("x"))
+    );
     let other = Ruling::<Accepted, Refusal>::NotYet(Pending::missing(Needed::of(
         NeedKey::parse("other").expect("a key"),
     )));
@@ -115,11 +126,16 @@ fn each_mutant_is_caught_by_its_row() {
     assert_eq!(failed(sentence_code), [kit::CODE_IS_DOTTED]);
 
     let mut blind = good();
-    blind.answers.push(Ruling::NotYet(Pending::missing(Needed::of(
-        NeedKey::parse("other").expect("a key"),
-    ))));
+    blind
+        .answers
+        .push(Ruling::NotYet(Pending::missing(Needed::of(
+            NeedKey::parse("other").expect("a key"),
+        ))));
     assert_eq!(failed(blind), [kit::ASK_CARRIES_CONFIRM]);
 
-    let none = Bench { answers: Vec::new(), codes: Vec::new() };
+    let none = Bench {
+        answers: Vec::new(),
+        codes: Vec::new(),
+    };
     assert_eq!(failed(none), [kit::SAID_NEVER_EMPTY]);
 }

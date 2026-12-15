@@ -23,19 +23,19 @@ mod proofs;
 mod query;
 pub use fs_kernel_registry as registry;
 pub mod software;
-pub mod themes;
 mod source;
+pub mod themes;
 mod translated;
 mod trust;
 
 pub use catalog::{Catalog, CatalogError, Imported};
 pub use delta::Delta;
 pub use entry::{Entry, EntryId};
-pub use feed::{
-    FeedRound, FeedSink, Grants, ImportNotice, KeptLastGood, PERMIT_PROFILE, PLACE_OUTSIDE, PlaceName,
-    SourceFeed, WATCH_NOT_SERVED, Watching,
-};
 pub use exchange::{Exchange, Reading, Skipped};
+pub use feed::{
+    FeedRound, FeedSink, Grants, ImportNotice, KeptLastGood, PERMIT_PROFILE, PLACE_OUTSIDE,
+    PlaceName, SourceFeed, WATCH_NOT_SERVED, Watching,
+};
 pub use fresh::{Floor, Memory, freshness};
 pub use kind::CatalogKind;
 pub use proofs::{FileName, NameRefusal, NoProofs, ProofFault, Proofs};
