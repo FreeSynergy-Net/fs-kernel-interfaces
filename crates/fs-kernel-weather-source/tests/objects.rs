@@ -21,11 +21,11 @@ fn celsius(value: &str) -> Measure {
 }
 
 #[test]
-fn the_grid_has_a_floor_and_a_ceiling() {
+fn the_grid_has_a_floor_and_no_ceiling() {
     assert_eq!(Grid::of_hundredths(0), Err(TypeProblem::OutOfRange));
     assert!(Grid::of_hundredths(1).is_ok());
     assert!(Grid::of_hundredths(1000).is_ok());
-    assert_eq!(Grid::of_hundredths(1001), Err(TypeProblem::OutOfRange));
+    assert!(Grid::of_hundredths(u16::MAX).is_ok());
     let (fine, coarse) = (
         Grid::of_hundredths(1).unwrap(),
         Grid::of_hundredths(10).unwrap(),
