@@ -2,6 +2,8 @@
 
 These are the open items for this repo, moved here from the program checklist.
 
+- [ ] At 0.8.0 (next breaking version): fold `stat_by_ref` into `Method`/`METHODS` of fs-kernel-storage and drop `ADDED_METHODS` (`crates/fs-storage/src/conformance/matrix/rows.rs`), so there is one method list instead of two (review 0.7.1 part A).
+- [ ] `crates/fs-interfaces/src/capabilities.rs` is at exactly 300 lines (one doc line was joined to 206 characters to fit): split the `name` module out into its own file before the next capability key set (review 0.7.1 part A).
 - [ ] fs-crates: one allowed-sources line for `fs-kernel-license` 0.7.1 (newly publishable; C5).
 - [ ] fs-crates: one allowed-sources line for `fs-kernel-storage` 0.7.1 (newly publishable; C5).
 - [ ] fs-kernel-os: stays for part B of the 0.7.1 batch (not in part A).
