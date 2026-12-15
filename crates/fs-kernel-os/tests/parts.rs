@@ -1,0 +1,137 @@
+//! Pattern: Conformance suite (consumer) - rows K4 to K9 over the fakes, and the mutants they must catch.
+
+mod common;
+
+use common::{person, run};
+use fs_kernel_catalogs::software::PackageName;
+use fs_kernel_interfaces::Unsupported;
+use fs_kernel_os::kit::{
+    FakeActivity, FakePackageSystem, FakePlaces, FakePrivilege, FakeProcesses, ProcessesCase,
+    check_activity, check_package_system, check_places, check_privilege, check_processes,
+    check_trusted,
+};
+use fs_kernel_os::{Activity, PackageSystemName, Places};
+use fs_types::contract_name::CheckedName;
+use std::path::Path;
+
+#[test]
+fn k4_privilege_asks_every_time() {
+    assert_eq!(
+        check_privilege(&FakePrivilege::new(run())),
+        Vec::<&str>::new()
+    );
+}
+
+#[test]
+fn k4_a_cached_yes_is_caught() {
+    assert!(!check_privilege(&FakePrivilege::new(run()).with_cached_yes()).is_empty());
+}
+
+#[test]
+fn k5_only_a_proved_program_is_trusted() {
+    assert_eq!(check_trusted(&FakePlaces::standard()), Vec::<&str>::new());
+}
+
+#[test]
+fn k5_a_places_that_forgets_who_may_write_is_caught() {
+    assert!(!check_trusted(&FakePlaces::standard().lax()).is_empty());
+}
+
+#[test]
+fn a_climbing_path_is_never_below_a_place() {
+    let places = FakePlaces::standard();
+    assert!(
+        places
+            .trusted(Path::new("/opt/fs/programs/../../../bin/sh"))
+            .is_err()
+    );
+}
+
+#[test]
+fn k6_places_are_floors_apart_and_ignore_the_environment() {
+    assert_eq!(check_places(&FakePlaces::standard()), Vec::<&str>::new());
+}
+
+#[test]
+fn k6_an_environment_variable_that_moves_an_anchor_is_caught() {
+    assert!(!check_places(&FakePlaces::standard().reading_the_environment()).is_empty());
+}
+
+#[test]
+fn k6_two_persons_sharing_an_anchor_is_caught() {
+    assert!(!check_places(&FakePlaces::standard().with_shared_data()).is_empty());
+}
+
+fn processes(good: FakeProcesses, blind: FakeProcesses) -> ProcessesCase {
+    let program = FakePlaces::standard()
+        .trusted(Path::new("/opt/fs/programs/good"))
+        .unwrap();
+    ProcessesCase {
+        good,
+        blind,
+        program,
+        person: person("alice"),
+    }
+}
+
+#[test]
+fn k7_processes_start_as_the_person_and_blind_means_unknown() {
+    let case = processes(FakeProcesses::readable(), FakeProcesses::blind());
+    assert_eq!(check_processes(&case), Vec::<&str>::new());
+}
+
+#[test]
+fn k7_starting_as_root_is_caught() {
+    let case = processes(
+        FakeProcesses::readable().starting_as_root(),
+        FakeProcesses::blind(),
+    );
+    assert!(!check_processes(&case).is_empty());
+}
+
+#[test]
+fn k7_a_guess_when_blind_is_caught() {
+    let case = processes(
+        FakeProcesses::readable(),
+        FakeProcesses::blind().guessing_no_when_blind(),
+    );
+    assert!(!check_processes(&case).is_empty());
+}
+
+fn pk(text: &str) -> PackageName {
+    PackageName::new(text).unwrap()
+}
+
+fn system(text: &str) -> PackageSystemName {
+    PackageSystemName::parse(text).unwrap()
+}
+
+#[test]
+fn k8_cannot_ask_is_never_absent() {
+    let ok = FakePackageSystem::new(system("rpm"), &[("fs-demo", "1.2.3")]);
+    let blind = FakePackageSystem::new(system("rpm"), &[]).unaskable();
+    assert_eq!(
+        check_package_system(&ok, &pk("fs-none"), (&pk("fs-demo"), "1.2.3"), &blind),
+        Vec::<&str>::new()
+    );
+    let liar = FakePackageSystem::new(system("rpm"), &[])
+        .unaskable()
+        .guessing_absent();
+    assert!(
+        !check_package_system(&ok, &pk("fs-none"), (&pk("fs-demo"), "1.2.3"), &liar).is_empty()
+    );
+}
+
+#[test]
+fn k9_unavailable_is_an_answer() {
+    let unavailable = Activity::Unavailable(Unsupported::new("os.activity", "no idle protocol"));
+    let (active, idle) = (
+        FakeActivity::answering(Activity::Active),
+        FakeActivity::answering(Activity::Idle),
+    );
+    assert_eq!(
+        check_activity(&active, &idle, &FakeActivity::answering(unavailable)),
+        Vec::<&str>::new()
+    );
+    assert!(!check_activity(&active, &idle, &FakeActivity::answering(Activity::Active)).is_empty());
+}

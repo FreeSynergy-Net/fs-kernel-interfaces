@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::{PersonAnchors, PlaceRefusal, SessionPerson, SystemAnchors, TrustedProgram};
+use crate::{Anchor, PersonAnchors, PlaceRefusal, SessionPerson, SystemAnchors, TrustedProgram};
 
 /// Pattern: Value Object - whether a link lies on the way to a path.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,6 +46,14 @@ impl Inspected {
     }
 }
 
+impl Inspected {
+    /// Whether the real place lies below one of `anchors`.
+    #[must_use]
+    pub fn is_below(&self, anchors: [&Anchor; 3]) -> bool {
+        anchors.iter().any(|anchor| anchor.holds(&self.real))
+    }
+}
+
 /// Pattern: Specification - the places of one family. System paths are security floors; the per-person ones come from the
 /// OS's own API, never from an environment variable.
 pub trait Places: Send + Sync {
@@ -78,12 +86,7 @@ pub trait Places: Send + Sync {
         if facts.links == Links::OnTheWay {
             return Err(PlaceRefusal::LinkOnTheWay);
         }
-        let below = self
-            .system()
-            .runnable()
-            .iter()
-            .any(|anchor| anchor.holds(&facts.real));
-        if !below {
+        if !facts.is_below(self.system().runnable()) {
             return Err(PlaceRefusal::Outside);
         }
         if facts.writers == Writers::Others {

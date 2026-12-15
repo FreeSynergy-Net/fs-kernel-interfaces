@@ -52,9 +52,7 @@ pub use places::{Inspected, Links, Places, Writers};
 pub use plain_name::NAME_MAX;
 pub use privilege::{ElevatedRun, Ended, Privilege};
 pub use processes::{PackageFiles, ProcessId, Processes, Running, Started};
-pub use profiles::{
-    DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, ProfileTableError,
-};
+pub use profiles::{DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, ProfileTableError};
 pub use registry::{FamilyRegistry, NoFamily};
 pub use session_person::{SESSION_PERSON_MAX, SessionPerson};
 pub use trusted::TrustedProgram;

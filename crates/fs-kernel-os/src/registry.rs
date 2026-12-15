@@ -69,6 +69,11 @@ impl FamilyRegistry {
         Ok(())
     }
 
+    /// Every registered family, in name order.
+    pub fn families(&self) -> impl Iterator<Item = &Arc<dyn OsFamily>> {
+        self.families.iter().map(|entry| &entry.0)
+    }
+
     /// The family named `name`.
     #[must_use]
     pub fn get(&self, name: &FamilyName) -> Option<&Arc<dyn OsFamily>> {

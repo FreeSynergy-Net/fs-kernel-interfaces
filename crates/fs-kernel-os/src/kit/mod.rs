@@ -1,1 +1,45 @@
-//! kit placeholder
+//! The conformance kit of the OS contract: rows K1 to K9, and ONE fake per part.
+//!
+//! Every family repo runs these rows (section 7a.5); a row returns the broken rows as words, empty means conformant (the shape
+//! of `check_package_state` in `fs-kernel-interfaces`).
+//!
+//! | row | function | holds when |
+//! |---|---|---|
+//! | K1 | [`check_root`] | the root answers every part away with a reason, has no package system, and fits no host |
+//! | K2 | [`check_security_table`] | which family answers `privilege`, `processes` and `places` equals the golden table; any change is red until the table changes in a reviewed commit |
+//! | K3 | [`check_one_family_per_host`] | over the host samples at most ONE most derived family fits; a tie or an unknown profile family is none |
+//! | K4 | [`check_privilege`] | two asks are two prompts; a refused prompt is a `Refusal` and nothing ran |
+//! | K5 | [`check_trusted`] | `Places::trusted` refuses a path outside the system places, a link on the way, a file writable by others (and `TrustedProgram` has no public constructor: compile-fail doc test) |
+//! | K6 | [`check_places`] | every system anchor lies under the family's floors; the anchors of two persons never overlap; an environment variable is ignored |
+//! | K7 | [`check_processes`] | `start` runs as the session person; `running` is `Unknown` when the list cannot be read, and that counts as yes |
+//! | K8 | [`check_package_system`] | the state of a package system is absent, present with its version, or an error; "cannot ask" is never absent |
+//! | K9 | [`check_activity`] | unavailable is an answer, never a guess |
+//!
+//! K8 runs at the level of a package system; the state kit of the door (`check_package_state`) runs in `fs-os` over the generic
+//! door for every system of a family. Pattern: Template Method (a fixed list of rows) with one Strategy function per row.
+//! Test equipment: feature `kit`.
+
+mod fake_activity;
+mod fake_family;
+mod fake_package;
+mod fake_places;
+mod fake_privilege;
+mod fake_processes;
+mod hosts;
+mod rows_family;
+mod rows_places;
+mod rows_run;
+
+pub use fake_activity::FakeActivity;
+pub use fake_family::{FakeFamily, Stand};
+pub use fake_package::FakePackageSystem;
+pub use fake_places::FakePlaces;
+pub use fake_privilege::FakePrivilege;
+pub use fake_processes::{FakeProcesses, ProcessesCase};
+pub use hosts::{HostSample, samples};
+pub use rows_family::{SecurityRow, check_one_family_per_host, check_root, check_security_table};
+pub use rows_places::{PlacesFixture, check_places, check_trusted};
+pub use rows_run::{
+    PrivilegeFixture, ProcessesFixture, check_activity, check_package_system, check_privilege,
+    check_processes,
+};

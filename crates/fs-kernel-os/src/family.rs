@@ -8,7 +8,9 @@ use std::sync::Arc;
 use fs_kernel_interfaces::object::Host;
 
 use crate::offered::first_here;
-use crate::{ActivitySource, FamilyName, Fit, Offered, PackageSystem, Places, Privilege, Processes};
+use crate::{
+    ActivitySource, FamilyName, Fit, Offered, PackageSystem, Places, Privilege, Processes,
+};
 
 /// Pattern: Template - one operating-system family. Default methods ask the parents in declared order; the root answers
 /// every part `Away` (fail closed). A family overrides only what differs. The registry picks the MOST DERIVED fitting
