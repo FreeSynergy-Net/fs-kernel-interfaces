@@ -10,4 +10,4 @@ repository = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-kernel-agreement-directory = { path = "../../../crates/fs-agreement-directory", version = "0.7.0", registry = "freesynergy" }
+fs-kernel-agreement-directory = { path = "../../../crates/fs-agreement-directory", version = "0.7.1", registry = "freesynergy" }

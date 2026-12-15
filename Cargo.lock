@@ -524,14 +524,14 @@ dependencies = [
 
 [[package]]
 name = "fs-actor-kinds"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-actor-kinds",
 ]
 
 [[package]]
 name = "fs-agreement-directory"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-agreement-directory",
 ]
@@ -548,21 +548,21 @@ dependencies = [
 
 [[package]]
 name = "fs-events"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-events",
 ]
 
 [[package]]
 name = "fs-group-directory"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-group-directory",
 ]
 
 [[package]]
 name = "fs-interfaces"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-interfaces",
 ]
@@ -586,7 +586,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-actor-kinds"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-actor-kinds",
  "fs-kernel-decision",
@@ -597,7 +597,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-agreement-directory"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-trait",
  "fs-kernel-fixture-kit",
@@ -608,7 +608,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-catalogs"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-catalogs",
  "fs-kernel-fixture-kit",
@@ -622,7 +622,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-trait",
  "fs-conformance",
@@ -633,7 +633,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-events"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-trait",
  "chrono",
@@ -648,7 +648,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-fixture-kit"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-trait",
  "tokio",
@@ -656,7 +656,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-formats",
@@ -666,7 +666,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-group-directory"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-trait",
  "fs-kernel-actor-kinds",
@@ -678,7 +678,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "capnp",
  "capnp-compiler",
@@ -694,7 +694,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces-regenerate"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "capnp-compiler",
  "capnpc",
@@ -704,7 +704,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-license"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-trait",
  "fs-conformance",
@@ -717,7 +717,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-mcp"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "capnp",
  "capnp-compiler",
@@ -733,7 +733,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-module"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -749,7 +749,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-person-directory"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-trait",
  "capnp",
@@ -763,7 +763,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-proposal-directory"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-trait",
  "fs-kernel-fixture-kit",
@@ -773,18 +773,18 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.7.0"
+version = "0.7.1"
 
 [[package]]
 name = "fs-kernel-scene-frame"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-kernel-scene-stage"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-interfaces",
@@ -793,7 +793,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-signing"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-registry",
@@ -804,7 +804,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-storage"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "async-trait",
  "fs-kernel-fixture-kit",
@@ -815,21 +815,21 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-module",
 ]
 
 [[package]]
 name = "fs-person-directory"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-person-directory",
 ]
 
 [[package]]
 name = "fs-proposal-directory"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "fs-kernel-proposal-directory",
 ]
