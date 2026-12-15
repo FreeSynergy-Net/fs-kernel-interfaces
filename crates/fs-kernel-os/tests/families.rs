@@ -97,8 +97,8 @@ fn k2_a_changed_answer_is_red_until_the_table_changes() {
 }
 
 #[test]
-fn k2_an_inheritance_from_unix_becomes_visible() {
-    // `unix` declared `Away` for privilege; a family that brought its own privilege on `unix` would show in the table.
+fn k2_an_away_override_at_a_child_is_red() {
+    // A child that declares a part `Away` although its parent has it is a change of the table, so it is red.
     let t = tree();
     let mut sneaky = FakeFamily::new(name("linux-fedora"), vec![t.linux.clone()], |_| Fit::No);
     sneaky.privilege = fs_kernel_os::kit::Stand::Away;

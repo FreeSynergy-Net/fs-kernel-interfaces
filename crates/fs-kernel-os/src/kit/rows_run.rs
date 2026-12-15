@@ -10,7 +10,7 @@ use crate::{
     SessionPerson, TrustedProgram,
 };
 
-/// What K4 is asked: a privilege that records, and one fixture run.
+/// Pattern: Test fixture (Template Method hooks) - what K4 is asked: a privilege that records, and one fixture run.
 pub trait PrivilegeFixture {
     /// The privilege under test.
     fn privilege(&self) -> &dyn Privilege;
@@ -43,7 +43,7 @@ pub fn check_privilege(fixture: &dyn PrivilegeFixture) -> Vec<&'static str> {
     broken
 }
 
-/// What K7 is asked.
+/// Pattern: Test fixture (Template Method hooks) - what K7 is asked.
 pub trait ProcessesFixture {
     /// The processes under test.
     fn processes(&self) -> &dyn Processes;

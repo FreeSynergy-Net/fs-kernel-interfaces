@@ -12,7 +12,6 @@ use fs_kernel_os::kit::{
 };
 use fs_kernel_os::{Activity, PackageSystemName, Places};
 use fs_types::contract_name::CheckedName;
-use std::path::Path;
 
 #[test]
 fn k4_privilege_asks_every_time() {
@@ -42,11 +41,7 @@ fn k5_a_places_that_forgets_who_may_write_is_caught() {
 #[test]
 fn a_climbing_path_is_never_below_a_place() {
     let places = FakePlaces::standard();
-    assert!(
-        places
-            .trusted(Path::new("/opt/fs/programs/../../../bin/sh"))
-            .is_err()
-    );
+    assert!(places.trusted(&FakePlaces::climbing_path()).is_err());
 }
 
 #[test]
@@ -70,7 +65,7 @@ fn k6_two_persons_sharing_an_anchor_is_caught() {
 
 fn processes(good: FakeProcesses, blind: FakeProcesses) -> ProcessesCase {
     let program = FakePlaces::standard()
-        .trusted(Path::new("/opt/fs/programs/good"))
+        .trusted(&FakePlaces::program_path("good"))
         .unwrap();
     ProcessesCase {
         good,

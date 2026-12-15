@@ -46,6 +46,7 @@ impl<'a, T: ?Sized> Offered<'a, T> {
 
     /// Where the part lives, for comparing two answers (the kit asks which family answers); `None` when away.
     #[must_use]
+    #[cfg(feature = "kit")]
     pub fn address(&self) -> Option<usize> {
         self.here()
             .map(|part| std::ptr::from_ref(part).cast::<()>() as usize)

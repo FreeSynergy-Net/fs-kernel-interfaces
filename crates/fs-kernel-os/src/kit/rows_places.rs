@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use crate::{Anchor, PlaceRefusal, Places, SessionPerson};
 
-/// What the places rows are asked: the places under test, and the facts the fixture sets up.
+/// Pattern: Test fixture (Template Method hooks) - what the places rows are asked: the places under test, and the facts the fixture sets up.
 pub trait PlacesFixture {
     /// The places under test.
     fn places(&self) -> &dyn Places;

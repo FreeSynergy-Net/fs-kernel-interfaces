@@ -40,7 +40,7 @@ fn triplet_has(host: &Host, part: &str) -> Fit {
 /// A proved program of the fake places.
 pub fn run() -> ElevatedRun {
     let program = FakePlaces::standard()
-        .trusted(std::path::Path::new("/opt/fs/programs/good"))
+        .trusted(&FakePlaces::program_path("good"))
         .unwrap();
     ElevatedRun::new(program, Vec::new())
 }

@@ -91,7 +91,7 @@ pub fn check_security_table(
 }
 
 /// K3: over the host samples the registry picks what `expect` says (a sample not listed expects NO family); a tie or an
-/// unknown profile family is no family.
+/// unknown profile family adds nothing (the host gets the family it fits without the profile, or none).
 #[must_use]
 pub fn check_one_family_per_host(
     registry: &FamilyRegistry,

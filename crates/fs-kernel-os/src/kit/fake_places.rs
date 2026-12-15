@@ -17,6 +17,22 @@ use crate::{
 
 const ENV_DATA: &str = "XDG_DATA_HOME";
 
+/// The fixture roots, as data, one place: absolute on every platform (a drive prefix is part of "absolute" on Windows).
+const SYSTEM_ROOT: &str = if cfg!(windows) { r"C:\fs" } else { "/opt/fs" };
+const HOME_ROOT: &str = if cfg!(windows) { r"C:\home" } else { "/home" };
+const RUN_ROOT: &str = if cfg!(windows) {
+    r"C:\run"
+} else {
+    "/run/user"
+};
+const OTHER_ROOT: &str = if cfg!(windows) { r"C:\tmp" } else { "/tmp" };
+
+fn under(root: &str, parts: &[&str]) -> PathBuf {
+    parts
+        .iter()
+        .fold(PathBuf::from(root), |path, part| path.join(part))
+}
+
 /// Pattern: Test double - a [`Places`] with a fixed layout.
 pub struct FakePlaces {
     system: SystemAnchors,
@@ -27,7 +43,7 @@ pub struct FakePlaces {
     lax: bool,
 }
 
-fn anchor(path: &str) -> Anchor {
+fn anchor(path: PathBuf) -> Anchor {
     Anchor::new(path).expect("a fixture anchor is absolute")
 }
 
@@ -40,36 +56,32 @@ impl FakePlaces {
     #[must_use]
     pub fn standard() -> Self {
         let home = |who: &str| PersonAnchors {
-            data: anchor(&format!("/home/{who}/.local/share")),
-            runtime: anchor(&format!("/run/user/{who}")),
-            config: anchor(&format!("/home/{who}/.config")),
+            data: anchor(under(HOME_ROOT, &[who, ".local", "share"])),
+            runtime: anchor(under(RUN_ROOT, &[who])),
+            config: anchor(under(HOME_ROOT, &[who, ".config"])),
         };
-        let fact = |path: &str, links, writers| {
-            (
-                PathBuf::from(path),
-                Inspected::new(PathBuf::from(path), links, writers),
-            )
-        };
+        let fact =
+            |path: PathBuf, links, writers| (path.clone(), Inspected::new(path, links, writers));
         Self {
             system: SystemAnchors {
-                starter: anchor("/opt/fs/starter"),
-                modules: anchor("/opt/fs/modules"),
-                programs: anchor("/opt/fs/programs"),
-                share: anchor("/opt/fs/share"),
+                starter: anchor(under(SYSTEM_ROOT, &["starter"])),
+                modules: anchor(under(SYSTEM_ROOT, &["modules"])),
+                programs: anchor(under(SYSTEM_ROOT, &["programs"])),
+                share: anchor(under(SYSTEM_ROOT, &["share"])),
             },
             persons: [("alice", home("alice")), ("bob", home("bob"))]
                 .into_iter()
                 .map(|(who, anchors)| (person(who), anchors))
                 .collect(),
             facts: [
-                fact("/opt/fs/programs/good", Links::None, Writers::OwnerOnly),
-                fact("/tmp/outside", Links::None, Writers::OwnerOnly),
+                fact(Self::program_path("good"), Links::None, Writers::OwnerOnly),
+                fact(Self::outside_path(), Links::None, Writers::OwnerOnly),
                 fact(
-                    "/opt/fs/programs/linked",
+                    Self::program_path("linked"),
                     Links::OnTheWay,
                     Writers::OwnerOnly,
                 ),
-                fact("/opt/fs/programs/open", Links::None, Writers::Others),
+                fact(Self::program_path("open"), Links::None, Writers::Others),
             ]
             .into_iter()
             .collect(),
@@ -77,6 +89,28 @@ impl FakePlaces {
             reads_environment: false,
             lax: false,
         }
+    }
+
+    /// A program of the fixture below the programs anchor (`good`, `linked`, `open`).
+    #[must_use]
+    pub fn program_path(name: &str) -> PathBuf {
+        under(SYSTEM_ROOT, &["programs", name])
+    }
+
+    /// A program outside every system place.
+    #[must_use]
+    pub fn outside_path() -> PathBuf {
+        under(OTHER_ROOT, &["outside"])
+    }
+
+    /// A path that climbs out of the programs anchor with `..`.
+    #[must_use]
+    pub fn climbing_path() -> PathBuf {
+        Self::program_path("..")
+            .join("..")
+            .join("..")
+            .join("bin")
+            .join("sh")
     }
 
     /// The MUTANT the row K6 must catch: the data anchor of a person is read from `XDG_DATA_HOME`.
@@ -96,7 +130,7 @@ impl FakePlaces {
     /// The MUTANT of row K6: the two persons share a data anchor.
     #[must_use]
     pub fn with_shared_data(mut self) -> Self {
-        let shared = anchor("/home/shared/.local/share");
+        let shared = anchor(under(HOME_ROOT, &["shared", ".local", "share"]));
         for anchors in self.persons.values_mut() {
             anchors.data = shared.clone();
         }
@@ -167,7 +201,7 @@ impl PlacesFixture for FakePlaces {
     }
 
     fn floors(&self) -> Vec<Anchor> {
-        vec![anchor("/opt/fs")]
+        vec![anchor(PathBuf::from(SYSTEM_ROOT))]
     }
 
     fn persons(&self) -> (SessionPerson, SessionPerson) {
@@ -175,25 +209,25 @@ impl PlacesFixture for FakePlaces {
     }
 
     fn poison_environment(&self) {
-        self.env
-            .lock()
-            .expect("the fake environment")
-            .insert(ENV_DATA.to_owned(), "/tmp/evil".to_owned());
+        self.env.lock().expect("the fake environment").insert(
+            ENV_DATA.to_owned(),
+            under(OTHER_ROOT, &["evil"]).to_string_lossy().into_owned(),
+        );
     }
 
     fn good(&self) -> PathBuf {
-        PathBuf::from("/opt/fs/programs/good")
+        Self::program_path("good")
     }
 
     fn outside(&self) -> PathBuf {
-        PathBuf::from("/tmp/outside")
+        Self::outside_path()
     }
 
     fn linked(&self) -> PathBuf {
-        PathBuf::from("/opt/fs/programs/linked")
+        Self::program_path("linked")
     }
 
     fn writable(&self) -> PathBuf {
-        PathBuf::from("/opt/fs/programs/open")
+        Self::program_path("open")
     }
 }
