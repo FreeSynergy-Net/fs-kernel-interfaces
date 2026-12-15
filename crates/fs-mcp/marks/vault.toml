@@ -7,6 +7,9 @@
 [Vault]
 "@interface" = { risk = "excluded", reason = "the vault gives nothing out: it holds secrets, and no agent may reach them, ask for them or rotate them (ADR 0054 addendum 2 (c)); only a person writes" }
 
+[VaultAccess]
+"@interface" = { risk = "excluded", reason = "the access of one introduced connection to the vault (lease, show once, input, management, consent): no agent reaches it, `introduce` included (ADR 0054 addendum 2 (c)); only a person writes" }
+
 [Lease]
 "@interface" = { risk = "excluded", reason = "a lease carries the value of a secret for one use; it goes to the permitted runner, never through an agent (ADR 0054 addendum 2 (c))" }
 

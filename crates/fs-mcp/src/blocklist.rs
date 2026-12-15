@@ -50,6 +50,10 @@ impl Blocklist {
                     "a lease carries the value of a secret; it goes to the permitted runner, never through an agent (ADR 0054 addendum 2 (c))",
                 ),
                 (
+                    Target::owner(VAULT, "VaultAccess"),
+                    "the vault access is the capability of one introduced connection; an agent never reaches it (ADR 0054 addendum 2 (c))",
+                ),
+                (
                     Target::owner(VAULT, "SecretInput"),
                     "the value goes from the secret field of a form to the vault, never through an agent (ADR 0054 addendum 2 (c))",
                 ),
@@ -72,6 +76,14 @@ impl Blocklist {
                 (
                     "Lease",
                     "the capability to a secret value; an agent never carries it (ADR 0054 addendum 2 (c))",
+                ),
+                (
+                    "VaultAccess",
+                    "the capability of one introduced connection to the vault; an agent never carries it (ADR 0054 addendum 2 (c))",
+                ),
+                (
+                    "VaultAccessSpec",
+                    "the introduction of a vault access; an agent never makes one (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     "SecretInput",
