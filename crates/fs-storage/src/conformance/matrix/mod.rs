@@ -19,4 +19,4 @@ mod setup;
 pub(super) use exec::run_rows;
 pub use methods::{METHODS, Method};
 pub use model::{ACTORS, Actor, Expect, Op, Row, Target};
-pub use rows::{COVERED_BY_RULES, rows};
+pub use rows::{ADDED_METHODS, COVERED_BY_RULES, rows};

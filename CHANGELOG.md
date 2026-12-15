@@ -2,6 +2,16 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.7.1
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker).
+
+- `fs-kernel-license` is publishable (`publish = false` removed; strategy decision 15.12.2026: the weather-source contract needs it for `Attribution`).
+
+- `fs-kernel-storage` is publishable (same decision). Additive `StorageProvider::stat_by_ref(&FileRef) -> Result<StorageFacts>`: the facts of a file by its reference without a path (new value objects `StorageFacts`: file, size, media type, owner; `ByteCount`; for picture, map offline regions, sound). A default body answers `Unsupported`, so no existing provider changes. A file the asker may not see is `NotFound`, never `Forbidden`. Kit row `stat.by-ref` (the answer equals the `stat` of the entry; a stranger gets `NotFound`); `FakeStorage::with_ref_leak` is the mutant, caught by the row (test `a_leaking_stat_by_ref_is_caught`).
+
+- Capability list, the survey module (appended only, additive): the twenty command keys of `fs-module-survey` (`survey.create` ... `survey.response.save`, all `stable`) with the constants `capabilities::name::SURVEY_CREATE` and so on (new file `src/capabilities/survey.rs`). The display name of `survey.create` is `Create a survey` (verb first, like the other lines). Test `the_survey_commands_are_on_the_list_as_stable`.
+
 ## 0.7.0
 
 - Working version, only lightly tested, may change. This release carries: the module seat and the window attestation the starter hands, typed person facts (`person.facts` answers a struct), signing and catalog trust fixes, names and capability keys for the new modules (board, table, recipe, document, AI actors), and the rename of the crates to `fs-kernel-*` (the old names stay as pointer crates). The decided breaks are listed below.

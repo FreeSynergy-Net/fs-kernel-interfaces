@@ -9,10 +9,11 @@ use crate::entry::{
 };
 use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
+use crate::facts::StorageFacts;
 use crate::generator_name::GeneratorName;
 use crate::ids::{EntryId, split_path};
 use async_trait::async_trait;
-use fs_types::Page;
+use fs_types::{FileRef, Page};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -137,6 +138,17 @@ pub trait StorageProvider: Send + Sync {
     /// a client that mirrors the tree skips them.
     async fn changes(&self, _since: Option<&Token>) -> Result<ChangeSet> {
         not_possible("storage.delta")
+    }
+
+    /// The facts of a file by its reference, without a path: size, media type, the [`FileRef`] and the owner (0.7.1,
+    /// additive; for picture, map offline regions, sound). Only a file the asker may see answers; what the asker may
+    /// not see is `NotFound`, never `Forbidden` (the answer must not tell that the bytes exist). Not overridden =
+    /// `Unsupported` (the Null Object), so existing providers stay as they are.
+    ///
+    /// # Errors
+    /// `Unsupported` when the provider does not answer by reference, `NotFound` when no file the asker may see has it.
+    async fn stat_by_ref(&self, _file: &FileRef) -> Result<StorageFacts> {
+        not_possible("storage.stat_by_ref")
     }
 
     /// Walk a display path below `root` by `list`: see [`resolve_by_list`].

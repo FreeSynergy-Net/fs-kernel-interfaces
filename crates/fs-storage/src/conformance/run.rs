@@ -27,6 +27,7 @@ pub async fn run(make: &dyn Fn() -> Fixture) -> Report {
         "stat.matches-list",
         read::stat_matches(&make()).await,
     );
+    record(&mut r, "stat.by-ref", read::stat_by_ref(&make()).await);
     record(&mut r, "caps.honest", read::caps_honest(&make()).await);
     record(
         &mut r,

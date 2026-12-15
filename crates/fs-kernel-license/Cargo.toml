@@ -7,8 +7,8 @@ license.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 repository.workspace = true
-# the version/publish decision is the strategy's (fs-types 0.1.10 is served and stand_in.rs is gone)
-publish = false
+# publishable since 0.7.1 (strategy decision 15.12.2026: the weather-source contract of C4 needs it for `Attribution`)
+publish = ["freesynergy"]
 
 [dependencies]
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.0", registry = "freesynergy" }

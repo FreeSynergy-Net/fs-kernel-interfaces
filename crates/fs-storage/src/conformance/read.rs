@@ -136,6 +136,40 @@ pub(super) async fn stat_matches(fx: &Fixture) -> Check {
     Ok(())
 }
 
+/// `stat_by_ref`: a provider may not answer by reference (`Unsupported`); if it does, the answer is the facts of the
+/// entry that has the reference, and a stranger gets `NotFound`, never the facts of what is not theirs.
+pub(super) async fn stat_by_ref(fx: &Fixture) -> Check {
+    for (path, e) in walk(&*fx.anna)
+        .await?
+        .into_iter()
+        .filter(|(p, e)| e.kind == Kind::File && !p.starts_with("Papierkorb"))
+    {
+        let Some(f) = e.file_ref.as_ref() else {
+            continue;
+        };
+        match fx.anna.stat_by_ref(f).await {
+            Err(Error::Unsupported { .. }) => return Ok(()),
+            Err(err) => return Err(format!("{path}: stat_by_ref failed: {err}")),
+            Ok(facts) => {
+                want(
+                    facts.file_ref() == f && Some(facts.size().get()) == e.size,
+                    &format!("{path}: stat_by_ref differs from stat (file or size)"),
+                )?;
+                want(
+                    Some(facts.media_type()) == e.media_type.as_ref() && *facts.owner() == e.owner,
+                    &format!("{path}: stat_by_ref differs from stat (media type or owner)"),
+                )?;
+            }
+        }
+        refused(
+            fx.fremd.stat_by_ref(f).await,
+            &format!("{path}: a stranger asks by reference"),
+            |e| matches!(e, Error::NotFound(_) | Error::Unsupported { .. }),
+        )?;
+    }
+    Ok(())
+}
+
 pub(super) async fn caps_honest(fx: &Fixture) -> Check {
     let root = root_of(&*fx.anna, RootKind::Mine).await?;
     let c = fx.anna.capabilities();

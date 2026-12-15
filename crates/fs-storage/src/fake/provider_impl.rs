@@ -11,11 +11,12 @@ use crate::entry::{
 };
 use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
+use crate::facts::StorageFacts;
 use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
 use async_trait::async_trait;
-use fs_types::Page;
+use fs_types::{FileRef, Page};
 
 /// Chunk size of a write body and the limit of the fake.
 const CHUNK: usize = 4096;
@@ -63,6 +64,9 @@ impl StorageProvider for FakeStorage {
     }
     async fn stat(&self, id: &EntryId) -> Result<Entry> {
         self.run(|w, a| w.stat_of(a, id))
+    }
+    async fn stat_by_ref(&self, file: &FileRef) -> Result<StorageFacts> {
+        self.run(|w, a| w.facts_of_ref(a, file, self.ref_leak))
     }
     async fn open(&self, id: &EntryId, ctl: &Ctl) -> Result<Box<dyn Blob>> {
         ctl.check()?;

@@ -16,6 +16,7 @@ pub mod ctl;
 pub mod entry;
 pub mod entry_name;
 pub mod error;
+pub mod facts;
 #[cfg(feature = "fake")]
 pub mod fake;
 pub mod generator_name;
@@ -29,6 +30,7 @@ pub use entry::{
 };
 pub use entry_name::EntryName;
 pub use error::{Error, NameProblem, Result};
+pub use facts::{ByteCount, StorageFacts};
 #[cfg(feature = "fake")]
 pub use fake::{ALL_FAULTS, FakeLocal, FakeStorage, Fault, Sample, rules_for, sample};
 pub use fs_types::{FileRef, MediaType, PersonArt, PersonRef};

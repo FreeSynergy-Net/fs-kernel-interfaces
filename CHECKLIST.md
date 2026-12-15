@@ -2,6 +2,9 @@
 
 These are the open items for this repo, moved here from the program checklist.
 
+- [ ] fs-crates: one allowed-sources line for `fs-kernel-license` 0.7.1 (newly publishable; C5).
+- [ ] fs-crates: one allowed-sources line for `fs-kernel-storage` 0.7.1 (newly publishable; C5).
+- [ ] fs-kernel-os: stays for part B of the 0.7.1 batch (not in part A).
 - [ ] Contract 0.7.0, the calling program in the stamp: contract part DONE (f5480d4: `Context::program`, `of_program`); schema part DONE (14.12., `SettingsHub.open` keeps only `obsoleteProgram @0`, never read; None in the stamp = general read only, every write `not-own`). Left = the L5/L8 door-stamping package: `Guarded::bootstrap` in fs-kernel-rpc sets `Context::of_program` from what the HOST knows (never from `Claimed::program`), the starter supplies the identity; C3 + C1.
 - [ ] A module setting storable per program or for all: rows keyed (scope general|program, key) already cover it; gate of the fs-settings / fs-settings-rpc 0.7.0 ADOPTION (only in the L5/L8 package, else every program-scope write is `not-own`): kit rows "program A cannot read or write program B's keys" and "no program in the stamp = no program-scope write" plus a mutant (kit in fs-components `crates/fs-settings/src/suite/store_rules.rs`, `store_mutants.rs`), and a test that the settings service IGNORES a non-empty `obsoleteProgram` (fs-kernel-rpc `service/hub.rs`). Broken wire consumers: fs-settings-rpc `client/store.rs`, `client/worker.rs`, `service/hub.rs`, `service/store.rs`, `ensure.rs`, `wire.rs`, `wire_log.rs`, the fs-kernel-rpc-064 copy, fs-components `fs-settings`.
 - [ ] Store.programRules (read only) is in schema/settings.capnp on main; left: confirm it is in a tagged interfaces release, then drop this line.

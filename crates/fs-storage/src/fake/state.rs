@@ -163,6 +163,7 @@ pub struct FakeStorage {
     pub(super) asker: PersonRef,
     pub(super) fault: Option<Fault>,
     pub(super) read_limit: u64,
+    pub(super) ref_leak: bool,
 }
 
 impl FakeStorage {
@@ -174,6 +175,7 @@ impl FakeStorage {
             asker: asker.clone(),
             fault: None,
             read_limit: crate::ctl::MAX_READ,
+            ref_leak: false,
         }
     }
 
@@ -185,6 +187,7 @@ impl FakeStorage {
             asker: who.clone(),
             fault: self.fault,
             read_limit: self.read_limit,
+            ref_leak: self.ref_leak,
         }
     }
 
@@ -192,6 +195,13 @@ impl FakeStorage {
     #[must_use]
     pub fn with_read_limit(mut self, limit: u64) -> Self {
         self.read_limit = limit;
+        self
+    }
+
+    /// Mutant: `stat_by_ref` answers for a file the asker may not see (no right is checked).
+    #[must_use]
+    pub fn with_ref_leak(mut self) -> Self {
+        self.ref_leak = true;
         self
     }
 

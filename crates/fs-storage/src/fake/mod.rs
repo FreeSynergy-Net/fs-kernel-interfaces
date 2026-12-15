@@ -3,6 +3,7 @@
 //! Pattern: Fake (a real, small implementation of the trait; faults are switchable for the mutant tests).
 
 mod access;
+mod facts;
 mod faults;
 mod local;
 mod moving;

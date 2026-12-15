@@ -62,6 +62,25 @@ async fn every_mutant_breaks_a_rule_named_for_it() {
     }
 }
 
+/// The answer by reference must not leak: a provider that checks no right is caught by `stat.by-ref`.
+#[tokio::test]
+async fn a_leaking_stat_by_ref_is_caught() {
+    let s = sample();
+    let base = FakeStorage::new(&s.anna).with_ref_leak();
+    let r = run(&|| Fixture {
+        ben: Box::new(base.as_person(&s.ben)),
+        fremd: Box::new(base.as_person(&s.fremd)),
+        admin: Box::new(base.as_person(&s.admin)),
+        operator: Box::new(base.as_person(&s.operator)),
+        bot: Box::new(base.as_person(&s.bot)),
+        anna: Box::new(base.clone()),
+        local: Box::new(FakeLocal::new()),
+        bot_ref: s.bot.clone(),
+    })
+    .await;
+    assert!(r.failed("stat.by-ref"), "survived: {:?}", r.failures());
+}
+
 #[tokio::test]
 async fn a_read_only_tree_that_changes_is_caught() {
     let mutants = [

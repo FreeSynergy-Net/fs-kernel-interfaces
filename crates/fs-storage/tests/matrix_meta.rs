@@ -2,7 +2,7 @@
 //! every fault has a rule. A new trait method or fault without an entry turns this red.
 
 use fs_kernel_storage::conformance::matrix::{
-    COVERED_BY_RULES, Expect, METHODS, Method, Row, Target, rows,
+    ADDED_METHODS, COVERED_BY_RULES, Expect, METHODS, Method, Row, Target, rows,
 };
 use fs_kernel_storage::conformance::{Fixture, run};
 use fs_kernel_storage::{ALL_FAULTS, FakeLocal, FakeStorage, sample};
@@ -45,7 +45,8 @@ fn trait_fns(src: &str, header: &str) -> BTreeSet<String> {
 fn every_trait_method_is_in_the_matrix() {
     let mut src = trait_fns(PROVIDER_SRC, "pub trait StorageProvider");
     src.extend(trait_fns(CTL_SRC, "pub trait Blob"));
-    let listed: BTreeSet<String> = METHODS.iter().map(|m| m.name().to_owned()).collect();
+    let mut listed: BTreeSet<String> = METHODS.iter().map(|m| m.name().to_owned()).collect();
+    listed.extend(ADDED_METHODS.iter().map(|(n, _)| (*n).to_owned()));
     assert_eq!(
         src, listed,
         "the trait source and the matrix method list differ"
@@ -86,6 +87,14 @@ async fn the_named_rules_exist() {
             assert!(
                 r.passed().iter().any(|p| p == n),
                 "{m:?}: the rule {n} does not exist"
+            );
+        }
+    }
+    for (m, names) in ADDED_METHODS {
+        for n in *names {
+            assert!(
+                r.passed().iter().any(|p| p == n),
+                "{m}: the rule {n} does not exist"
             );
         }
     }

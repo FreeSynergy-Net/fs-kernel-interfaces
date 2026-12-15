@@ -7,7 +7,8 @@ license.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 repository.workspace = true
-publish = false
+# publishable since 0.7.1 (strategy decision 15.12.2026: the weather-source contract of C4 needs the storage facts)
+publish = ["freesynergy"]
 
 [dependencies]
 async-trait = "0.1"
