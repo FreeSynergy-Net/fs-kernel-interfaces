@@ -677,6 +677,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-guard"
+version = "0.7.1"
+dependencies = [
+ "fs-kernel-decision",
+ "fs-kernel-fixture-kit",
+ "fs-kernel-guard",
+ "fs-kernel-interfaces",
+ "fs-kernel-mcp",
+ "fs-kernel-registry",
+ "fs-types",
+ "futures",
+]
+
+[[package]]
 name = "fs-kernel-interfaces"
 version = "0.7.1"
 dependencies = [

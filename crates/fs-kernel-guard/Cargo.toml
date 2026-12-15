@@ -1,0 +1,35 @@
+[package]
+name = "fs-kernel-guard"
+description = "The contract `guard` of FreeSynergy (skeleton): the AI brake as values and ONE decision. `Gate` is a `DecideAsync` over a `CallAsk` answering `Allowance`, `Refused` (a `Why`) or a not-yet that waits for the person's answer. Reuses `RiskClass` of fs-kernel-mcp; no state machine, no storage, no engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+# The decision standard: `DecideAsync`, `Ruling`, `Why`, `Needed`.
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.1", registry = "freesynergy" }
+# `ProgramName`.
+fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.7.1", registry = "freesynergy" }
+# `RiskClass` (the ONE runtime risk vocabulary), without the generated code and the server.
+fs-kernel-mcp = { path = "../fs-mcp", version = "0.7.1", default-features = false }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.1", registry = "freesynergy" }
+# `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
+fs-types = { version = "0.1.7", registry = "freesynergy" }
+# Only with the feature `conformance`: the one `Report` of every conformance kit, and a runner for the async decision.
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.1", registry = "freesynergy", optional = true }
+futures = { version = "0.3", default-features = false, features = ["std", "executor"], optional = true }
+
+[features]
+# The kit (`conformance::run_gate_conformance`) and the fake gate that passes it. Test equipment: off by default.
+conformance = ["dep:fs-kernel-fixture-kit", "dep:futures"]
+
+[dev-dependencies]
+fs-kernel-guard = { path = ".", features = ["conformance"] }
+
+[[test]]
+name = "gate"
+required-features = ["conformance"]

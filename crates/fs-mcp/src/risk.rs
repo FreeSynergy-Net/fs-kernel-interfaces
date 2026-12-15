@@ -70,6 +70,14 @@ impl RiskClass {
     pub fn asks_always(self) -> bool {
         matches!(self, Self::Destructive | Self::ActsInName | Self::Unknown)
     }
+
+    /// Whether a person can ever release this class (let it go ahead without being asked each time): only the classes that
+    /// do not ask always and are not excluded, that is `Read`, `Add` and `Change`. A security FLOOR (§7a.10): derived from
+    /// [`Self::asks_always`], never a second list, and no profile or release may weaken it.
+    #[must_use]
+    pub fn releasable(self) -> bool {
+        !self.asks_always() && self != Self::Excluded
+    }
 }
 
 /// What a source says about one target.

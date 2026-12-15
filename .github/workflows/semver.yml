@@ -114,3 +114,11 @@ jobs:
         with:
           package: fs-kernel-scene-stage
           version: "0.7.1"
+      # New crate, never published: the baseline step finds no registry version and passes by design ("no baseline: first
+      # registry version"). `version` is the version of the manifest of this head; the release commit that bumps the
+      # workspace to 0.7.2 raises every `version` of this file with it (the action refuses a value that differs from the manifest).
+      - name: semver fs-kernel-guard
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-guard
+          version: "0.7.1"
