@@ -22,6 +22,8 @@ fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.1", regist
 fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.7.1", registry = "freesynergy" }
 # The decision standard, a leaf (registry key and fs-types); re-exported as `decision`, `Answer` also as `object::Answer`.
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.1", registry = "freesynergy" }
+# The renderer contract files (`data/renderers/*.toml`; TOML is the one format of external files): parse only, no serde derive.
+toml = { version = "0.8", default-features = false, features = ["parse"] }
 
 [dev-dependencies]
 # Our own pure-Rust schema compiler (ADR 0040), 0.2.3 from crates.io (enum fallback).
@@ -69,4 +71,8 @@ required-features = ["conformance"]
 
 [[test]]
 name = "board_kit_mutants"
+required-features = ["conformance"]
+
+[[test]]
+name = "renderer_contract_kit"
 required-features = ["conformance"]

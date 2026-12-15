@@ -1,0 +1,99 @@
+# Pattern: Registry data (one contract per Renderer key) - the vocabulary of the renderer `gantt`, written ONCE.
+# Contract between planning (the renderer, fs-tasks-core, the producer) and fs-components-timeline (the reader): components never depend
+# on a module, so both read this file through the typed names `GanttKind`, `GanttPath`, `GanttRelation`
+# (`fs_kernel_interfaces::object::renderer_contract`). The interfaces kit row `run_renderer_contract` checks that every kind, value
+# path and word a renderer emits is declared here. Draft by c7 15.12.2026, advisor 3d YES (VIEW-advisor1-gantt-vocabulary.md).
+# Times are UTC text (RFC 3339), durations are ISO 8601 text (may be negative for a gap), numbers are exact text, never floats.
+# Words for a user are text objects of the view, not here. No `lane` until G7 (adding it later is additive).
+# Value types: instant zone text duration percent flag uid word (a `word` lists its `words`). Only append, never rename or remove.
+renderer = "gantt"
+version = "0.1.0"
+
+[[kind]]
+name = "gantt.chart"
+role = "root"
+about = "The grouping root (no id): the whole chart."
+[[kind.value]]
+path = "from"
+type = "instant"
+[[kind.value]]
+path = "to"
+type = "instant"
+[[kind.value]]
+path = "zone"
+type = "zone"
+
+[[kind]]
+name = "gantt.row"
+role = "row"
+about = "One task (id = its uid); its ONE child is a bar, a milestone, an unplaced mark or a doubt."
+[[kind.value]]
+path = "title"
+type = "text"
+
+[[kind]]
+name = "gantt.bar"
+role = "bar"
+about = "A placed task with length."
+[[kind.value]]
+path = "start"
+type = "instant"
+[[kind.value]]
+path = "end"
+type = "instant"
+[[kind.value]]
+path = "slack"
+type = "duration"
+[[kind.value]]
+path = "progress"
+type = "percent"
+[[kind.value]]
+path = "critical"
+type = "flag"
+
+[[kind]]
+name = "gantt.milestone"
+role = "bar"
+about = "A placed task of length zero."
+[[kind.value]]
+path = "at"
+type = "instant"
+[[kind.value]]
+path = "critical"
+type = "flag"
+
+[[kind]]
+name = "gantt.unplaced"
+role = "bar"
+about = "A task with no start that no placed task leads to: shown as such, never guessed."
+
+[[kind]]
+name = "gantt.doubt"
+role = "bar"
+about = "What is missing or unreadable in the data of the task (a doubt word), so the view says it instead of drawing a guess."
+[[kind.value]]
+path = "what"
+type = "word"
+words = ["no-duration", "unreadable-duration", "unreadable-zone", "unreadable-start", "floating-start"]
+
+[[kind]]
+name = "gantt.edge"
+role = "edge"
+about = "A tie between two tasks (children of the root)."
+[[kind.value]]
+path = "from"
+type = "uid"
+[[kind.value]]
+path = "to"
+type = "uid"
+[[kind.value]]
+path = "relation"
+type = "word"
+# RFC 9253 RELTYPE words, the standard the tasks follow (not own abbreviations).
+words = ["FINISHTOSTART", "FINISHTOFINISH", "STARTTOSTART", "STARTTOFINISH"]
+[[kind.value]]
+path = "gap"
+type = "duration"
+[[kind.value]]
+path = "critical"
+type = "flag"

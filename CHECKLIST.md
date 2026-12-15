@@ -2,6 +2,12 @@
 
 These are the open items for this repo, moved here from the program checklist.
 
+- [x] Gantt vocabulary contract (part D of the 0.7.1 batch, branch `unreviewed/if-071-d`, 15.12.2026): `crates/fs-interfaces/data/renderers/gantt.toml`, typed names `GanttKind`, `GanttPath`, `GanttRelation` in `object::renderer_contract`, kit row `run_renderer_contract` with mutants. No `lane` until G7.
+- [ ] planning (fs-tasks-core, C7) reads `GanttKind`/`GanttPath`/`GanttRelation` from this contract (`fs_kernel_interfaces::object::renderer_contract::gantt()`) instead of own strings, and runs `run_renderer_contract` over `GanttRenderer` with real task trees; `fs-components-timeline` reads the same names (C7 + the timeline owner).
+- [ ] Shared-names catalog (section 7a.8): no central catalog of shared names exists in this repo yet; the kind words of `data/renderers/*.toml` are the name entries until it does. When the catalog comes, register `gantt.*` there and read it from the contract file, not copy.
+- [ ] Renderer contracts for the other renderers (`document`, `draw`, `scene3d`, `book`, `uml`): same file form in `data/renderers/<key>.toml`; `fs-kernel-scene-stage` first. `RendererContract` is generic, only the typed names are Gantt-specific.
+- [ ] `run_renderer_contract` checks kinds, value paths per kind and words; it does not check value SHAPES (instant, duration, percent ...) or the role/parent order. Add shape rows once the first reader (timeline) parses the values.
+- [ ] Gantt `lane` (G7): add the kind or value to `gantt.toml` (additive, bump the contract `version`) when the assignee lanes are decided.
 - [ ] At 0.8.0 (next breaking version): fold `stat_by_ref` into `Method`/`METHODS` of fs-kernel-storage and drop `ADDED_METHODS` (`crates/fs-storage/src/conformance/matrix/rows.rs`), so there is one method list instead of two (review 0.7.1 part A).
 - [ ] `crates/fs-interfaces/src/capabilities.rs` is at exactly 300 lines (one doc line was joined to 206 characters to fit): split the `name` module out into its own file before the next capability key set (review 0.7.1 part A).
 - [ ] fs-crates: one allowed-sources line for `fs-kernel-license` 0.7.1 (newly publishable; C5).

@@ -42,6 +42,7 @@ mod proof;
 mod proof_kit;
 mod proof_secret;
 mod registry;
+pub mod renderer_contract;
 mod trail;
 mod tree;
 
