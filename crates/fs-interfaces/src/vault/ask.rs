@@ -20,6 +20,7 @@ pub fn consent_needed() -> Pending {
 /// Pattern: Value Object - the facts of one entry the rules need: its kind, its state and the access names that were allowed.
 /// No label and no id: the rules decide on facts, and a refusal never names the entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct EntryFacts {
     /// The kind of the entry.
     pub kind: EntryKind,
@@ -27,6 +28,18 @@ pub struct EntryFacts {
     pub state: EntryState,
     /// The access names the person agreed to.
     pub allowed: Vec<AccessName>,
+}
+
+impl EntryFacts {
+    /// The facts of an entry of `kind` in `state` that the person agreed `allowed` to.
+    #[must_use]
+    pub fn new(kind: EntryKind, state: EntryState, allowed: Vec<AccessName>) -> Self {
+        Self {
+            kind,
+            state,
+            allowed,
+        }
+    }
 }
 
 /// Pattern: Parameter Object - what is asked of the vault rules. `#[non_exhaustive]`: fields can be added later.

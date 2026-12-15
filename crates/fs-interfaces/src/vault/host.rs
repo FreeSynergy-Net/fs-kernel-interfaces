@@ -9,20 +9,39 @@ use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use async_trait::async_trait;
+use fs_kernel_decision::Decide;
 use fs_types::contract_name::ProviderName;
 use fs_types::{Secret, SecretId, Utc};
 
 use super::{
-    AccessName, EntryMeta, Lease, NewEntry, Purpose, SecretField, StampWindow, VaultAccess,
-    VaultDenied,
+    AccessName, EntryMeta, Granted, Lease, NewEntry, Purpose, SecretField, StampWindow,
+    VaultAccess, VaultDenied,
 };
 use crate::object::{ProfileRef, Stamped};
 
-/// Pattern: Strategy - what the active permit profile says: may this run profile lease for this runner?
-pub trait RunPermits {
-    /// Whether the permit profile names `run` for `runner`. Without a line the answer is no.
-    fn names(&self, run: &ProfileRef, runner: &ProviderName) -> bool;
+/// Pattern: Parameter Object - what is asked of the permit profile: may this run profile lease for this runner? `#[non_exhaustive]`.
+#[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
+pub struct RunAsk<'a> {
+    /// The profile of the run the stamp belongs to.
+    pub run: &'a ProfileRef,
+    /// The module instance the access belongs to.
+    pub runner: &'a ProviderName,
 }
+
+impl<'a> RunAsk<'a> {
+    /// The ask.
+    #[must_use]
+    pub fn new(run: &'a ProfileRef, runner: &'a ProviderName) -> Self {
+        Self { run, runner }
+    }
+}
+
+/// Pattern: Specification on the decision standard - what the active permit profile says about a run. Only `Ruling::granted` opens a
+/// lease: a store that cannot read its profile answers not-yet or no, never yes, and `Nothing` is no line.
+pub trait RunPermits: for<'a> Decide<RunAsk<'a>, Yes = Granted, No = VaultDenied> {}
+
+impl<R> RunPermits for R where R: for<'a> Decide<RunAsk<'a>, Yes = Granted, No = VaultDenied> {}
 
 /// Pattern: Strategy - the time "now" of the host, so a stamp's age can be judged (and tested).
 pub trait StampClock {
@@ -99,7 +118,12 @@ impl HostVaultAccess {
     fn leasing(&self, stamped: &Stamped) -> Result<(), VaultDenied> {
         self.fresh(stamped)?;
         let allowed = match stamped.profile() {
-            Some(run) => self.parts.permits.names(run, &self.parts.runner),
+            Some(run) => self
+                .parts
+                .permits
+                .decide(&RunAsk::new(run, &self.parts.runner))
+                .granted()
+                .is_some(),
             None => stamped.who().in_person(),
         };
         if allowed {

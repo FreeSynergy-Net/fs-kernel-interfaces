@@ -8,12 +8,13 @@ use fs_types::contract_name::ProviderName;
 
 use super::fake::entry_id;
 use super::fixture::{Report, VaultFixture};
-use super::run::{Env, attempt, now, refused};
+use super::run::{Env, Permit, attempt, now, refused};
 use super::world::{Sender, sender_stamp};
 use crate::object::ProfileRef;
 use crate::vault::{
     AccessName, EntryKind, EntryLabel, NewEntry, Purpose, VaultReason, VaultSettings,
 };
+use std::rc::Rc;
 
 const MANAGER: (&str, &str, &str) = ("person-field", "fs-vaults", "vault-list");
 const BROADCAST: (&str, &str, &str) = ("runner", "fs-module-broadcast", "");
@@ -32,6 +33,7 @@ fn purpose() -> Purpose {
 pub(super) fn run(fixture: &dyn VaultFixture, report: &mut Report) {
     k4_person_work(fixture, report);
     k5_lease(fixture, report);
+    k5_unreadable_permit(fixture, report);
     k13_old_stamp(fixture, report);
 }
 
@@ -132,6 +134,22 @@ fn k5_lease(fixture: &dyn VaultFixture, report: &mut Report) {
         };
         report.ensure(ok, rule);
     }
+}
+
+/// A permit store that cannot read its profile says not-yet: the lease stays closed (only `granted()` opens).
+fn k5_unreadable_permit(fixture: &dyn VaultFixture, report: &mut Report) {
+    let env = Env::new(fixture);
+    let rule = "K5.a-permit-store-that-cannot-read-never-opens";
+    let stamp = sender_stamp(Sender::Run, now());
+    let got = attempt(report, rule, async {
+        let inner = env.access(BROADCAST.0, BROADCAST.1, BROADCAST.2).await?;
+        let access = env.host_with(inner, "fs-module-broadcast", Rc::new(Permit::unreadable()));
+        access
+            .lease(&entry_id(1), &purpose(), &stamp)
+            .await
+            .map(|_| ())
+    });
+    report.ensure(refused(got, VaultReason::NoAccess), rule);
 }
 
 fn k13_old_stamp(fixture: &dyn VaultFixture, report: &mut Report) {

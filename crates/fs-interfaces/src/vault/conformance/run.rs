@@ -6,6 +6,7 @@ use std::future::Future;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
+use fs_kernel_decision::{Decide, Needed, Pending, Ruling};
 use fs_types::Utc;
 use fs_types::contract_name::ProviderName;
 
@@ -16,7 +17,8 @@ use super::world::standard_world;
 use super::{rows_host, rows_service, rows_values};
 use crate::object::ProfileRef;
 use crate::vault::{
-    AccessKinds, HostParts, RunPermits, StampClock, VaultAccess, VaultDenied, VaultSettings,
+    AccessKinds, Granted, HostParts, RunAsk, RunPermits, StampClock, VaultAccess, VaultDenied,
+    VaultSettings,
 };
 
 /// Pattern: Strategy - a clock that stands still, so the age of a stamp is exact.
@@ -28,14 +30,35 @@ impl StampClock for FixedClock {
     }
 }
 
-/// Pattern: Strategy - a permit profile with one line (or none).
-pub(super) struct Permit(pub Option<(ProfileRef, ProviderName)>);
+/// Pattern: Specification - a permit profile with one line (or none); `unreadable` is a store that cannot read its profile.
+pub(super) struct Permit {
+    line: Option<(ProfileRef, ProviderName)>,
+    unreadable: bool,
+}
 
-impl RunPermits for Permit {
-    fn names(&self, run: &ProfileRef, runner: &ProviderName) -> bool {
-        self.0
-            .as_ref()
-            .is_some_and(|(r, m)| r == run && m == runner)
+impl Permit {
+    pub(super) fn unreadable() -> Self {
+        Self {
+            line: None,
+            unreadable: true,
+        }
+    }
+}
+
+impl Decide<RunAsk<'_>> for Permit {
+    type Yes = Granted;
+    type No = VaultDenied;
+
+    fn decide(&self, ask: &RunAsk<'_>) -> Ruling<Granted, VaultDenied> {
+        if self.unreadable {
+            return Ruling::NotYet(Pending::missing(Needed::unreadable()));
+        }
+        match &self.line {
+            Some((run, runner)) if run == ask.run && runner == ask.runner => {
+                Ruling::Yes(Granted::by_rules())
+            }
+            _ => Ruling::No(VaultDenied::no_access()),
+        }
     }
 }
 
@@ -79,9 +102,26 @@ impl<'a> Env<'a> {
         runner: &str,
         permit: Option<(ProfileRef, ProviderName)>,
     ) -> Rc<dyn VaultAccess> {
+        self.host_with(
+            inner,
+            runner,
+            Rc::new(Permit {
+                line: permit,
+                unreadable: false,
+            }),
+        )
+    }
+
+    /// The same with any permit store.
+    pub fn host_with(
+        &self,
+        inner: Rc<dyn VaultAccess>,
+        runner: &str,
+        permits: Rc<dyn RunPermits>,
+    ) -> Rc<dyn VaultAccess> {
         let parts = HostParts {
             runner: ProviderName::parse(runner).expect("a provider"),
-            permits: Rc::new(Permit(permit)),
+            permits,
             window: VaultSettings::standard().window(),
             clock: Rc::new(FixedClock(now())),
         };

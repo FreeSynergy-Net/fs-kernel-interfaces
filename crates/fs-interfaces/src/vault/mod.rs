@@ -39,9 +39,9 @@ pub use access_kind::{
 pub use action::VaultAction;
 pub use ask::{EntryFacts, VAULT_CONSENT, VaultAsk, VaultRules, consent_needed};
 pub use denied::{Granted, VaultDenied, VaultReason};
-pub use host::{HostParts, HostVaultAccess, RunPermits, StampClock, SystemClock};
+pub use host::{HostParts, HostVaultAccess, RunAsk, RunPermits, StampClock, SystemClock};
 pub use lease::{FieldSink, Lease, LeaseSource, SecretField};
 pub use names::{EntryKind, EntryLabel, FieldName, LABEL_MAX};
 pub use no_access::NoVaultAccess;
 pub use purpose::{PURPOSE_MAX, Purpose};
-pub use window::{StampWindow, VAULT_ACCESS_SOURCE, VaultSettings};
+pub use window::{StampWindow, VAULT_ACCESS_SOURCE, VaultSettings, VaultSettingsProblem};

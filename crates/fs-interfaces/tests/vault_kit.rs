@@ -5,6 +5,7 @@
 use fs_kernel_interfaces::vault::conformance::{FakeFixture, run_vault_access_conformance};
 use fs_kernel_interfaces::vault::{
     AccessKinds, AccessName, FieldName, Purpose, StampWindow, VaultReason, VaultSettings,
+    VaultSettingsProblem,
 };
 use fs_types::CheckedName;
 
@@ -94,6 +95,16 @@ fn the_defaults_are_data_and_the_window_has_a_ceiling() {
     assert_eq!(settings.window().length().as_secs(), 30);
     assert_eq!(StampWindow::seconds(10_000_000).length().as_secs(), 300);
     assert_eq!(StampWindow::seconds(0).length().as_secs(), 1);
-    assert!(VaultSettings::read("management-package = \"fs-vaults\"").is_err());
-    assert!(VaultSettings::read("not toml [").is_err());
+    assert_eq!(
+        VaultSettings::read("management-package = \"fs-vaults\"").unwrap_err(),
+        VaultSettingsProblem::StampWindowSeconds
+    );
+    assert_eq!(
+        VaultSettings::read("not toml [").unwrap_err(),
+        VaultSettingsProblem::NotToml
+    );
+    assert_eq!(
+        VaultSettings::read("stamp-window-seconds = 3").unwrap_err(),
+        VaultSettingsProblem::ManagementPackage
+    );
 }
