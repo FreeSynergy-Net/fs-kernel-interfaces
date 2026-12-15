@@ -10,7 +10,8 @@ use fs_kernel_decision::{Decide, NeedKey, Needed, Pending, Ruling};
 use fs_types::CheckedName;
 use fs_types::SecretId;
 
-use super::fake_access::{FakeAccess, State, StoredEntry};
+use super::fake_access::FakeAccess;
+use super::fake_state::{State, StoredEntry};
 use super::fixture::{OpenVault, VaultFixture, VaultWorld};
 use crate::vault::{
     AccessKind, Granted, VaultAccess, VaultAction, VaultAsk, VaultDenied, VaultReason, VaultRoot,
@@ -52,7 +53,7 @@ impl FakeRules {
         Self { flaw }
     }
 
-    fn pending(&self, ask: &VaultAsk<'_>) -> Pending {
+    fn pending(self, ask: &VaultAsk<'_>) -> Pending {
         if self.flaw == FakeFlaw::NotYetNamesKind {
             let word = ask.entry.kind.as_str().replace('-', "");
             if let Ok(key) = NeedKey::parse(&format!("vault.consent.{word}")) {

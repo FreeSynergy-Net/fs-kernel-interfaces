@@ -98,11 +98,14 @@ impl HostVaultAccess {
     /// A lease: a person themselves, or a run with a line of the permit profile for this runner; any other sender is refused.
     fn leasing(&self, stamped: &Stamped) -> Result<(), VaultDenied> {
         self.fresh(stamped)?;
-        match stamped.profile() {
-            Some(run) if self.parts.permits.names(run, &self.parts.runner) => Ok(()),
-            Some(_) => Err(VaultDenied::no_access()),
-            None if stamped.who().in_person() => Ok(()),
-            None => Err(VaultDenied::no_access()),
+        let allowed = match stamped.profile() {
+            Some(run) => self.parts.permits.names(run, &self.parts.runner),
+            None => stamped.who().in_person(),
+        };
+        if allowed {
+            Ok(())
+        } else {
+            Err(VaultDenied::no_access())
         }
     }
 }

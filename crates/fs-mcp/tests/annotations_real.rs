@@ -77,6 +77,7 @@ fn exactly_these_fields_of_the_real_contracts_are_secrets() {
             "Streams.rotateKey$Results.publisherKey",
             "Streams.setTargetKey$Params.key",
             "Vault.showOnce$Results.value",
+            "VaultAccess.showOnce$Results.value",
         ],
         "a new or a lost mark of a secret must be a decision that a human reads (see the review of the contract)"
     );

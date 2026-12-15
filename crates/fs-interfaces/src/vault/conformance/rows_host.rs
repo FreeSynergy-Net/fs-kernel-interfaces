@@ -11,7 +11,9 @@ use super::fixture::{Report, VaultFixture};
 use super::run::{Env, attempt, now, refused};
 use super::world::{Sender, sender_stamp};
 use crate::object::ProfileRef;
-use crate::vault::{AccessName, EntryKind, EntryLabel, NewEntry, Purpose, VaultReason};
+use crate::vault::{
+    AccessName, EntryKind, EntryLabel, NewEntry, Purpose, VaultReason, VaultSettings,
+};
 
 const MANAGER: (&str, &str, &str) = ("person-field", "fs-vaults", "vault-list");
 const BROADCAST: (&str, &str, &str) = ("runner", "fs-module-broadcast", "");
@@ -135,7 +137,8 @@ fn k5_lease(fixture: &dyn VaultFixture, report: &mut Report) {
 fn k13_old_stamp(fixture: &dyn VaultFixture, report: &mut Report) {
     let env = Env::new(fixture);
     let e1 = entry_id(1);
-    let window = i64::try_from(env.window().length().as_millis()).unwrap_or(i64::MAX);
+    let window =
+        i64::try_from(VaultSettings::standard().window().length().as_millis()).unwrap_or(i64::MAX);
     for (rule, age, expect_ok) in [
         (
             "K13.a-stamp-older-than-the-window-is-refused",

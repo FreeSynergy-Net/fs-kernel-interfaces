@@ -161,7 +161,7 @@ pub struct PersonFieldKind {
 }
 
 impl Keyed for PersonFieldKind {
-    fn key(&self) -> &str {
+    fn key(&self) -> &'static str {
         "person-field"
     }
 }
@@ -194,7 +194,7 @@ impl AccessKindDef for PersonFieldKind {
 pub struct RunnerKind;
 
 impl Keyed for RunnerKind {
-    fn key(&self) -> &str {
+    fn key(&self) -> &'static str {
         "runner"
     }
 }
@@ -224,6 +224,9 @@ pub struct AccessKinds {
 
 impl AccessKinds {
     /// `person-field` and `runner`, with the management package of `settings`.
+    ///
+    /// # Panics
+    /// Never: the two keys are distinct.
     #[must_use]
     pub fn standard(settings: &VaultSettings) -> Self {
         let mut kinds: Registry<dyn AccessKindDef> = Registry::new();
