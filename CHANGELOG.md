@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- New crate `fs-kernel-weather-source` (additive, written with AI help, Claude Sonnet 5.5, worker): the weather-source standard (trait `WeatherSource`, value objects, typed refusal, conformance kit, fake source). Details in the crate's `CHANGELOG.md`.
+
 ## 0.7.0
 
 - Working version, only lightly tested, may change. This release carries: the module seat and the window attestation the starter hands, typed person facts (`person.facts` answers a struct), signing and catalog trust fixes, names and capability keys for the new modules (board, table, recipe, document, AI actors), and the rename of the crates to `fs-kernel-*` (the old names stay as pointer crates). The decided breaks are listed below.
