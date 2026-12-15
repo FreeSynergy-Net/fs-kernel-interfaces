@@ -224,3 +224,24 @@ board.connector.edit | Edit a connector | stable | Changing the label or the sty
 board.connector.remove | Remove a connector | stable | Removing a connector of a board; the only command that deletes one
 # whiteboards: the program topic of the Whiteboard program (fs-whiteboard/scaffold.toml, capability `whiteboards`, head 6304184); the program repo is not on any main yet, so it is planned.
 whiteboards | Whiteboards | planned | A board with free placement: put drawings, notes and cards freely on a canvas and connect them with arrows
+# survey.*: the command keys of the survey module (FormSource commands, catalog/commands.json of fs-module-survey at 30774af); the topic `surveys` is on the list already. Without these lines the host drops the commands. Display name fixed in style: `New survey` is `Create a survey` (verb first, like `Create a document`).
+survey.create | Create a survey | stable | New survey
+survey.update | Change the survey | stable | Change the survey
+survey.classify | Put the survey in categories | stable | Put the survey in categories
+survey.question.add | Add a question | stable | Add a question
+survey.question.update | Change a question | stable | Change a question
+survey.question.move | Move a question | stable | Move a question
+survey.question.remove | Remove a question | stable | Remove a question
+survey.logic.set | Set the condition of a question | stable | Set the condition of a question
+survey.publish | Open the survey for answers | stable | Open the survey for answers
+survey.close | Close the survey | stable | Close the survey
+survey.reopen | Open the survey again | stable | Open the survey again
+survey.archive | Archive the survey | stable | Archive the survey
+survey.delete | Delete the survey | stable | Delete the survey
+survey.restore | Bring the survey back | stable | Bring the survey back
+survey.purge | Delete the survey for good | stable | Delete the survey for good
+survey.invite | Invite people | stable | Invite people
+survey.widen | Widen the electorate | stable | Widen the electorate
+survey.allow-ai | Allow AIs to answer | stable | Allow AIs to answer
+survey.response.submit | Send the answers | stable | Send the answers
+survey.response.save | Save a draft answer | stable | Save a draft answer
