@@ -122,6 +122,17 @@ pub enum Fault {
     ScopeLeak,
 }
 
+/// How `stat_by_ref` picks its file (the rule, or a mutant of it).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum RefMode {
+    /// The asker's own file first, then the smallest entry id among the files the asker may see.
+    Rule,
+    /// Mutant: no right is checked.
+    Leak,
+    /// Mutant: the smallest entry id the asker may see, own file or not.
+    FirstVisible,
+}
+
 /// One entry with its place and bytes.
 #[derive(Clone, Debug)]
 pub(super) struct Node {
@@ -163,7 +174,7 @@ pub struct FakeStorage {
     pub(super) asker: PersonRef,
     pub(super) fault: Option<Fault>,
     pub(super) read_limit: u64,
-    pub(super) ref_leak: bool,
+    pub(super) ref_mode: RefMode,
 }
 
 impl FakeStorage {
@@ -175,7 +186,7 @@ impl FakeStorage {
             asker: asker.clone(),
             fault: None,
             read_limit: crate::ctl::MAX_READ,
-            ref_leak: false,
+            ref_mode: RefMode::Rule,
         }
     }
 
@@ -187,7 +198,7 @@ impl FakeStorage {
             asker: who.clone(),
             fault: self.fault,
             read_limit: self.read_limit,
-            ref_leak: self.ref_leak,
+            ref_mode: self.ref_mode,
         }
     }
 
@@ -201,7 +212,15 @@ impl FakeStorage {
     /// Mutant: `stat_by_ref` answers for a file the asker may not see (no right is checked).
     #[must_use]
     pub fn with_ref_leak(mut self) -> Self {
-        self.ref_leak = true;
+        self.ref_mode = RefMode::Leak;
+        self
+    }
+
+    /// Mutant: `stat_by_ref` answers the first file the asker may see, whoever owns it (the asker's own file does not
+    /// come first, so the asker can be told another person owns the bytes).
+    #[must_use]
+    pub fn with_ref_first_visible(mut self) -> Self {
+        self.ref_mode = RefMode::FirstVisible;
         self
     }
 

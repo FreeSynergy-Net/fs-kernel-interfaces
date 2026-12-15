@@ -142,8 +142,14 @@ pub trait StorageProvider: Send + Sync {
 
     /// The facts of a file by its reference, without a path: size, media type, the [`FileRef`] and the owner (0.7.1,
     /// additive; for picture, map offline regions, sound). Only a file the asker may see answers; what the asker may
-    /// not see is `NotFound`, never `Forbidden` (the answer must not tell that the bytes exist). Not overridden =
-    /// `Unsupported` (the Null Object), so existing providers stay as they are.
+    /// not see is `NotFound`, never `Forbidden` (the answer must not tell that the bytes exist). Several live files
+    /// can share one reference (two owners with the same bytes, or the asker's own copy and one shared with them), so the
+    /// choice is fixed: the asker's OWN file first; otherwise the visible file with the smallest [`EntryId`] (ascending
+    /// order of its text), so the same asker gets the same answer on every call whatever the order of insertion. Never a
+    /// file the asker may not see: unseen is `NotFound`, exactly as a missing file. The owner in the answer is the owner
+    /// of the ENTRY found, not of the bytes: no caller takes the owner of a new record from it (that comes from the
+    /// caller's context at the door); the answer only proves that the file exists and is visible to the asker, and gives
+    /// its size and type. Not overridden = `Unsupported` (the Null Object), so existing providers stay as they are.
     ///
     /// # Errors
     /// `Unsupported` when the provider does not answer by reference, `NotFound` when no file the asker may see has it.

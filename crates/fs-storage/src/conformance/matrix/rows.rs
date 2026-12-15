@@ -16,7 +16,8 @@ pub fn rows() -> Vec<Row> {
 
 /// Methods added after 0.7.0 (additive: `Method` and `METHODS` stay as they were): the name in the trait source and the
 /// rules that cover it. The meta test counts them with `METHODS`.
-pub const ADDED_METHODS: &[(&str, &[&str])] = &[("stat_by_ref", &["stat.by-ref"])];
+pub const ADDED_METHODS: &[(&str, &[&str])] =
+    &[("stat_by_ref", &["stat.by-ref", "stat.by-ref.own-first"])];
 
 /// Methods that are not in the table because a named rule covers them (each must be a rule of `run`, see the meta test).
 pub const COVERED_BY_RULES: &[(Method, &[&str])] = &[

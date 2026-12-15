@@ -3,7 +3,7 @@
 //! Pattern: Guard (a node passes `node_for` before its facts are given).
 
 use super::access::{Actor, Mode};
-use super::state::World;
+use super::state::{Node, RefMode, World};
 use crate::error::{Error, Result};
 use crate::facts::StorageFacts;
 use crate::ids::EntryId;
@@ -19,22 +19,33 @@ fn hex_of(file: &FileRef) -> String {
 }
 
 impl World {
-    /// The facts of the first live file with this reference that the asker may see.
+    /// The facts of the file with this reference: the asker's OWN file first, otherwise the visible file with the
+    /// smallest entry id (the map is ordered by id, so the choice does not depend on the order of insertion).
     pub(super) fn facts_of_ref(
         &self,
         a: &Actor,
         file: &FileRef,
-        leak: bool,
+        mode: RefMode,
     ) -> Result<StorageFacts> {
-        self.nodes
+        let seen: Vec<&Node> = self
+            .nodes
             .iter()
             .filter(|(_, n)| n.trashed_from.is_none() && n.entry.file_ref.as_ref() == Some(file))
             .filter(|(k, _)| {
-                leak || self
-                    .node_for(a, &EntryId((*k).clone()), Mode::Structure)
-                    .is_ok()
+                mode == RefMode::Leak
+                    || self
+                        .node_for(a, &EntryId((*k).clone()), Mode::Structure)
+                        .is_ok()
             })
-            .find_map(|(_, n)| StorageFacts::of_entry(&n.entry))
+            .map(|(_, n)| n)
+            .collect();
+        let own = seen.iter().find(|n| n.entry.owner.id == a.who.id);
+        let pick = if mode == RefMode::FirstVisible {
+            seen.first()
+        } else {
+            own.or_else(|| seen.first())
+        };
+        pick.and_then(|n| StorageFacts::of_entry(&n.entry))
             .ok_or_else(|| Error::NotFound(EntryId(hex_of(file))))
     }
 }

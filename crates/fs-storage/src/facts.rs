@@ -75,7 +75,10 @@ impl StorageFacts {
     pub fn media_type(&self) -> &MediaType {
         &self.media_type
     }
-    /// Whose it is: a person or a group (an AI never).
+    /// Whose it is: a person or a group (an AI never). The owner of the ENTRY found, not of the bytes: several owners
+    /// may hold the same bytes, so a caller never takes the owner of a NEW record from here (that comes from the
+    /// caller's context at the door); `stat_by_ref` only proves that the file exists and is visible, and gives its size
+    /// and type.
     #[must_use]
     pub fn owner(&self) -> &PersonRef {
         &self.owner

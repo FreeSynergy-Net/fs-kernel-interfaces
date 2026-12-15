@@ -3,7 +3,7 @@
 //! Pattern: Template method.
 
 use super::fixture::{Fixture, record};
-use super::{admin, generator, names, operator_log, read, rights, scope, write};
+use super::{admin, by_ref, generator, names, operator_log, read, rights, scope, write};
 use fs_kernel_fixture_kit::Report;
 
 /// Run all rules. `make` builds a fresh fixture (a fresh sample world) for every rule, so no rule sees the changes of
@@ -28,6 +28,11 @@ pub async fn run(make: &dyn Fn() -> Fixture) -> Report {
         read::stat_matches(&make()).await,
     );
     record(&mut r, "stat.by-ref", read::stat_by_ref(&make()).await);
+    record(
+        &mut r,
+        "stat.by-ref.own-first",
+        by_ref::own_first(&make()).await,
+    );
     record(&mut r, "caps.honest", read::caps_honest(&make()).await);
     record(
         &mut r,

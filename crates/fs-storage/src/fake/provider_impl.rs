@@ -66,7 +66,7 @@ impl StorageProvider for FakeStorage {
         self.run(|w, a| w.stat_of(a, id))
     }
     async fn stat_by_ref(&self, file: &FileRef) -> Result<StorageFacts> {
-        self.run(|w, a| w.facts_of_ref(a, file, self.ref_leak))
+        self.run(|w, a| w.facts_of_ref(a, file, self.ref_mode))
     }
     async fn open(&self, id: &EntryId, ctl: &Ctl) -> Result<Box<dyn Blob>> {
         ctl.check()?;

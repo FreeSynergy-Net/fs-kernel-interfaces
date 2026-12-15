@@ -81,6 +81,29 @@ async fn a_leaking_stat_by_ref_is_caught() {
     assert!(r.failed("stat.by-ref"), "survived: {:?}", r.failures());
 }
 
+/// The asker's own file comes first: a provider that answers the first visible file is caught by `stat.by-ref.own-first`.
+#[tokio::test]
+async fn a_stat_by_ref_that_ignores_own_first_is_caught() {
+    let s = sample();
+    let base = FakeStorage::new(&s.anna).with_ref_first_visible();
+    let r = run(&|| Fixture {
+        ben: Box::new(base.as_person(&s.ben)),
+        fremd: Box::new(base.as_person(&s.fremd)),
+        admin: Box::new(base.as_person(&s.admin)),
+        operator: Box::new(base.as_person(&s.operator)),
+        bot: Box::new(base.as_person(&s.bot)),
+        anna: Box::new(base.clone()),
+        local: Box::new(FakeLocal::new()),
+        bot_ref: s.bot.clone(),
+    })
+    .await;
+    assert!(
+        r.failed("stat.by-ref.own-first"),
+        "survived: {:?}",
+        r.failures()
+    );
+}
+
 #[tokio::test]
 async fn a_read_only_tree_that_changes_is_caught() {
     let mutants = [

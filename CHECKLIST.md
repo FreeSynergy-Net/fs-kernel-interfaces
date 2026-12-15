@@ -127,3 +127,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 14.12. facts carrier (hosted once in `fs-kernel-person-directory`, `facts_wire::to_text` / `from_text`): fs-module-group deletes its `crates/fs-group-service/src/facts_carrier.rs` and uses `facts_wire::to_text/from_text`
 - [ ] 14.12. facts carrier: fs-module-person deletes its copy of the hex carrier and uses `facts_wire::to_text/from_text`; both after the next additive release of fs-kernel-interfaces
 - [ ] 14.12. facts carrier: when the contract gets a typed answer slot for a command, `to_text`/`from_text` and the stand-in text carrier are deleted
+- [ ] 15.12. fs-module-picture: a record's owner always comes from the caller's context at the door, never from `stat_by_ref` facts (advisor K1b)
