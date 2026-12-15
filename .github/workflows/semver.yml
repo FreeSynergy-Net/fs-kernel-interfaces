@@ -26,66 +26,71 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-actor-kinds
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-decision
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-decision
-          version: "0.7.0"
+          version: "0.7.1"
       # New crate, never published: the baseline step finds no registry version and passes by design ("no baseline: first
-      # registry version"). Raise `version` to 0.7.0 after the first publish (card C4).
+      # registry version"). Raise `version` after the first publish (card C4); fs-kernel-license and fs-kernel-storage are first published with 0.7.1.
       - name: semver fs-kernel-license
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-license
-          version: "0.7.0"
+          version: "0.7.1"
+      - name: semver fs-kernel-storage
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-storage
+          version: "0.7.1"
       - name: semver fs-kernel-formats
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-formats
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-person-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-person-directory
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-interfaces
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-interfaces
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-module
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-module
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-events
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-events
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-group-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-group-directory
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-proposal-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-proposal-directory
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-agreement-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-agreement-directory
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-signing
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-signing
-          version: "0.7.0"
+          version: "0.7.1"
       - name: semver fs-kernel-catalogs
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
           package: fs-kernel-catalogs
-          version: "0.7.0"
+          version: "0.7.1"
