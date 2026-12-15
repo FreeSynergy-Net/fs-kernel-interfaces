@@ -80,3 +80,11 @@ required-features = ["conformance"]
 [[test]]
 name = "renderer_contract_kit"
 required-features = ["conformance"]
+
+[[test]]
+name = "vault_kit"
+required-features = ["conformance"]
+
+[[test]]
+name = "vault_kit_mutants"
+required-features = ["conformance"]

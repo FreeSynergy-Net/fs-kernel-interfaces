@@ -8,6 +8,8 @@
 //! * [`AccessKinds`] - the registry of access kinds (`person-field`, `runner`); a spec text is parsed ONCE into an [`AccessKind`].
 //! * [`Lease`] and [`SecretField`] - one-use capabilities; values: [`Purpose`], [`FieldName`], [`EntryKind`], [`EntryLabel`], [`AccessName`].
 //!
+//! * Feature `conformance`: [`conformance::run_vault_access_conformance`] (rows K1..K13) with a fake vault and its flaws.
+//!
 //! Deliberately not here: the sealed value (vault-private, `fs-module-vault`), the service, the store, the catalog reader, `Start`
 //! plumbing (fs-rpc V0-b), the gate rows (V0-d). Honest limit: no border between programs of one OS user; the host is believed
 //! as far as `introduce`.
@@ -25,6 +27,9 @@ mod names;
 mod no_access;
 mod purpose;
 mod window;
+
+#[cfg(feature = "conformance")]
+pub mod conformance;
 
 pub use access::{EntryMeta, NewEntry, VaultAccess, VaultRoot};
 pub use access_kind::{
