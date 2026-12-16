@@ -14,6 +14,7 @@ mod css_names;
 mod cx;
 mod cx_level2;
 mod cx_page;
+mod pinned_rows;
 mod rules_blob;
 mod rules_errors;
 mod rules_filter;

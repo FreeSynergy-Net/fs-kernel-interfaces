@@ -3,6 +3,7 @@
 //! Pattern: Template Method (a fixed rule; the fixture says which field of which form carries which value, the check is a [`super::value_checks::ValueCheck`]).
 
 use super::cx::Cx;
+use super::pinned_rows::unpinned_with_pinned_channels;
 use super::value_checks;
 
 /// Rule 22: every value read at a declared value field is in standard form. A word no check answers to fails (closed).
@@ -19,7 +20,11 @@ pub(crate) async fn standard_values(cx: &mut Cx<'_>) {
         );
     }
     let forms = cx.forms();
+    let mut pinned_forms: Vec<String> = Vec::new();
     for v in fields {
+        if v.check == "pinned-label" && !pinned_forms.contains(&v.form) {
+            pinned_forms.push(v.form.clone());
+        }
         let Some(check) = checks.get(&v.check) else {
             cx.ensure(
                 false,
@@ -58,5 +63,23 @@ pub(crate) async fn standard_values(cx: &mut Cx<'_>) {
                 v.path
             ),
         );
+    }
+    for form in pinned_forms {
+        let scope = forms
+            .iter()
+            .find(|f| f.key == form)
+            .map(|f| f.scope.clone())
+            .unwrap_or_default();
+        let rows = cx.walk(&form, &scope, 100).await.unwrap_or_default();
+        for row in &rows {
+            let stray = unpinned_with_pinned_channels(&row.values);
+            cx.ensure(
+                stray.is_empty(),
+                &format!(
+                    "22 {form} row {} carries {stray:?} only where `pinned` is true",
+                    row.id
+                ),
+            );
+        }
     }
 }
