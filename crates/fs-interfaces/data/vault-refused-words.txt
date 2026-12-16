@@ -1,0 +1,6 @@
+# The words a description, workflow step or run may never name (forms V8): they are vault acts only the vault door does.
+# DATA, not code (section 7a.10). One word per line, written in the wire form: lowercase, parts joined by `-`.
+# Read through `VaultWords` in `src/vault/words.rs`, which folds every other written form to this one.
+introduce
+lease
+show-once

@@ -2,6 +2,8 @@
 //!
 //! Pattern: State (a closed set) - the thirteen things the vault access can do; the set is the trait `VaultAccess`, so a new action is a new method.
 
+use super::word::VaultWord;
+
 /// Pattern: State (a closed set) - one method of the vault access, as the rules see it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
@@ -57,5 +59,25 @@ impl VaultAction {
     #[must_use]
     pub fn is_person_work(self) -> bool {
         self != Self::Lease
+    }
+
+    /// The wire word of this action (`show-once`): the same word the refused list uses where an action is one of them.
+    #[must_use]
+    pub const fn word(self) -> VaultWord {
+        VaultWord::wire(match self {
+            Self::Lease => "lease",
+            Self::ShowOnce => "show-once",
+            Self::Input => "input",
+            Self::Generate => "generate",
+            Self::Rotate => "rotate",
+            Self::Confirm => "confirm",
+            Self::CancelRotate => "cancel-rotate",
+            Self::Disable => "disable",
+            Self::Enable => "enable",
+            Self::Forget => "forget",
+            Self::Meta => "meta",
+            Self::List => "list",
+            Self::Allow => "allow",
+        })
     }
 }

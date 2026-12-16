@@ -18,11 +18,13 @@ mod rows_catalog;
 mod rows_host;
 mod rows_service;
 mod rows_values;
+mod rows_words;
 mod run;
 mod world;
 
 pub use fake::{FakeFixture, FakeFlaw, FakeRules, FakeVault};
 pub use fixture::{OpenVault, VaultFixture, VaultWorld, WorldEntry};
 pub use rows_catalog::run_catalog_reader_conformance;
+pub use rows_words::run_word_matcher_conformance;
 pub use run::run_vault_access_conformance;
 pub use world::{Sender, canary_value, sender_stamp, standard_world};
