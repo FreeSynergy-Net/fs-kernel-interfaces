@@ -14,7 +14,7 @@ async-trait = "0.1"
 # Checked values: `Utc`, `GeoPoint`, `Measure`, `UnitRef`, `ProviderName`, `Prose`, `TypeProblem`, the coded errors.
 fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
 # The licence an attribution names (one licence key, never a copied text).
-fs-kernel-license = { path = "../fs-kernel-license", version = "0.7.8", registry = "freesynergy" }
+fs-kernel-license = { path = "../fs-kernel-license", version = "0.7.9", registry = "freesynergy" }
 # The frame of every conformance run; only for the kit.
 fs-kernel-types-conformance = { version = "0.1.13", registry = "freesynergy", optional = true }
 # Only for the fake: its sample data is a TOML import file, read once into objects.
