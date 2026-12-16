@@ -130,3 +130,32 @@ fn a_refuses_that_checks_only_the_last_part_is_caught() {
         report.failures()
     );
 }
+
+/// The old `key`: drops only `-` and `_`, so padding and invisible marks hide the word.
+struct OldKey(VaultWords);
+impl WordMatcher for OldKey {
+    fn refused_part(&self, part: &str) -> Option<VaultWord> {
+        let old: String = part
+            .chars()
+            .filter(|c| *c != '-' && *c != '_')
+            .flat_map(char::to_lowercase)
+            .collect();
+        self.0
+            .all()
+            .into_iter()
+            .find(|w| w.as_str().replace('-', "") == old)
+    }
+}
+
+#[test]
+fn a_matcher_with_the_old_key_is_caught_by_w5() {
+    let report = run_word_matcher_conformance(&OldKey(VaultWords::standard()));
+    assert!(
+        report
+            .failures()
+            .iter()
+            .any(|f| f.rule().as_str().starts_with("W5")),
+        "not caught: {:#?}",
+        report.failures()
+    );
+}

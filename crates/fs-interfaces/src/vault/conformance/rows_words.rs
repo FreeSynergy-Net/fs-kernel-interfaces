@@ -1,4 +1,4 @@
-//! Rows W1 to W4 (asked through `refuses`, the one call of forms V8): a matcher of the refused vault words (forms V8).
+//! Rows W1 to W5 (asked through `refuses`, the one call of forms V8): a matcher of the refused vault words (forms V8).
 //!
 //! Pattern: Template Method (a fixed list of rows over one [`WordMatcher`]). Every refusal row is negative: a near word that matches is red.
 
@@ -77,7 +77,6 @@ pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
         "show-once-more",
         "show-onceler",
         "showonceler",
-        "Show Once",
         "",
         " ",
         ".",
@@ -92,6 +91,30 @@ pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
         r.ensure(
             wire(matcher, written).is_none(),
             "W3 a near word or a word of another path matches nothing",
+        );
+    }
+    for written in [
+        " lease",
+        "lease\u{200b}",
+        "vault:lease",
+        "vault/lease",
+        "a:b/lease",
+    ] {
+        r.ensure(
+            wire(matcher, written) == Some(lease),
+            "W5 padding, invisible marks and : / separators never hide lease",
+        );
+    }
+    for written in [
+        "show once",
+        "Show Once",
+        " show once ",
+        "SHOW  ONCE",
+        "show\u{200b}once",
+    ] {
+        r.ensure(
+            wire(matcher, written) == Some(show_once),
+            "W5 padding, invisible marks and spaces never hide show-once",
         );
     }
     r.ensure(

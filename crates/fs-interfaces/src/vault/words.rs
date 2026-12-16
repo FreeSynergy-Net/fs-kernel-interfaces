@@ -15,11 +15,11 @@ pub trait WordMatcher {
     /// The refused word ONE dot-free part names, or `None` (whole words only, never a part of a longer word). No dot handling here.
     fn refused_part(&self, part: &str) -> Option<VaultWord>;
 
-    /// The refused word the WHOLE written text names: one leading `vault.` is dropped, then the first refused word in ANY dot part is
-    /// returned (`a.lease`, `vault.vault.lease` and `x.show_once.y` are refused; `lease-time` and `a.leasing` are not). Empty parts
-    /// (`.lease`, `lease.`, `a..lease`) are skipped, never an error.
+    /// The refused word the WHOLE written text names: the text is split at `.`, `:` and `/`, one leading `vault` part is dropped, then
+    /// the first refused word in ANY part is returned (`a.lease`, `vault:lease`, `vault/lease`, `vault.vault.lease` and `x.show_once.y`
+    /// are refused; `lease-time` and `a.leasing` are not). Empty parts (`.lease`, `lease.`, `a..lease`) are skipped, never an error.
     fn refuses(&self, written: &str) -> Option<VaultWord> {
-        let mut parts: Vec<&str> = written.split('.').collect();
+        let mut parts: Vec<&str> = written.split(['.', ':', '/']).collect();
         if parts.len() > 1 && key(parts[0]) == "vault" {
             parts.remove(0);
         }
@@ -30,7 +30,7 @@ pub trait WordMatcher {
     }
 }
 
-/// Pattern: Strategy (standard) - compares the letters only (case, `-`, `_` and camelCase dropped; see `key`), whole words against the
+/// Pattern: Strategy (standard) - compares letters and digits only (case, spaces, invisible marks, punctuation and camelCase dropped; see `key`), whole words against the
 /// list, part by part (see [`WordMatcher::refuses`]). An empty text matches nothing.
 #[derive(Clone, Debug)]
 pub struct VaultWords {
@@ -57,12 +57,12 @@ impl VaultWords {
     }
 }
 
-/// The letters of a word and nothing else, lowercase: `-`, `_` and camelCase boundaries all vanish, so `showOnce`, `Show_Once`,
-/// `SHOW-ONCE` and `SHOWONCE` give the same key. Whole words only: the key of a longer word differs. A space is NOT a separator
-/// (`Show Once` has a different key and is not matched).
+/// The letters and digits of a word and nothing else, lowercase: spaces, `-`, `_`, invisible characters (zero-width space, joiners),
+/// punctuation and camelCase boundaries all vanish, so `showOnce`, `Show_Once`, `SHOW-ONCE`, `Show Once` and `SHOWONCE` give the same
+/// key. Whole words only: the key of a longer word differs. Fails closed: padding or an invisible mark never hides a refused word.
 fn key(part: &str) -> String {
     part.chars()
-        .filter(|c| *c != '-' && *c != '_')
+        .filter(|c| c.is_alphanumeric())
         .flat_map(char::to_lowercase)
         .collect()
 }
