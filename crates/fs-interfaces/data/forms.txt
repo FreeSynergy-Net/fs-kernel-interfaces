@@ -460,3 +460,34 @@ frame-kinds@1.0.0 | Frame kinds | planned | The kinds of frame a canvas can plac
 > label | text | ! | 1
 > rule | text | ! | 1
 > icon | text | - | 0..1
+
+# cards-on-canvas@1.0.0 (0.7.9, appended; CUT-canvas-binding and CUT-whiteboard-drawing): items placed freely on a canvas, with links between them. The channel names are those of `data/channels.toml` of fs-components-canvas, the commands are its slot words (`data/slots.toml`); the block `canvas` of the components contract binds this form. The frame kinds are not channels of this form, they come from `frame-kinds@1.0.0`.
+#   repeats: links from-anchor to-anchor
+#   `links` = the ids of the items this one is linked to, one value per connector. `from-anchor` and `to-anchor` = one value per value of `links`, in the same order, or none at all: how the end is held (an anchor word; empty or `auto` = the canvas picks). `shape` = the kind word of a drawn shape, no value = a card. `rising` = the segment runs upward to the right.
+#   x, y, width, height are units of the canvas; `layer` is a whole number (0 = none). All channel names are own and open (no standard names them).
+cards-on-canvas@1.0.0 | Cards on a canvas | planned | Items placed freely on an endless plane with links between them, e.g. a whiteboard or a drawing
+> items | records | ! | 1
+> x | number | ! | 1
+> y | number | ! | 1
+> width | number | ! | 1
+> height | number | ! | 1
+> label | text | ! | 1
+> layer | number | - | 0..1
+> body | text | - | 0..1
+> shape | text | - | 0..1
+> rising | flag | - | 0..1
+> links | text | - | 0..1
+> from-anchor | text | - | 0..1
+> to-anchor | text | - | 0..1
+> select | command | - | 0..1 |
+> move | command | - | 0..1 | x! y! width! height!
+> move-many | command | - | 0..1 | x y
+> resize | command | - | 0..1 | x! y! width! height!
+> order | command | - | 0..1 | layer
+> connect | command | - | 0..1 | links from-anchor to-anchor
+> connector-edit | command | - | 0..1 |
+> note | command | - | 0..1 | x! y! width! height!
+> activate | command | - | 0..1 |
+> menu | command | - | 0..n |
+> view | command | - | 0..1 |
+> create | command | - | 0..1 |

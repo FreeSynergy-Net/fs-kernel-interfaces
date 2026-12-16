@@ -33,12 +33,13 @@ pub struct Capability {
 }
 
 mod board;
+mod catalog;
 mod survey;
 mod table;
 
 /// Names the code of this repository refers to.
 pub mod name {
-    pub use super::{board::*, survey::*, table::*};
+    pub use super::{board::*, catalog::*, survey::*, table::*};
     /// A directory of persons (JSContact).
     pub const PEOPLE_PERSONS: &str = "people.persons";
     /// Persons that can sign in.
@@ -83,14 +84,6 @@ pub mod name {
     pub const PACKAGE_UPDATE: &str = "package.update";
     /// Uninstalling a package (person only).
     pub const PACKAGE_UNINSTALL: &str = "package.uninstall";
-    /// Adding a catalog source (person only).
-    pub const SOURCE_ADD: &str = "source.add";
-    /// Switching a catalog source on or off (person only).
-    pub const SOURCE_ENABLE: &str = "source.enable";
-    /// Removing a catalog source (person only).
-    pub const SOURCE_REMOVE: &str = "source.remove";
-    /// Reading a catalog source again (person only).
-    pub const SOURCE_REFRESH: &str = "source.refresh";
     /// Cancelling a running job (person only).
     pub const JOB_CANCEL: &str = "job.cancel";
     /// Creating the one person of the installation, the anchor (write, no argument).

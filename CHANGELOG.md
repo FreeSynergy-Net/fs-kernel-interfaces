@@ -2,6 +2,14 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new capability names and a new form, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
+
+- Capability names `schedule.set` and `schedule.off` (status `planned`, appended to `data/capabilities.txt`; command keys of the catalog module, a person only) with `capabilities::name::SCHEDULE_SET` and `SCHEDULE_OFF`.
+- Capability name `drawing` (status `stable`): the topic of the module drawing; the Draw program states it and its package check failed because the name was in no list. The command keys `drawing.*` are not on the list yet.
+- Form `cards-on-canvas@1.0.0` (status `planned`, appended to `data/forms.txt`): items placed freely with links between them, with the channel names and command slots of the canvas component (`fs-components-canvas`).
+
 ## 0.7.8
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): a new Minor of a form and new items, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.

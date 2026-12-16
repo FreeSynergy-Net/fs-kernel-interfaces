@@ -248,3 +248,8 @@ survey.response.save | Save a draft answer | stable | Save a draft answer
 sound | Sound works | planned | Sound works with a name, a licence name and a length (fs-sound, module fs-module-sound); nothing plays yet
 sound.list | List sound works | planned | Listing the sound works one page at a time, in the order they were made; read only
 sound.get | Read a sound work | planned | Looking up one sound work by its id: its name, licence name and length; an unknown id is refused; read only
+# schedule.set, schedule.off (0.7.9, appended): command keys of the catalog module (module-catalog 0.10, commands.json, contract `catalog`): whether and how often the module reads its sources by itself. Only a person may do this; the module declares `human_only` for both.
+schedule.set | Read sources on a schedule | planned | Reading the catalog sources by itself every so many hours, days or months. Only a person may do this
+schedule.off | Stop the schedule | planned | Not reading the catalog sources by itself. Only a person may do this
+# drawing (0.7.9, appended): the topic of the module drawing (fs-module-drawing) and the capability of the Draw program; its command keys `drawing.*` are not on this list yet.
+drawing | Drawings | stable | Vector drawings: shapes, paths and text (fs-module-drawing)
