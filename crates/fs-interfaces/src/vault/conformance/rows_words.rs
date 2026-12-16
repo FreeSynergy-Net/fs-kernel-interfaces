@@ -13,9 +13,18 @@ fn wire(matcher: &dyn WordMatcher, written: &str) -> Option<VaultWord> {
 /// Run every row against `matcher`.
 pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
     let mut r = Report::default();
-    let lease = VaultAction::Lease.word();
-    let show_once = VaultAction::ShowOnce.word();
+    row_w1_lease(matcher, &mut r);
+    row_w2_show_once(matcher, &mut r);
+    row_w2_introduce(matcher, &mut r);
+    row_w3_near_words(matcher, &mut r);
+    row_w5_lease_padding(matcher, &mut r);
+    row_w5_show_once_padding(matcher, &mut r);
+    row_w4_wire_word(matcher, &mut r);
+    r
+}
 
+fn row_w1_lease(matcher: &dyn WordMatcher, r: &mut Report) {
+    let lease = VaultAction::Lease.word();
     for written in [
         "lease",
         "Lease",
@@ -38,6 +47,10 @@ pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
             "W1 a spelling of lease matches",
         );
     }
+}
+
+fn row_w2_show_once(matcher: &dyn WordMatcher, r: &mut Report) {
+    let show_once = VaultAction::ShowOnce.word();
     for written in [
         "showOnce",
         "ShowOnce",
@@ -60,12 +73,18 @@ pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
             "W2 a spelling of show-once matches (camelCase, - and _ folded)",
         );
     }
+}
+
+fn row_w2_introduce(matcher: &dyn WordMatcher, r: &mut Report) {
     for written in ["Introduce", "introduce", "vault.introduce", "INTRODUCE"] {
         r.ensure(
             wire(matcher, written).is_some_and(|w| w.as_str() == "introduce"),
             "W2 a spelling of introduce matches",
         );
     }
+}
+
+fn row_w3_near_words(matcher: &dyn WordMatcher, r: &mut Report) {
     for written in [
         "lease-time",
         "leasing",
@@ -93,6 +112,10 @@ pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
             "W3 a near word or a word of another path matches nothing",
         );
     }
+}
+
+fn row_w5_lease_padding(matcher: &dyn WordMatcher, r: &mut Report) {
+    let lease = VaultAction::Lease.word();
     for written in [
         " lease",
         "lease ",
@@ -107,6 +130,10 @@ pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
             "W5 padding, invisible marks and : / separators never hide lease",
         );
     }
+}
+
+fn row_w5_show_once_padding(matcher: &dyn WordMatcher, r: &mut Report) {
+    let show_once = VaultAction::ShowOnce.word();
     for written in [
         "show once",
         "Show Once",
@@ -119,9 +146,11 @@ pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
             "W5 padding, invisible marks and spaces never hide show-once",
         );
     }
+}
+
+fn row_w4_wire_word(matcher: &dyn WordMatcher, r: &mut Report) {
     r.ensure(
         wire(matcher, "lease").map(|w| w.as_str()) == Some("lease"),
         "W4 the answer carries the wire word",
     );
-    r
 }
