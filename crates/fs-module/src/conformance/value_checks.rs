@@ -4,7 +4,7 @@
 //! standard through `FormSourceFixture::value_checks`, with no change here.
 
 use fs_jscalendar::time::Zone;
-use fs_kernel_interfaces::forms::MarkKey;
+use fs_kernel_interfaces::forms::{MarkKey, PinnedLabel};
 use fs_kernel_interfaces::object::{Keyed, Registry};
 use fs_types::contract_name::CheckedName;
 use fs_types::{BasicValue, Duration};
@@ -191,9 +191,24 @@ impl ValueCheck for Mark {
     }
 }
 
+/// `pinned-label` (channel of `rows@1.2.0`): the NAME of a text object, [`PinnedLabel`], never the words.
+struct PinnedLabelCheck;
+
+impl Keyed for PinnedLabelCheck {
+    fn key(&self) -> &'static str {
+        "pinned-label"
+    }
+}
+
+impl ValueCheck for PinnedLabelCheck {
+    fn holds(&self, text: &str) -> bool {
+        PinnedLabel::parse(text).is_ok()
+    }
+}
+
 /// The shipped checks, then the fixture's own ones. A word that is taken (or empty) is never replaced: it comes back as a fault.
 pub(crate) fn registry(own: Vec<Box<dyn ValueCheck>>) -> (Registry<dyn ValueCheck>, Vec<String>) {
-    let shipped: [Box<dyn ValueCheck>; 9] = [
+    let shipped: [Box<dyn ValueCheck>; 10] = [
         Box::new(Description),
         Box::new(Color),
         Box::new(Estimated),
@@ -203,6 +218,7 @@ pub(crate) fn registry(own: Vec<Box<dyn ValueCheck>>) -> (Registry<dyn ValueChec
         Box::new(TimeZone),
         Box::new(Assignee),
         Box::new(Mark),
+        Box::new(PinnedLabelCheck),
     ];
     let mut checks = Registry::new();
     let faults = shipped
@@ -225,6 +241,17 @@ mod tests {
         assert!(mark.holds("core.ai") && !mark.repeats());
         for bad in ["", "true", "KI", "Assistant"] {
             assert!(!mark.holds(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_shipped_pinned_label_check_takes_a_text_object_name_and_never_the_words() {
+        let (checks, faults) = registry(Vec::new());
+        assert_eq!(faults, Vec::<String>::new());
+        let label = checks.get("pinned-label").expect("shipped");
+        assert!(label.holds("mycard.you") && !label.repeats());
+        for bad in ["", "You", "you", "My Card", "mycard..you"] {
+            assert!(!label.holds(bad), "{bad}");
         }
     }
 }
