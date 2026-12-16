@@ -1,0 +1,87 @@
+//! The matcher of the refused vault words against its kit, its list and three mutants.
+//! Pattern: Strategy (a flawed matcher replaces the standard one). Red when a mutant passes.
+#![cfg(feature = "conformance")]
+
+use fs_kernel_interfaces::vault::conformance::run_word_matcher_conformance;
+use fs_kernel_interfaces::vault::{
+    VAULT_REFUSED_WORDS, VaultAction, VaultWord, VaultWords, WordMatcher,
+};
+
+#[test]
+fn the_standard_matcher_passes_every_row() {
+    let report = run_word_matcher_conformance(&VaultWords::standard());
+    assert!(report.failures().is_empty(), "{:#?}", report.failures());
+    assert!(
+        report.checked() >= 35,
+        "only {} checks ran",
+        report.checked()
+    );
+}
+
+#[test]
+fn the_list_holds_the_three_words_and_actions_use_the_same_wire_words() {
+    let all: Vec<&str> = VaultWords::standard()
+        .all()
+        .iter()
+        .map(VaultWord::as_str)
+        .collect();
+    assert_eq!(all, ["introduce", "lease", "show-once"]);
+    assert!(VAULT_REFUSED_WORDS.contains("show-once"));
+    assert_eq!(VaultAction::Lease.word().as_str(), "lease");
+    assert_eq!(VaultAction::ShowOnce.word().as_str(), "show-once");
+    let mut seen = std::collections::HashSet::new();
+    for a in VaultAction::ALL {
+        assert!(seen.insert(a.word()), "{a:?} shares its word");
+    }
+}
+
+/// Compares the plain string: no folding at all.
+struct PlainStrings(VaultWords);
+impl WordMatcher for PlainStrings {
+    fn refused(&self, written: &str) -> Option<VaultWord> {
+        self.0.all().iter().copied().find(|w| w.as_str() == written)
+    }
+}
+
+/// Matches a word that merely CONTAINS a listed one.
+struct Substrings(VaultWords);
+impl WordMatcher for Substrings {
+    fn refused(&self, written: &str) -> Option<VaultWord> {
+        let low = written.to_lowercase().replace('_', "-");
+        self.0
+            .all()
+            .iter()
+            .copied()
+            .find(|w| low.contains(w.as_str()))
+    }
+}
+
+/// Folds case, `-` and `_` and the prefix, but not camelCase.
+struct NoCamel(VaultWords);
+impl WordMatcher for NoCamel {
+    fn refused(&self, written: &str) -> Option<VaultWord> {
+        let low = written.to_lowercase().replace('_', "-");
+        let bare = low.strip_prefix("vault.").unwrap_or(&low);
+        self.0.all().iter().copied().find(|w| w.as_str() == bare)
+    }
+}
+
+#[test]
+fn every_flawed_matcher_turns_a_row_red() {
+    let std = VaultWords::standard;
+    let cases: [(&str, &dyn WordMatcher, &str); 3] = [
+        ("plain strings", &PlainStrings(std()), "W"),
+        ("substrings", &Substrings(std()), "W3"),
+        ("no camelCase", &NoCamel(std()), "W2"),
+    ];
+    for (name, matcher, prefix) in cases {
+        let report = run_word_matcher_conformance(matcher);
+        assert!(
+            report
+                .failures()
+                .iter()
+                .any(|f| f.rule().as_str().starts_with(prefix)),
+            "the {name} matcher was not caught by {prefix}"
+        );
+    }
+}

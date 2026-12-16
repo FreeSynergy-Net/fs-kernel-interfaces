@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.7.7
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new items and one new data file, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
+
+- Vault words (additive; forms V8, C2 request; security-adjacent, no vault tag): the words a description, workflow step or run may never name are ONE data list and ONE matcher in the contract, module `vault`. New: data `data/vault-refused-words.txt` (`introduce`, `lease`, `show-once`) exposed as `VAULT_REFUSED_WORDS`; the typed value `VaultWord` (the wire word, `as_str`); the trait `WordMatcher` (`refused(&str) -> Option<VaultWord>`) with the standard `VaultWords` (folds case, `-`, `_` and camelCase boundaries, accepts and drops a leading `vault.`, compares WHOLE words, so `showOnce`, `Show_Once`, `SHOW-ONCE`, `vault.show-once` match and `lease-time`, `leasing`, `introduction` and an empty text do not); and `VaultAction::word()`, the wire word of every action (`lease` and `show-once` equal the list; `introduce` is a method of `VaultRoot`, not an action, so it is in the list only). Kit rows W1 to W4 (feature `conformance`): `run_word_matcher_conformance`; test `vault_words` holds three mutants (plain string compare, substring match, no camelCase folding).
+
 ## 0.7.6
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new items and one new dependency, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.

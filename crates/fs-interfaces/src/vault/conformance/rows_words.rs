@@ -1,0 +1,79 @@
+//! Rows W1 to W4: a matcher of the refused vault words (forms V8).
+//!
+//! Pattern: Template Method (a fixed list of rows over one [`WordMatcher`]). Every refusal row is negative: a near word that matches is red.
+
+use fs_kernel_fixture_kit::Report;
+
+use crate::vault::{VaultAction, VaultWord, WordMatcher};
+
+fn wire(matcher: &dyn WordMatcher, written: &str) -> Option<VaultWord> {
+    matcher.refused(written)
+}
+
+/// Run every row against `matcher`.
+pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
+    let mut r = Report::default();
+    let lease = VaultAction::Lease.word();
+    let show_once = VaultAction::ShowOnce.word();
+
+    for written in ["lease", "Lease", "LEASE", "vault.lease", "Vault.Lease"] {
+        r.ensure(
+            wire(matcher, written) == Some(lease),
+            "W1 a spelling of lease matches",
+        );
+    }
+    for written in [
+        "showOnce",
+        "ShowOnce",
+        "show-once",
+        "show_once",
+        "Show_Once",
+        "SHOW-ONCE",
+        "SHOW_ONCE",
+        "vault.show-once",
+        "vault.showOnce",
+    ] {
+        r.ensure(
+            wire(matcher, written) == Some(show_once),
+            "W2 a spelling of show-once matches (camelCase, - and _ folded)",
+        );
+    }
+    for written in ["Introduce", "introduce", "vault.introduce", "INTRODUCE"] {
+        r.ensure(
+            wire(matcher, written).is_some_and(|w| w.as_str() == "introduce"),
+            "W2 a spelling of introduce matches",
+        );
+    }
+    for written in [
+        "lease-time",
+        "leasing",
+        "leased",
+        "introduction",
+        "introduces",
+        "show",
+        "once",
+        "show-once-more",
+        "showonce",
+        "",
+        " ",
+        ".",
+        "vault",
+        "vault.",
+        "vault.vault.lease",
+        "other.lease",
+        "lease.vault",
+        "-lease",
+        "lease-",
+        "input",
+    ] {
+        r.ensure(
+            wire(matcher, written).is_none(),
+            "W3 a near word or a word of another path matches nothing",
+        );
+    }
+    r.ensure(
+        wire(matcher, "lease").map(|w| w.as_str()) == Some("lease"),
+        "W4 the answer carries the wire word",
+    );
+    r
+}

@@ -7,6 +7,7 @@
 //! * [`HostVaultAccess`] - the host Decorator that answers from the stamp first (person in person, permit-profile line, stamp window).
 //! * [`AccessKinds`] - the registry of access kinds (`person-field`, `runner`); a spec text is parsed ONCE into an [`AccessKind`].
 //! * [`CatalogReader`] - the ONE reader of `vault.runs_with` in an installed catalog (a runner only from its own catalog); fails closed.
+//! * [`WordMatcher`] - the ONE matcher of the vault words a description, step or run may never name (`VAULT_REFUSED_WORDS`, data); [`VaultWord`] is its typed answer.
 //! * [`Lease`] and [`SecretField`] - one-use capabilities; values: [`Purpose`], [`FieldName`], [`EntryKind`], [`EntryLabel`], [`AccessName`].
 //!
 //! * Feature `conformance`: [`conformance::run_vault_access_conformance`] (rows K1..K13) with a fake vault and its flaws.
@@ -29,6 +30,8 @@ mod names;
 mod no_access;
 mod purpose;
 mod window;
+mod word;
+mod words;
 
 #[cfg(feature = "conformance")]
 pub mod conformance;
@@ -48,3 +51,5 @@ pub use names::{EntryKind, EntryLabel, FieldName, LABEL_MAX};
 pub use no_access::NoVaultAccess;
 pub use purpose::{PURPOSE_MAX, Purpose};
 pub use window::{StampWindow, VAULT_ACCESS_SOURCE, VaultSettings, VaultSettingsProblem};
+pub use word::VaultWord;
+pub use words::{VAULT_REFUSED_WORDS, VaultWords, WordMatcher};
