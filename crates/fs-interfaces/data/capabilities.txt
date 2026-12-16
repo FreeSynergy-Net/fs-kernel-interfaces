@@ -248,3 +248,8 @@ survey.response.save | Save a draft answer | stable | Save a draft answer
 sound | Sound works | planned | Sound works with a name, a licence name and a length (fs-sound, module fs-module-sound); nothing plays yet
 sound.list | List sound works | planned | Listing the sound works one page at a time, in the order they were made; read only
 sound.get | Read a sound work | planned | Looking up one sound work by its id: its name, licence name and length; an unknown id is refused; read only
+# movie.*: the topic and the command keys of the movie module (FormSource commands, catalog/commands.json of fs-module-movie, contract `movie`); the module keeps movies with their credits. Without them on the list the host drops these commands.
+movie | Movies | stable | Movies with their credits; a credit is a role and the reference of a person (fs-module-movie)
+movie.list | List movies | stable | Listing movies one page at a time, in the order they are kept; read only
+movie.get | Read a movie | stable | Looking up one movie by its id: its record; an unknown id is refused; read only
+movie.open | Open a movie | stable | Opening a movie with its credits, each a role and the reference of a person; nothing is changed; read only

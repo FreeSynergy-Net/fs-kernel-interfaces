@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new capability keys, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
+
+- Capability list, the movie module (appended only, additive; written with AI help, Claude Sonnet 5.5, worker): the topic key `movie` and the command keys `movie.list`, `movie.get`, `movie.open` (all `stable`, all read). Reason: the starter keeps only known keys and refused `fs-module-movie` with `command-capability-unknown`. No schema changes.
+
 ## 0.7.8
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): a new Minor of a form and new items, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
