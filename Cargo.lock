@@ -707,6 +707,7 @@ dependencies = [
  "fs-types",
  "futures",
  "semver",
+ "serde_json",
  "toml",
 ]
 

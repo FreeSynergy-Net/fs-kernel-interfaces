@@ -14,6 +14,7 @@ mod fake;
 mod fake_access;
 mod fake_state;
 mod fixture;
+mod rows_catalog;
 mod rows_host;
 mod rows_service;
 mod rows_values;
@@ -22,5 +23,6 @@ mod world;
 
 pub use fake::{FakeFixture, FakeFlaw, FakeRules, FakeVault};
 pub use fixture::{OpenVault, VaultFixture, VaultWorld, WorldEntry};
+pub use rows_catalog::run_catalog_reader_conformance;
 pub use run::run_vault_access_conformance;
 pub use world::{Sender, canary_value, sender_stamp, standard_world};

@@ -26,6 +26,8 @@ fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.7.5", registry
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.5", registry = "freesynergy" }
 # The renderer contract files (`data/renderers/*.toml`; TOML is the one format of external files): parse only, no serde derive.
 toml = { version = "0.8", default-features = false, features = ["parse"] }
+# The installed catalog is JSON: the one reader of `vault.runs_with` takes the parsed value (a typed tree of our own would copy it).
+serde_json = "1"
 # Only for the kit: a runner of the async vault access.
 futures = { version = "0.3", default-features = false, features = ["std", "executor"], optional = true }
 
@@ -87,4 +89,8 @@ required-features = ["conformance"]
 
 [[test]]
 name = "vault_kit_mutants"
+required-features = ["conformance"]
+
+[[test]]
+name = "vault_catalog"
 required-features = ["conformance"]

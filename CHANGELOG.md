@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.7.6
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new items and one new dependency, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
+
+- Vault catalog reader (additive; advisor row 3d, Q4; security-adjacent, no vault tag): ONE reader of `vault.runs_with` in an INSTALLED catalog (`catalog/commands.json`) lives in the contract, module `vault`, so the vault service and the package check of the blueprint tool call the same code and the service need not depend on a tool crate. New: trait `CatalogReader` (`runs_with`, `try_access`, and `access`, which fails closed: every refusal is `AccessKind::none()`, no panic), `StandardCatalogReader` (parses the spec once through `AccessKinds`; a runner is resolved only with the `runs_with` of its OWN catalog and only when its package is that catalog's `module`, review VA-M5), and the typed `CatalogProblem` (`NotAList`, `NotText`, `UnknownEntryKind`, `DoubledEntryKind`, `NoModule`, `ForeignRunner`, `SpecRefused`) for a caller that logs. A bad entry refuses the whole list; nothing is dropped silently. The input is the parsed `serde_json::Value` (new dependency `serde_json`, already in the lock of the workspace). Kit rows C1 to C6 (feature `conformance`): `run_catalog_reader_conformance`; test `vault_catalog` holds two mutants (a reader that resolves a runner from a foreign catalog, a reader that drops a bad entry).
+
 ## 0.7.5
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): a new form in the catalog, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
