@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): a new Minor of a form and new items, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
+
+- Pinned rows (additive; C2 request, joint advisor ruling b9+3d, proposal C4; for the generic "My Card" list, components capability `Pins`): form `rows@1.2.0` (status `planned`, appended to `data/forms.txt`; `rows@1.0.0` and `1.1.0` stay) = the channels of 1.1.0, unchanged, plus three OPTIONAL channels, each at most one value and none written: `pinned` (flag: this row is pinned), `pinned-order` (number: the place among the pinned rows, read only) and `pinned-label` (text: the NAME of a text object, e.g. `mycard.you`, never the words). The module marks the row; the component never decides who "me" is. Not `state`. New: `forms::PinnedLabel` (checked once, an `ObjectName` from there on; `PINNED_CHANNEL`, `PINNED_ORDER_CHANNEL`, `PINNED_LABEL_CHANNEL`); the kit value check `pinned-label` (module `fs-module`, rule 22) takes a text-object name and refuses raw words. A module that omits the channels stays valid. Test `forms_pinned_rows` holds the rule "optional, 0..1, of its art, writes nothing" and four mutants (a required channel, an unbounded count, a wrong art, a dropped channel).
+
 ## 0.7.7
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new items and one new data file, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.

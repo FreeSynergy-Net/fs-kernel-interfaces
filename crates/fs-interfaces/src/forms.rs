@@ -10,6 +10,7 @@ mod catalog;
 mod error;
 mod mark;
 mod parse;
+mod pinned;
 mod relation;
 mod types;
 
@@ -19,4 +20,5 @@ pub use catalog::{
 pub use error::{ErrorKind, ParseError};
 pub use mark::{MARK_CHANNEL, MARK_KEY_MAX, MarkKey};
 pub use parse::parse;
+pub use pinned::{PINNED_CHANNEL, PINNED_LABEL_CHANNEL, PINNED_ORDER_CHANNEL, PinnedLabel};
 pub use types::{Art, Channel, Count, Form, Relation, Status, Version, Write, parse_version};
