@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.7.4
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new capability names, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
+
+- Capability names `sound`, `sound.list` and `sound.get` (status `planned`, appended to `data/capabilities.txt`): the fs-sound package declares `sound`, and its package check failed because the name was in no list. The module `sound` is not built yet.
+
 ## 0.7.3
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new items, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.

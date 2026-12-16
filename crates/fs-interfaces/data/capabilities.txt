@@ -245,3 +245,6 @@ survey.widen | Widen the electorate | stable | Widen the electorate
 survey.allow-ai | Allow AIs to answer | stable | Allow AIs to answer
 survey.response.submit | Send the answers | stable | Send the answers
 survey.response.save | Save a draft answer | stable | Save a draft answer
+sound | Sound works | planned | Sound works with a name, a licence name and a length (fs-sound, module fs-module-sound); nothing plays yet
+sound.list | List sound works | planned | Listing the sound works one page at a time, in the order they were made; read only
+sound.get | Read a sound work | planned | Looking up one sound work by its id: its name, licence name and length; an unknown id is refused; read only
