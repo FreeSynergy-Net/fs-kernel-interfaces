@@ -436,3 +436,9 @@ ai-settings@1.0.0 | AI settings | planned | The settings of one AI actor: name, 
 ai-choices@1.0.0 | AI choices | planned | The names one catalog of the AI section allows, one row each, as the options of a field (person module)
 > items | records | ! | 1
 > label | text | ! | 1
+# frame-kinds@1.0.0 (16.12.2026, C6 card, CUT-canvas-binding, joint final row of 3d and b9): the kinds of frame a canvas can draw, one record each. The module fills this form from its own command declaration (one source inside the module, define once); the canvas block reads it to build its toolbox. Named channels, so no reader guesses a value by position.
+frame-kinds@1.0.0 | Frame kinds | planned | The kinds of frame a canvas can place, one row each: the name of the kind, the rule that draws it (box or segment) and an optional icon name (drawing module)
+> items | records | ! | 1
+> label | text | ! | 1
+> rule | text | ! | 1
+> icon | text | - | 0..1

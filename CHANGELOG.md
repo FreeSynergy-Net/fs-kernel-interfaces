@@ -2,6 +2,12 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.7.5
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): a new form in the catalog, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
+
+- Form `frame-kinds@1.0.0` (status `planned`, appended to `data/forms.txt`; C6 card, canvas-binding cut): the kinds of frame a canvas can place, one record each. Channels `items` (records), `label` (text: the name of the kind), `rule` (text: `box` or `segment`) and `icon` (text, optional: a freedesktop icon name). The module fills it from its own command declaration; the drawing module serves it already.
+
 ## 0.7.4
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new capability names, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
