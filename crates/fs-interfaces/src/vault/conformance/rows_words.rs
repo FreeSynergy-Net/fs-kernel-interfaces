@@ -95,6 +95,8 @@ pub fn run_word_matcher_conformance(matcher: &dyn WordMatcher) -> Report {
     }
     for written in [
         " lease",
+        "lease ",
+        "LEASE\n",
         "lease\u{200b}",
         "vault:lease",
         "vault/lease",
