@@ -14,11 +14,11 @@ publish = ["freesynergy"]
 [dependencies]
 # `CheckedName`, `TypeProblem`: the layer supertype of `Purpose`.
 fs-types = { version = "0.1.7", registry = "freesynergy" }
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.6", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.7", registry = "freesynergy" }
 # Only with the feature `measure`; the contract itself stays std only.
 sha2 = { version = "0.10", optional = true }
 # Only with the feature `conformance`: the one `Report` of every conformance kit.
-fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.6", registry = "freesynergy", optional = true }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.7", registry = "freesynergy", optional = true }
 
 [features]
 # `Digest::of(bytes)`: the ONE place a SHA-256 becomes a `Digest`. For the crates that measure files (verifiers, trust
