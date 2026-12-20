@@ -60,12 +60,18 @@ pub fn catalog() -> Catalog {
     let tools = BUILD_TOOLS
         .iter()
         .map(|spec| {
-            let (owner, name) = spec.key.split_once('/').and_then(|(_, rest)| rest.split_once('.')).expect("a key is file/Owner.name");
+            let (owner, name) = spec
+                .key
+                .split_once('/')
+                .and_then(|(_, rest)| rest.split_once('.'))
+                .expect("a key is file/Owner.name");
             Tool {
                 name: spec.name.to_owned(),
                 description: spec.description.to_owned(),
-                input_schema: serde_json::from_str::<Value>(spec.input_schema).expect("shipped schema"),
-                output_schema: serde_json::from_str::<Value>(spec.output_schema).expect("shipped schema"),
+                input_schema: serde_json::from_str::<Value>(spec.input_schema)
+                    .expect("shipped schema"),
+                output_schema: serde_json::from_str::<Value>(spec.output_schema)
+                    .expect("shipped schema"),
                 risk: match spec.risk {
                     Some(Danger::Add) => RiskClass::Add,
                     _ => RiskClass::Read,
@@ -77,5 +83,8 @@ pub fn catalog() -> Catalog {
             }
         })
         .collect();
-    Catalog { tools, ..Catalog::default() }
+    Catalog {
+        tools,
+        ..Catalog::default()
+    }
 }

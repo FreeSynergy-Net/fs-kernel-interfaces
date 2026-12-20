@@ -55,7 +55,9 @@ impl Permit {
     pub fn parse(text: &str) -> Result<Self, PermitError> {
         let permit: Self = toml::from_str(text).map_err(|e| PermitError(e.to_string()))?;
         if let Some(bad) = permit.what.iter().find(|w| permit.denied_cargo.contains(w)) {
-            return Err(PermitError(format!("`{bad}` is denied and cannot be a kind of run")));
+            return Err(PermitError(format!(
+                "`{bad}` is denied and cannot be a kind of run"
+            )));
         }
         Ok(permit)
     }
@@ -75,7 +77,11 @@ impl Permit {
     /// Is this repo below the allowed folder? Compared by path components, so `/srv/FreeSynergyX` is outside.
     #[must_use]
     pub fn allows_repo(&self, repo: &Path) -> bool {
-        repo.is_absolute() && !repo.components().any(|c| matches!(c, std::path::Component::ParentDir)) && repo.starts_with(&self.repo_root)
+        repo.is_absolute()
+            && !repo
+                .components()
+                .any(|c| matches!(c, std::path::Component::ParentDir))
+            && repo.starts_with(&self.repo_root)
     }
 }
 

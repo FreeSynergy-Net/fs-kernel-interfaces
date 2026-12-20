@@ -9,7 +9,9 @@ use std::cell::RefCell;
 use std::time::Duration;
 
 use capnp_compiler::mcpgen::rt::Off;
-use fs_kernel_mcp::serve::build::{BuildCalls, BuildPort, Permit, PortError, RunReport, RunSummary, catalog, BUILD_TOOLS};
+use fs_kernel_mcp::serve::build::{
+    BUILD_TOOLS, BuildCalls, BuildPort, Permit, PortError, RunReport, RunSummary, catalog,
+};
 use fs_kernel_mcp::serve::{DenyAll, Server, StartError, Started};
 use futures::executor::block_on;
 use serde_json::{Value, json};
@@ -21,29 +23,57 @@ struct FakePort {
 }
 
 fn summary(run: &str, state: &str) -> RunSummary {
-    RunSummary { run: run.into(), state: state.into(), what: "check".into(), repo: "fs-types".into(), asked_by: "seat".into(), errors: 1, warnings: 2 }
+    RunSummary {
+        run: run.into(),
+        state: state.into(),
+        what: "check".into(),
+        repo: "fs-types".into(),
+        asked_by: "seat".into(),
+        errors: 1,
+        warnings: 2,
+    }
 }
 
 impl BuildPort for &FakePort {
-    fn ask(&self, repo: &str, what: &str, packages: &[String], by: &str, priority: u8) -> Result<RunSummary, PortError> {
-        self.asked.borrow_mut().push(format!("{repo} {what} {packages:?} {priority} {by}"));
+    fn ask(
+        &self,
+        repo: &str,
+        what: &str,
+        packages: &[String],
+        by: &str,
+        priority: u8,
+    ) -> Result<RunSummary, PortError> {
+        self.asked
+            .borrow_mut()
+            .push(format!("{repo} {what} {packages:?} {priority} {by}"));
         Ok(summary("run-1", "waiting"))
     }
     fn result(&self, run: &str, wait: Duration) -> Result<RunReport, PortError> {
         if run != "run-1" {
             return Err(PortError::UnknownRun);
         }
-        self.asked.borrow_mut().push(format!("result wait {}", wait.as_secs()));
-        Ok(RunReport { summary: summary("run-1", "failed"), over: true, answer: "errors=1 warnings=2\n\nerror: boom\n".into() })
+        self.asked
+            .borrow_mut()
+            .push(format!("result wait {}", wait.as_secs()));
+        Ok(RunReport {
+            summary: summary("run-1", "failed"),
+            over: true,
+            answer: "errors=1 warnings=2\n\nerror: boom\n".into(),
+        })
     }
     fn list(&self) -> Result<Vec<RunSummary>, PortError> {
-        Ok(vec![summary("run-1", "failed"), summary("run-2", "waiting")])
+        Ok(vec![
+            summary("run-1", "failed"),
+            summary("run-2", "waiting"),
+        ])
     }
 }
 
 fn server(port: &FakePort) -> Server<BuildCalls<&FakePort>> {
     let calls = BuildCalls::new(port, Permit::builder().unwrap(), bot_seat());
-    Server::new(calls, BUILD_TOOLS, &catalog(), &Started, info()).expect("starts").with_access(keyed(), Box::new(DenyAll))
+    Server::new(calls, BUILD_TOOLS, &catalog(), &Started, info())
+        .expect("starts")
+        .with_access(keyed(), Box::new(DenyAll))
 }
 
 fn ask(s: &Server<BuildCalls<&FakePort>>, line: &str) -> Value {
@@ -51,13 +81,23 @@ fn ask(s: &Server<BuildCalls<&FakePort>>, line: &str) -> Value {
 }
 
 fn call(s: &Server<BuildCalls<&FakePort>>, name: &str, arguments: Value) -> Value {
-    ask(s, &request(1, "tools/call", json!({"_meta": meta(None), "name": name, "arguments": arguments})))
+    ask(
+        s,
+        &request(
+            1,
+            "tools/call",
+            json!({"_meta": meta(None), "name": name, "arguments": arguments}),
+        ),
+    )
 }
 
 #[test]
 fn the_three_tools_are_listed_and_the_switch_off_lists_none() {
     let port = FakePort::default();
-    assert_eq!(server(&port).tool_names(), ["build.run", "build.result", "build.list"]);
+    assert_eq!(
+        server(&port).tool_names(),
+        ["build.run", "build.result", "build.list"]
+    );
     let calls = BuildCalls::new(&port, Permit::builder().unwrap(), bot_seat());
     let off = Server::new(calls, BUILD_TOOLS, &catalog(), &Off, info());
     assert!(matches!(off, Err(StartError::SwitchOff)));
@@ -67,18 +107,40 @@ fn the_three_tools_are_listed_and_the_switch_off_lists_none() {
 fn a_run_returns_at_once_with_its_id_and_the_result_comes_in_one_answer() {
     let port = FakePort::default();
     let s = server(&port);
-    let a = call(&s, "build.run", json!({"repo": "/srv/FreeSynergy/fs-types", "what": "check", "packages": ["fs-types"]}));
+    let a = call(
+        &s,
+        "build.run",
+        json!({"repo": "/srv/FreeSynergy/fs-types", "what": "check", "packages": ["fs-types"]}),
+    );
     assert_eq!(a["result"]["structuredContent"]["run"], "run-1", "{a}");
-    let r = call(&s, "build.result", json!({"run": "run-1", "waitSeconds": 5}));
+    let r = call(
+        &s,
+        "build.result",
+        json!({"run": "run-1", "waitSeconds": 5}),
+    );
     let c = &r["result"]["structuredContent"];
-    assert_eq!((c["over"].as_bool(), c["errors"].as_u64()), (Some(true), Some(1)), "{r}");
+    assert_eq!(
+        (c["over"].as_bool(), c["errors"].as_u64()),
+        (Some(true), Some(1)),
+        "{r}"
+    );
     assert!(c["answer"].as_str().unwrap().contains("error: boom"));
     assert_eq!(port.asked.borrow()[1], "result wait 5");
     // who asked is the seat, never the key of the connection
-    assert!(port.asked.borrow()[0].ends_with("seat.ai.builder"), "{:?}", port.asked.borrow()[0]);
+    assert!(
+        port.asked.borrow()[0].ends_with("seat.ai.builder"),
+        "{:?}",
+        port.asked.borrow()[0]
+    );
     assert!(!port.asked.borrow()[0].contains("test-bot"));
     let l = call(&s, "build.list", json!({}));
-    assert_eq!(l["result"]["structuredContent"]["runs"].as_array().map(Vec::len), Some(2), "{l}");
+    assert_eq!(
+        l["result"]["structuredContent"]["runs"]
+            .as_array()
+            .map(Vec::len),
+        Some(2),
+        "{l}"
+    );
 }
 
 #[test]
@@ -101,7 +163,11 @@ fn the_seat_cannot_build_outside_its_folder_or_ask_for_a_denied_kind() {
 fn a_wait_longer_than_the_permit_is_cut_to_the_permit() {
     let port = FakePort::default();
     let s = server(&port);
-    call(&s, "build.result", json!({"run": "run-1", "waitSeconds": 999_999}));
+    call(
+        &s,
+        "build.result",
+        json!({"run": "run-1", "waitSeconds": 999_999}),
+    );
     assert_eq!(port.asked.borrow()[0], "result wait 600");
 }
 

@@ -64,7 +64,14 @@ pub trait BuildPort {
     ///
     /// # Errors
     /// [`PortError`] when it is refused or the queue fails.
-    fn ask(&self, repo: &str, what: &str, packages: &[String], asked_by: &str, priority: u8) -> Result<RunSummary, PortError>;
+    fn ask(
+        &self,
+        repo: &str,
+        what: &str,
+        packages: &[String],
+        asked_by: &str,
+        priority: u8,
+    ) -> Result<RunSummary, PortError>;
     /// The result of a run; waits up to `wait` for it to end (the queue is driven meanwhile).
     ///
     /// # Errors
