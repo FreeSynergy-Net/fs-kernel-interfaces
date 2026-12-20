@@ -182,4 +182,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] Vault access, C5: `AccessKinds::kinds_mut` and the doc "a new kind is one register call": `AccessKind` has private fields, so a kind registered from outside this crate cannot build one; say in the doc that new kinds are added in this crate (the safer behaviour).
 - [ ] Vault access, C6: `EntryLabel` has `Display` while `Debug` hides the text; a `{}` in a log leaks labels; give it `as_str()` for the person's surface only and no `Display`.
 - [ ] Vault access, C7: `VaultAction::is_person_work` is public and unused; remove it or use it in `HostVaultAccess` so the person-work rule lives in one place.
-
+- [ ] 21.12. Build queue B1b: `serve::build` (BuildCalls, port, permit profile) is on `unreviewed/b1b-build-calls`; the tool table is hand-written data of the build module, to be generated from the build module's command catalog (design 2.8, rethink 3) once the module has one; review open

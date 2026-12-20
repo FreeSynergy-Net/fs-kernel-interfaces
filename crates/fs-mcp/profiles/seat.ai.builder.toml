@@ -1,0 +1,14 @@
+# The permit profile of the build seat (CLAUDE.md 7a.11: a stage or seat is a named profile, data, not a level in code).
+# A seat with this profile may ask for checks and read runs. It may not build releases, change `build.pipes`, or run
+# the cargo calls the user denies; the deny list below is the floor and mirrors the user's settings.
+name = "seat.ai.builder"
+# The tools of the build module this seat may call.
+tools = ["build.run", "build.result", "build.list"]
+# The kinds of run it may ask for.
+what = ["check", "clippy", "build"]
+# Only repos below this folder.
+repo_root = "/srv/FreeSynergy"
+# How long `build.result` waits for a run to end before it says "still running, ask again" (seconds).
+result_wait_seconds = 600
+# Never a run kind of the seat, whatever the table says.
+denied_cargo = ["install", "publish", "login", "logout", "yank", "owner", "clean"]
