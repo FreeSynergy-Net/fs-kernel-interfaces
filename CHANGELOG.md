@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5): the five generic record leaves `field.present`, `field.at-least`, `field.not-equal`, `record.is-anchor`, `sender.is-person` (`object::register_record_leaves`, `RECORD_LEAVES`, `field_fact`, `FACT_ANCHOR`, `FACT_SENDER_KIND`). They read only the facts they are asked about (`about.stored.field.<name>`, `about.proposed.field.<name>`, `about.anchor`, `about.sender.kind`), never a store and never the bus. Object layer step 1, order 1a.
+
 ## 0.7.9
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new capability names and a new form, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.
