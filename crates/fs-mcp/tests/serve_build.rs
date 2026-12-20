@@ -25,8 +25,8 @@ fn summary(run: &str, state: &str) -> RunSummary {
 }
 
 impl BuildPort for &FakePort {
-    fn ask(&self, repo: &str, what: &str, packages: &[String], _by: &str, priority: u8) -> Result<RunSummary, PortError> {
-        self.asked.borrow_mut().push(format!("{repo} {what} {packages:?} {priority}"));
+    fn ask(&self, repo: &str, what: &str, packages: &[String], by: &str, priority: u8) -> Result<RunSummary, PortError> {
+        self.asked.borrow_mut().push(format!("{repo} {what} {packages:?} {priority} {by}"));
         Ok(summary("run-1", "waiting"))
     }
     fn result(&self, run: &str, wait: Duration) -> Result<RunReport, PortError> {
@@ -74,6 +74,9 @@ fn a_run_returns_at_once_with_its_id_and_the_result_comes_in_one_answer() {
     assert_eq!((c["over"].as_bool(), c["errors"].as_u64()), (Some(true), Some(1)), "{r}");
     assert!(c["answer"].as_str().unwrap().contains("error: boom"));
     assert_eq!(port.asked.borrow()[1], "result wait 5");
+    // who asked is the seat, never the key of the connection
+    assert!(port.asked.borrow()[0].ends_with("seat.ai.builder"), "{:?}", port.asked.borrow()[0]);
+    assert!(!port.asked.borrow()[0].contains("test-bot"));
     let l = call(&s, "build.list", json!({}));
     assert_eq!(l["result"]["structuredContent"]["runs"].as_array().map(Vec::len), Some(2), "{l}");
 }

@@ -47,7 +47,7 @@ impl<P: BuildPort> Calls for BuildCalls<P> {
     fn call<'a>(
         &'a self,
         tool: &ToolSpec,
-        who: &Connection,
+        _who: &Connection,
         input: &'a mut dyn Input,
         output: &'a mut dyn Output,
     ) -> Result<Call<'a>, Refused> {
@@ -56,7 +56,8 @@ impl<P: BuildPort> Calls for BuildCalls<P> {
         if !self.permit.allows_tool(listed.name) {
             return Err(Refused::Undeclared);
         }
-        let asked_by = who.recipient().map_or_else(|| "unknown".to_owned(), |r| format!("{r:?}"));
+        // Who asked is the seat (its profile name), never the key of the connection: the key must not land in a run object.
+        let asked_by = self.permit.name.clone();
         Ok(Box::pin(async move {
             match listed.name {
                 "build.run" => self.run(&asked_by, input, output),
