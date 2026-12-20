@@ -30,7 +30,10 @@ impl<P: BuildPort> BuildCalls<P> {
 }
 
 fn bad(path: &str, why: &str) -> CallError {
-    CallError { kind: ErrorKind::BadValue(why.to_owned()), path: path.to_owned() }
+    CallError {
+        kind: ErrorKind::BadValue(why.to_owned()),
+        path: path.to_owned(),
+    }
 }
 
 fn say_summary(out: &mut dyn Output, s: &RunSummary) {
@@ -52,7 +55,10 @@ impl<P: BuildPort> Calls for BuildCalls<P> {
         output: &'a mut dyn Output,
     ) -> Result<Call<'a>, Refused> {
         // The tool is an entry of the table as a whole (name AND words), and the seat's permit lists it.
-        let listed = BUILD_TOOLS.iter().find(|t| t.name == tool.name && t.words == tool.words).ok_or(Refused::Undeclared)?;
+        let listed = BUILD_TOOLS
+            .iter()
+            .find(|t| t.name == tool.name && t.words == tool.words)
+            .ok_or(Refused::Undeclared)?;
         if !self.permit.allows_tool(listed.name) {
             return Err(Refused::Undeclared);
         }
@@ -69,21 +75,42 @@ impl<P: BuildPort> Calls for BuildCalls<P> {
 }
 
 impl<P: BuildPort> BuildCalls<P> {
-    fn run(&self, asked_by: &str, input: &mut dyn Input, output: &mut dyn Output) -> Result<Outcome, CallError> {
-        let repo = input.text("repo")?.ok_or_else(|| bad("repo", "the repo folder is required"))?;
-        let what = input.text("what")?.ok_or_else(|| bad("what", "the kind of run is required"))?;
+    fn run(
+        &self,
+        asked_by: &str,
+        input: &mut dyn Input,
+        output: &mut dyn Output,
+    ) -> Result<Outcome, CallError> {
+        let repo = input
+            .text("repo")?
+            .ok_or_else(|| bad("repo", "the repo folder is required"))?;
+        let what = input
+            .text("what")?
+            .ok_or_else(|| bad("what", "the kind of run is required"))?;
         if !self.permit.allows_what(&what) {
             return Err(bad("what", "this seat may not ask for that kind of run"));
         }
         if !self.permit.allows_repo(Path::new(&repo)) {
-            return Err(bad("repo", "the repo is outside the folder this seat may build"));
+            return Err(bad(
+                "repo",
+                "the repo is outside the folder this seat may build",
+            ));
         }
         let mut packages = Vec::new();
         for i in 0..input.count("packages")?.unwrap_or(0) {
-            packages.push(input.text(&format!("packages.{i}"))?.ok_or_else(|| bad("packages", "a package name is missing"))?);
+            packages.push(
+                input
+                    .text(&format!("packages.{i}"))?
+                    .ok_or_else(|| bad("packages", "a package name is missing"))?,
+            );
         }
-        let priority = input.int("priority")?.map_or(5, |p| u8::try_from(p.clamp(0, 9)).unwrap_or(5));
-        let summary = self.port.ask(&repo, &what, &packages, asked_by, priority).map_err(|e| bad("", &e.to_string()))?;
+        let priority = input
+            .int("priority")?
+            .map_or(5, |p| u8::try_from(p.clamp(0, 9)).unwrap_or(5));
+        let summary = self
+            .port
+            .ask(&repo, &what, &packages, asked_by, priority)
+            .map_err(|e| bad("", &e.to_string()))?;
         output.begin_struct("", "RunAsked");
         output.field("run", Value::Text(&summary.run));
         output.field("state", Value::Text(&summary.state));
@@ -92,10 +119,17 @@ impl<P: BuildPort> BuildCalls<P> {
     }
 
     fn result(&self, input: &mut dyn Input, output: &mut dyn Output) -> Result<Outcome, CallError> {
-        let run = input.text("run")?.ok_or_else(|| bad("run", "the run id is required"))?;
+        let run = input
+            .text("run")?
+            .ok_or_else(|| bad("run", "the run id is required"))?;
         let limit = self.permit.result_wait_seconds;
-        let wait = input.int("waitSeconds")?.map_or(limit, |w| u64::try_from(w.max(0)).unwrap_or(0).min(limit));
-        let report = self.port.result(&run, Duration::from_secs(wait)).map_err(|e| bad("run", &e.to_string()))?;
+        let wait = input
+            .int("waitSeconds")?
+            .map_or(limit, |w| u64::try_from(w.max(0)).unwrap_or(0).min(limit));
+        let report = self
+            .port
+            .result(&run, Duration::from_secs(wait))
+            .map_err(|e| bad("run", &e.to_string()))?;
         output.begin_struct("", "RunResult");
         output.field("run", Value::Text(&report.summary.run));
         output.field("state", Value::Text(&report.summary.state));
