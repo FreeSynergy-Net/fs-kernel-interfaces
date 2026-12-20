@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Working version, only lightly tested, may change. Additive only (AI-written, Claude Sonnet 5.5, controller 2; build-queue step B1b): `serve::build` in `fs-mcp`: the tools `build.run`, `build.result` and `build.list` of the build queue (`BuildCalls`, the port `BuildPort` that the build module implements, the tool table `BUILD_TOOLS` with its `catalog()`), and the permit profile `seat.ai.builder` (`profiles/seat.ai.builder.toml`, read by `Permit`). The seat may ask for check, clippy and build below `/srv/FreeSynergy` and read runs; it cannot build releases, change `build.pipes` or run the denied cargo calls. The switch stays off by default. Nothing existing changes.
+
 ## 0.7.9
 
 - Working version, only lightly tested, may change. Additive only (written with AI help, Claude Sonnet 5.5, worker): new capability names and a new form, nothing existing changes behaviour, so there is no `Changed (behaviour)` line.

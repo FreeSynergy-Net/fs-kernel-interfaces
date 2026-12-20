@@ -8,6 +8,7 @@
 
 pub mod access;
 pub mod base64;
+pub mod build;
 pub mod calls;
 pub mod fit;
 pub mod input;
@@ -23,6 +24,7 @@ pub mod switch;
 pub mod tools;
 
 pub use access::{Access, Connection, ConnectionKey, DenyAll, Grants, Recipient};
+pub use build::{BUILD_TOOLS, BuildCalls, BuildPort, Permit};
 pub use calls::{Calls, TasksCalls};
 pub use lifecycle::ServerInfo;
 pub use names::{PlacePath, ToolName};
