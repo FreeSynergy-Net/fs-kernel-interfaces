@@ -7,7 +7,8 @@
 //! rule, it never writes one. Deviation: none.
 
 use fs_kernel_interfaces::module::Value as Pair;
-use fs_kernel_interfaces::object::ConditionSpec;
+use fs_kernel_interfaces::object::{CheckedName, ConditionSpec};
+use fs_types::{CommandWord, PartName};
 use serde_json::Value;
 
 use crate::commands_json::{CommandsJsonError, list_at, text_at};
@@ -17,7 +18,7 @@ use crate::commands_json::{CommandsJsonError, list_at, text_at};
 #[non_exhaustive]
 pub struct DeclaredRule {
     /// The function word the rule guards (`delete`, `update` ...).
-    pub word: String,
+    pub word: CommandWord,
     /// The name of the text object that says why the word was refused.
     pub says: String,
     /// The condition over the facts of the record.
@@ -38,6 +39,8 @@ pub(crate) fn read_rules(k: &Value, about: &str) -> Result<Vec<DeclaredRule>, Co
         .iter()
         .map(|r| {
             let word = text_at(r, "word", about)?.ok_or_else(|| shape("a rule without `word`"))?;
+            let word = CommandWord::parse(&word)
+                .map_err(|_| shape("a rule `word` that is no command word"))?;
             let says = text_at(r, "says", about)?.ok_or_else(|| shape("a rule without `says`"))?;
             let pairs = r
                 .get("spec")
@@ -62,14 +65,15 @@ pub(crate) fn read_rules(k: &Value, about: &str) -> Result<Vec<DeclaredRule>, Co
 /// The owned reference fields of the kind entry `k`.
 ///
 /// # Errors
-/// [`CommandsJsonError`]: `owned` is no list or holds a non-text entry.
-pub(crate) fn read_owned(k: &Value, about: &str) -> Result<Vec<String>, CommandsJsonError> {
+/// [`CommandsJsonError`]: `owned` is no list or holds an entry that is no part name.
+pub(crate) fn read_owned(k: &Value, about: &str) -> Result<Vec<PartName>, CommandsJsonError> {
     list_at(k, "owned", about)?
         .iter()
         .map(|f| {
-            f.as_str()
-                .map(str::to_owned)
-                .ok_or_else(|| shape("an `owned` entry that is no text"))
+            let text = f
+                .as_str()
+                .ok_or_else(|| shape("an `owned` entry that is no text"))?;
+            PartName::parse(text).map_err(|_| shape("an `owned` entry that is no part name"))
         })
         .collect()
 }

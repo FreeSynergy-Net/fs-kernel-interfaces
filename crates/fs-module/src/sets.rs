@@ -9,7 +9,7 @@
 
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey, KindKey, KindName};
-use fs_types::{TypeProblem, ValueKindName};
+use fs_types::{PartName, TypeProblem, ValueKindName};
 use serde_json::Value;
 
 use crate::commands_json::{CommandsJsonError, list_at, text_at};
@@ -54,7 +54,7 @@ pub struct DeclaredKind {
     /// type field's `target` (`kinds[].object`). A reference with that `target` is answered by the owner of this kind.
     pub object: Option<KindName>,
     /// The reference fields whose records this kind OWNS: they go with it into the trash, back, and out (one unit).
-    pub owned: Vec<String>,
+    pub owned: Vec<PartName>,
     /// The record rules of its words.
     pub rules: Vec<DeclaredRule>,
 }

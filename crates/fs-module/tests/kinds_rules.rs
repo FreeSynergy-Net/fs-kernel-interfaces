@@ -17,10 +17,17 @@ const SHEET: &str = r#"{
 fn rights_owned_and_rules_are_read() {
     assert_eq!(read_rights(SHEET).unwrap().as_deref(), Some("owner-only"));
     let kinds = read_kinds(SHEET).unwrap();
-    assert_eq!(kinds[0].owned, ["steps"]);
+    assert_eq!(
+        kinds[0]
+            .owned
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>(),
+        ["steps"]
+    );
     let rule = &kinds[0].rules[0];
     assert_eq!(
-        (rule.word.as_str(), rule.says.as_str()),
+        (rule.word.to_string().as_str(), rule.says.as_str()),
         ("delete", "workflow.rule.me")
     );
     assert_eq!(rule.spec.kind, "not");
@@ -42,6 +49,8 @@ fn a_broken_rule_or_owned_entry_refuses_the_file() {
         r#"{"kinds":[{"kind":"a","rules":[{"word":"delete","says":"t"}]}]}"#,            // no spec
         r#"{"kinds":[{"kind":"a","rules":[{"word":"delete","says":"t","spec":{"kind":1}}]}]}"#, // pair no text
         r#"{"kinds":[{"kind":"a","owned":[1]}]}"#,
+        r#"{"kinds":[{"kind":"a","owned":["Not A Part"]}]}"#, // no part name
+        r#"{"kinds":[{"kind":"a","rules":[{"word":"no word","says":"t","spec":{"kind":"all","1.kind":"x"}}]}]}"#, // no command word
         r#"{"kinds":[{"kind":"a","owned":"steps"}]}"#,
     ] {
         assert!(read_kinds(broken).is_err(), "{broken}");
