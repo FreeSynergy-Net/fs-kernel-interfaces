@@ -185,3 +185,494 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Build queue B1b: `serve::build` (BuildCalls, port, permit profile) is on `unreviewed/b1b-build-calls`; the tool table is hand-written data of the build module, to be generated from the build module's command catalog (design 2.8, rethink 3) once the module has one; review open
 - [ ] 21.12. serve::build: the root of the shipped seat profile `/srv/FreeSynergy` is Linux data; on Windows every repo is refused (fail closed). Take the root from the OS family object or the settings (advisor 2 card)
 - [ ] 21.12. serve::build: canonicalize the ROOT of the permit as well before `starts_with` (on Windows `canonicalize` gives `\\?\` paths, a canonical repo would never start with a plain root) (advisor 2 card)
+- [ ] 21.12. 0.7.0 CHANGELOG text and release notes · remove the stale to_wire/from_wire line in the C-2 entry; release-note lines: socket mode has no person facts yet, and the redeem path keeps a bot seat until L5-Q2
+- [ ] 21.12. Activity source part built inside the family crate · One definition of the activity source; Wayland and Windows activity sources become its kinds
+- [ ] 21.12. Activity verbs written five times · one verb list in the types library, unknown verbs kept as text; takes the event review cards with it
+- [ ] 21.12. Actor-kind and data-contract items · Remaining actor-kind pieces: HasAudience extension trait, Ruling method for DC-11, kind renamed to label for persons and groups
+- [ ] 21.12. Add the command me.create to capabilities.txt (the host refused the person module for it)
+- [ ] 21.12. Add the form frame-kinds@1.0.0 to the form catalog of the contract (data/forms.txt) · The drawing module already serves it; the contract test and the conformance kit only know the forms in that file.
+- [ ] 21.12. Add the not-ready kind constant (status 503) to the interfaces kinds · the word exists only in the starter and in the catalog's own constant, the wrong layer
+- [ ] 21.12. Add the problem kinds form-source-unknown-record, form-source-rejected, form-source-conflict and form-source-forbidden to the formsource contract (needed for SW-5 rejection and breakage)
+- [ ] 21.12. Address rule moves from the calendar feed code into the connection base · The rule moves once, the calendar crate re-exports it, nothing is copied
+- [ ] 21.12. Alert standard interface crate · Alert, info, area and geocode value objects, feed and area-match traits, kit, fake and recorded samples
+- [ ] 21.12. Alignment of the CX-1 helper lands on interfaces main 6445ad9a; survey and decision pinned (card CX1-D1: decision reads who.actor, needs Accessor with IB-1) · open
+- [ ] 21.12. Allowed-sources line for the formats crate missing · the interfaces main depends on the new formats crate, which has no allowed-sources line; a red index tag would block all later tags, so no interfaces tag during the chain
+- [ ] 21.12. Any crate can forge a trusted program path · any crate can implement the places trait with a lying inspect and get a trusted program for /tmp/evil.sh from the default trusted check; every privilege ask and process start must re-prove the program path with its own family's trusted check; add a kit row and a mutant, fix the doc sentence in the trusted file and the claim in the OS contract document
+- [ ] 21.12. Argument names of install, update and restore commands not fixed · the names version, digest and source are defined nowhere in the contract, and the commands catalog has no restore entry; rpm, deb and the module must use identical names
+- [ ] 21.12. Backup schema in the interfaces · schema/backup.capnp from ADR 0071 addendum 4; provider per module (not per program), export as tree per module and type plus manifest with sha256, restore as copy or replace after safety snapshot, errors as RFC 9457
+- [ ] 21.12. Bare primitives in signing and catalog signatures (review item K1S-C13) · source id, entry id, destination id, work id, URLs, plain number times and text kinds or fingerprints should be typed values; security-relevant ones first, one card per crate on the 0.7.0 branch
+- [ ] 21.12. bars-in-time 1.2.0 move and create · bars-in-time@1.2.0 needs move to write start, end and lane, and a create action for calendar drop and quick-add
+- [ ] 21.12. Base connection crate ServiceConnection, with account value objects and status · Additive crate holding the base trait, the account object and the status values; not built
+- [ ] 21.12. Base crate for decisions · New interface crate fs-kernel-decision with the rule trait, async rule trait, the answer type with four answers, pending value, needed object, reason trait and problem kind trait; the crate brings its own conformance kit (section 2 of the cut) (started)
+- [ ] 21.12. Base kind name Object is ambiguous with the store · Keep the kind name but always say base kind Object, never the object
+- [ ] 21.12. Board capnp schema item · board schema card in the interfaces batch
+- [ ] 21.12. Board exchange format: no open standard exists · the schema comment says no open exchange format for boards exists; a stored board is meant to be an AS2 collection
+- [ ] 21.12. Bot-maker part for creating bot accounts · Telegram by managed bots, Matrix only through an admin or application-service path of a server we run, XMPP and Discourse as listed, Discord and mail unsupported with a help page
+- [ ] 21.12. Breakage list K-5: the generated tasks_cli in fs-interfaces (fs-mcp generated file lines 1434 to 1457) has a catch-all match on BasicType for Time and Color; add it to the list, and review signature changes deliberately (semver checks do not report return types)
+- [ ] 21.12. Breaking contract step for 0.7.0 · refusal code moves into the verdict, provider and source-level words replace bare text and numbers, owner-only becomes a stored rights profile
+- [ ] 21.12. Broken rustdoc link in proof code · The head of the proof file links to a module that does not exist (rustdoc broken link)
+- [ ] 21.12. Canvas edge fields not in a contract (CONTRACT-anchors) · The from-anchor and to-anchor fields of canvas edges are in no contract; add contract fields
+- [ ] 21.12. Capability "documents" and its commands · add to the capability list and the blueprint catalog
+- [ ] 21.12. Capability key for the whiteboard form cards-on-canvas missing · the form is missing in the interfaces data file, so the whiteboard layout does not verify
+- [ ] 21.12. Capability keys missing from the capabilities data · the data lacks the invitation, nesting, group ancestor and descendant, and effective member keys that the group module 0.3.5 declares; the starter drops unknown keys, so the invite button can never enable; add them with English and German texts in an additive release, then the starter and the group module follow
+- [ ] 21.12. Capability text for actor kind change is wrong · the capabilities text says a change between fixed abilities is refused; the agreed rule is: human to AI allowed (safer direction), AI to human refused, not on one's own record, first assignment from absent allowed; fix at the next capability touch
+- [ ] 21.12. Capnp compiler pulled from old organisation · The interfaces crate and its dependencies still fetch the capnp compiler from the old organisation FreeSynergy at a fixed revision
+- [ ] 21.12. Card C-ITF-RELAY: additive Stamped::relay(command) so the packages desk can forward under the handed context
+- [ ] 21.12. Carried-value flag kept until 0.7.0 · The carried flag on parameters stays until 0.7.0 with a deprecation line, then is removed if no module uses it
+- [ ] 21.12. Catalog freshness: far-future expiry (review MUST M2, blocks V1) · a far-future expiry still freezes a file; needs a max-age entry in the profile data, an issued field in the claims, and a code floor read from the profile store (a profile may make it shorter, never longer), enforced beside the no-expiry check with a kit row "too far ahead"
+- [ ] 21.12. Catalog offers contract CO-1 (offers, references, provenance, conformance) landed as 0.6.1; CO-4 rule: a channel without a value is never listed as hidden, missing root gives not-found · open
+- [ ] 21.12. Catalog parse silently returns empty catalog · A broken line in the forms file makes the catalog silently empty; make the error visible
+- [ ] 21.12. Catalog store name versus catalog contract · The installer frontends refer to a catalog contract that does not exist; the store contract exists instead; replace the catalog reference or decide a own contract, and align the installer command names with the store contract (remove becomes uninstall, source enable and refresh missing). (decision needed)
+- [ ] 21.12. Central query of all forms of all installed modules, and form-to-component lookup at runtime · Missing; the draft has a catalog find only as an idea
+- [ ] 21.12. ChangeKind exists as four different enums · Four enums named ChangeKind in different crates (group directory, interfaces module, person directory, storage) with overlapping verbs
+- [ ] 21.12. Changelog 0.7.0 still in German · 159 lines reading "Auf Deutsch" stay on the release branch; rebase and land the English-only branch
+- [ ] 21.12. CHANGELOG claims an MSRV check that does not exist · "MSRV check beyond the CI" is misleading; CI has no MSRV job
+- [ ] 21.12. CHANGELOG.md line 3 "same version" to fix
+- [ ] 21.12. Check function and data after the 0.7.0 tag · The check function and the steps data are added as data in the function-set list with a set version, after the 0.7.0 tag; the draft type is additive in interfaces 0.7.x
+- [ ] 21.12. Checklist commit owed after the R-2 rename · tick the "0.7.0 K2" line (L3, already done in rpc at b9e7587e) in the interfaces CHECKLIST, plus the L5 P1 cards and the names and hint cards; not while the rename runs
+- [ ] 21.12. Choosing the operating-system family · The most derived fitting family wins; two equal fitting families mean none; distribution profiles are data that name a family
+- [ ] 21.12. Clock port for modules in the contract · planning, the task-day code and the event module read the system clock themselves; card, not a precondition for stage one
+- [ ] 21.12. Combination rules for licences beyond the simple cases · first version answers only same licence, permissive pairs and CC0; the rest answers not yet
+- [ ] 21.12. Combinators for rulings (DC-2) · All, Any, Both, Not, Then, FirstSays, Abstain for both rule traits, with `and`, `or`, `not` on the answer; one fix round pending (started)
+- [ ] 21.12. Command dispatch shapes to become objects · Module apply dispatch uses matches over command keys in several places (event, planning, packages, fake module); make them a registry of objects
+- [ ] 21.12. Comments contract for the logbook · comments contract branch for the logbook decision; state not verified (started)
+- [ ] 21.12. Committed [patch.freesynergy] for fs-interfaces c4c42e60 stays until fs-kernel-catalogs and -signing are in the registry; needed before a tag
+- [ ] 21.12. Compatibility by interface version · Compatibility follows the version of the interface (the contract), not the module; an incompatible version shows a visible please-update message and never a silent second file.
+- [ ] 21.12. Compile-fail doctests do not check the error code · Use trybuild
+- [ ] 21.12. Component and value kind CV-13 removal: the 3D catalog chooses the component, not the module (interfaces 0.7.0) · open
+- [ ] 21.12. Component and value kinds: DeclaredKind value kind (CV-2 done, CV-2b open) · CV-2 done (main 3dc51521, 08.12.); CV-2b open for the kit row and 0.7.0 field swap (started)
+- [ ] 21.12. Components with a new interfaces tag may fail in one index run · the next components release with a new interfaces tag in one index run can go red by staging; no interfaces tag meanwhile (decision needed)
+- [ ] 21.12. Concurrency group (group workflow-ref, cancel in progress) in the check and windows workflow files, not in the semver file; replaces pull request 1 of 11.11. (user closes it); small branch ci-concurrency; check first whether other repos have the group, then use one shared pattern in the release tool
+- [ ] 21.12. Condition makers all, any, one, not for survey questions · The contract has no ConditionMaker for all, any, one and not, so each question takes one comparison; belongs once in fs-kernel-interfaces (a2).
+- [ ] 21.12. Condition trait made thread-safe · `Condition` must be Send and Sync; a breaking change for 0.7.0 with one implementor changed from Rc to Arc (fs-module-board task filter)
+- [ ] 21.12. Confirm the program-rules field of the settings schema is released · the program-rules field is read-only and on main; confirm it is in a tagged interfaces release, then drop this line
+- [ ] 21.12. Conformance check for an arc-only tree cycle missing · a conformance check for a tree cycle made only of arc edges must be added so the module cannot refuse it and still pass
+- [ ] 21.12. Conformance check misses the approval path for mode change · the conformance check covers the single-to-arc recheck for mode change and nesting effect, but not the approval path of the change request; one check is needed there
+- [ ] 21.12. Conformance kit for the decision base (DC-3) · Kit rules D1 to D9 with law tables and the homomorphism to the condition answer; follow-up row "Not of an unreadable rule is never yes"
+- [ ] 21.12. Conformance kit rows for every platform kind · Rows cover capabilities, no secrets in logs, setup adapter without read, unlinked chats untouched, rate limit honoured, address rule, owner facts, human-only transfer, single-use tokens, door-only decisions, hidden identities
+- [ ] 21.12. Conformance rule: offer each function or declare it away with a reason · a kind must either have each function of a set it joins or list it as absent with a reason; the conformance kit refuses silent gaps
+- [ ] 21.12. Connection contract CN-1 to CN-4 (0.7.2 and 0.7.3 patch) · move the ssrf refusal to AddressRule with a deprecated re-export for one release; the MessageProvider name; CN-4 extends GroupDirectory and Mirroring (one active holder, anonymous survey totals only)
+- [ ] 21.12. Constraint kinds as one trait with one object per kind; own licence identifiers with our prefix; versioned table rows; own-keeping action named
+- [ ] 21.12. Context run as private field with getter (G7) · the better design; card for the next breaking release
+- [ ] 21.12. Contract branch I-1 pending reviewer yes on new head · the replay head e0f1b48 is pushed but not in the review; the reviewer's yes is required for this head
+- [ ] 21.12. Contract for system-package backends lacks bytes, proof, cancel and restore · the OS backend command carried only text, so verified bytes, the proof, cancellation and the way back could not reach the rpm, deb or tar.gz backends; a stage-based contract is on unreviewed branches, not landed (started) (decision needed)
+- [ ] 21.12. Contract for the scene frame and scene stage · land the frame and stage contracts in the interfaces, rebase onto main once the object model branch lands, changelog and gates
+- [ ] 21.12. Contract for the value type text map · the module value text map field still to come, a card before the calendar text work
+- [ ] 21.12. Contract for the vault capability is missing in the interfaces repo · Needed after the 0.4.0 release; the vault module needs it.
+- [ ] 21.12. Contract maker for the job sender · a card asks for a contract maker for the job sender
+- [ ] 21.12. Contract parts read by nobody before the 0.6.0 tag · Capnp schemas, the mcp, events and storage crates, directory crates, kit fake rows and proof kit rows have no reader yet and must be read before the tag
+- [ ] 21.12. Contract version comparison between programs · Programs compare contract versions without a hub, all equal (AI list item 7).
+- [ ] 21.12. Contract wording on transaction names must be confirmed · the contract says a transaction name is used up whatever the answer, but a commit with an argument does not use it; the contract owner must confirm or add the half-sentence (decision needed)
+- [ ] 21.12. Contract: a form source may be set per action (for example unlock as a separate right), so each action can have its own right; bundle it with the invoke result (ADR 0107 item E8) · Gap in rights per action.
+- [ ] 21.12. Contract: redaction missing · The module contract lacks redaction (redact, gone 410); add it, then FakeFixture::can_redact and the suite rule "L2-9 gone" with a real test
+- [ ] 21.12. Contracts without engine types · Contracts (interfaces, forms description, scaffold data) carry no engine types; the host is an interface (bridge), and the drawing component is exchangeable; check whether anything is bound to Blinc
+- [ ] 21.12. Corrections to the old-pattern inventory · Thirteen rows of the old-pattern inventory have wrong details (missing variants, wrong places) and must be corrected before the inventory is used
+- [ ] 21.12. Decide the duplicate role rule: set_role must not create a duplicate person and role pair, but the conformance test currently expects Ok · Decision on the rule before the helper. (decision needed)
+- [ ] 21.12. Decide the security floor for participant and call id limits (if-072-must 7) · the participant maximum of 64 and call id maximum of 128 must be decided as a security floor (say so) or moved to data (decision needed)
+- [ ] 21.12. Decide whether scene crates are published · Decide before the next tag whether the draft scene crates are published; the publish setting and the changelog say different things (decision needed)
+- [ ] 21.12. Decision crate not in the released version · the decision crate is on the main branch but not in 0.6.1; it must be released before the settings rules depend on it
+- [ ] 21.12. Decision kit onto the shared Report · The decision kit (repo name fs-kernel-decision is not in the real repository list) must move onto the shared Report with its own checklist row
+- [ ] 21.12. Decision kit runs for every rights implementor (N4) · the decision kit must run for every rights implementor through the module kit, not only for the fake
+- [ ] 21.12. Declaration fault for a `sees` that names no parameter or itself · The reader of commands.json must report a `sees` entry that names no parameter (or itself) as a fault of the declaration
+- [ ] 21.12. Declared-command attributes (DeclaredCommand and Param): add icon, cli, risk, danger, shortcuts, place, needs, help and since, and secret or sensitive for params; only append, tolerant reader; help is thrown away today (commands_json.rs line 4)
+- [ ] 21.12. Declared-command field names: unused and missing ones · Names such as kind, object, activity, verb, human-only and as2 appear in no command file; the reader reads revert, but no file carries it
+- [ ] 21.12. Denied panic outside const · Denied::fixed panics outside a const context
+- [ ] 21.12. Depth limit counts arcs only, so tree chains are unbounded · a chain of single-mode or alternating edges has no depth limit (decision needed)
+- [ ] 21.12. Depth limit doc still says display is bounded · the depth limit's doc comment still argues the display stays small, but tree display is now unbounded in depth; one clause to change
+- [ ] 21.12. Design note: producer ids are data (R2-2) · add one line to the design document: producer ids such as the two event strings in the calendar feed and sample files are data and are never renamed with the crate
+- [ ] 21.12. Detached release signature check uses the system clock · the verify request carries no time; caller time needs a contract change
+- [ ] 21.12. Digest parsing echoes unbounded input (review item K1S-C11) · echo at most 80 escaped bytes in the error, and refuse or document the trimming
+- [ ] 21.12. Dimension in field descriptions · Add an additive dimension entry to typed field descriptions; runs after the emitter step
+- [ ] 21.12. Docs for RecordView.may and Page.may are wrong · values.rs:104,136 says "filled by the wrapper", but the built behaviour is "module offers, wrapper strips"; decide the docs
+- [ ] 21.12. Document form not in the forms contract · No document form exists in the forms contract; the published language is planned and not built
+- [ ] 21.12. Door named catalog code for refusals · the door may pass a named catalog code (no free text) for refusals of 500 and above; today leaving drops all detail; card in the rpc CHECKLIST
+- [ ] 21.12. Duplicate code: css names copy in the tasks crate · 148 equal lines with fs-module-planning
+- [ ] 21.12. Duplicate: shared problem kinds card (if-072-must 5) · this is the same as the shared problem kinds card of the if-072-e review; see that card
+- [ ] 21.12. Embed contract embed@1.0.0 · a new contract for embedded blocks (replaces the component block; cell ref, picture IRI) and the lib fs-lib-embed; contract first
+- [ ] 21.12. Embedding: layout node with a frontend variant in the layouts contract · The layout contract has only block or frame; the author sets the embed in the layout; this is step S6-4
+- [ ] 21.12. Empty declaration tables: first table wins · Document that the first table wins when a command key is declared in two forms
+- [ ] 21.12. Enum match candidates to objects · 17 kind-A, 4 kind-B, 4 kind-C; agreement rules (position roles spread over about 17 files), calendar sources, time forms, MCP method dispatch
+- [ ] 21.12. Export check returns a ruling with conflict and looser-than-source outcomes, naming the source that refuses
+- [ ] 21.12. Fact names: contract part of the one-fact-three-names decision · A parameter that sets a fact declares field = "<type field>" so the host fills dialogs through the fact; contract part rides with OM-4c-1 and OM-4c-4
+- [ ] 21.12. Facts still unverified before code depends on them · Telegram captcha at BotFather, Discord portal captcha, Discourse admin create-user endpoint
+- [ ] 21.12. Facts text carrier moves into the person-directory crate (14.12.) · when the contract gets a typed answer slot for a command, the text carrier and the stand-in text carrier are deleted
+- [ ] 21.12. Fail closed when versions cannot be ordered · a requirement is not met when the order cannot place the installed release, for all six comparisons
+- [ ] 21.12. Failed string primitive · Failed(String) is a primitive that must become an object
+- [ ] 21.12. Fake source uses four bytes per pixel for every format · A 16-bit float format needs eight bytes; the fake should compute size per format or refuse formats it does not serve
+- [ ] 21.12. Fake title, saturating skip and limit, rule 3 above 100 records
+- [ ] 21.12. FakeSource exceptions in problem format · Exceptions of the fake source in fs-rpc problem format; the encoder best placed in fs-interfaces; before WP4b
+- [ ] 21.12. Family registry picks a wrong family for unknown hosts · on a host with an unknown platform triple and os-release id ubuntu, the registry picks the Debian family although no Linux ancestor fits; a profile-named family must count only when its nearest registered parent fits; add a test and the rule before fs-os uses the pick on real hosts
+- [ ] 21.12. Feature gate reads pointer crates one level down (R2-4) · the module feature-gate test skips folders without a manifest; extend it to read the pointer members one level down (no default features; only the fake and conformance features forwarded)
+- [ ] 21.12. Field type rule and the forms check · `Art::allowed_basics` asks `fills` instead, parameter type is the type key, the conformance kit refuses an unknown parameter type; the form source level is read first (FT-2)
+- [ ] 21.12. Files capability keys: drop the words 'or type' · The files.list text says sorted by name, modified, size or type, but the contract has no type sort and the module refuses it; fix before the release that carries the keys
+- [ ] 21.12. Fix the docs build: cargo doc with warnings as errors is red because of two old dead links (forms/types.rs line 181, module/mod.rs line 14), found in stage I-1
+- [ ] 21.12. Fix the fs-kernel-interfaces README, which says "latest tag v0.4.1" while v0.5.3 exists (non-blocking)
+- [ ] 21.12. Fixture kit allow-file and semver step · Fixture kit allow-file and a semver step; one index run before the three directory crates
+- [ ] 21.12. Form source contract SQ-1b (FormSource schema, forms file, reader in interfaces) on its branch · Review and branch CI open; not ticked (started)
+- [ ] 21.12. Format contract in interfaces · Format declaration values, service declaration, the common answer trait, sniffer and probe traits, the ask and answer types, offer fields, command keys for ask and raw, and conformance rules (raw is never interpreted, magic beats claim, closed never writes, "could not ask" is not "nobody") (F-1)
+- [ ] 21.12. Format directory contract steps F-1a to F-1c · done on main: F-1a, F-1b, F-1c; F-0 and F-2 to F-8 open (started)
+- [ ] 21.12. Format trait in the interfaces module · One trait `Format` (spec, read into commands, write from a tree); a format never touches the store; the catalog's own exchange trait stays separate (F-1b)
+- [ ] 21.12. Forms capability listed only in the catalog · The forms capability appears only in the blueprint catalog and not in the capability file; add it to the capability file or switch to layouts, then remove it from the catalog.
+- [ ] 21.12. Forms rule 22 scope · the forms check must walk every form that serves rows@1.2.0, not only forms declaring pinned-label
+- [ ] 21.12. forms.txt does not know Param fields · Only dialog channels are listed; context appears in DESIGN, CHANGELOG and Param docs; add a standards line if needed.
+- [ ] 21.12. formsource.capnp pattern comments · Pattern comments placed at the capnp doc place (command on HiddenField, remote proxy on nothing; after the brace or below invoke); with stage 3
+- [ ] 21.12. Fourth group role "operator" missing from the role templates
+- [ ] 21.12. Free names list for the new contract objects · Names Limiter, Penalty, BotMaker, ServiceConnection, ServiceAccount, ServiceKind, PollMirror and person.answer are free for new objects
+- [ ] 21.12. Free-format check only knows listed field names · An unlisted free-text field name passes the format check
+- [ ] 21.12. From bool for Supported removal · Removal of the From bool conversion for Supported
+- [ ] 21.12. fs-kernel-license crate stays untagged · the new crate still has a stand-in file; no tag until it is replaced, and the publish step skips it
+- [ ] 21.12. fs-storage publish in the 0.7.0 bundle · The storage contract StorageProvider (publish off) is published in the 0.7.0 bundle after rename round R-2
+- [ ] 21.12. Full OS security review before V1 · required before V1 at the first family that implements the privilege trait (fs-os-linux or fs-os-windows); this crate carries no implementation; the trusted-place check must take the facts from the implementor and reuse the trusted-path check instead of copying it
+- [ ] 21.12. Function sets contract (FS-1) · done: function-set contract on main with a YES review; FS-0 stock and FS-2 to FS-5 not started (started)
+- [ ] 21.12. Function sets: one named list of functions per kind of record · base set for create, update and delete, plus read, trash, versions, exchange, members, ordering and values sets; a set is versioned, appended only, and its content lives in one data file
+- [ ] 21.12. Gantt contract kit passes when nothing was rendered · if the renderer refuses every sample, the report holds only skips and no failure, so a caller reading the failures sees green; add a check that at least one sample tree was rendered
+- [ ] 21.12. Gantt contract primitives to value objects · the kind role is returned as text although it is a closed set, the contract version is returned as text (the crate already depends on the semver type), and the renderer name could use a key object; fix on the next touch of each item
+- [ ] 21.12. Gantt contract reader drops non-text words silently · entries of the `words` list that are not text are dropped without error; they should be refused as malformed input
+- [ ] 21.12. Gantt lane kind for assignee lanes · add the lane kind or value to the Gantt data file as an additive change with a version bump, once the assignee lanes are decided (roadmap item G7)
+- [ ] 21.12. Gate for the filters of forms.json · level 3 plus filters in forms.json needs the filter part of the kit
+- [ ] 21.12. Generated capnp code lacks non-exhaustive attribute (21 Which, 56 enums) · Only via regenerate or upstream switch (section 10)
+- [ ] 21.12. German word in FakeCore doc · The word "prüft" in the FakeCore doc must be English
+- [ ] 21.12. Git storage kind with commit per change or per round · every write becomes a commit; the commit-grouping profile per change or per round; the author is whoever changed it, AI always marked
+- [ ] 21.12. Golden tables and expectations in each family repo · each family repo (fs-os, fs-os-unix, fs-os-linux, fs-os-windows) must ship its own golden security rows and expectation list and run the kit rules K1 to K9; the kit proves the rows with a fake tree only
+- [ ] 21.12. Group contract: one catch-all trait with 35 methods must be split into six traits · the split (G0b) gives the Groups trait a supertrait with blanket impl; conformance entry per trait
+- [ ] 21.12. Group delivery conflicts with the earlier decision to drop following · the cut keeps delivery as its own thing; the earlier decision dropped the following feature (decision needed)
+- [ ] 21.12. Group directory cycle rule · only the member graph of the directory must be free of cycles; a single-edge cycle is allowed; split the conformance rule; a short branch must land before the name wave reaches interfaces
+- [ ] 21.12. Group directory text check accepts invisible format characters (zero-width, bidi) in group names, so two groups can look the same; reject default-ignorable characters (first check existing crates such as icu_properties or unicode-properties)
+- [ ] 21.12. Group keys and shared person source · the group keys and the names keys share the same key space; the group's names route and the person module's keys must agree
+- [ ] 21.12. Group nesting change not proven by a build or mutation run · the reviewer read the code and did not run the build, the conformance tests or the mutation proof; the continuous-integration run was broken by the tool rename
+- [ ] 21.12. Group nesting doc says general rule · the module documentation of the group nesting must state the general rule: a cycle in the tree is allowed when the arcs form no cycle
+- [ ] 21.12. Group rights, visibility and member levels as fixed words · roles are open data, so these words move into the groups cut
+- [ ] 21.12. Group wire schema is the old model · the capnp schema has no nesting mode and no visibility; only the old groups server uses it; a delta would extend a wire the new module does not serve (decision needed)
+- [ ] 21.12. Group-nesting checker follows the new rule later · the separate group-nesting checker still refuses cycles in the tree and must follow the nesting change when it replaces its own logic
+- [ ] 21.12. Groups in a pure single-mode ring have no root · a tree view starting at the roots misses them; a card for the frontend
+- [ ] 21.12. Growing enums to become objects (nesting modes, group rights, visibility) · Nesting modes, group rights and group visibility will grow with new kinds and should become objects; rights order currently lives in access.rs
+- [ ] 21.12. Growing enums to become objects (terms and calendar sources) · Terms conditions (seven variants plus a refusing wildcard) and calendar sources will grow and should become objects behind one trait
+- [ ] 21.12. GRP-K2: pattern line sits in the module header of api_*.rs · Should be in the first doc line of each trait (§7a); fix in the next fs-interfaces step (review 0.4.2).
+- [ ] 21.12. Guard crate not publishable · fs-kernel-guard depends on fs-kernel-mcp, which is publish=false; must be fixed before the 0.7.2 tag
+- [ ] 21.12. Guard mutants must name the rule they must fail (if-072-must 2) · each guard mutant asserts the name of the rule it must fail, and an ignores-program mutant is added for the program rule
+- [ ] 21.12. Guard risk floor as a method on the risk class · A releasable method on the risk class, derived from asks-always and excluded, documented as a security floor; sensitivity stays a separate fact of the call, unknown counts as marked
+- [ ] 21.12. Hidden and OwnerOnly kit · Add hidden() in interfaces 0.7.x and run the kit for OwnerOnly
+- [ ] 21.12. Hidden answer still uses an optional value (N2) · the hidden check still answers an optional reason; move it to the decision object in a later 0.7.x round
+- [ ] 21.12. Hold other patches to this interfaces head (DC-5b process note) · no other repo's patch moves to this interfaces head until the DC-5c branch builds against it; the other repos still have to move
+- [ ] 21.12. HR0 does not check it is the undo of the control change (D2) · Review item: the HR0 kit row does not verify that the revert is the undo of the control change
+- [ ] 21.12. IB-10 kit fixture values get constructors and non_exhaustive · Gives the test-kit fixture types constructors and non_exhaustive and turns ValueKind into objects in a registry; built as bb9a9a79, review open (started)
+- [ ] 21.12. IB-1b board CardSource serves check and sealed module Origin · Board stops writing the actor itself and the module Origin type is sealed; security item that must follow IB-1
+- [ ] 21.12. IB-2 bounds on constants and types with lengths · Changes fixed-length constant arrays to slices, adds Not::of, binds ProfileRef names and ties Cleared::is_for to one command fingerprint; built as 9cf1531c, not landed (started)
+- [ ] 21.12. IB-3 rename two public names that exist twice · Gives the second fs_module::Refusal type another name; built as c8dd5495, not landed (started)
+- [ ] 21.12. IB-4 non_exhaustive on public types that can grow (interfaces part) · Marks every public type that may grow as non_exhaustive and exports or hides forms::Write; built as 0ea6ba3f; the door part is done, other crates (storage, events) were not read by the review (started)
+- [ ] 21.12. IB-6 proof values keep what they promise · Removes equality and hashing from Proof, Proven and Redeem and makes Sight, Proven, ProofAsk and Redeem use private fields with readers; built as 30d43ecf, bundle review open (started)
+- [ ] 21.12. IB-8 imports: Made::command kind spelling and typestate (interfaces part) · Makes the command kind use one spelling, checks reading before the first command as a typestate and closes W-8; built as c21b6130, bundle review open; blueprint and bounds parts are separate cards (started)
+- [ ] 21.12. IB5-R2 unknown access word counts as destructive · Review finding: an unknown access word should not be treated as destructive or should be refused
+- [ ] 21.12. IB7-R1 doctest without error code · Review finding: the doctest for the condition spec shows no error code
+- [ ] 21.12. IB7-R2 depth check before about · Review finding: the depth check must run before the about call
+- [ ] 21.12. IB8-R1 import can end half applied · Review finding: an import can stop midway and leave data half applied
+- [ ] 21.12. IB8-R2 values and text unlimited (W-10 rest) · Review finding: no limits on values per thing or on text length yet
+- [ ] 21.12. Icon set tests for sort names · Interfaces-side gate for icon sort names is tracked with the icon set owner
+- [ ] 21.12. Identifier matching as a kind of address · Wikidata identifiers must join the existing address matcher, not a second matcher
+- [ ] 21.12. Import proposal beside the format contract · the import proposal lives beside the format contract and is built first
+- [ ] 21.12. Installer contract branch I-1 not landed · the installer contract step is prepared and not landed, so no checklist line is ticked
+- [ ] 21.12. Interface crate for the operating-system family object · one family trait with parts for privilege prompt, places, caller identity, process start, activity and package system; families extend each other as data
+- [ ] 21.12. Interface decision for 0.6.0 · no breaking contract change; the name work rides 0.6.0 if the first step lands before the tag, otherwise 0.6.1; the decision is still open (decision needed)
+- [ ] 21.12. interfaces 0.5.5 and 0.5.6 chain · Release 0.5.5 served (index green); 0.5.6 waits for the allowed-sources pull request (one name for the interfaces crates), a packaging dry-run step and a version commit (started)
+- [ ] 21.12. Interfaces 0.7.0 line (next/0.7.0): breaking items #1 to #6 and #10 (23 packages), actor-kind packages and KC-1 to KC-3 still to do; one bundle, no tag before review; all additive changes go into 0.6.x first · open
+- [ ] 21.12. Interfaces 0.7.1 parts A and B · part A (stat_by_ref, 20 survey.* keys, publishable license and storage) and part B (crate fs-kernel-os) landed on main; open cards FORGE, K2 identity, picker rule and Windows canonical path; done for A and B, cards open
+- [ ] 21.12. Interfaces 0.7.2 part E · The kanban and styles swap waits for the 0.7.2 tag and component re-exports; part E head b0b3979d on a branch (started)
+- [ ] 21.12. Interfaces contract bundle with the new module trait · an additive version of the interfaces crate must land before any new code uses the replaced shape
+- [ ] 21.12. Interfaces dry run workaround with local mirror · for each interfaces release a local bare mirror without tag v0.6.2 is needed as FS_SOURCE
+- [ ] 21.12. Interfaces for the server plan: contract "server" for describing and health, with an adapter per foreign server · Part of the settings-server plan.
+- [ ] 21.12. Interfaces name clash for owner-only test double · see rights crate item for the rename in release 0.7.0
+- [ ] 21.12. Interfaces open cards (A3 and A8) · DC-5c door order; N1 Denied::fixed panics outside const; N2 hidden() to Decide later; N3 owner-only fake existence oracle; N4 decision kit for every rights implementor; N5 modules copy the NOT_YET skip; From<bool> for Supported removal; Failed(String) primitive; Windows reserved names (COM0, LPT0, CONIN$) in EntryName (tests assert COM0 allowed today)
+- [ ] 21.12. Interfaces release 0.6.8 kits-10 after 0.6.3 stack · rebase, set version, range-diff to decider; allow-order for crates
+- [ ] 21.12. Interfaces small items (level rules) · CHANGELOG:10 says MIN..=LEVEL; mutant min to level equivalent at LEVEL=2; rules_values.rs:28,30 take +3 and 03; mutant R8; selftest on cards-in-columns@1.0.0; ENTWURF lines 87 and 206 still have the old level rule
+- [ ] 21.12. Interfaces: named field kind of the group and reference · reference fields carry the target type with the field description (started)
+- [ ] 21.12. Interfaces: parameter types and art rule use the key; conformance refuses unknown parameter type · the level number is read before any word; unknown key refused; the MCP words come from the key
+- [ ] 21.12. Interfaces: the workflow contract read half (workflows.capnp) · Waits for WO-6 in the workflow module.
+- [ ] 21.12. Interfaces: WP-N2 group PersonFactsAnswer needs interfaces 0.7.0
+- [ ] 21.12. Inventory set as a whole · candidates listed by kind (A, B, C, D) in the inventory; no judgement made in the file; the counts were found by a script, not read file by file
+- [ ] 21.12. Invocation expect becomes a revision token in 0.7.0 · The expect field of the invocation changes from text to the revision token type; a breaking change planned for 0.7.0 only
+- [ ] 21.12. Keys for decision additive step · survey and decision keys are added additively in 0.7.1, not as a 0.7.0 gate
+- [ ] 21.12. KindKey card (note., note..doc) to tick once fs-types lands
+- [ ] 21.12. Kit rows for the feed and the request contracts · Conformance rows for feed behaviour (bad file keeps last good, removed file is an event, no half load, no widening, no permit import, place outside refused, idempotent scan) and request rows
+- [ ] 21.12. Kit rows K1 to K9 for the family traits · Root fails closed, a golden security table per family, one family per host, privilege asks every time, trusted programs only, places, processes, package-state checks, activity
+- [ ] 21.12. Kit rules not covered · Rule 7 (256-bit tokens, hash lookup) and constant-path redeem are not rows in the kit
+- [ ] 21.12. Kit trusts the fixture's commands() and level() (D1) · Review item: the kit trusts what the fixture reports for commands and level, so a wrong fixture passes
+- [ ] 21.12. Known-licences table as catalog data · known SPDX ids mapped to their usage rules with source URL, date and row version; a new licence is a new row
+- [ ] 21.12. Lacking type as a struct · The Lacking type may later become a struct wrapping Reasons of Missing, never a type alias before a breaking release
+- [ ] 21.12. Landing order of the page-condition step · Lands together with the field-type step; no module may take it before the rpc release
+- [ ] 21.12. Lane A DC-1..DC-5 decision base and kits (next/0.7.0) · DC-1..DC-4 landed on next/0.7.0 (bfdb9a5e then 8ccaf265); DC-5a 616f0471 green; DC-5b, DC-4b (Send+Sync), kits #10 open (started)
+- [ ] 21.12. LaneRef in the board contract · Checked lane name in the board contract, additive after the 0.7.0 tag; nothing lands on the interfaces main before that tag
+- [ ] 21.12. Language-model transport standard · Trait for turns with streaming, usage and cache lifetime, plus a model catalog source and conformance kit
+- [ ] 21.12. Level 3 declaration and tag · const 3 with the tag; L1 filter guard in fs-kernel-rpc (0.5.1); starter card L1c; OE-2 proof port (level 4) waits for level 3 tag
+- [ ] 21.12. Level 3 read and landing before the name-wave interfaces stage · the single-cycle branch waits for the level 3 read (decision needed)
+- [ ] 21.12. Level type is public contract API · the level enum and the needs-level error are public; the planned removal names only the module (decision needed)
+- [ ] 21.12. Licence cut tests to write · ten test cases covering parsing, data-driven answers, unstated state, export containment, overrides, missing purpose, new table row and combination
+- [ ] 21.12. Licence cut: put the licence kernel in one new interface crate, not in the types crate · Dependency cycle otherwise: the decision crate depends on the types crate
+- [ ] 21.12. Licence name crate check before building · confirm the SPDX parser and the two ODRL crates, and quote the licence texts of the first rows with URL and date
+- [ ] 21.12. Licence operators: "or" is the licensee's choice, "and" applies both, "with" modifies by exception; add tests for choice and exception
+- [ ] 21.12. License crate fs-kernel-license (LC-1) · K1 and K2 landed on main f763b355 with publish=false and no tag; the new crate landed on main 25181f77 without a tag while stand_in.rs exists; the tag 0.6.17 waits for K1/K2 on the fs-types 0.1.10 pin and the forward merge into next (4 text conflicts)
+- [ ] 21.12. Lift the facts clamp after the seat rule (C-2b) · the seat rule must be in force before any producer gives a value for "supervised"; then the seat-rule function goes, the clamp in the encode and decode functions is lifted, and the public constructor comes with the seat rule
+- [ ] 21.12. Local file system storage kind · local file system becomes a storage kind with watch and changes-since, if not already built
+- [ ] 21.12. Maker for same sender, for work outliving its connection · Contract card: a maker that takes the context and connection and copies everything next to the private fields, so the local function can be deleted
+- [ ] 21.12. Map additions before the rename run · three more pairs: actor kinds, interfaces regenerate tool, fixture kit
+- [ ] 21.12. Mark kind fields non-exhaustive now · Optional: mark the three kind fields non-exhaustive before the 0.7.0 breaking change (decision needed)
+- [ ] 21.12. Market contract rule objects · candidate refactor: the rules of the agreement directory (R1 to R6) as rule objects behind one trait instead of match chains
+- [ ] 21.12. Market contract: open items for the scale-up of the market · cards K1 to K8 and the market-rules cut review; the market's fixed "S-c to S-e" cards
+- [ ] 21.12. MarkKey and ActorKindKey unify · Before the 0.7.0 tag main must merge in and the mark key and actor kind key must be unified
+- [ ] 21.12. Marks review K6 and K7 · S1: marks store refresh "change" contradicts "person only" (set to excluded, header from decision section 6); S2: job.cancel missing in the person-only sentence in store.capnp; S3: decision section 2 gets @2, section 3 "all write methods excluded" corrected
+- [ ] 21.12. MCP generator type words stop at time-zone · localDateTime and objectId missing in the generated tool list
+- [ ] 21.12. MCP method dispatch by match · the dispatch over method names grows with resources and prompts; one handler object per method
+- [ ] 21.12. MCP risk class spelled two ways · The MCP code writes one risk class as acts-in-name in one file and as actsInName in another
+- [ ] 21.12. MCP security gates before the 0.7.0 tag · the server must refuse tools/call without a verified key before Calls::call; MCP stays disabled until these gates land
+- [ ] 21.12. MCP surface built last (security) · M-1: the MCP surface is built last (security item)
+- [ ] 21.12. Merge the two storage method lists at 0.8.0 · fold the extra stat-by-reference method into the main method list of the storage kernel and drop the second list, so only one list exists (review 0.7.1 part A)
+- [ ] 21.12. Message kind returns text (if-072-must 6) · the message verified kind returns text and the kind field holds text, copying the verified kind; both should hand out the signature kind object (deprecate and add the new name)
+- [ ] 21.12. Migrate StorageProvider implementors outside this repo · the breaking change to EntryName and GeneratorName means every outside implementor must follow before the tag gates pass
+- [ ] 21.12. Missing signing and catalog tests and mutation run (review item K1S-C15) · add tests for refusal of a none key, digest parse refusals, key and kind edges, version and release edges; run the mutation tool on the signing and catalog crates before V1
+- [ ] 21.12. Model Context Protocol crate renamed for 0.7.0, server split later · the MCP crate is renamed in place to a kernel crate for 0.7.0; the MCP server moves to a new module repo after the tag
+- [ ] 21.12. Model conversion to the new name type (EntryName switch) · storage methods still take &str; the switch must be in the 0.7.0 bundle before the tag
+- [ ] 21.12. Models port not built · The models port of the design is not built; it has no consumer until the scene stage exists
+- [ ] 21.12. Module core split and declaration facts · add the module core and declaration split on the 0.6.0 line with the fake core and kit rows, changelog breaking entry
+- [ ] 21.12. Module settings stored per program or for all · rows keyed by scope cover it; adoption of the settings 0.7.0 contract needs kit rows (program A cannot touch program B's keys; no program in the stamp means no program-scope write) with a mutant, and a test that the settings service ignores a non-empty obsolete-program field; the listed consumers still use the old shape
+- [ ] 21.12. Modules copy the not-yet skip · Modules whose rules wait must not copy the not-yet skip
+- [ ] 21.12. Move the "hidden" method of the rights rules onto the decision trait · the method belongs in the interfaces repository and waits for the 0.7.x round
+- [ ] 21.12. Mutant evidence and FieldClash naming · Store mutant evidence as a log; FieldClash::on(&str) and new(impl Into<String>) are inconsistent
+- [ ] 21.12. Name constants test for workflow keys · a test row for the workflow keys with the first workflow writes is still to write
+- [ ] 21.12. Name field per kind and Named answer value · each kind in the command catalog may declare which field is its display name, plus a Named answer (shown, gone, or not shown), with a kit check; additive, targeted for the 0.6.0 line
+- [ ] 21.12. Name-style rule written twice · the CSS name rule is in the contract conformance and in planning; planning calls the contract's
+- [ ] 21.12. NameSource port and gone hook · one port asks the owner for names and candidates per connection; the gone hook has a default body that refuses, so no implementor breaks; a conformance kit with six rows
+- [ ] 21.12. No-widening floor declared by the kind · Each catalog kind declares whether it grants rights with a fail-closed default; the sink refuses rounds for a granting kind; replaces content sniffing
+- [ ] 21.12. Not-releasable risk class has no getter (if-072-must 8) · add a class getter before the first publish for the not-releasable value that holds the risk class publicly
+- [ ] 21.12. NOT_READY constant · Add a NOT_READY constant to interfaces kinds.rs
+- [ ] 21.12. OE-0b trusted table of proof providers handed to a module at start · A trusted table kind lets the host hand the proof provider to a module when it starts; decided in the stock review, not built yet
+- [ ] 21.12. Offers contract and codec in the catalog crate · Offers trait, value objects, refusals, no-catalog null object, adapter over the link, codec; kit rows
+- [ ] 21.12. Old contract design branch kept as reference · the v0.0.20 design branch (list heads, ready-many, assign actor, release claim, unavailable, icon theme) is unreleased and not on main; kept as reference only
+- [ ] 21.12. OM-2 decided: where and tree cursor · Decided YES as base (no tag): om2-level3 commit 4cde9c30; a records filter is a ConditionSpec; a hidden field makes the leaf answer Open so the record is absent (no oracle) (started) (decision needed)
+- [ ] 21.12. OM-2b TreeAsk after cursor and rules · TreeAsk.after @5 plus rules (a node without id never has more; cursor bound to the asker and the ask)
+- [ ] 21.12. OM-2d leaf field with path, op and value · Leaf field (path, op, value); op words on the field type objects (CQL2 words, stock step first); with FT-1, reviewed by a2 and 32
+- [ ] 21.12. OM-4c contract for the 0.6.0 line · OM-4c-1 (commit b34acd57) is for the 0.6.0 line, not main; the semver result is red as expected for a breaking change without a bump; a review decides whether the line is accepted (started)
+- [ ] 21.12. One active holder per account across all machines · Lease with heartbeat: one active holder, others standby and send through it; the second holder gets a refusal, never a second poll
+- [ ] 21.12. One generator name for MCP and AS2 fields · the MCP and AS2 generator fields use the same generator name type (it wraps the provider name) when next touched; one type for "what made it"
+- [ ] 21.12. One secret-name rule · The two secret-name checks become one rule, the stricter, in one place
+- [ ] 21.12. Open a stored file by its reference · one added method on the storage contract that opens a file by its SHA-256 reference with the same visibility rule as the existing reference check
+- [ ] 21.12. Optional icon and marks fields on the choice declaration · Later card: additive fields if more modules need frame kinds
+- [ ] 21.12. OS crate dependency names · the contract names the types crate for the checked name, but the crate uses the published name of the same module; the parse-only toml dependency reads the shipped profile data and can go once the settings module takes over the default profiles
+- [ ] 21.12. OS nits: process id field and version text · the process id is a public primitive field (make it private with constructor and getter); the package-system check takes the version as text (take a system version object)
+- [ ] 21.12. Overrides must not leak into export proposals; test that another profile gets the plain source answer
+- [ ] 21.12. Owner count for two operating-system backends · one document line in the next contract delta: two operating-system backends fit one host
+- [ ] 21.12. Owner-only fake reveals record existence (N3) · the owner-only fake tells an unknown record from a record of another person (an existence oracle); fake only, never copy into a real module
+- [ ] 21.12. Owner-only proof under the caller's seat (OM-13e) · Lets the owner of one object grant one action through a single-use proof while the caller keeps its own seat, with no seat forwarded; design written, first step built, later steps still open (started)
+- [ ] 21.12. Owner-only rule as one decision leaf · The owner rule and the extra rule form one leaf; the extra can only take away; a generic veto combinator only when a second user appears
+- [ ] 21.12. Owner-only rule for the group directory · see group directory item
+- [ ] 21.12. Package and release names accept risky characters (review item K1S-C9) · package and release names allow upper case, a trailing dot and Windows device names; reuse the file-name rule object or drop the file-name claim
+- [ ] 21.12. Package DC-4b · Supertrait on the condition trait, kit run on the contract's own combinators, CHANGELOG line marked breaking
+- [ ] 21.12. Package state checks at the door of the OS module · the state checks of the door must run through the generic OS backend over every package system of a family; that door lives in fs-os (review item D5); this crate only has the package-system level
+- [ ] 21.12. Page filter condition decision before tag · The where condition on a page is not built: field-filter leaf kinds, how the condition is asked per record and the meaning of open are undecided; decide before the tag (decision needed)
+- [ ] 21.12. Page limit has no ceiling (review item K1S-C12) · the page limit is an unbounded number; add a page size value object with a ceiling taken from data
+- [ ] 21.12. Panic in the rights path (N1) · the fixed-denial function is a constant function that panics on a bad code, so a run-time call in a rights path panics; add a lint row or make run-time callers use the checked constructors
+- [ ] 21.12. PARAM-K1: Choice has no non_exhaustive · Left out in 0.5.0 ("if open"); every later field would be a 0.N break again; take it with the next break.
+- [ ] 21.12. PARAM-K2: context "" is read as Some("") · Host (P3) treats an empty value like unknown, or the reader makes it None.
+- [ ] 21.12. PARAM-K3 and KASKADE-05-K CHANGELOG: waiver text and CHANGELOG name the wrong consumers · Waiver reason in fs-release and the CHANGELOG list say no consumer builds them by literal (planning, person and event build none); correct at the next fs-release change; CHANGELOG attributes Param and DeclaredCommand to fs-interfaces (they sit in fs-module 0.5).
+- [ ] 21.12. PARAM-K4: standards comment in forms.txt needs context · Add context to the standards note in forms.txt.
+- [ ] 21.12. PARAM-SOURCE-K K1: missing scope is read as empty template and counted as valid · Would return the whole form; should be source None or refused in the catalog test (P5).
+- [ ] 21.12. PARAM-SOURCE-K K2–K4: is_valid public, variable names not RFC 6570 checked, README tag · ParamSource::is_valid is new public API (pub(crate) would do); variable names not checked against the RFC 6570 name rule (harmless, catalog test P5 catches it); README "Latest tag v0.4.1" to update at tag v0.5.1.
+- [ ] 21.12. Parameter kinds date, time-of-day and multiline (P0 module part) · The module side of the parameter kinds must be added so the host mapping to AskKind works; host part is done
+- [ ] 21.12. Part E follow-up · theme name, aliases, floors 2 and 3, and cards 4 and 5 in a follow-up with the guard requirements
+- [ ] 21.12. Pending question shape in decision · Open whether the decision contract's pending answer gets an extension for the person's question; joint answer: no extension, a not-yet answer that names the stored call instead (decision needed)
+- [ ] 21.12. Per-form filter list for page conditions · Decided: each served form lists its allowed leaf kinds; a page condition is refused before the module when the list is empty, and a leaf outside the list is refused as bad arguments; part of the queued delta (decision needed)
+- [ ] 21.12. Person address lookup already released · The additive person lookup is on the interfaces main and next line, so the wait for the profile reference no longer holds; decision to land the profile reference on next before the 0.7.0 tag (decision needed)
+- [ ] 21.12. Person directory fixture needs clock and seat (A8) · extend the fixtures with a clock and a seat as soon as a rule needs one; the fixture has none today
+- [ ] 21.12. Person facts adoption in other repos (C-2a) · the person module answers through the seat-rule function, the group adapter imports the typed answer and deletes its own text parser, the port switches to the typed answer, and the ordinals convert in one place (done 14.12.2026 in the facts wire module); the rest of this card sits in other repos (started)
+- [ ] 21.12. Person facts shared value Fact and Facts · The shared Fact and Facts value with its text form goes next to the PersonFacts trait, so the group copy can be deleted
+- [ ] 21.12. Person-directory fixture data · Sample people as data, and 24 movie people with numbers in a range; post-tag, interfaces owner confirms the range
+- [ ] 21.12. Place contract P1 (commit 5ffacc54) reviewed YES; rebase onto the current line and own version number later, together with M2 and K1 · open
+- [ ] 21.12. PlaceNode union arm (LM-5a and LM-5b) · Add a node arm to the PlaceNode union additively on 0.6.x, then drop the old arms in 0.7.0
+- [ ] 21.12. Platform identity visible only to the person · Admins see only registered yes or no, never which person record; unlinking ends the link but keeps membership
+- [ ] 21.12. Pointer column question for the interfaces 0.6 and 0.7 lines · generated 0.6.20 versus the 0.7.0 revision three; open question (decision needed)
+- [ ] 21.12. Poll mirror: anonymous surveys stay anonymous · An anonymous survey maps only to an anonymous platform poll and only totals come back; a named survey may map votes to matched person profiles; otherwise refused
+- [ ] 21.12. Privacy list: redeeming a proof tells the owner which person used it through which module · The redeem answer exposes who used a proof and via which module, which must be listed and decided as a privacy item (decision needed)
+- [ ] 21.12. Process identity compares only addresses · in the family golden-table check two zero-sized parts can share an address, so a child override can hide in the parent's table; compare the full pointer (with the vtable) or a part name object; the address function is a bare primitive and needs a named type
+- [ ] 21.12. Proposal kit: delete of a draft with an agreement (KP-1 N2) · the named skip (delete of a draft with an agreement gives the wrong-state answer) becomes a rule once agreements can reach drafts
+- [ ] 21.12. Proposal kit: published proposal of a circle the person is not in (KP-1 N1) · add a published proposal of a circle the person is not in to the hidden rows of the proposal kit
+- [ ] 21.12. Proptest before V1 · Property tests only before V1
+- [ ] 21.12. Pure single-edge ring has no root · a ring made only of single edges has no root, so a tree view may not list it; the fix belongs to the tree component, not the contract filter
+- [ ] 21.12. Question form question@1.0.0 in forms list · beschlossen: the one question form Yes / No / Later plus remember, the scaffold delivers only data
+- [ ] 21.12. Raster read kind in the format directory · JPEG XL, PNG, JPEG and WebP reads behind one format trait with the decoding crate kept inside it
+- [ ] 21.12. Raw handle numbers have no owner · The ticket carries raw OS handle numbers with ownership meaning but no owner, so sets that nobody imports leak handles; add an owned handle type or a close-handles call
+- [ ] 21.12. Raw view of unknown content · Unknown content can be looked at as text or hex, one page at a time, never interpreted, never imported, no links or pictures loaded
+- [ ] 21.12. Read commands stay out only through the secret scan · The read commands are excluded only by the secret scan; state it and decide the protection
+- [ ] 21.12. Read-again answer for an empty page with a cursor · The contract should allow an empty page with a cursor without a filter, so the read-again answer of status 503 goes away; for the next contract version
+- [ ] 21.12. Recipe key `recipe` and its catalog entry · Review N3; a row in the interfaces repository, not a change of this module.
+- [ ] 21.12. Recommends and supports not carried · deliberately not requirements; their own field if ever needed
+- [ ] 21.12. Record job general: state from the ADR 0103 run list, progress 0 to 100, coded problem, result as object id or file reference, runner; reached through the form source; the job store stays a special case · Shared job type for all long-running actions.
+- [ ] 21.12. Records filter as a condition spec · Open question whether a records filter is a condition spec, decided together with the page condition (decision needed)
+- [ ] 21.12. Records seam and lane reference for 0.7.1 · the board contract needs a lane reference, and the table's records seam and the survey keys are added in one 0.7.1 round
+- [ ] 21.12. Records::invoke_command_expecting must fail closed · The default must refuse; every port must implement it; test for a port without it (must-fix of the revision cut)
+- [ ] 21.12. Refactor interfaces and the worst crates first · Interfaces and the worst crates are refactored first, the programs only when needed
+- [ ] 21.12. Reference names step RN-2 (no required method added to ModuleRead) and RN-6 (later) · open
+- [ ] 21.12. Refusal bad_arguments and title table once in interfaces · Move the table Art to title and Refusal::bad_arguments into fs-interfaces once, not locally in wire.rs
+- [ ] 21.12. Refusal handed out as a value in the module fake · Module refusals (as_problem in fake_module.rs:38-51) are handed out as a value, not as a bare problem
+- [ ] 21.12. Relay for forwarding stamps · An additive way to forward a received stamp to a linked object without naming a sender; the doors list then keeps the call closed for modules
+- [ ] 21.12. Release commit raises every semver step · the release commit that bumps the workspace to 0.7.2 raises every version in the semver workflow including the guard crate; the semver step for the OS crate is still missing
+- [ ] 21.12. Release note: groups in socket mode get no person facts (0.7.0) · a group in socket mode gets no person facts yet (fail closed); the release note must say so until the door sets a module seat
+- [ ] 21.12. Release order is trusted from the wire (review item K1S-C10) · the offer ranking must use the named version order (or newest-by) instead of the order sent by the server
+- [ ] 21.12. Release version for the scene contract crates · The refusal constructor is not in the released interfaces crate 0.5.3; the next release (0.5.4) and the scene crates' version requirements must be raised before anything is published (started)
+- [ ] 21.12. Remaining layout bundle for links and proofs · the link objects, the proof table and the wire step, level 3, are not built
+- [ ] 21.12. Remove Param.carried key at 0.7.0 · The carried-value key stays until 0.7.0, then is deprecated and removed; refuse when the pin moves and drop carried=true in person
+- [ ] 21.12. Remove the bool transition adapter · the conversion from bool to the supported value is a transition adapter; remove it together with the old bool hooks of the fixtures
+- [ ] 21.12. Remove the three-way platform check for the own user id in the rpc crate · the own-user check in fs-kernel-rpc is a three-way platform switch; it moves behind the process-me function once the host injects the family into the transport (after the linked proof; not blocking)
+- [ ] 21.12. Rename fs-interfaces and its family to fs-kernel-interfaces · Widest reach: 51 Cargo files and about 981 code lines; crates fs-module, fs-events, fs-storage, fs-mcp and the directory crates take the kernel prefix
+- [ ] 21.12. Rename of relation values · Changed notification must also fire on rights and visibility changes (RN-2)
+- [ ] 21.12. Rename round R-2 for the 0.7.0 contracts · Renames of the 0.7.0 contracts start only when all gate branches are landed; fs-storage is published in the 0.7.0 bundle after the renames
+- [ ] 21.12. Renderer contracts for document, draw, scene3d, book and uml · each renderer needs the same data file form under the renderer data folder, starting with the scene-stage kit; the contract type is generic and only the typed names are Gantt-specific
+- [ ] 21.12. Renderer reads the field name as a literal · A constant beside the vocabulary should name the field "name"
+- [ ] 21.12. Renderer recursion has no depth limit · The stage renderer recurses once per tree level; a deeply nested tree from another process can overflow the stack; add a limit that refuses
+- [ ] 21.12. Replay and both-links rows rest on reports · The rows that a stored or replayed command carries no proof, and both link modes, rely on what the fixture reports; the kit cannot see unreported logs or a real socket (decision needed)
+- [ ] 21.12. Repos at main ahead of newest tag · main is ahead of the newest tag in interfaces, rpc, objects, components, forms, tally and event; removing old allow lines before tags are indexed would lose them
+- [ ] 21.12. Request answer type for decisions (part E, RequestAnswer) · New type RequestAnswer as Ruling of Accepted and Refusal, with a refusal carrying a code and a text object, and ask-first as a not-yet state with a confirm need; check first whether an existing refusal type fits
+- [ ] 21.12. Request code dotted row needs written codes (if-072-e) · the request code row can only be broken through codes the implementor ships as data; a refuser that ships codes as a catalog must hand the written codes to the kit
+- [ ] 21.12. Requirement not met when order cannot compare · Fail closed: when versions cannot be ordered, the requirement is not met for all six comparisons; the smallest form of the way to say cannot-order is decided in requirement step a (decision needed)
+- [ ] 21.12. Retire streaming.capnp (draft 0.1, no consumer) · The module serves its own commands; the kinds become type descriptions.
+- [ ] 21.12. Reverse pair of arc edges now allowed · two arc edges pointing at each other are allowed because only the member graph counts; the order says refused; decide (decision needed)
+- [ ] 21.12. Review cards S1 to S7 and digest move · review cards stay with the author; the digest type moves to the types crate after stage two
+- [ ] 21.12. Review of V0-a and TV-1 · V0-a YES with 8 MUSTs (split VaultRules and VaultAccess, door takes &Stamped, only introduce and lock on the root Vault); TV-1 YES with 6 MUSTs (drop TaskView in favour of Renderer, additive StorageReplace, ADR 0070 addendum); gix 0.90.0 decided
+- [ ] 21.12. Revision field for tool call decision · An additive revision field on the tool call decision in the messenger schema in the 0.7.1 round, needed so 284 revision-check tests stay
+- [ ] 21.12. RF1 cards from REVIEW-rf1: RF1-1 and RF1-2, same form and one Keyed in the tree · RF-17…19 take the same form (Unit plus …Command<G>: Keyed); only one Keyed should remain when fs-interfaces lifts; keep test every_capability_of_the_file_is_served_and_nothing_else_is.
+- [ ] 21.12. Risk class vocabulary and releasable floor · The risk class stays pure vocabulary; asks-always is a policy answer kept in a guard profile that may only add classes; a releasable floor method in code; stricter of two tables wins per row (decision needed)
+- [ ] 21.12. Risk classes become profiles · Risk levels should become profiles, not a level enum
+- [ ] 21.12. Role helper role_member next to role_owner and role_manager (the group module builds it locally today); and a rule that set_role never creates a duplicate person and role pair (the conformance test requires Ok today) · Two parts: add the helper; decide the duplicate rule.
+- [ ] 21.12. Rule for walking form rows · card: rule 22 walks every form at version 1.2.0
+- [ ] 21.12. S1 contract decision: prefix form-source-kind for Refusal::of in other contracts, name or documentation, before the first scene crate release · Also: rule for invalid sizes; history range 5811ff4..c28cb5f does not build commit by commit (bisect skips) (decision needed)
+- [ ] 21.12. S1 review items 2 to 6, 8 and 9: fake ignores Rgba16Float; dependency pin, semver and publish decision; fake show returns the still-shown buffer; renderer recursion has no depth limit; scene.colour versus scene.light.color (question to the architect); old crate names in build specs; literal name
+- [ ] 21.12. Scene block does not show changes made by others · The contract has no change message on the object side (a2), so changes by others do not appear in the scene block; after that, ask for the changed subtree by id
+- [ ] 21.12. Scene branch history does not build per commit · Commits 8 to 14 of the scene branch do not compile one by one; accepted, but bisecting needs to skip that range
+- [ ] 21.12. Scene choice moved out of the module · The module keeps only its value (model id, recipe, place), and the 3D catalog chooses the component; this changes the meaning of the scene fields (CV-13, interfaces 0.7.0)
+- [ ] 21.12. Scene forms version scene@1.0.0 · Appended to forms.txt on the branch with status planned; the main forms file does not have it yet (started)
+- [ ] 21.12. Schema comments still use old crate names (R2-1) · old crate names remain in comments of the schema files; reword them at the next touch of each schema file
+- [ ] 21.12. Schema level 3 for the form source · invoke-by and tree appended and merged; the where and cursor delta still to build in the router (started)
+- [ ] 21.12. Search form search@1.0.0 in forms list · search field, area choice (this program, this machine, network, open with "can be wrong" hint), search kind, estimate line; in forms.txt plus component
+- [ ] 21.12. Search port: FormSource stage 3 gets search · add search at 9 (and later searchWatch at 10), check against JMAP RFC 8620 section 5.5 (AND, OR, NOT, position, limit, exact or estimated total), hits with snippets like texts.capnp 0.2, state per source, rules S1–S5; later replaces event.search and group.search and the three own search forms of texts, messenger and files
+- [ ] 21.12. Second branch open for the naming stage two · a second branch is open in the interfaces repo and matters for stage two of the naming wave
+- [ ] 21.12. Second engine (Bevy, egui) possible · Games may use Bevy; egui or others may come; the basic frame must tolerate a second engine; rebuild now if a fixed bind to Blinc is found (decision needed)
+- [ ] 21.12. SECURITY (fail open): free-text fields recognised by name · a free-text field with an unlisted name is never asked for a format mark and passes; decide by type, fail closed, drop the name list; needed before any generated tool list leaves tests
+- [ ] 21.12. SECURITY Address rule moved into the connection base (CN-1, SSRF) · The server-side request forgery rule (fn refusal in fs-events ssrf.rs:13) moves as an object into the connection base
+- [ ] 21.12. SECURITY Door stamping of the program scope for settings · The settings program scope (program A cannot read or write program B keys) needs the door to stamp the program; package of the rpc owner and starter
+- [ ] 21.12. SECURITY Guard contract fs-kernel-guard · Gate decides in the door; Ask yields NotYet with person.answer; releasable on RiskClass; the guard permit profile only adds; the stricter of legacy table and marks wins; one secret-name rule
+- [ ] 21.12. SECURITY Legacy Ed25519 verifier moves behind a Verifier kind · The legacy device verifier (device.rs:40) moves behind a Verifier kind
+- [ ] 21.12. SECURITY Mail, Matrix and Discord kinds on the connection base (CN-5 and CN-7) · Legacy mail and Matrix connection kinds and Telegram, XMPP, Discourse and Discord are to become kinds on the connection base after moves O3 and O4
+- [ ] 21.12. SECURITY Rights decision: hidden to decide later · Rights outcome hidden() should be decided later, not early
+- [ ] 21.12. SECURITY Rights kit for every implementor · Every RightsRules implementor (fs-kernel-rights owner-only) must run the decision kit
+- [ ] 21.12. SECURITY Windows reserved device names · Windows reserved names (COM0, LPT0, COM superscript digits, CONIN and CONOUT) must be refused; the test currently allows COM0
+- [ ] 21.12. Semver check for scene crates · Add both scene crates to the semver workflow once a registry baseline exists
+- [ ] 21.12. Semver checks report major changes against older baseline · the semver check against 0.5.3 reports four major findings from re-exports; the registry baseline is 0.5.2 so CI is not hit yet; a waiver decision is open if 0.5.3 or 0.5.4 is published without this branch (decision needed)
+- [ ] 21.12. Semver steps for new crates · semver.yml needs steps for fs-kernel-fixture-kit, fs-kernel-registry, fs-kernel-scene-frame and fs-kernel-scene-stage, and the version line must follow every bump
+- [ ] 21.12. Settings program scope from the stamp · SettingsHub.open loses its program argument; per-program scope comes only from the stamp Context::program; consumers in fs-settings-rpc and fs-components must adopt it; gate rows and a mutant are required
+- [ ] 21.12. Settings value union stays three fields (flag, whole, text) · no growth needed for the six settings kinds; decision whether stored flags and integers become text; user TOML files hold real booleans and integers (decision needed)
+- [ ] 21.12. Seven interface branches classed obsolete · the owner classed seven interface branches obsolete, because they are on main or withdrawn
+- [ ] 21.12. Shape rows for the contract run · the run checks kinds, value paths and words but not value shapes (instant, duration, percent) or the order of role and parent; add shape rows once the timeline reader parses the values
+- [ ] 21.12. Shapes on a surface and pixels in layers data shapes · New data shape `shapes-on-a-surface@1.0.0` for drawings and whiteboards, later `pixels-in-layers@1.0.0` for paint (CR-9, level 3 review)
+- [ ] 21.12. Shapes per width in the contract · Shapes and reflow in the contract, plus a catalog check for at most 20 em.
+- [ ] 21.12. Shared problem kinds in the decision crate (if-072-e review card 5) · the "forbidden" problem kind exists three times (module audience file, license kinds file, guard refusal file) plus new declined and condition-held kinds; one shared set all point to touches three crates including the guard, so it stays a card
+- [ ] 21.12. Shared-names catalog for Gantt names · no central catalog of shared names exists yet; the kind words of the renderer data files stand in as entries; when the catalog exists, register the Gantt names there and read them from the contract file instead of copying them
+- [ ] 21.12. Signing kit: unguarded key check panics (if-072-must 4) · the signing kit's key check in the message conformance file is not guarded against panics; wrap it in a catch-unwind
+- [ ] 21.12. Single forms marked by record id instead of the name constant single-record in the host · Catalog mark "area = record id" in the form catalog; the special case in the host goes once the mark exists
+- [ ] 21.12. Sink returns a buffer that is still shown · Showing the same ready buffer twice reports it as no longer shown, so the caller may release a buffer the host still displays; return nothing in that case and add a sink rule
+- [ ] 21.12. Smaller contract items · DC-8 to DC-10, CV-13, provider base with PersonLookup, TX-CAL calendar name and TX-8
+- [ ] 21.12. Socket mode: one system user per module service (V1, security) · the installer creates a system user for each module service, the starter spawns the service under that user, the door checks the peer identity against the seat data (kit rows and a mutant); Windows needs a service account; until then no module seat exists in socket mode
+- [ ] 21.12. Source feed contract for directories · New trait SourceFeed (one object per kind; directory first) with scan, watch and feed rounds; import notices for refused, removed and widening files; sink trait applies rounds through the kind's own exchange
+- [ ] 21.12. Source of a claim as its own value object, indexed by the profile store
+- [ ] 21.12. Split the capabilities name module · the capabilities file sits at exactly 300 lines after a doc line was joined to fit; move the name module into its own file before the next capability key set
+- [ ] 21.12. Squash on landing · Commit 1e198016 does not build; squash when landing
+- [ ] 21.12. Stage 1 WP1c tests and contract comments · Tests T14 to T20 of the suite, three contract comments (limit 0, empty page gives empty next, empty result on refusal), from decisions/FAELLE-module-v1.md; suite findings R9 (first record also locked) and R11 (forbidden only per record)
+- [ ] 21.12. Stage 4 ChangeRef.scopes on the wire · ChangeRef.scopes goes onto the wire (formsource.capnp, AS2 context) as part of the stage 4 packages
+- [ ] 21.12. Stage 4 V1 open items · FeedLoss::Lagged is not non_exhaustive and FeedLoss is Copy; decide before the tag (decision needed)
+- [ ] 21.12. Stale branches to delete and an unclassified branch · branches whose content is already on the main branch are deleted; one branch with signing and catalog rules must be classified as landed or still needed
+- [ ] 21.12. Stale group branches to clean up · several old unreviewed branches touching the group crate are stale and candidates for cleanup
+- [ ] 21.12. Stamped::profile falls back to the module seat's profile · Stamped::profile should fall back to Context::module_seat().profile(), so Permit::check works for a module seat; the rpc side uses Permit::lists in the meantime.
+- [ ] 21.12. Standard catalog reader for vault access · the standard catalog reader is served as 0.7.6; the vault module's own parsing and access code must switch to it
+- [ ] 21.12. STEP-KONFLIKT-K2: canonical byte format is now a contract (fs-objects stores the hash) · Document "format stable, change = break" or add a version byte; note that repeated path entries are order-free in the module contract; note no Unicode normalisation; README "Latest tag v0.4.1" to update at tag v0.5.2.
+- [ ] 21.12. Stock of decision-shaped types (DC-0) · List every decision-shaped type and bool-returning method on the main branch, as the old-stock list for DC-12
+- [ ] 21.12. Storage contract cards from STW-0 reason texts · Reason texts in store.toml quote line numbers of a foreign repo (name the ADR and section instead), and cite only ADR 0054, not decision ENTSCHEID-store-schreiben
+- [ ] 21.12. Storage facts carry no file id · the caller by reference cannot reach the open method because the facts carry no entry id
+- [ ] 21.12. Storage failure reason is a bare text (review item N1) · the failed-support result holds the reason as text; make the reason an object later
+- [ ] 21.12. Storage retention rule for licences · how long data may stay (read-only, cache, rental, gift) as a second axis
+- [ ] 21.12. Storage test files fail without all features · the copy-depth and matrix-meta tests do not compile under all targets without the all-features flag (same on main); fix the feature gating
+- [ ] 21.12. Store command keys in the capability list · The eight store keys must be listed as planned in the capability schema, otherwise the registry rejects the commands catalog
+- [ ] 21.12. Store contract extension for installer jobs · Extend the store contract for the installer job view: list of jobs, progress field, queued phase, retry, cancel, search parameter, history (or a link to the history program), and the module package kind; the job becomes a data record.
+- [ ] 21.12. Store write commands excluded from the MCP marks · The write commands of the store must be marked excluded in the MCP marks file; the refresh and job-cancel marks also need decisions
+- [ ] 21.12. store.capnp comment on refresh wrong · store.capnp:199 says refresh is "Person only, never a tool", which contradicts marks/store.toml (refresh = change); correct the comment with contract hash check; test that FormSource @interface is excluded; question whether source and job keys should be named package.source.* before the first tag
+- [ ] 21.12. Storing on another service counts as distribution · a check in the storage kinds, after the storage tree exists
+- [ ] 21.12. Survey and decision traits · the survey and decision trait files copied from the interface text, section 3.6 governs
+- [ ] 21.12. Surveys contract retired · The contract `surveys.capnp` (no consumer) is marked ended; its methods become commands and forms, as decided for the texts contract
+- [ ] 21.12. Tag v0.1.0 only after the version bump commit · Version and CHANGELOG bump (M1) must come first
+- [ ] 21.12. Tags v0.4.0 and v0.5.0 point at different commits · the local tags differ from origin; the registry matches origin; the event feed starts too late to rule out an earlier origin tag (decision needed)
+- [ ] 21.12. Text object commit · Text object commit 52918146 needs fs-types 0.1.7; if that is not in, it ships as 0.6.4
+- [ ] 21.12. Themes move into the catalogs as a kind · Theme registry, theme reference and theme kind move from the components styles crate into catalogs as a kind, with the old paths re-exported; style names become a name object; built-in style set stays in components
+- [ ] 21.12. Timing class of proofs not measured · The rule "same door, same timing class" is tested only by equal refusal and door steps; no clock is measured because the test would be flaky
+- [ ] 21.12. Tree cursor for more-nodes · The tree request has no cursor for the more-indicator on nodes; add an after field and function, then the wire step with the rpc
+- [ ] 21.12. Tree serving: node constructors in the contract · Add a node constructor for a record and one for a grouping node to the tree contract, and say which door serves the tree
+- [ ] 21.12. Two different enums named Answer · The answer enum in the events crate and the three-valued answer in the object model are different types mixed in one row
+- [ ] 21.12. Typed marker field for a neighbour in the call context · the neighbour marker is only a profile name plus a refusal at run start; a real typed field is an interfaces change in 0.7.x (decision needed)
+- [ ] 21.12. Typed offer requirement field · done: offer requires typed field on main; later steps not checked (started)
+- [ ] 21.12. Unknown fact state error hands out a bare number · the unknown-state error holds a public 16-bit number; make it a meaningful object, used at the wire edge only (parse, do not validate)
+- [ ] 21.12. Unregistered ability refuses the kind · Actor-kind registration must register abilities; an unregistered ability refuses the kind
+- [ ] 21.12. Unsealed platforms say so · Where a platform cannot seal a process, or the link mode puts the format into the program's process (iOS), the answer says "runs unsealed here" and the form shows it before opening
+- [ ] 21.12. Update gate stock when StorageProvider signatures are in a tag · When the `&EntryName` signatures of `StorageProvider` (interfaces 0.7.0: `write`, `create`, `rename`) are in a tag, the gate stock entries that name the trait must be updated: data/gate-contracts.toml:136, data/gate-stock.toml:6650-6666 and data/ios-green.toml:126
+- [ ] 21.12. Value kind CV-2 (DeclaredKind value_kind, version 0.6.2) in progress · started (started)
+- [ ] 21.12. Vault access contract not yet written · Add the vault access specification, the vault access interface, the introduce method and the Rust access traits; blocked until the two review points are written into the signatures
+- [ ] 21.12. Vault access: canary scan only covers contract values (K8) · the canary check reads only the debug text of the contract values; a fixture whose own types leak is not reached; the vault service must run the canary scan over its own files, logs and errors
+- [ ] 21.12. Vault access: consent entries use access names · allow takes an access name for the runner or field; the consent entry of the vault stores these names; a path or an interpreter must never parse as a name (test "an access name is a door name, never a path")
+- [ ] 21.12. Vault access: decide the root answer for vault methods · the schema head says the root answers no-access, but the capabilities data lists command keys only, so no vault method was added; decide whether it should list the vault methods (decision needed)
+- [ ] 21.12. Vault access: full security review before any vault tag · the full security review before any vault tag is still open; the review cards of the vault access work are listed here
+- [ ] 21.12. Vault access: introduce parses access kind once at the wire edge · the vault's introduce call must parse the access specification exactly once and resolve runs-with and the package and part existence from the vault's own signature-checked catalog
+- [ ] 21.12. Vault access: settings read answers a text error (fix on next touch) · the settings read returns a text error, and the field name and entry kind types live here instead of the types repo; move them next to the provider name in the types repo and give the read a typed error
+- [ ] 21.12. Vault access: stamp from the future counts as fresh · the host's freshness check counts a stamp from the future as fresh without a limit; refuse when the negative age exceeds the window too, with a kit row
+- [ ] 21.12. Vault access: stamp window default and ceiling as data · the default thirty seconds is data in the vault access data file and the three-hundred-second ceiling is a code floor; the permit profile store is not wired yet, so the file is the only source (started)
+- [ ] 21.12. Vault access: unreadable rule answers need a fact form (K2 second half) · the rule "a rule that cannot read its facts answers not-yet, never yes" has no object to ask; add an entry facts object with an unreadable form or a fixture hook, then a row and a mutant
+- [ ] 21.12. Vault contract purpose field rule · See the purpose text field rule in the vault contract: one to three words with a dot, lowercase, short, no value or long hex run
+- [ ] 21.12. Vault contract statement "only a person writes" · The contract statement that only a person writes must be narrowed or made true with the vault step 2
+- [ ] 21.12. Vault forget contract with retention class · Add the vault forget contract with the retention class after the signing step
+- [ ] 21.12. Vault spelling and vault.capnp head sentence · the CHECKLIST line with_vault_access must read with_vault_door; the vault.capnp head sentence needs fixing in the next patch
+- [ ] 21.12. Verify request without a clock uses the system clock (review item K1S-C14) · an empty time in the verify request silently uses the system clock; make the time required
+- [ ] 21.12. Version 0.7.2 tag waits for an allow line · the 0.7.2 tag waits for the weather-source allow line in fs-crates and a dry run
+- [ ] 21.12. Version parsing accepts non-canonical text (review item K1S-C8) · the version parser accepts forms like "1.+2.3" and "01.2.3"; refuse a leading plus sign and leading zeros, check the round trip through the display text, add tests
+- [ ] 21.12. Version step for the nesting change · version 0.5.4 breaks providers that passed 0.5.3 conformance; the review suggests 0.6.0 at the bundled release (decision needed)
+- [ ] 21.12. Version type of the OS contract: Release or other install path for mirrored servers · a version such as 26.11_6 cannot be sent as the strict version type (decision needed)
+- [ ] 21.12. ViewProblem to ValueProblem numeric kinds · The ViewProblem type should map to ValueProblem numeric kinds; card for the types owner
+- [ ] 21.12. W-11 import word and onto not tied together · A create with onto and an import word without onto can differ; add one more reading breach to close the gap
+- [ ] 21.12. W-13 Keyed doc contradicts media-type keys · The documentation for the Keyed key spelling disagrees with media-type keys; the spelling belongs to the category
+- [ ] 21.12. W-14 FunctionSets::read unbounded and exponential on diamond includes · Limit the reader to 64 KiB and 256 sets and refuse an empty function word
+- [ ] 21.12. W-15 access words are written in three places · Keep one kit test and an Access::is_destructive() function that closes the set
+- [ ] 21.12. W-16 wrong-typed required, access, reads, object, activity and kinds must fail commands.json · A present but wrong-typed field must close as an error; today a wrong access word means no question is asked before a delete; contract half built with IB-5 (started)
+- [ ] 21.12. W-17 kit says conformant although rights rows are skipped by default · Report the unproven rows, take a must-run list from level 2, add DeclaredForm.filters and a bot seat; there is no human-only row yet
+- [ ] 21.12. W-18 "no module fills CommandFacts by hand" is only a sentence · Add one call declared_from(text) and a gate row for Declaration::of so the rule is checked
+- [ ] 21.12. W-19 refusal kinds and statuses are literals everywhere · Put them in one public table with makers in the contract, read by kit and door
+- [ ] 21.12. W-20 Capabilities::is_supported says yes although the same capability is also recorded as not possible · A later word or "not possible" should win; currently the answer is wrong
+- [ ] 21.12. W-21 forms: Art listed three times, Relation documented as closed and append-only (decided) · Decided: Relation stays a closed enum in one file, the docs say closed, Art becomes one table, and both bad shipped files give one error at start; the forms crate part is listed under fs-kernel-forms (decision needed)
+- [ ] 21.12. W-22 FormSource level is a protocol version, not a trust stage · Write one sentence saying so and add a CHANGELOG line, since 0.6.0 ships invokeBy, tree and where while the level stays 2
+- [ ] 21.12. W-24 ColumnSource doc: answer to a move comes later with a refusing default · Document it and add a kit row for "a card the asker may not see is absent"
+- [ ] 21.12. W-25 Send and Sync uneven on registry traits (decided) · Decided: pure traits with no connection get Send and Sync now; traits that answer with the local Reply or live in a local set say so in one sentence each
+- [ ] 21.12. W-26 LinkMode closed beside open way words (decided) · Decided: say that behind conformance the rows, not the version number, decide breaking changes, and keep one spelling of the link mode through link_plan constants
+- [ ] 21.12. W-27 Unsupported::read takes any problem as not possible · It does not compare the error type or status
+- [ ] 21.12. W-28 56 capability constants but the test holds only 23 · Generate the list or the constants so the test covers all of them
+- [ ] 21.12. W-29 kit fake builds Origin itself · When Origin is guarded, the gate list must name the file that holds it (see IB-1b)
+- [ ] 21.12. W-31 ParamSource::expand puts a typed value unencoded into the scope · A value like x:y could name another scope; suspected, low priority, needs checking
+- [ ] 21.12. W-7 ProviderKind::of knows only the exact text fake · "Fake" or "fake " shows as a real module; trim and ignore case, or refuse provider ids that are not AppStream ids
+- [ ] 21.12. W-8 import words belong in the module declaration (decided) · Decided: commands.json gets import = true, read into the command facts; a missing entry means not allowed; folded into IB-8 (started) (decision needed)
+- [ ] 21.12. W-9 never-imported floor follows the function-set data · The list of never-imported words should come from the function-set data (delete access, reverts partner, members, ordering) instead of a literal list
+- [ ] 21.12. Wave 22 R0 review follow-ups · pin-refs.sh --dir hits only FreeSynergy/fs-release (see fs-tool-release card); test name a_question_on_a_param_... does not check the second half; fs-storage conformance mutant tests take ~110 s on the runner (limit raised to 300 s) — shrink tests instead; comment line in .config/nextest.toml belongs next to quick-slow-timeout
+- [ ] 21.12. Weather source in the batch after 0.7.2 · the weather rebase wx-1-r2 waits for a row and the license dependency fix; the weather module waits for the source and the place service (started)
+- [ ] 21.12. Weather source standard · A trait for a source that tells the weather at a point, with forecast, sample, code and cell value objects, a conformance kit and a fake; trait review needed; after the 0.7.0 tag
+- [ ] 21.12. WFO-1d: invariants as data next to ConditionSpec · "A profile describing me must exist" as data; the rule content lives in fs-people.
+- [ ] 21.12. Who states a word is resolved twice · FunctionSets::resolve and check_sets both decide it; move it into one function in the contract
+- [ ] 21.12. WIP and DRAFT commits in main history
+- [ ] 21.12. Wire for prove and redeem on the form source · Now level 4, not level 3; comments wait for it
+- [ ] 21.12. Workflow capability name constants · A name constants test row for the workflow keys is missing
+- [ ] 21.12. Workflow contract and capability keys · Add the workflows contract (read and edit) and the capability keys additively
+- [ ] 21.12. Workflow steps: command declares a result type in its command file, a field of that type · Gives typed ports; the form owner's result object gets sub-ports from its fields; one result per command
+- [ ] 21.12. Workspace check with all targets fails without the all-features flag · cargo check --workspace --all-targets is red on next/0.7.0 and on main unless all features are enabled, because the storage crate's tests need their feature; this predates the kind-key change and also affects the workspace merge (wider test run)
+- [ ] 21.12. WP-1 stage take and catalog max-age (blocks V1) · the wrong-key stage fix and the catalog max-age floor with the issued field in the claims
+- [ ] 21.12. WP-2 proof hardening · vouched returns an optional value, vouched binds source and file name, claims bound to the bytes, key role carried, the serial value required, and the mint gate in the types repo
+- [ ] 21.12. WP-4 value objects · canonical version parsing, package and release name rule, digest echo bound, page size with ceiling, and typed time, serial, URL and fingerprint values (security first)
+- [ ] 21.12. WP-5 tests and consumer moves · missing signing and catalog tests, the mutation run on both crates, then the five consumer moves onto the 0.8.0 shape (see the cross-repo cards)
+- [ ] 21.12. Write-back by compare-and-swap · a replace method on export-target storage kinds only, compare-and-swap on the entry tag, stale gives a conflict, never creates; needs an addendum to the storage architecture decision
+- [ ] 21.12. Zero-code and 0.7.0 gate branches to land before the rename · branch of the name generator gate, changelog English-only (159 German lines still on the branch), rpc readers using only the text reader, rpc change for DC-5c, proposal kit rows; each must be landed or moved
