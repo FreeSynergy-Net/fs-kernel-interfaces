@@ -86,7 +86,7 @@ pub use self::offers::{Locked, Offer, Offers, Resolved};
 #[cfg(feature = "fake")]
 pub use self::offers_fake::FakeOffers;
 #[cfg(feature = "conformance")]
-pub use self::offers_rules::{check_offers, check_offers_value};
+pub use self::offers_rules::{check_offers, check_offers_hidden, check_offers_value};
 pub use self::offers_source::{OffersScope, OffersSource};
 pub use self::os::{
     ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend, PACKAGE_RESTORE,
