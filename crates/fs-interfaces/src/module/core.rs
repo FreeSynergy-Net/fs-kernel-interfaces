@@ -182,6 +182,21 @@ pub trait ModuleCore: ModuleRead {
     /// [`Refusal`]: bad arguments, conflict (`expect` no longer true).
     async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal>;
 
+    /// [`apply`](ModuleCore::apply) for a command that comes WITH bytes the caller serves (`invokeWithBlob`): the module PULLS them from
+    /// `source` (size first, counted while reading, its own time limits, nothing used before the last chunk is verified). The default
+    /// refuses: a module that does not take bytes needs no code, and a new method never breaks one.
+    ///
+    /// # Errors
+    /// [`Refusal`]: `unsupported` unless the module takes bytes; else as `apply`.
+    async fn apply_with_blob(
+        &self,
+        sent: &Stamped,
+        source: &impl super::PulledBlob,
+    ) -> Result<Applied, Refusal> {
+        let _ = (sent, source);
+        Err(Refusal::saying(&super::kinds::UNSUPPORTED, ""))
+    }
+
     /// Take a change back (the whole unit). WHICH change and for WHOM stand in `cleared`, and nowhere else:
     /// [`ClearedRevert::change`](super::ClearedRevert::change), [`ClearedRevert::cx`](super::ClearedRevert::cx). The
     /// only way to a [`ClearedRevert`](super::ClearedRevert) is [`admit_revert`](super::admit_revert). `at` is the instant the rules were asked for.

@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+- `FormSource.invokeWithBlob @12` (additive, appended at the end; AI-written, Claude Sonnet 5.5, c4): `invokeBy` WITH bytes the caller serves as a `Common.Blob` capability, pulled by the service (size first, counted, time limits; the door checks the command key and the rights before the first read). Rust: `ModuleCore::apply_with_blob` with a refusing default (`unsupported`), and the port `PulledBlob` / `PulledSize`. The first user is `files.store` of fs-module-files. Test `module_with_blob`.
+
 - `VaultAction::ChangeWay` and `VaultAccess::change_way @13` (additive, appended at the end of the vault interface; AI-written, Claude Sonnet 5.5, c4): change how the vault itself is opened (today a new password under the passphrase way; asked at the service's own prompt, never on the wire). A power of the management field only (`MANAGER_POWERS`); the trait method has a default that answers `no-access`; `HostVaultAccess` forwards it for a person's stamp only. Kit: K4 also asks it of a bot and a run; test `vault_change_way`.
 
 ## 0.7.15

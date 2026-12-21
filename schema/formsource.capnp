@@ -313,4 +313,17 @@ interface FormSource {
   #   narrowToAi    unsupported   501
   #   narrowToAi    bad-arguments 400   (the name)
   #   narrowToAi    forbidden     403   (another name on a narrowed client; a seat that may not be narrowed)
+
+  invokeWithBlob @12 (command :Text, record :Text, args :List(Value), expect :Text, step :StepRef, kind :Text, activity :Text, trail :List(Frame), source :Common.Blob)
+           -> (failed :Bool, problem :Common.Problem, result :WriteResult, conflict :Conflict);
+  # Pattern: Command + Pull - `invokeBy` WITH bytes the CALLER serves as a `Common.Blob` capability (the precedent for a client-served
+  # capability is `watch(sink :ChangeSink)`). Everything said at `invokeBy` holds (door rights by command key, `expect` and `step`, the
+  # change record, the audit); the door checks the command key and the rights BEFORE the first read from `source`. The service asks
+  # `size` first, counts what it reads (a source may lie), ends at its own total and per-read time limits, refuses a source that
+  # answers more bytes than it declared, and keeps nothing when the source fails part-way. A caller serves only bytes it may give away.
+  #   - Added at the end (ordinal 12): an older service answers `unimplemented`, which the caller reads as "unsupported" (501).
+  #   method          kind          status
+  #   invokeWithBlob  unsupported   501   (a module that takes no bytes; the Rust default)
+  #   invokeWithBlob  too-large     413   (declared or counted size over the limit)
+  #   invokeWithBlob  rejected       422   (the source failed, stalled or lied)
 }
