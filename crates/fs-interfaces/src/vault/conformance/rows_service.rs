@@ -27,6 +27,7 @@ fn new_entry() -> NewEntry {
     NewEntry {
         kind: EntryKind::parse("stream-key").expect("a kind"),
         label: crate::vault::EntryLabel::parse("a new key").expect("a label"),
+        target: None,
     }
 }
 

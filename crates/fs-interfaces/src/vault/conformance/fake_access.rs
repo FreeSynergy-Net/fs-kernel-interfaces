@@ -78,6 +78,7 @@ impl FakeAccess {
         SecretField::from_sink(Box::new(FakeSink {
             state: self.vault.state(),
             target,
+            flaw: self.vault.flaw(),
         }))
     }
 }
@@ -181,6 +182,31 @@ impl VaultAccess for FakeAccess {
             .iter()
             .map(StoredEntry::meta)
             .collect())
+    }
+
+    async fn claim_input(&self, id: &SecretId, _: &Stamped) -> Result<(), VaultDenied> {
+        // Everything but a clean claim answers like an unknown id.
+        self.ask(VaultAction::ClaimInput, Some(id), None)?;
+        let shared = self.vault.state();
+        let mut state = shared.borrow_mut();
+        let at = state.position(id).ok_or_else(VaultDenied::no_access)?;
+        let entry = &mut state.entries[at];
+        let mine = entry
+            .target
+            .as_ref()
+            .is_some_and(|t| Some(&t.door) == self.access.name())
+            || self.vault.flaw() == FakeFlaw::ClaimIgnoresTarget;
+        let open = entry.state == EntryState::Pending
+            || (self.vault.flaw() == FakeFlaw::ClaimNotSingleUse && entry.target.is_some());
+        if !open || !mine {
+            return Err(VaultDenied::no_access());
+        }
+        // Pending -> usable, once, and only by this door (the person's submit was the consent).
+        entry.state = EntryState::Active;
+        if let Some(name) = self.access.name() {
+            entry.allowed.push(name.clone());
+        }
+        Ok(())
     }
 
     async fn allow(

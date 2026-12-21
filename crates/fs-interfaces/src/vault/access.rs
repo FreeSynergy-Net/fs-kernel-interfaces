@@ -6,6 +6,7 @@
 use std::rc::Rc;
 
 use async_trait::async_trait;
+use fs_types::contract_name::CommandKey;
 use fs_types::{Secret, SecretId};
 
 use super::{
@@ -13,6 +14,25 @@ use super::{
 };
 use crate::object::Stamped;
 use crate::vault_capnp::EntryState;
+
+/// Pattern: Value Object - who a typed secret is FOR: the door of the receiving module and the command it is given to. Both come from
+/// the declaration of the form, never from what the person typed; the vault binds the pending entry to them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct InputTarget {
+    /// The door (access name) of the module that receives the id.
+    pub door: AccessName,
+    /// The command of that module the id is given to.
+    pub command: CommandKey,
+}
+
+impl InputTarget {
+    /// The secret is for `command` of the module behind `door`.
+    #[must_use]
+    pub fn new(door: AccessName, command: CommandKey) -> Self {
+        Self { door, command }
+    }
+}
 
 /// Pattern: Parameter Object - what a person types in to make an entry: its kind and label. No consent: that is `allow`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -22,13 +42,26 @@ pub struct NewEntry {
     pub kind: EntryKind,
     /// What the person calls it.
     pub label: EntryLabel,
+    /// Who it is for, when a dialog makes it for a module: then the entry is PENDING until that module's door claims it.
+    pub target: Option<InputTarget>,
 }
 
 impl NewEntry {
-    /// A new entry of `kind` called `label`.
+    /// A new entry of `kind` called `label`, for nobody in particular.
     #[must_use]
     pub fn new(kind: EntryKind, label: EntryLabel) -> Self {
-        Self { kind, label }
+        Self {
+            kind,
+            label,
+            target: None,
+        }
+    }
+
+    /// For the module behind `target`: pending until its door claims it, wiped when never claimed.
+    #[must_use]
+    pub fn bound_to(mut self, target: InputTarget) -> Self {
+        self.target = Some(target);
+        self
     }
 }
 
@@ -72,7 +105,7 @@ impl EntryMeta {
     }
 }
 
-/// Pattern: Proxy (Capability) - the fourteen things one introduced access may ask. Every method takes the door-made `&Stamped`
+/// Pattern: Proxy (Capability) - the fifteen things one introduced access may ask. Every method takes the door-made `&Stamped`
 /// of the command being served (never a name) and answers a refusal from the closed set of [`VaultDenied`]. Async and local
 /// (`?Send`), as `Start` is `Rc`.
 ///
@@ -131,6 +164,16 @@ pub trait VaultAccess {
     /// # Errors
     /// [`VaultDenied`]: `no-access` unless the implementor offers it.
     async fn change_way(&self, _stamped: &Stamped) -> Result<(), VaultDenied> {
+        Err(VaultDenied::no_access())
+    }
+    /// The receiving module's door takes a secret a dialog of the person typed for it (additive; the default is the answer of a door that
+    /// does not have the power). ONE use: it succeeds only when the claiming door is the target the entry was bound to, the owner is the
+    /// stamped person, the command was started by that person themselves, the entry is still pending and was never claimed. Everything
+    /// else answers like an unknown id (no way to tell). A claimed entry is usable only by that door.
+    ///
+    /// # Errors
+    /// [`VaultDenied`]: `no-access` unless the implementor offers it.
+    async fn claim_input(&self, _id: &SecretId, _stamped: &Stamped) -> Result<(), VaultDenied> {
         Err(VaultDenied::no_access())
     }
 }

@@ -23,6 +23,7 @@ fn new_entry() -> NewEntry {
     NewEntry {
         kind: EntryKind::parse("stream-key").expect("a kind"),
         label: EntryLabel::parse("a new key").expect("a label"),
+        target: None,
     }
 }
 
@@ -64,6 +65,7 @@ fn k4_person_work(fixture: &dyn VaultFixture, report: &mut Report) {
                 access.list(&stamp).await.map(|_| ()),
                 access.allow(&e2, &name, &stamp).await,
                 access.change_way(&stamp).await,
+                access.claim_input(&e1, &stamp).await,
             ];
             Ok::<_, crate::vault::VaultDenied>(
                 all.iter()

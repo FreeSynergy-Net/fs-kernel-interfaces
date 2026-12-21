@@ -32,6 +32,8 @@ fn every_flawed_vault_turns_a_row_red() {
         (FakeFlaw::LeaseLifeIgnored, "K9"),
         (FakeFlaw::RunnerMayAllow, "K6"),
         (FakeFlaw::NotYetNamesKind, "K7"),
+        (FakeFlaw::ClaimIgnoresTarget, "K14"),
+        (FakeFlaw::ClaimNotSingleUse, "K14"),
     ] {
         let report = run_vault_access_conformance(&FakeFixture::with_flaw(flaw));
         assert!(

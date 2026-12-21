@@ -148,7 +148,7 @@ const MANAGER_POWERS: &[VaultAction] = &[
     VaultAction::Allow,
     VaultAction::ChangeWay,
 ];
-const RUNNER_POWERS: &[VaultAction] = &[VaultAction::Lease];
+const RUNNER_POWERS: &[VaultAction] = &[VaultAction::Lease, VaultAction::ClaimInput];
 
 fn bad<T>(_: TypeProblem) -> Result<T, VaultDenied> {
     Err(VaultDenied::because(super::VaultReason::BadInput))

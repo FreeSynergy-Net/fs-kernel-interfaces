@@ -38,6 +38,10 @@ pub enum FakeFlaw {
     RunnerMayAllow,
     /// The not-yet names the entry kind (K7).
     NotYetNamesKind,
+    /// A claim by a door that is not the entry's target works (K14).
+    ClaimIgnoresTarget,
+    /// An entry stays claimable after the claim, and a cancel works after the claim (K14).
+    ClaimNotSingleUse,
 }
 
 /// Pattern: Specification - the service-side rules of the fake: action x entry facts x access kind x stored consent.

@@ -36,7 +36,7 @@ mod words;
 #[cfg(feature = "conformance")]
 pub mod conformance;
 
-pub use access::{EntryMeta, NewEntry, VaultAccess, VaultRoot};
+pub use access::{EntryMeta, InputTarget, NewEntry, VaultAccess, VaultRoot};
 pub use access_kind::{
     ACCESS_NAME_MAX, AccessKind, AccessKindDef, AccessKinds, AccessName, PersonFieldKind,
     RunnerKind,
@@ -46,7 +46,7 @@ pub use ask::{EntryFacts, VAULT_CONSENT, VaultAsk, VaultRules, consent_needed};
 pub use catalog::{CatalogProblem, CatalogReader, StandardCatalogReader};
 pub use denied::{Granted, VaultDenied, VaultReason};
 pub use host::{HostParts, HostVaultAccess, RunAsk, RunPermits, StampClock, SystemClock};
-pub use lease::{FieldSink, Lease, LeaseSource, SecretField};
+pub use lease::{FieldSink, Lease, LeaseSource, PendingInput, PendingSink, SecretField};
 pub use names::{EntryKind, EntryLabel, FieldName, LABEL_MAX};
 pub use no_access::NoVaultAccess;
 pub use purpose::{PURPOSE_MAX, Purpose};
