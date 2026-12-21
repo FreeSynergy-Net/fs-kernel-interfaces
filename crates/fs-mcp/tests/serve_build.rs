@@ -106,25 +106,28 @@ fn the_three_tools_are_listed_and_the_switch_off_lists_none() {
 #[test]
 fn a_run_returns_at_once_with_its_id_and_the_result_comes_in_one_answer() {
     let port = FakePort::default();
-    let s = server(&port);
-    let a = call(
-        &s,
+    let srv = server(&port);
+    let answer = call(
+        &srv,
         "build.run",
         json!({"repo": "/srv/FreeSynergy/fs-kernel-types", "what": "check", "packages": ["fs-types"]}),
     );
-    assert_eq!(a["result"]["structuredContent"]["run"], "run-1", "{a}");
-    let r = call(
-        &s,
+    assert_eq!(
+        answer["result"]["structuredContent"]["run"], "run-1",
+        "{answer}"
+    );
+    let result = call(
+        &srv,
         "build.result",
         json!({"run": "run-1", "waitSeconds": 5}),
     );
-    let c = &r["result"]["structuredContent"];
+    let content = &result["result"]["structuredContent"];
     assert_eq!(
-        (c["over"].as_bool(), c["errors"].as_u64()),
+        (content["over"].as_bool(), content["errors"].as_u64()),
         (Some(true), Some(1)),
-        "{r}"
+        "{result}"
     );
-    assert!(c["answer"].as_str().unwrap().contains("error: boom"));
+    assert!(content["answer"].as_str().unwrap().contains("error: boom"));
     assert_eq!(port.asked.borrow()[1], "result wait 5");
     // who asked is the seat, never the key of the connection
     assert!(
@@ -133,28 +136,28 @@ fn a_run_returns_at_once_with_its_id_and_the_result_comes_in_one_answer() {
         port.asked.borrow()[0]
     );
     assert!(!port.asked.borrow()[0].contains("test-bot"));
-    let l = call(&s, "build.list", json!({}));
+    let listing = call(&srv, "build.list", json!({}));
     assert_eq!(
-        l["result"]["structuredContent"]["runs"]
+        listing["result"]["structuredContent"]["runs"]
             .as_array()
             .map(Vec::len),
         Some(2),
-        "{l}"
+        "{listing}"
     );
 }
 
 #[test]
 fn the_seat_cannot_build_outside_its_folder_or_ask_for_a_denied_kind() {
     let port = FakePort::default();
-    let s = server(&port);
+    let srv = server(&port);
     for args in [
         json!({"repo": "/etc", "what": "check"}),
         json!({"repo": "/srv/FreeSynergy/../etc", "what": "check"}),
         json!({"repo": "/srv/FreeSynergy/fs-kernel-types", "what": "clean"}),
         json!({"repo": "/srv/FreeSynergy/fs-kernel-types", "what": "publish"}),
     ] {
-        let a = call(&s, "build.run", args.clone());
-        assert_eq!(a["result"]["isError"], true, "{args}: {a}");
+        let answer = call(&srv, "build.run", args.clone());
+        assert_eq!(answer["result"]["isError"], true, "{args}: {answer}");
     }
     assert!(port.asked.borrow().is_empty(), "nothing reached the queue");
 }
@@ -163,7 +166,7 @@ fn the_seat_cannot_build_outside_its_folder_or_ask_for_a_denied_kind() {
 #[test]
 fn a_symlink_that_walks_out_of_the_folder_is_refused() {
     let port = FakePort::default();
-    let s = server(&port);
+    let srv = server(&port);
     let base = std::path::PathBuf::from(format!(
         "/srv/FreeSynergy/.scratch/b1-symlink-{}",
         std::process::id()
@@ -172,23 +175,23 @@ fn a_symlink_that_walks_out_of_the_folder_is_refused() {
     let link = base.join("out");
     let _ = std::fs::remove_file(&link);
     std::os::unix::fs::symlink("/etc", &link).unwrap();
-    let a = call(
-        &s,
+    let answer = call(
+        &srv,
         "build.run",
         json!({"repo": link.to_str().unwrap(), "what": "check"}),
     );
     std::fs::remove_file(&link).unwrap();
     std::fs::remove_dir(&base).unwrap();
-    assert_eq!(a["result"]["isError"], true, "{a}");
+    assert_eq!(answer["result"]["isError"], true, "{answer}");
     assert!(port.asked.borrow().is_empty(), "nothing reached the queue");
 }
 
 #[test]
 fn a_wait_longer_than_the_permit_is_cut_to_the_permit() {
     let port = FakePort::default();
-    let s = server(&port);
+    let srv = server(&port);
     call(
-        &s,
+        &srv,
         "build.result",
         json!({"run": "run-1", "waitSeconds": 999_999}),
     );
@@ -198,6 +201,6 @@ fn a_wait_longer_than_the_permit_is_cut_to_the_permit() {
 #[test]
 fn an_unknown_run_is_a_tool_error_not_a_crash() {
     let port = FakePort::default();
-    let a = call(&server(&port), "build.result", json!({"run": "nope"}));
-    assert_eq!(a["result"]["isError"], true, "{a}");
+    let answer = call(&server(&port), "build.result", json!({"run": "nope"}));
+    assert_eq!(answer["result"]["isError"], true, "{answer}");
 }
