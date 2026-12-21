@@ -28,6 +28,8 @@ pub async fn run(make: &dyn Fn() -> Fixture) -> Report {
         read::stat_matches(&make()).await,
     );
     record(&mut r, "stat.by-ref", read::stat_by_ref(&make()).await);
+    record(&mut r, "open.by-ref", read::open_by_ref(&make()).await);
+    record(&mut r, "store.blob", read::store_blob(&make()).await);
     record(
         &mut r,
         "stat.by-ref.own-first",

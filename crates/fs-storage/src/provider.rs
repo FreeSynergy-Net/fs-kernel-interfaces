@@ -2,6 +2,7 @@
 //!
 //! Pattern: Repository (trait) with Null Object (not overridden methods answer `Unsupported`, as in ADR 0045).
 
+use crate::blob_store::BlobOpts;
 use crate::ctl::{Blob, ByteSource, Ctl};
 use crate::entry::{
     Change, ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, ProviderState, Root, StorageCaps,
@@ -155,6 +156,39 @@ pub trait StorageProvider: Send + Sync {
     /// `Unsupported` when the provider does not answer by reference, `NotFound` when no file the asker may see has it.
     async fn stat_by_ref(&self, _file: &FileRef) -> Result<StorageFacts> {
         not_possible("storage.stat_by_ref")
+    }
+
+    /// The bytes of a file by its reference, without a path (additive; the other half of [`stat_by_ref`](Self::stat_by_ref), for the
+    /// files module). The same rules: only a file the asker may see answers, the asker's OWN file first, otherwise the visible file with
+    /// the smallest [`EntryId`]; what the asker may not see is `NotFound`, exactly as a missing file (never `Forbidden`: the answer must
+    /// not tell that the bytes exist). The provider checks the sha256 of the bytes against `file` while reading, as `open` does, and a
+    /// reader may not use bytes before the last chunk has been verified. Not overridden = `Unsupported`, so existing providers stay as
+    /// they are.
+    ///
+    /// # Errors
+    /// `Unsupported` when the provider does not open by reference, `NotFound` when no file the asker may see has it, `BackendFailed`
+    /// on a checksum mismatch while reading.
+    async fn open_by_ref(&self, _file: &FileRef, _ctl: &Ctl) -> Result<Box<dyn Blob>> {
+        not_possible("storage.open_by_ref")
+    }
+
+    /// Store bytes by CONTENT, in the asker's own hidden space (additive; the one way in for the files module, never a path): the provider
+    /// reads `src` in chunks, hashes as the bytes arrive (the caller never says the hash), counts them against `opts.max_bytes` and the
+    /// time limits, stages inside its own root, and renames atomically only when the hash and the limit hold. Bytes the asker already has
+    /// are not stored twice and the answer is the SAME facts (no "already had" signal; never dedup across owners). The type is sniffed from
+    /// the bytes and a picture's size read from its header (`StorageFacts::image`), both kept with the blob in the same step. A source that
+    /// fails, stalls or lies leaves no file. The blob is found again by [`stat_by_ref`](Self::stat_by_ref) and
+    /// [`open_by_ref`](Self::open_by_ref), only for the asker. Not overridden = `Unsupported`.
+    ///
+    /// # Errors
+    /// `Unsupported`; `TooLarge` for a size over the limit (declared or counted); the source's own error; `Cancelled`.
+    async fn store_blob(
+        &self,
+        _src: &mut dyn ByteSource,
+        _opts: &BlobOpts,
+        _ctl: &Ctl,
+    ) -> Result<StorageFacts> {
+        not_possible("storage.store_blob")
     }
 
     /// Walk a display path below `root` by `list`: see [`resolve_by_list`].
