@@ -56,6 +56,7 @@ async fn every_method(access: &dyn VaultAccess) -> Vec<Result<(), VaultDenied>> 
         access.meta(&id, &stamp).await.map(|_| ()),
         access.list(&stamp).await.map(|_| ()),
         access.allow(&id, &name, &stamp).await,
+        access.change_way(&stamp).await,
     ]
 }
 

@@ -72,7 +72,7 @@ impl EntryMeta {
     }
 }
 
-/// Pattern: Proxy (Capability) - the thirteen things one introduced access may ask. Every method takes the door-made `&Stamped`
+/// Pattern: Proxy (Capability) - the fourteen things one introduced access may ask. Every method takes the door-made `&Stamped`
 /// of the command being served (never a name) and answers a refusal from the closed set of [`VaultDenied`]. Async and local
 /// (`?Send`), as `Start` is `Rc`.
 ///
@@ -124,6 +124,15 @@ pub trait VaultAccess {
         access: &AccessName,
         stamped: &Stamped,
     ) -> Result<(), VaultDenied>;
+    /// Change how the vault itself is opened (today: a new password under the passphrase way; an act on the vault, never on an entry; the new password is asked by the service
+    /// itself and never goes over this call). Exists only on a management field; the default is the answer of a door that does not
+    /// have the power, so an implementor that does not offer it needs no code and a new method never breaks one.
+    ///
+    /// # Errors
+    /// [`VaultDenied`]: `no-access` unless the implementor offers it.
+    async fn change_way(&self, _stamped: &Stamped) -> Result<(), VaultDenied> {
+        Err(VaultDenied::no_access())
+    }
 }
 
 /// Pattern: Proxy (the root of one connection) - the ONLY things a connection can do without an access: `introduce`, once, and `lock`.

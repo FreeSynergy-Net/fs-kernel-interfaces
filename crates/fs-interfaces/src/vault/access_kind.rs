@@ -146,6 +146,7 @@ const MANAGER_POWERS: &[VaultAction] = &[
     VaultAction::Meta,
     VaultAction::List,
     VaultAction::Allow,
+    VaultAction::ChangeWay,
 ];
 const RUNNER_POWERS: &[VaultAction] = &[VaultAction::Lease];
 

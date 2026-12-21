@@ -63,6 +63,7 @@ fn k4_person_work(fixture: &dyn VaultFixture, report: &mut Report) {
                 access.meta(&e1, &stamp).await.map(|_| ()),
                 access.list(&stamp).await.map(|_| ()),
                 access.allow(&e2, &name, &stamp).await,
+                access.change_way(&stamp).await,
             ];
             Ok::<_, crate::vault::VaultDenied>(
                 all.iter()

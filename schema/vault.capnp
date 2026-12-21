@@ -156,4 +156,8 @@ interface VaultAccess {
   # The consent write (VA-M4): `access` is the NAME of an access kind (`runner:fs-module-broadcast`, `field:fs-broadcast/stream-key`),
   # never a program path. Exists only for a fs-vaults field access of a person themselves.
   allow        @12 (id :SecretId, access :Text) -> (problem :C.Problem);
+  # Change how the vault itself is opened (today: a new password under the passphrase way; an act on the vault, no entry). The NEW password never goes over this call: the service asks
+  # for it itself, twice, at its own prompt. Exists only for a fs-vaults field access of a person themselves, and only under the way that
+  # has a password (the passphrase way); else refused as `no-access`.
+  changeWay    @13 () -> (problem :C.Problem);
 }

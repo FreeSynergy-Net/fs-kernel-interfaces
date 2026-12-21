@@ -219,4 +219,9 @@ impl VaultAccess for HostVaultAccess {
         self.person(stamped)?;
         self.inner.allow(id, access, stamped).await
     }
+
+    async fn change_way(&self, stamped: &Stamped) -> Result<(), VaultDenied> {
+        self.person(stamped)?;
+        self.inner.change_way(stamped).await
+    }
 }

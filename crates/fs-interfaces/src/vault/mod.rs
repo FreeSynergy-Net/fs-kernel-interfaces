@@ -1,7 +1,7 @@
 //! The vault access contract (V0-a): who may use a secret, as values and capabilities. The wire form is `vault.capnp`.
 //!
 //! * [`VaultRules`] - a `Decide` over a [`VaultAsk`] answering [`Granted`] or [`VaultDenied`]. Service side, pure, fails closed.
-//! * [`VaultAccess`] - the capability of ONE introduced connection (thirteen methods, each with the door-made `&Stamped`);
+//! * [`VaultAccess`] - the capability of ONE introduced connection (fourteen methods, each with the door-made `&Stamped`);
 //!   [`VaultRoot`] - what a connection holds before: `introduce` once, and `lock`.
 //! * [`NoVaultAccess`] - the Null Object for every seat, run, step and description without a door.
 //! * [`HostVaultAccess`] - the host Decorator that answers from the stamp first (person in person, permit-profile line, stamp window).
