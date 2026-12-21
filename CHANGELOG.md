@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- `FormSource.narrowToAi @11 (name :Text) -> (client :FormSource)` (additive, appended at the end of the interface; AI-written, Claude Sonnet 5.5, c1; advisors' joint ruling 21.12.): returns a NEW capability bound to the narrowed (AI) seat of the same service (attenuation); the connection that asked keeps its seat, the caller drops the wide client. Called on a narrowed client it only narrows again (same name) or is refused. A server that does not know the method keeps the generated default (`unimplemented`), so no existing implementor changes. `crates/fs-interfaces/src/formsource_capnp.rs` regenerated with `cargo run -p fs-kernel-interfaces-regenerate`. `fs-kernel-module` (feature `conformance`): opt-in `FormSourceFixture::narrowing() -> Option<NarrowCase>` (default `None`) and the rows NA1-NA5 (`rules_narrow`); a fixture without it reports one skipped row `NA1-NA5` (`tests/narrow.rs` runs them against a fake and four counter-proofs).
+
 ## 0.7.14
 
 - Working version, only lightly tested, may change. Additive only (AI-written, Claude Sonnet 5.5, c3; vault-facts step 4): the form `declared@1.0.0` in `fs-interfaces` `data/forms.txt`: what one package says it brings and uses (kinds with their fields, uses of other modules) as a tree by `parent`; a missing row means "not declared". No existing form or channel changes.

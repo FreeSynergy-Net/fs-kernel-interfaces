@@ -124,6 +124,12 @@ pub trait FormSourceFixture {
     fn tree(&self) -> Option<crate::TreeCase> {
         None
     }
+
+    /// The part "narrowToAi" (additive, level 3): see [`crate::NarrowCase`]. Opt-in: `None` = rows NA1-NA5 are reported as
+    /// skipped, never as passed, so a service that does not support the method stays green.
+    fn narrowing(&self) -> Option<crate::NarrowCase> {
+        None
+    }
 }
 
 /// What the rows W1-W10 need: more records than the service examines per call (set that maximum small for the test), the second

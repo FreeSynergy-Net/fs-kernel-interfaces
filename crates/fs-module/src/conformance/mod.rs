@@ -20,6 +20,7 @@ mod rules_errors;
 mod rules_filter;
 mod rules_level2;
 mod rules_limits;
+mod rules_narrow;
 mod rules_order;
 mod rules_people_only;
 mod rules_read;

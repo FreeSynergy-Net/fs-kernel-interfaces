@@ -61,6 +61,8 @@ mod fixture;
 mod fixture_values;
 mod kind_names;
 mod kind_objects;
+#[cfg(feature = "conformance")]
+mod narrow_case;
 mod param_field;
 mod param_source;
 #[cfg(feature = "conformance")]
@@ -92,6 +94,8 @@ pub use fixture::{FilterCase, FormSourceFixture};
 pub use fixture_values::{BlobSample, DeclaredForm, LaneCase, Ordered, Sample, ValueField, Verify};
 pub use kind_names::check_kind_names;
 pub use kind_objects::check_kind_objects;
+#[cfg(feature = "conformance")]
+pub use narrow_case::NarrowCase;
 pub use param_field::{UnsaidField, check_param_fields};
 pub use param_source::ParamSource;
 #[cfg(feature = "conformance")]

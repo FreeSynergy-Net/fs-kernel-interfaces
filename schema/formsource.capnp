@@ -298,4 +298,19 @@ interface FormSource {
   #   tree      unknown-record    404   (also a root the asker may not see)
   #   tree      unsupported       501
   #   tree      bad-arguments     400   (cursor)
+
+  narrowToAi @11 (name :Text) -> (client :FormSource);
+  # Pattern: Proxy (protection) with attenuation - a NEW capability bound to the narrowed (AI) seat of the same service. `name` is a
+  # checked AI name (a text the receiving end validates; a name it does not accept is `bad-arguments`). The connection that carries
+  # the call keeps its seat: nothing is swapped, so the caller drops the wide client and keeps the returned one; "stays narrowed" holds
+  # by construction, because the narrowed seat has no call that leads back to a wider one.
+  #   - Called on a narrowed client, it only narrows again: the same `name` answers an equal narrowed client, another name is refused
+  #     (`forbidden`). It never answers a client that may do more than the one asked.
+  #   - A host that does not support it answers a refusal: `form-source-unsupported` 501 (an RPC exception, as at `tree`; the generated
+  #     default of a server that does not know the method is "unimplemented", which a caller reads the same way).
+  #   - Added at the end (ordinal 11): an older service never has it and an older caller never sends it.
+  #   method        kind          status
+  #   narrowToAi    unsupported   501
+  #   narrowToAi    bad-arguments 400   (the name)
+  #   narrowToAi    forbidden     403   (another name on a narrowed client; a seat that may not be narrowed)
 }
