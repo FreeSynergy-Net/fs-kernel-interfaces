@@ -13,6 +13,7 @@
 
 mod admin;
 mod big;
+mod blob;
 mod by_ref;
 mod changes;
 mod fixture;

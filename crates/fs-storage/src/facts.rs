@@ -2,6 +2,7 @@
 //!
 //! Pattern: Value Object (immutable, compared by value; built only from what the provider really knows).
 
+use crate::blob_store::ImageSize;
 use crate::entry::Entry;
 use fs_types::{FileRef, MediaType, PersonRef};
 
@@ -31,6 +32,7 @@ pub struct StorageFacts {
     size: ByteCount,
     media_type: MediaType,
     owner: PersonRef,
+    image: Option<ImageSize>,
 }
 
 impl StorageFacts {
@@ -47,7 +49,19 @@ impl StorageFacts {
             size,
             media_type,
             owner,
+            image: None,
         }
+    }
+    /// These facts with the size of the picture (measured from its header at store time; `stat_by_ref` of a blob gives it back).
+    #[must_use]
+    pub fn with_image(mut self, image: ImageSize) -> Self {
+        self.image = Some(image);
+        self
+    }
+    /// The picture's size, when the bytes are a picture whose header could be read (never a crash on a broken header: no size).
+    #[must_use]
+    pub fn image(&self) -> Option<ImageSize> {
+        self.image
     }
     /// The facts of an entry that is a known file: `None` when the entry lacks the file reference, the size or the media
     /// type (a folder, a link, a foreign file that is not imported yet).
