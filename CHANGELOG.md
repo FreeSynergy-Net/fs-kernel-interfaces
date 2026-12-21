@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.7.12
 
 - Working version, only lightly tested, may change. Additive only (AI-written, Claude Sonnet 5.5, c3; vault-facts step 1): `fs-kernel-catalogs` `software::Declared` (`DeclaredKind`, `Uses`; kinds by `KindName`, the name of the type description) on `Offer::declared`: the kinds with their fields a package brings and the kinds of other modules it uses, carried as the package declares them; `Declared::fields_with(BasicType)` and `Declared::kinds_used_of(&ProviderName)`. Empty means "not declared", never "none exist". No existing field or signature changes.
 
