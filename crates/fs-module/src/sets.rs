@@ -14,6 +14,7 @@ use serde_json::Value;
 
 use crate::commands_json::{CommandsJsonError, list_at, text_at};
 use crate::declared::{Access, DeclaredCommand};
+use crate::rules_json::{DeclaredRule, read_owned, read_rules};
 
 /// A set a kind joined, at the version the module was written for.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -52,6 +53,10 @@ pub struct DeclaredKind {
     /// The name of the type description of this kind's records (`Person`) - the SAME word as a command's `object` and a
     /// type field's `target` (`kinds[].object`). A reference with that `target` is answered by the owner of this kind.
     pub object: Option<KindName>,
+    /// The reference fields whose records this kind OWNS: they go with it into the trash, back, and out (one unit).
+    pub owned: Vec<String>,
+    /// The record rules of its words.
+    pub rules: Vec<DeclaredRule>,
 }
 
 impl DeclaredKind {
@@ -64,6 +69,8 @@ impl DeclaredKind {
             absent: Vec::new(),
             names: None,
             object: None,
+            owned: Vec::new(),
+            rules: Vec::new(),
         }
     }
 
@@ -154,6 +161,8 @@ pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
                 .map(|word| KindName::parse(&word))
                 .transpose()
                 .map_err(|_| shape(&format!("{}: `object` is no kind name", kind.kind)))?;
+            kind.owned = read_owned(k, kind.kind.as_str())?;
+            kind.rules = read_rules(k, kind.kind.as_str())?;
             Ok(kind)
         })
         .collect()

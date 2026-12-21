@@ -4,6 +4,7 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## 0.7.12
 
+- `fs-kernel-module` (object layer step 1, order 1b S2): the sheet keys of `catalog/commands.json` that the object host reads: `rights` at the top (`read_rights`: the NAME of the rights rule of the package), and per kind `owned` (reference fields whose records go with their owner, `DeclaredKind::owned`) and `rules` (`DeclaredKind::rules`, `DeclaredRule { word, says, spec }`: a condition in the flat path form of `ConditionSpec` and the name of the text object that gives the reason). Additive: a file without the keys reads as before.
 - Working version, only lightly tested, may change. Additive only (AI-written, Claude Sonnet 5.5, c3; vault-facts step 1): `fs-kernel-catalogs` `software::Declared` (`DeclaredKind`, `Uses`; kinds by `KindName`, the name of the type description) on `Offer::declared`: the kinds with their fields a package brings and the kinds of other modules it uses, carried as the package declares them; `Declared::fields_with(BasicType)` and `Declared::kinds_used_of(&ProviderName)`. Empty means "not declared", never "none exist". No existing field or signature changes.
 
 ## 0.7.11

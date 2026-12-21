@@ -65,6 +65,7 @@ mod param_field;
 mod param_source;
 #[cfg(feature = "conformance")]
 mod people_only_case;
+mod rules_json;
 mod sets;
 #[cfg(feature = "conformance")]
 mod tree_case;
@@ -95,6 +96,7 @@ pub use param_field::{UnsaidField, check_param_fields};
 pub use param_source::ParamSource;
 #[cfg(feature = "conformance")]
 pub use people_only_case::PeopleOnlyCase;
+pub use rules_json::{DeclaredRule, read_rights};
 pub use sets::{Absent, DeclaredKind, JoinedSet, SetFault, check_sets, read_kinds};
 #[cfg(feature = "conformance")]
 pub use tree_case::TreeCase;
