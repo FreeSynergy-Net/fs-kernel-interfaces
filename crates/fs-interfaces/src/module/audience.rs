@@ -7,7 +7,7 @@
 use fs_kernel_decision::{Decide, ProblemKind, ReasonCode, Ruling, Status, Why};
 use fs_kernel_registry::Keyed;
 
-use super::{Actor, CommandFacts, Context};
+use super::{Actor, CommandFacts, Context, Initiator};
 
 /// Pattern: Specification - who may send one command. Its yes is necessary, never sufficient: the rules and the profile of
 /// the seat are asked after it. No `Default`: an audience is always said, and none is open by silence.
@@ -22,6 +22,7 @@ enum Who {
     Anyone,
     PeopleInPerson,
     ModuleSeats,
+    NotAi,
 }
 
 impl Audience {
@@ -45,6 +46,24 @@ impl Audience {
     pub const fn module_seats() -> Self {
         Self {
             who: Who::ModuleSeats,
+        }
+    }
+
+    /// Only a sender whose initiator is a person ([`Context::initiator`]): a person in person AND a run a person started. No AI
+    /// seat, no run an AI started, no module seat, and nobody the door could not tell (`Unknown` fails closed). An AUDIENCE of
+    /// the door, never a flag a module checks: the rights stay in the door.
+    #[must_use]
+    pub const fn not_ai() -> Self {
+        Self { who: Who::NotAi }
+    }
+
+    /// The same audience with AI barred: where it is open to anyone it becomes [`Audience::not_ai`]; a narrower one stays as it is
+    /// (`seat_only` > `human_only` > `not_ai` > anyone). The ONE place that precedence is written.
+    #[must_use]
+    pub const fn barring_ai(self) -> Self {
+        match self.who {
+            Who::Anyone => Self::not_ai(),
+            _ => self,
         }
     }
 
@@ -79,6 +98,17 @@ pub struct AudienceFlags {
     pub seat_only: bool,
 }
 
+/// Pattern: Value Object - whether a declared command is open to an AI (and to a run an AI started); named, never a bare bool.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum AiAccess {
+    /// No bar of its own: the audience of the other flags decides.
+    #[default]
+    Open,
+    /// Barred: [`Audience::not_ai`] (where no narrower audience is declared).
+    Barred,
+}
+
 /// Pattern: Strategy - something that says who may send it; asked instead of reading a flag.
 pub trait HasAudience {
     /// Who may send it.
@@ -87,10 +117,14 @@ pub trait HasAudience {
 
 impl HasAudience for CommandFacts {
     fn audience(&self) -> Audience {
-        Audience::from_flags(AudienceFlags {
+        let by_flags = Audience::from_flags(AudienceFlags {
             human_only: self.human_only,
             seat_only: self.seat_only,
-        })
+        });
+        match self.ai {
+            AiAccess::Barred => by_flags.barring_ai(),
+            AiAccess::Open => by_flags,
+        }
     }
 }
 
@@ -128,6 +162,8 @@ pub struct NotForThisActor {
 
 /// The code of a sender that is not a person at their own connection.
 const HUMAN_ONLY_CODE: &str = "human-only";
+/// The code of a sender that is an AI, started by an AI, a module's seat or of an initiator nobody could tell.
+pub const AI_NOT_ALLOWED_CODE: &str = "ai-not-allowed";
 /// The code of a sender that is not the seat of a module.
 const SEAT_ONLY_CODE: &str = "seat-only";
 
@@ -169,6 +205,8 @@ impl Decide<Context> for Audience {
             Who::ModuleSeats => {
                 sender.module_seat().is_some() && sender.actor() == Actor::Bot && !sender.in_a_run()
             }
+            // The ONE reader of the initiator; only a person passes (a module, an AI and `Unknown` do not).
+            Who::NotAi => sender.initiator() == Initiator::Person,
         };
         if yes {
             Ruling::Yes(Admitted)
@@ -176,6 +214,7 @@ impl Decide<Context> for Audience {
             Ruling::No(NotForThisActor {
                 code: match self.who {
                     Who::ModuleSeats => SEAT_ONLY_CODE,
+                    Who::NotAi => AI_NOT_ALLOWED_CODE,
                     Who::Anyone | Who::PeopleInPerson => HUMAN_ONLY_CODE,
                 },
             })

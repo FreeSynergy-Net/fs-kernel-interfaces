@@ -10,13 +10,13 @@ use std::sync::{Arc, Weak};
 
 use fs_types::PersonRef;
 
-use super::{Claimed, ModuleSeat, ProgramName};
+use super::{Claimed, Initiator, ModuleSeat, ProgramName};
 use crate::object::ProfileRef;
 
 /// Pattern: Context Object - who asks, for ONE connection until it ends.
 ///
 /// The fields are private: they are read with the functions below and written only by the makers [`Context::from_connection`],
-/// [`Context::over`], [`Context::in_run`], [`Context::of_program`], [`Context::as_module_seat`] and [`Context::with_claimed`]. Whoever holds a context (or a clone) cannot turn
+/// [`Context::over`], [`Context::in_run`], [`Context::of_program`], [`Context::as_module_seat`], [`Context::started_by`], [`Context::as_ai`] and [`Context::with_claimed`]. Whoever holds a context (or a clone) cannot turn
 /// a bot into a person or take a run off it:
 ///
 /// ```compile_fail,E0616
@@ -38,6 +38,12 @@ use crate::object::ProfileRef;
 /// }
 /// ```
 ///
+/// ```compile_fail,E0616
+/// fn forge(cx: &mut fs_kernel_interfaces::module::Context) {
+///     cx.initiator = Some(fs_kernel_interfaces::module::Initiator::Person);
+/// }
+/// ```
+///
 /// Honest limits: `from_connection` is `pub`, so the type itself does NOT stop a caller from building a NEW context. The
 /// protection is architecture: modules get a `&Context` only from `fs_rpc::Guarded`, which builds it once per connection in
 /// `bootstrap` from the system's answer; no contract method takes a context from a call argument, and the gate `doors`
@@ -47,14 +53,16 @@ use crate::object::ProfileRef;
 #[non_exhaustive]
 pub struct Context {
     caller: Caller,
-    actor: Actor,
+    pub(super) actor: Actor,
     person: PersonRef,
     claimed: Claimed,
-    run: Option<ProfileRef>,
+    pub(super) run: Option<ProfileRef>,
     program: Option<ProgramName>,
     // Boxed: a seat is rare, and a context is held by every future that serves a call (keeps them under the large-future limit).
-    module: Option<Box<ModuleSeat>>,
+    pub(super) module: Option<Box<ModuleSeat>>,
     link: ConnectionMark,
+    // Who started it, written by the door only (see `initiator.rs`).
+    pub(super) initiator: Option<Initiator>,
 }
 
 impl Context {
@@ -70,6 +78,7 @@ impl Context {
             program: None,
             module: None,
             link: ConnectionMark::default(),
+            initiator: None,
         }
     }
 

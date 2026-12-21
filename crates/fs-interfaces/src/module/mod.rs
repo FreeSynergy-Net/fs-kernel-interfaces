@@ -26,6 +26,7 @@ mod declaration;
 mod denied;
 mod filter;
 mod follow;
+mod initiator;
 pub mod kinds;
 mod module_seat;
 mod named;
@@ -51,7 +52,8 @@ pub mod fake;
 
 pub use self::allowed::Allowed;
 pub use self::audience::{
-    Admitted, Audience, AudienceFlags, HasAudience, NotForThisActor, SeatOnly,
+    AI_NOT_ALLOWED_CODE, Admitted, AiAccess, Audience, AudienceFlags, HasAudience, NotForThisActor,
+    SeatOnly,
 };
 pub use self::candidate::{AbsentReason, Candidate, CandidatePage, Rest};
 pub use self::change::{ChangeKind, ChangePage, ChangeRef, ChangesQuery, Conflict, FieldClash};
@@ -61,6 +63,7 @@ pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore, ModuleRead};
 pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX, READ_SET};
 pub use self::denied::Denied;
 pub use self::follow::Follow;
+pub use self::initiator::Initiator;
 pub use self::module_seat::ModuleSeat;
 pub use self::named::Named;
 pub use self::named_kind::NamedKind;

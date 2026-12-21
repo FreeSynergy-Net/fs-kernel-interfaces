@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use fs_kernel_decision::{Decide, Ruling, Why};
 
-use super::{Context, HasAudience, Refusal, Sees};
+use super::{AiAccess, Context, HasAudience, Refusal, Sees};
 use crate::function_sets::FunctionSets;
 use crate::object::{CheckedName, CommandKey, KindName, PROOFS_MAX};
 
@@ -41,6 +41,10 @@ pub struct CommandFacts {
     /// are refused (`seat-only`) whatever their rights say. Which module may is the permit profile `seat.<provider>`, data of the
     /// module that is called. Never together with `human_only` or `reads`.
     pub seat_only: bool,
+    /// No AI: only a sender whose initiator is a person ([`Audience::not_ai`](super::Audience::not_ai)); an AI seat, a run an AI started, a module seat and an
+    /// initiator nobody could tell are refused (`ai-not-allowed`). Never together with `human_only` or `seat_only` (they are
+    /// narrower: the declaration is refused as redundant) or `reads`.
+    pub ai: AiAccess,
     /// The function word of the set `records.read` this command IS (`get`, `list`, `search`); such a command is
     /// answered by the wrapper through its own read door and never reaches `apply`.
     pub reads: Option<String>,
@@ -62,6 +66,7 @@ impl CommandFacts {
             activity: activity.into(),
             human_only: false,
             seat_only: false,
+            ai: AiAccess::Open,
             reads: None,
             sees: Vec::new(),
             import: false,
@@ -79,6 +84,14 @@ impl CommandFacts {
     #[must_use]
     pub fn for_module_seats_only(mut self) -> Self {
         self.seat_only = true;
+        self
+    }
+
+    /// The same command, not for an AI (nor for a run an AI started): the audience [`Audience::not_ai`](super::Audience::not_ai). This is the setter of the
+    /// audience; [`AudienceFlags`] stays as it is.
+    #[must_use]
+    pub fn not_for_ai(mut self) -> Self {
+        self.ai = AiAccess::Barred;
         self
     }
 
@@ -170,6 +183,18 @@ impl Declaration {
                 return Err(incomplete(
                     facts.key.as_str(),
                     "is for people only and for module seats only",
+                ));
+            }
+            if facts.ai == AiAccess::Barred && (facts.human_only || facts.seat_only) {
+                return Err(incomplete(
+                    facts.key.as_str(),
+                    "is barred for AI and for people or module seats only (redundant)",
+                ));
+            }
+            if facts.ai == AiAccess::Barred && facts.reads.is_some() {
+                return Err(incomplete(
+                    facts.key.as_str(),
+                    "is a read word and barred for AI",
                 ));
             }
             if facts.seat_only && facts.reads.is_some() {
