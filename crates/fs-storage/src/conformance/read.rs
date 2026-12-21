@@ -5,12 +5,15 @@
 use super::fixture::{
     Check, Fixture, all, read_all, read_range, refused, root_of, s, sha, walk, want,
 };
+use crate::blob_store::BlobOpts;
 use crate::conformance::fixture::nm;
-use crate::ctl::Ctl;
+use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Kind, PageReq, RootKind};
 use crate::error::Error;
+use crate::facts::ByteCount;
 use fs_types::PersonArt;
 use std::sync::Arc;
+use std::time::Duration;
 
 pub(super) async fn roots_shape(fx: &Fixture) -> Check {
     let kinds = |v: Vec<crate::Root>| v.iter().map(|r| r.kind).collect::<Vec<_>>();
@@ -167,6 +170,101 @@ pub(super) async fn stat_by_ref(fx: &Fixture) -> Check {
             |e| matches!(e, Error::NotFound(_) | Error::Unsupported { .. }),
         )?;
     }
+    Ok(())
+}
+
+/// `open.by-ref`: a provider may not open by reference (`Unsupported`); if it does, the bytes are those of the entry that has the
+/// reference (their sha256 is the reference), and a stranger gets `NotFound`, never the bytes of what is not theirs.
+pub(super) async fn open_by_ref(fx: &Fixture) -> Check {
+    for (path, e) in walk(&*fx.anna)
+        .await?
+        .into_iter()
+        .filter(|(p, e)| e.kind == Kind::File && !p.starts_with("Papierkorb"))
+    {
+        let Some(f) = e.file_ref.as_ref() else {
+            continue;
+        };
+        match fx.anna.open_by_ref(f, &Ctl::none()).await {
+            Err(Error::Unsupported { .. }) => return Ok(()),
+            Err(err) => return Err(format!("{path}: open_by_ref failed: {err}")),
+            Ok(blob) => {
+                let size = e.size.unwrap_or(0);
+                let bytes = read_range(&*blob, size, 0, u64::MAX).await?;
+                want(
+                    sha(&bytes) == f.sha256,
+                    &format!("{path}: open_by_ref bytes do not match the reference"),
+                )?;
+            }
+        }
+        refused(
+            fx.fremd.open_by_ref(f, &Ctl::none()).await,
+            &format!("{path}: a stranger opens by reference"),
+            |e| matches!(e, Error::NotFound(_) | Error::Unsupported { .. }),
+        )?;
+    }
+    Ok(())
+}
+
+/// `store.blob`: a provider may not store by content (`Unsupported`); if it does, the answer carries the sha256 of the bytes it READ (never
+/// one the caller said), the size, and the same facts come back by reference for the asker only; the same bytes again answer the same
+/// facts; a limit below the size is refused as `TooLarge` and leaves nothing; a stranger gets `NotFound` by reference.
+pub(super) async fn store_blob(fx: &Fixture) -> Check {
+    let bytes = b"store by content: the hash is the service's own".to_vec();
+    let opts = BlobOpts::new(
+        ByteCount::new(1024),
+        Duration::from_secs(5),
+        Duration::from_secs(30),
+    );
+    let facts = match fx
+        .anna
+        .store_blob(&mut MemSource::from(bytes.clone()), &opts, &Ctl::none())
+        .await
+    {
+        Err(Error::Unsupported { .. }) => return Ok(()),
+        other => s(other)?,
+    };
+    want(
+        facts.file_ref().sha256 == sha(&bytes) && facts.size().get() == bytes.len() as u64,
+        "store_blob: the facts do not hold the hash and the size of the bytes read",
+    )?;
+    let again = s(fx
+        .anna
+        .store_blob(&mut MemSource::from(bytes.clone()), &opts, &Ctl::none())
+        .await)?;
+    want(
+        again == facts,
+        "store_blob: the same bytes again answer other facts",
+    )?;
+    want(
+        s(fx.anna.stat_by_ref(facts.file_ref()).await)? == facts,
+        "store_blob: stat_by_ref does not give the stored facts back",
+    )?;
+    let blob = s(fx.anna.open_by_ref(facts.file_ref(), &Ctl::none()).await)?;
+    want(
+        read_range(&*blob, bytes.len() as u64, 0, u64::MAX).await? == bytes,
+        "store_blob: open_by_ref gives other bytes",
+    )?;
+    refused(
+        fx.fremd.stat_by_ref(facts.file_ref()).await,
+        "a stranger asks for a stored blob by reference",
+        |e| matches!(e, Error::NotFound(_) | Error::Unsupported { .. }),
+    )?;
+    let small = BlobOpts::new(
+        ByteCount::new(4),
+        Duration::from_secs(5),
+        Duration::from_secs(30),
+    );
+    refused(
+        fx.anna
+            .store_blob(
+                &mut MemSource::from(b"far over the limit".to_vec()),
+                &small,
+                &Ctl::none(),
+            )
+            .await,
+        "a store over the limit",
+        |e| matches!(e, Error::TooLarge),
+    )?;
     Ok(())
 }
 
