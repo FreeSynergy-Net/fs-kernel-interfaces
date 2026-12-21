@@ -47,7 +47,8 @@ impl OffersScope {
 
 /// Pattern: Strategy - the one place a frontend asks what may be done with a kind or record. The answer is for the connection
 /// that asks (its rights, never a rights argument the caller picks), resolved once; asking changes nothing. An unknown kind
-/// answers [`Offers::none`].
+/// answers [`Offers::none`], and so does a record the asker may not see: the two answers are equal, so asking is no oracle
+/// for what exists (kit row OF8).
 pub trait OffersSource {
     /// The offers for `scope`.
     fn offers(&self, scope: &OffersScope) -> Reply<'_, Offers>;

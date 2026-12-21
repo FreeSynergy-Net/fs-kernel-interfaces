@@ -9,6 +9,7 @@ use fs_types::ObjectName;
 use fs_types::contract_name::{CommandWord, WorkflowName};
 
 /// Pattern: Value Object - one word that may be used, and the workflow it starts (never a command by a special path).
+/// An offer is NEVER a permission: it is what was true when the answer was resolved; the door decides again at invoke, and a word whose right is gone meanwhile is refused.
 /// This is the action offer; it is not the catalog offer (`Offer` of `fs-kernel-catalogs`, an offer of a package).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Offer {
@@ -112,6 +113,7 @@ impl Entry {
 
 /// Pattern: Result Object - the offers of one kind (and record) for the asker: ordered as the resolver gave them, each word
 /// once, offered or locked, never both, never absent. Nothing walks the graph at click time: this is the whole answer.
+/// Never a permission: it carries no right and grants nothing; the door decides again at invoke (a stale offer is refused there).
 /// Not the catalog offer: these are the actions on a record, not the packages a catalog offers.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Offers {

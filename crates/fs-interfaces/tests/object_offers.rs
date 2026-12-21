@@ -5,7 +5,7 @@ use fs_kernel_decision::{NeedKey, Needed};
 use fs_kernel_interfaces::module::RecordId;
 use fs_kernel_interfaces::object::{
     FakeOffers, Locked, Offer, Offers, OffersScope, OffersSource, Reply, Resolved, check_offers,
-    check_offers_value,
+    check_offers_hidden, check_offers_value,
 };
 use fs_types::ObjectName;
 use fs_types::contract_name::{CheckedName, CommandWord, KindName, WorkflowName};
@@ -131,5 +131,95 @@ fn the_kit_catches_a_need_listed_twice() {
     assert_eq!(
         check_offers_value(&offers),
         ["OF7 a locked word lists each thing it waits for once"]
+    );
+}
+
+/// A door that decides again at invoke: only the words it still allows pass.
+struct Door {
+    allowed: Vec<CommandWord>,
+}
+
+impl Door {
+    fn invoke(&self, offer: &Offer) -> Result<(), &'static str> {
+        if self.allowed.contains(offer.word()) {
+            Ok(())
+        } else {
+            Err("refused")
+        }
+    }
+}
+
+#[test]
+fn an_offer_is_never_a_permission_the_door_decides_again() {
+    let source = FakeOffers::answering(vec![offer("delete", "object.delete.direct")]);
+    let offers = block_on(source.offers(&scope())).expect("answered");
+    let offered: Vec<_> = offers.offered().collect();
+    assert_eq!(offered.len(), 1);
+    let door = Door {
+        allowed: Vec::new(),
+    };
+    assert_eq!(door.invoke(offered[0]), Err("refused"));
+    assert_eq!(block_on(source.offers(&scope())).expect("again"), offers);
+    assert_eq!(door.invoke(offered[0]), Err("refused"));
+}
+
+fn hidden_scope() -> OffersScope {
+    OffersScope::of_record(
+        KindName::parse("person").expect("kind"),
+        RecordId::parse("urn:rec:secret").expect("id"),
+    )
+}
+
+fn unknown_scope() -> OffersScope {
+    OffersScope::of_kind(KindName::parse("ghost").expect("kind"))
+}
+
+#[test]
+fn a_hidden_record_answers_like_an_unknown_kind() {
+    let source = FakeOffers::answering(vec![offer("create", "object.create.direct")])
+        .knowing(vec![KindName::parse("person").expect("kind")])
+        .hiding(RecordId::parse("urn:rec:secret").expect("id"));
+    assert!(
+        block_on(source.offers(&hidden_scope()))
+            .expect("a")
+            .offered()
+            .next()
+            .is_none()
+    );
+    assert_eq!(
+        block_on(source.offers(&unknown_scope())).expect("b"),
+        Offers::none()
+    );
+    let broken = block_on(check_offers_hidden(
+        &source,
+        &hidden_scope(),
+        &unknown_scope(),
+    ));
+    assert!(broken.is_empty(), "{broken:?}");
+}
+
+#[test]
+fn the_kit_catches_a_hidden_record_that_shows_something() {
+    // `Leaky` answers the same words for any scope, so the hidden record differs from nothing at all? No: it differs from
+    // the unknown kind only if the unknown kind answers none; model that with a source that knows only one kind.
+    struct Oracle;
+    impl OffersSource for Oracle {
+        fn offers(&self, scope: &OffersScope) -> Reply<'_, Offers> {
+            let offers = if scope.record().is_some() {
+                Offers::from_resolved([locked("delete")])
+            } else {
+                Offers::none()
+            };
+            Box::pin(async move { Ok(offers) })
+        }
+    }
+    let broken = block_on(check_offers_hidden(
+        &Oracle,
+        &hidden_scope(),
+        &unknown_scope(),
+    ));
+    assert!(
+        broken.iter().any(|row| row.starts_with("OF8")),
+        "{broken:?}"
     );
 }
