@@ -22,6 +22,7 @@ fn new_entry() -> NewEntry {
     NewEntry {
         kind: EntryKind::parse("stream-key").expect("a kind"),
         label: EntryLabel::parse("a new key").expect("a label"),
+        target: None,
     }
 }
 
@@ -57,6 +58,7 @@ async fn every_method(access: &dyn VaultAccess) -> Vec<Result<(), VaultDenied>> 
         access.list(&stamp).await.map(|_| ()),
         access.allow(&id, &name, &stamp).await,
         access.change_way(&stamp).await,
+        access.claim_input(&id, &stamp).await,
     ]
 }
 

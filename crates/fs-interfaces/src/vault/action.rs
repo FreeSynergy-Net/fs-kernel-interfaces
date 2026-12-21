@@ -1,6 +1,6 @@
 //! What a vault call does.
 //!
-//! Pattern: State (a closed set) - the fourteen things the vault access can do; the set is the trait `VaultAccess`, so a new action is a new method.
+//! Pattern: State (a closed set) - the fifteen things the vault access can do; the set is the trait `VaultAccess`, so a new action is a new method.
 
 use super::word::VaultWord;
 
@@ -36,11 +36,13 @@ pub enum VaultAction {
     Allow,
     /// Change how the vault itself is opened (today: a new password under the passphrase way; an act on the vault, not on an entry).
     ChangeWay,
+    /// The receiving module's door takes a typed secret that a dialog of the person made for it (pending -> usable, once).
+    ClaimInput,
 }
 
 impl VaultAction {
     /// Every action, in the order of the methods of the trait.
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::Lease,
         Self::ShowOnce,
         Self::Input,
@@ -55,6 +57,7 @@ impl VaultAction {
         Self::List,
         Self::Allow,
         Self::ChangeWay,
+        Self::ClaimInput,
     ];
 
     /// Whether this is an act on the entries themselves that only a person may do (management and consent): everything but
@@ -82,6 +85,7 @@ impl VaultAction {
             Self::List => "list",
             Self::Allow => "allow",
             Self::ChangeWay => "change-way",
+            Self::ClaimInput => "claim-input",
         })
     }
 }

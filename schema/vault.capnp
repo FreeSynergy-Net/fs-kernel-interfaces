@@ -53,6 +53,7 @@ enum EntryState {
   disabled  @1;                  # no lease and no showOnce until `enable`
   rotating  @2;                  # a new value was asked for; the old one is wiped after `confirm`; `cancelRotate` wipes the new one and keeps the old
   forgotten @3;
+  pending   @4;                  # a dialog of the person typed it FOR a module: unusable until that module's door `claimInput`s it; wiped when never claimed or when cancelled
 }
 
 # The metadata of an entry: the AS2 side. Never the value, never a hash or a prefix of it.
@@ -72,7 +73,14 @@ struct EntryMeta {
 # and never through `FormSource`, `invoke` or `changes`.
 interface SecretInput {
   # Stores the value. The first call returns the id; a second call on the same capability is refused (one capability, one value).
-  submit @0 (value :Data $Cli.secret) -> (id :SecretId);
+  submit @0 (value :Data $Cli.secret) -> (id :SecretId, pending :PendingInput);
+}
+
+# Pattern: Capability object – the right to CANCEL one entry a dialog made and nobody has claimed yet. Returned by `submit`, held only by the
+# adapter of that dialog; holding it proves this connection made the entry (no id lookup, nobody cancels by guessing an id).
+interface PendingInput {
+  # Wipes the entry; only while it is still `pending` (never after a claim or expiry); the answer is the same whatever the state.
+  cancel @0 () -> (problem :C.Problem);
 }
 
 # Pattern: Capability object (with RAII) – issued by the vault for ONE use and only for the permitted peer; dropping it ends it.
@@ -142,7 +150,7 @@ struct VaultAccessSpec {
 # no label, no kind, no id, no engine text. Check `problem` FIRST (as at `lease`).
 interface VaultAccess {
   lease        @0 (id :SecretId, purpose :Text) -> (lease :Lease, problem :C.Problem);
-  input        @1 (kind :Text, label :Text) -> (field :SecretInput, problem :C.Problem);
+  input        @1 (kind :Text, label :Text, targetDoor :Text, targetCommand :Text) -> (field :SecretInput, problem :C.Problem);   # the target (both empty = none) is the receiving module's door and command, from the form's declaration
   showOnce     @2 (id :SecretId) -> (value :Data $Cli.secret, problem :C.Problem);
   generate     @3 (kind :Text, label :Text, bytes :UInt16) -> (id :SecretId, problem :C.Problem);
   rotate       @4 (id :SecretId) -> (field :SecretInput, problem :C.Problem);
@@ -160,4 +168,8 @@ interface VaultAccess {
   # for it itself, twice, at its own prompt. Exists only for a fs-vaults field access of a person themselves, and only under the way that
   # has a password (the passphrase way); else refused as `no-access`.
   changeWay    @13 () -> (problem :C.Problem);
+  # The receiving module's door takes a secret a dialog of the person typed for it (appended @14, `input` with a target @1-@2 below).
+  # Succeeds ONCE and only when: the claiming door is the target the entry was bound to, the owner is the stamped person, the command was
+  # started by that person themselves, the entry is `pending`. Everything else answers like an unknown id. Absent for AI, bot and run seats.
+  claimInput   @14 (id :SecretId) -> (problem :C.Problem);
 }

@@ -110,6 +110,11 @@ impl VaultAccess for Counting {
         self.0.set(self.0.get() + 1);
         Ok(())
     }
+
+    async fn claim_input(&self, _: &SecretId, _: &Stamped) -> Result<(), VaultDenied> {
+        self.0.set(self.0.get() + 1);
+        Ok(())
+    }
 }
 
 /// No run is ever permitted here: only the person path is under test.
@@ -187,6 +192,7 @@ fn the_host_decorator_forwards_every_method_of_the_access() {
         let _ = host.list(&stamp).await;
         let _ = host.allow(&id, &door, &stamp).await;
         let _ = host.change_way(&stamp).await;
+        let _ = host.claim_input(&id, &stamp).await;
     });
     assert_eq!(
         usize::try_from(inner.0.get()).ok(),

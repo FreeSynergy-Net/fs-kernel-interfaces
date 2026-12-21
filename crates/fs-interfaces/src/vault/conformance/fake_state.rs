@@ -13,7 +13,7 @@ use super::fake::FakeFlaw;
 use super::fixture::WorldEntry;
 use crate::vault::{
     AccessKind, AccessName, EntryFacts, EntryKind, EntryLabel, EntryMeta, FieldName, FieldSink,
-    LeaseSource, NewEntry, VaultDenied, VaultReason,
+    InputTarget, LeaseSource, NewEntry, PendingInput, PendingSink, VaultDenied, VaultReason,
 };
 use crate::vault_capnp::EntryState;
 
@@ -25,6 +25,8 @@ pub(super) struct StoredEntry {
     pub(super) allowed: Vec<AccessName>,
     pub(super) shown: bool,
     pub(super) value: Vec<u8>,
+    /// Who a pending entry is for (a typed secret of a dialog), until its door claims it.
+    pub(super) target: Option<InputTarget>,
 }
 
 impl StoredEntry {
@@ -37,6 +39,7 @@ impl StoredEntry {
             allowed: e.allowed.clone(),
             shown: false,
             value: value.to_vec(),
+            target: None,
         }
     }
 
@@ -122,6 +125,7 @@ impl LeaseSource for FakeLease {
 pub(super) struct FakeSink {
     pub(super) state: Rc<RefCell<State>>,
     pub(super) target: Result<SecretId, NewEntry>,
+    pub(super) flaw: FakeFlaw,
 }
 
 #[async_trait(?Send)]
@@ -142,13 +146,56 @@ impl FieldSink for FakeSink {
                     id,
                     kind: new.kind,
                     label: new.label,
-                    state: EntryState::Active,
+                    // A secret typed FOR a module waits for that module's door; any other new entry is active at once.
+                    state: if new.target.is_some() {
+                        EntryState::Pending
+                    } else {
+                        EntryState::Active
+                    },
                     allowed: Vec::new(),
                     shown: false,
                     value: value.expose_secret().clone(),
+                    target: new.target,
                 });
                 Ok(id)
             }
         }
+    }
+
+    async fn submit_pending(
+        self: Box<Self>,
+        value: Secret<Vec<u8>>,
+    ) -> Result<(SecretId, PendingInput), VaultDenied> {
+        let (state, flaw) = (self.state.clone(), self.flaw);
+        let id = self.submit(value).await?;
+        Ok((
+            id,
+            PendingInput::from_sink(Box::new(FakePending { state, id, flaw })),
+        ))
+    }
+}
+
+/// The cancel of a pending entry: works only while the entry is still pending, and wipes the value.
+pub(super) struct FakePending {
+    state: Rc<RefCell<State>>,
+    id: SecretId,
+    flaw: FakeFlaw,
+}
+
+#[async_trait(?Send)]
+impl PendingSink for FakePending {
+    async fn cancel(self: Box<Self>) -> Result<(), VaultDenied> {
+        let mut state = self.state.borrow_mut();
+        let at = state
+            .position(&self.id)
+            .ok_or_else(VaultDenied::no_access)?;
+        if state.entries[at].state != EntryState::Pending
+            && self.flaw != FakeFlaw::ClaimNotSingleUse
+        {
+            return Err(VaultDenied::no_access());
+        }
+        state.entries[at].state = EntryState::Forgotten;
+        state.entries[at].value.clear();
+        Ok(())
     }
 }

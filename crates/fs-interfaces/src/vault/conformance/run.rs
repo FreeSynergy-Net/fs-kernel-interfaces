@@ -14,7 +14,7 @@ use fs_types::CheckedName;
 
 use super::fixture::{OpenVault, Report, VaultFixture};
 use super::world::standard_world;
-use super::{rows_host, rows_service, rows_values};
+use super::{rows_host, rows_input, rows_service, rows_values};
 use crate::object::ProfileRef;
 use crate::vault::{
     AccessKinds, Granted, HostParts, RunAsk, RunPermits, StampClock, VaultAccess, VaultDenied,
@@ -157,5 +157,6 @@ pub fn run_vault_access_conformance(fixture: &dyn VaultFixture) -> Report {
     rows_service::run(fixture, &mut report);
     rows_host::run(fixture, &mut report);
     rows_values::run(fixture, &mut report);
+    rows_input::run(fixture, &mut report);
     report
 }

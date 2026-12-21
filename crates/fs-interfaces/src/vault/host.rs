@@ -224,4 +224,10 @@ impl VaultAccess for HostVaultAccess {
         self.person(stamped)?;
         self.inner.change_way(stamped).await
     }
+
+    async fn claim_input(&self, id: &SecretId, stamped: &Stamped) -> Result<(), VaultDenied> {
+        // Only the person's own command claims: a run an AI started, a module seat or a bot never does.
+        self.person(stamped)?;
+        self.inner.claim_input(id, stamped).await
+    }
 }

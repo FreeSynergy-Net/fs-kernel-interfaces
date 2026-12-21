@@ -16,6 +16,7 @@ mod fake_state;
 mod fixture;
 mod rows_catalog;
 mod rows_host;
+mod rows_input;
 mod rows_service;
 mod rows_values;
 mod rows_words;

@@ -90,6 +90,63 @@ impl fmt::Debug for Lease {
 pub trait FieldSink {
     /// Takes the value, once.
     async fn submit(self: Box<Self>, value: Secret<Vec<u8>>) -> Result<SecretId, VaultDenied>;
+
+    /// Takes the value, once, and also hands back the capability to CANCEL the entry it made (additive; the default stores the value like
+    /// [`submit`](Self::submit) and hands back a capability that cancels nothing, the answer of a sink that does not offer cancel).
+    async fn submit_pending(
+        self: Box<Self>,
+        value: Secret<Vec<u8>>,
+    ) -> Result<(SecretId, PendingInput), VaultDenied> {
+        let id = self.submit(value).await?;
+        Ok((id, PendingInput::from_sink(Box::new(NoCancel))))
+    }
+}
+
+/// Pattern: Strategy (the inner object of a [`PendingInput`]).
+#[async_trait(?Send)]
+pub trait PendingSink {
+    /// Cancels the entry: only while it is still pending (never claimed, never expired), only through this capability. The value is
+    /// wiped. One audit line.
+    async fn cancel(self: Box<Self>) -> Result<(), VaultDenied>;
+}
+
+/// Pattern: Null Object - the cancel of a sink that has none: always `no-access`.
+struct NoCancel;
+
+#[async_trait(?Send)]
+impl PendingSink for NoCancel {
+    async fn cancel(self: Box<Self>) -> Result<(), VaultDenied> {
+        Err(VaultDenied::no_access())
+    }
+}
+
+/// Pattern: Capability - the right to CANCEL one entry that a dialog made and nobody has claimed yet. Held only by the adapter of that
+/// dialog: holding it proves this connection made the entry, so no id is looked up and nobody else can cancel by guessing an id.
+/// `cancel` takes `self` (one use). It cannot be cloned.
+pub struct PendingInput {
+    inner: Box<dyn PendingSink>,
+}
+
+impl PendingInput {
+    /// A capability over `sink`.
+    #[must_use]
+    pub fn from_sink(sink: Box<dyn PendingSink>) -> Self {
+        Self { inner: sink }
+    }
+
+    /// Cancel the pending entry and wipe its value. The answer is the same whatever the state of the entry.
+    ///
+    /// # Errors
+    /// `no-access`: the entry is not pending any more (claimed, expired, cancelled) or this capability cancels nothing.
+    pub async fn cancel(self) -> Result<(), VaultDenied> {
+        self.inner.cancel().await
+    }
+}
+
+impl fmt::Debug for PendingInput {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("PendingInput(<hidden>)")
+    }
 }
 
 /// Pattern: Capability - the secret field of a form takes ONE value: `submit` takes `self`.
@@ -116,6 +173,18 @@ impl SecretField {
     /// A refusal of the vault (`bad-input`, `locked`).
     pub async fn submit(self, value: Secret<Vec<u8>>) -> Result<SecretId, VaultDenied> {
         self.inner.submit(value).await
+    }
+
+    /// Stores the value and answers the id AND the capability to cancel the entry while it is pending (the dialog that made it
+    /// cancels it when the person cancels, or the dialog is refused or dropped).
+    ///
+    /// # Errors
+    /// A refusal of the vault (`bad-input`, `locked`).
+    pub async fn submit_pending(
+        self,
+        value: Secret<Vec<u8>>,
+    ) -> Result<(SecretId, PendingInput), VaultDenied> {
+        self.inner.submit_pending(value).await
     }
 }
 
