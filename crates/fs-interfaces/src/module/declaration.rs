@@ -43,7 +43,7 @@ pub struct CommandFacts {
     pub seat_only: bool,
     /// No AI: only a sender whose initiator is a person ([`Audience::not_ai`](super::Audience::not_ai)); an AI seat, a run an AI started, a module seat and an
     /// initiator nobody could tell are refused (`ai-not-allowed`). Never together with `human_only` or `seat_only` (they are
-    /// narrower: the declaration is refused as redundant) or `reads`.
+    /// narrower: the declaration is refused as redundant). A read word MAY be barred for AI: that is how a personal kind stays closed to an AI seat.
     pub ai: AiAccess,
     /// The function word of the set `records.read` this command IS (`get`, `list`, `search`); such a command is
     /// answered by the wrapper through its own read door and never reaches `apply`.
@@ -189,12 +189,6 @@ impl Declaration {
                 return Err(incomplete(
                     facts.key.as_str(),
                     "is barred for AI and for people or module seats only (redundant)",
-                ));
-            }
-            if facts.ai == AiAccess::Barred && facts.reads.is_some() {
-                return Err(incomplete(
-                    facts.key.as_str(),
-                    "is a read word and barred for AI",
                 ));
             }
             if facts.seat_only && facts.reads.is_some() {

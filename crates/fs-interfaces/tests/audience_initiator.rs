@@ -134,8 +134,18 @@ fn ia10_the_declaration_says_it_and_refuses_the_redundant_pairs() {
     for bad in [
         facts("a.d").not_for_ai().for_people_only(),
         facts("a.e").not_for_ai().for_module_seats_only(),
-        facts("a.f").not_for_ai().reading("list"),
     ] {
         assert!(Declaration::of(vec![bad]).is_err());
     }
+}
+
+#[test]
+fn ia11_a_read_word_barred_for_ai_refuses_an_ai_seat_and_passes_a_person() {
+    // A personal kind stays closed to an AI seat through its read words, whatever any allow list says.
+    let list = facts("a.list").not_for_ai().reading("list");
+    assert!(Declaration::of(vec![list.clone()]).is_ok());
+    assert_eq!(list.audience(), Audience::not_ai());
+    assert!(passes(&context(Actor::Person)));
+    let ai = context(Actor::Bot).as_ai();
+    assert!(!passes(&ai));
 }
