@@ -14,12 +14,12 @@ publish = ["freesynergy"]
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.18", registry = "freesynergy" }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.18", registry = "freesynergy" }
 # `Utc`, `Reference`, `Prose`, `CheckedName` and `TypeProblem`.
-fs-types = { version = "0.1.20", registry = "freesynergy" }
+fs-types = { version = "0.2.0", registry = "freesynergy" }
 # The one reader of SPDX expressions (Apache-2.0, EmbarkStudios); no own parser. Pinned exactly: the meaning of an
 # expression is a standard fact, a new version is read before it is taken.
 spdx = "=0.13.8"
 # The frame of every conformance run; only for the kit.
-fs-conformance = { version = "0.1.20", registry = "freesynergy", optional = true }
+fs-conformance = { version = "0.2.0", registry = "freesynergy", optional = true }
 async-trait = { version = "0.1", optional = true }
 
 [features]
@@ -29,5 +29,5 @@ kit = ["conformance"]
 
 [dev-dependencies]
 fs-kernel-license = { path = ".", features = ["kit"] }
-fs-types = { version = "0.1.20", registry = "freesynergy", features = ["conformance"] }
-fs-conformance = { version = "0.1.20", registry = "freesynergy" }
+fs-types = { version = "0.2.0", registry = "freesynergy", features = ["conformance"] }
+fs-conformance = { version = "0.2.0", registry = "freesynergy" }

@@ -16,7 +16,7 @@ fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.18", regist
 # The ids (`PositionId`, `Key`), `Terms`, the one error type, `Adjustment` and `PaymentTerms` live there: reused, not copied.
 fs-kernel-proposal-directory = { path = "../fs-proposal-directory", version = "0.7.18", registry = "freesynergy" }
 # Same fs-types as fs-kernel-proposal-directory: ONE fs-types in the lock.
-fs-types = { version = "0.1.20", registry = "freesynergy" }
+fs-types = { version = "0.2.0", registry = "freesynergy" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }

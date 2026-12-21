@@ -601,9 +601,9 @@ dependencies = [
 
 [[package]]
 name = "fs-conformance"
-version = "0.1.20"
+version = "0.2.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "2e736994843301388cd0df80bc352e1f339529a98412b68782620ab9ae8e9912"
+checksum = "c3b3391fa1d6b5b7997dbf61e3a3ff486bb8ecfdfece7e30a8cd5c4da27cff1d"
 dependencies = [
  "fs-kernel-types-conformance",
 ]
@@ -631,9 +631,9 @@ dependencies = [
 
 [[package]]
 name = "fs-jscalendar"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "7c6a746471d66ac72b6771b0c727e0698b56740732652fb7ae5cc4bd7ad87ca7"
+checksum = "cd6002dd4286e2e1a22793dee93374052e71f6cfb0dac9a9bc7acf187347cef3"
 dependencies = [
  "calcard-next",
  "chrono",
@@ -914,9 +914,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types"
-version = "0.1.20"
+version = "0.2.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "fdf714b27d581762d4731e8c119c01a1f2a0a150972f6924bdf28193d87e969f"
+checksum = "2028153e0ffd49bc40484a8ce1672e6aa4811b0a18fe38450307adf8fa0f2d62"
 dependencies = [
  "capnp",
  "caseless",
@@ -945,9 +945,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types-conformance"
-version = "0.1.20"
+version = "0.2.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "222867538155ea852de87e010f35e54924d084cea498f49a8be9038469a5b30b"
+checksum = "5e862bc4212f08132b9e7e146d060725e0106df61a1f207205e0c155fa24a6c9"
 dependencies = [
  "async-trait",
  "fs-kernel-types",
@@ -1000,9 +1000,9 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.20"
+version = "0.2.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "0f1407e6de652b3378a05de946da4ac8c90953487cac04c77c6548c3cd558fe1"
+checksum = "22b7e625b94ecdef9e07a2774d0027cdcba698ea21a814ce6b44c299bcbbfa62"
 dependencies = [
  "fs-kernel-types",
 ]

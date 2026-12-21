@@ -688,3 +688,4 @@ These are the open items for this repo, moved here from the program checklist.
 
 ## Kernel crates depend on no lib (22.12.2026, advisor ruling)
 - [ ] fs-events (`draft/appointments/parts.rs`, `time.rs`) and fs-module (`conformance/value_checks.rs`) import `RecurrenceRule`, `Alert`, `Dur`, `Origin` and `Zone` from `fs_types` and drop the `fs-jscalendar` dependency; before the next fs-types major (0.3). Depends on C1's fs-kernel-types card (the values move down, additive patch).
+- [x] 22.12. (done 2026-12-22) fs-jscalendar release asking for `fs-types ^0.2` (0.1.0 asks `^0.1`): blocks the types 0.2.0 pin of fs-kernel-events and fs-kernel-module (the lock would hold two fs-types); then drop the `[patch]` used for the local check.

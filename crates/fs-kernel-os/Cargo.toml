@@ -17,7 +17,7 @@ fs-kernel-catalogs = { path = "../fs-kernel-catalogs", version = "0.7.18", regis
 # The one registry type (a leaf, std only): the families are registered in it.
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.18", registry = "freesynergy" }
 # `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
-fs-types = { version = "0.1.20", registry = "freesynergy" }
+fs-types = { version = "0.2.0", registry = "freesynergy" }
 # Reads the data of the distro profiles (a table, no derive).
 toml = { version = "0.8", default-features = false, features = ["parse"] }
 
