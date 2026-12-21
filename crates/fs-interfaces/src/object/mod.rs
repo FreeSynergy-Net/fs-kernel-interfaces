@@ -31,6 +31,12 @@ mod fulfils;
 mod handler;
 mod judged;
 mod link_plan;
+mod offers;
+#[cfg(feature = "fake")]
+mod offers_fake;
+#[cfg(feature = "conformance")]
+mod offers_rules;
+mod offers_source;
 mod os;
 mod os_presence;
 #[cfg(feature = "conformance")]
@@ -75,6 +81,12 @@ pub use self::link_plan::{
     EVERY_PART, LINK_KEY, LINKED, LinkPlan, PLAN_PARTS_MAX, PLAN_TEXT_MAX, PLAN_WAYS_MAX, PROCESS,
     Way,
 };
+pub use self::offers::{Locked, Offer, Offers, Resolved};
+#[cfg(feature = "fake")]
+pub use self::offers_fake::FakeOffers;
+#[cfg(feature = "conformance")]
+pub use self::offers_rules::{check_offers, check_offers_value};
+pub use self::offers_source::{OffersScope, OffersSource};
 pub use self::os::{
     ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend, PACKAGE_RESTORE,
 };

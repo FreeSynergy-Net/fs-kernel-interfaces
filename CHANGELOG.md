@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+- Added: `Offers`, `Offer`, `Locked`, `Resolved`, `OffersScope` and `OffersSource` in `fs-interfaces` `object` (the contract between the object layer and every frontend): the resolved kind answers word -> workflow name, minus the absent words, with a word its rights or the record's state forbid shown locked and its reason as a text-object name; resolved once. Kit rows OF0-OF6 (`check_offers`, `check_offers_value`, feature `conformance`) and `FakeOffers` (feature `fake`). Needs `fs-kernel-types` 0.1.20 (`WorkflowName`); every crate of the workspace now takes the types as `fs-kernel-types` (renamed in the registry from `fs-types` after 0.1.12, key `fs-types` kept) and the conformance frame as `fs-kernel-types-conformance`. Not buildable from the registry until types 0.1.20 is served.
+
 ## 0.7.16
 
 - `FormSource.invokeWithBlob @12` (additive, appended at the end; AI-written, Claude Sonnet 5.5, c4): `invokeBy` WITH bytes the caller serves as a `Common.Blob` capability, pulled by the service (size first, counted, time limits; the door checks the command key and the rights before the first read). Rust: `ModuleCore::apply_with_blob` with a refusing default (`unsupported`), and the port `PulledBlob` / `PulledSize`. The first user is `files.store` of fs-module-files. Test `module_with_blob`.

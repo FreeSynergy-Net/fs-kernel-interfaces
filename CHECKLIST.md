@@ -445,6 +445,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. NOT_READY constant · Add a NOT_READY constant to interfaces kinds.rs
 - [ ] 21.12. OE-0b trusted table of proof providers handed to a module at start · A trusted table kind lets the host hand the proof provider to a module when it starts; decided in the stock review, not built yet
 - [ ] 21.12. Offers contract and codec in the catalog crate · Offers trait, value objects, refusals, no-catalog null object, adapter over the link, codec; kit rows
+- [ ] 21.12. Offers contract waits for types 0.1.20 · `Offers`/`OffersSource` (branch ifc-offers) names `fs-kernel-types` 0.1.20 (`WorkflowName`); CI-ready only after that release is served; then C5's object host implements `OffersSource` and fills it from the resolved kind (started)
 - [ ] 21.12. Old contract design branch kept as reference · the v0.0.20 design branch (list heads, ready-many, assign actor, release claim, unavailable, icon theme) is unreleased and not on main; kept as reference only
 - [ ] 21.12. OM-2 decided: where and tree cursor · Decided YES as base (no tag): om2-level3 commit 4cde9c30; a records filter is a ConditionSpec; a hidden field makes the leaf answer Open so the record is absent (no oracle) (started) (decision needed)
 - [ ] 21.12. OM-2b TreeAsk after cursor and rules · TreeAsk.after @5 plus rules (a node without id never has more; cursor bound to the asker and the ask)
