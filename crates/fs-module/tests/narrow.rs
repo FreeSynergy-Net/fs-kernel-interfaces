@@ -158,5 +158,5 @@ async fn a_fixture_that_does_not_declare_it_skips_the_rows() {
         .run_until(common::run(fs_kernel_module::Mode::Strict, true, 1))
         .await;
     assert!(r.skipped().iter().any(|s| s.starts_with("NA1-NA5")));
-    assert!(na(&r).is_empty());
+    assert_eq!(na(&r), Vec::<String>::new());
 }
