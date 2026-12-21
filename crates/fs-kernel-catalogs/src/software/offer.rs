@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use fs_kernel_formats::{FormatSpec, ServiceSpec};
 use fs_kernel_signing::Digest;
 
-use super::{Artifact, PackageName, Release, Requirement, TargetId};
+use super::{Artifact, Declared, PackageName, Release, Requirement, TargetId};
 use fs_types::BasicValue;
 
 use crate::{Entry, EntryId, Line, Prose};
@@ -116,6 +116,9 @@ pub struct Offer {
     pub formats: Vec<FormatSpec>,
     /// The services without a standard the package serves (a connection package), declared the same way.
     pub services: Vec<ServiceSpec>,
+    /// What the package declares about its kinds and what it uses of other modules (`fs:` values the catalog generator
+    /// derives from the package's own description). Empty = not declared, never "none exist".
+    pub declared: Declared,
 }
 
 impl Offer {
@@ -134,6 +137,7 @@ impl Offer {
             requires: Vec::new(),
             formats: Vec::new(),
             services: Vec::new(),
+            declared: Declared::default(),
         }
     }
 

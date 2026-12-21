@@ -2,6 +2,10 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Working version, only lightly tested, may change. Additive only (AI-written, Claude Sonnet 5.5, c3; vault-facts step 1): `fs-kernel-catalogs` `software::Declared` (`DeclaredKind`, `Uses`; kinds by `KindName`, the name of the type description) on `Offer::declared`: the kinds with their fields a package brings and the kinds of other modules it uses, carried as the package declares them; `Declared::fields_with(BasicType)` and `Declared::kinds_used_of(&ProviderName)`. Empty means "not declared", never "none exist". No existing field or signature changes.
+
 ## 0.7.11
 
 - Working version, only lightly tested, may change. Additive only (AI-written, Claude Sonnet 5.5, controller 2; build-queue step B1b): `serve::build` in `fs-mcp`: the tools `build.run`, `build.result` and `build.list` of the build queue (`BuildCalls`, the port `BuildPort` that the build module implements, the tool table `BUILD_TOOLS` with its `catalog()`), and the permit profile `seat.ai.builder` (`profiles/seat.ai.builder.toml`, read by `Permit`). The seat may ask for check, clippy and build below `/srv/FreeSynergy` and read runs; it cannot build releases, change `build.pipes` or run the denied cargo calls. The switch stays off by default. Nothing existing changes.
