@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+## 0.7.15
+
 - `FormSource.narrowToAi @11 (name :Text) -> (client :FormSource)` (additive, appended at the end of the interface; AI-written, Claude Sonnet 5.5, c1; advisors' joint ruling 21.12.): returns a NEW capability bound to the narrowed (AI) seat of the same service (attenuation); the connection that asked keeps its seat, the caller drops the wide client. Called on a narrowed client it only narrows again (same name) or is refused. A server that does not know the method keeps the generated default (`unimplemented`), so no existing implementor changes. `crates/fs-interfaces/src/formsource_capnp.rs` regenerated with `cargo run -p fs-kernel-interfaces-regenerate`. `fs-kernel-module` (feature `conformance`): opt-in `FormSourceFixture::narrowing() -> Option<NarrowCase>` (default `None`) and the rows NA1-NA5 (`rules_narrow`); a fixture without it reports one skipped row `NA1-NA5` (`tests/narrow.rs` runs them against a fake and four counter-proofs).
 
 ## 0.7.14
