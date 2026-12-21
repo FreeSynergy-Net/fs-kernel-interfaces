@@ -170,5 +170,5 @@ interface VaultAccess {
   # The receiving module's door takes a secret a dialog of the person typed for it (appended @14, `input` with a target @1-@2 below).
   # Succeeds ONCE and only when: the claiming door is the target the entry was bound to, the owner is the stamped person, the command was
   # started by that person themselves, the entry is `pending`. Everything else answers like an unknown id. Absent for AI, bot and run seats.
-  claimInput   @14 (id :SecretId) -> (problem :C.Problem);
+  claimInput   @14 (id :SecretId, command :Text) -> (problem :C.Problem);   # `command` = the command key the host's door stamped (the stamp itself never crosses the socket); the vault compares it with the target the entry was bound to
 }
