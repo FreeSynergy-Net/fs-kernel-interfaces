@@ -69,8 +69,22 @@ impl BuildPort for &FakePort {
     }
 }
 
+/// The folder the test seat may build in: a folder of the test target directory, the same on every system.
+fn root() -> std::path::PathBuf {
+    let root = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("seat-root");
+    std::fs::create_dir_all(root.join("repo")).unwrap();
+    root.canonicalize().unwrap()
+}
+
+/// A repo folder below the root of the seat.
+fn repo() -> String {
+    root().join("repo").to_string_lossy().into_owned()
+}
+
 fn server(port: &FakePort) -> Server<BuildCalls<&FakePort>> {
-    let calls = BuildCalls::new(port, Permit::builder().unwrap(), bot_seat());
+    let mut permit = Permit::builder().unwrap();
+    permit.repo_root = root();
+    let calls = BuildCalls::new(port, permit, bot_seat());
     Server::new(calls, BUILD_TOOLS, &catalog(), &Started, info())
         .expect("starts")
         .with_access(keyed(), Box::new(DenyAll))
@@ -110,7 +124,7 @@ fn a_run_returns_at_once_with_its_id_and_the_result_comes_in_one_answer() {
     let answer = call(
         &srv,
         "build.run",
-        json!({"repo": "/srv/FreeSynergy/fs-kernel-types", "what": "check", "packages": ["fs-types"]}),
+        json!({"repo": repo(), "what": "check", "packages": ["fs-types"]}),
     );
     assert_eq!(
         answer["result"]["structuredContent"]["run"], "run-1",
@@ -150,11 +164,13 @@ fn a_run_returns_at_once_with_its_id_and_the_result_comes_in_one_answer() {
 fn the_seat_cannot_build_outside_its_folder_or_ask_for_a_denied_kind() {
     let port = FakePort::default();
     let srv = server(&port);
+    let outside = root().parent().unwrap().to_string_lossy().into_owned();
+    let walks_out = format!("{}/../..", repo());
     for args in [
-        json!({"repo": "/etc", "what": "check"}),
-        json!({"repo": "/srv/FreeSynergy/../etc", "what": "check"}),
-        json!({"repo": "/srv/FreeSynergy/fs-kernel-types", "what": "clean"}),
-        json!({"repo": "/srv/FreeSynergy/fs-kernel-types", "what": "publish"}),
+        json!({"repo": outside, "what": "check"}),
+        json!({"repo": walks_out, "what": "check"}),
+        json!({"repo": repo(), "what": "clean"}),
+        json!({"repo": repo(), "what": "publish"}),
     ] {
         let answer = call(&srv, "build.run", args.clone());
         assert_eq!(answer["result"]["isError"], true, "{args}: {answer}");
@@ -167,21 +183,16 @@ fn the_seat_cannot_build_outside_its_folder_or_ask_for_a_denied_kind() {
 fn a_symlink_that_walks_out_of_the_folder_is_refused() {
     let port = FakePort::default();
     let srv = server(&port);
-    let base = std::path::PathBuf::from(format!(
-        "/srv/FreeSynergy/.scratch/b1-symlink-{}",
-        std::process::id()
-    ));
-    std::fs::create_dir_all(&base).unwrap();
-    let link = base.join("out");
+    let link = root().join(format!("out-{}", std::process::id()));
     let _ = std::fs::remove_file(&link);
-    std::os::unix::fs::symlink("/etc", &link).unwrap();
+    // a link INSIDE the root that points OUT of it
+    std::os::unix::fs::symlink(env!("CARGO_MANIFEST_DIR"), &link).unwrap();
     let answer = call(
         &srv,
         "build.run",
         json!({"repo": link.to_str().unwrap(), "what": "check"}),
     );
     std::fs::remove_file(&link).unwrap();
-    std::fs::remove_dir(&base).unwrap();
     assert_eq!(answer["result"]["isError"], true, "{answer}");
     assert!(port.asked.borrow().is_empty(), "nothing reached the queue");
 }

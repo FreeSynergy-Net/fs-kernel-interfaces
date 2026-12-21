@@ -107,10 +107,14 @@ mod tests {
 
     #[test]
     fn a_repo_must_lie_below_the_root_by_path_not_by_prefix() {
-        let p = Permit::builder().unwrap();
-        assert!(p.allows_repo(Path::new("/srv/FreeSynergy/fs-types")));
-        assert!(!p.allows_repo(Path::new("/srv/FreeSynergyX/a")));
-        assert!(!p.allows_repo(Path::new("/srv/FreeSynergy/../etc")));
+        // a root that is absolute on every system, so the rows also run on Windows
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf();
+        let mut p = Permit::builder().unwrap();
+        p.repo_root.clone_from(&root);
+        assert!(p.allows_repo(&root.join("fs-types")));
+        let sibling = format!("{}X", root.display());
+        assert!(!p.allows_repo(&Path::new(&sibling).join("a")));
+        assert!(!p.allows_repo(&root.join("..").join("etc")));
         assert!(!p.allows_repo(Path::new("relative")));
     }
 }
