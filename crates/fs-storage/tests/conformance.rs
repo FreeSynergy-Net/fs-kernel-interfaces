@@ -79,6 +79,11 @@ async fn a_leaking_stat_by_ref_is_caught() {
     })
     .await;
     assert!(r.failed("stat.by-ref"), "survived: {:?}", r.failures());
+    assert!(
+        r.failed("open.by-ref"),
+        "open by ref survived the leak: {:?}",
+        r.failures()
+    );
 }
 
 /// The asker's own file comes first: a provider that answers the first visible file is caught by `stat.by-ref.own-first`.

@@ -19,15 +19,16 @@ fn hex_of(file: &FileRef) -> String {
 }
 
 impl World {
-    /// The facts of the file with this reference: the asker's OWN file first, otherwise the visible file with the
-    /// smallest entry id (the map is ordered by id, so the choice does not depend on the order of insertion).
-    pub(super) fn facts_of_ref(
-        &self,
-        a: &Actor,
-        file: &FileRef,
-        mode: RefMode,
-    ) -> Result<StorageFacts> {
-        let seen: Vec<&Node> = self
+    /// The id of the file with this reference: the asker's OWN file first, otherwise the visible file with the smallest entry id (the map
+    /// is ordered by id, so the choice does not depend on the order of insertion).
+    pub(super) fn id_of_ref(&self, a: &Actor, file: &FileRef, mode: RefMode) -> Result<EntryId> {
+        self.node_of_ref(a, file, mode)
+            .map(|(id, _)| id)
+            .ok_or_else(|| Error::NotFound(EntryId(hex_of(file))))
+    }
+
+    fn node_of_ref(&self, a: &Actor, file: &FileRef, mode: RefMode) -> Option<(EntryId, &Node)> {
+        let seen: Vec<(EntryId, &Node)> = self
             .nodes
             .iter()
             .filter(|(_, n)| n.trashed_from.is_none() && n.entry.file_ref.as_ref() == Some(file))
@@ -37,15 +38,25 @@ impl World {
                         .node_for(a, &EntryId((*k).clone()), Mode::Structure)
                         .is_ok()
             })
-            .map(|(_, n)| n)
+            .map(|(k, n)| (EntryId(k.clone()), n))
             .collect();
-        let own = seen.iter().find(|n| n.entry.owner.id == a.who.id);
-        let pick = if mode == RefMode::FirstVisible {
-            seen.first()
+        let own = seen.iter().find(|(_, n)| n.entry.owner.id == a.who.id);
+        if mode == RefMode::FirstVisible {
+            seen.first().cloned()
         } else {
-            own.or_else(|| seen.first())
-        };
-        pick.and_then(|n| StorageFacts::of_entry(&n.entry))
+            own.or_else(|| seen.first()).cloned()
+        }
+    }
+
+    /// The facts of the file with this reference (see [`World::id_of_ref`] for the choice).
+    pub(super) fn facts_of_ref(
+        &self,
+        a: &Actor,
+        file: &FileRef,
+        mode: RefMode,
+    ) -> Result<StorageFacts> {
+        self.node_of_ref(a, file, mode)
+            .and_then(|(_, n)| StorageFacts::of_entry(&n.entry))
             .ok_or_else(|| Error::NotFound(EntryId(hex_of(file))))
     }
 }
