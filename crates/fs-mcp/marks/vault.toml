@@ -15,3 +15,6 @@
 
 [SecretInput]
 "@interface" = { risk = "excluded", reason = "the value goes from the secret field of a form to the vault, never through an agent or a model (ADR 0021, ADR 0054 addendum 2 (c))" }
+
+[PendingInput]
+"@interface" = { risk = "excluded", reason = "the cancel of a typed secret that nobody has claimed yet: held only by the dialog that made it, never through an agent (ADR 0054 addendum 2 (c))" }

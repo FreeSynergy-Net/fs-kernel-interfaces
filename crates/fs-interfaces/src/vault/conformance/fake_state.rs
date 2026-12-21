@@ -27,6 +27,8 @@ pub(super) struct StoredEntry {
     pub(super) value: Vec<u8>,
     /// Who a pending entry is for (a typed secret of a dialog), until its door claims it.
     pub(super) target: Option<InputTarget>,
+    /// A typed secret nobody has claimed yet: service-internal, never on the wire, never in `meta` or `list`.
+    pub(super) pending: bool,
 }
 
 impl StoredEntry {
@@ -40,13 +42,19 @@ impl StoredEntry {
             shown: false,
             value: value.to_vec(),
             target: None,
+            pending: false,
         }
     }
 
     pub(super) fn facts(&self) -> EntryFacts {
         EntryFacts {
             kind: self.kind.clone(),
-            state: self.state,
+            // A pending entry is no live entry: the rules see it as switched off.
+            state: if self.pending {
+                EntryState::Disabled
+            } else {
+                self.state
+            },
             allowed: self.allowed.clone(),
         }
     }
@@ -147,11 +155,8 @@ impl FieldSink for FakeSink {
                     kind: new.kind,
                     label: new.label,
                     // A secret typed FOR a module waits for that module's door; any other new entry is active at once.
-                    state: if new.target.is_some() {
-                        EntryState::Pending
-                    } else {
-                        EntryState::Active
-                    },
+                    state: EntryState::Active,
+                    pending: new.target.is_some(),
                     allowed: Vec::new(),
                     shown: false,
                     value: value.expose_secret().clone(),
@@ -189,11 +194,10 @@ impl PendingSink for FakePending {
         let at = state
             .position(&self.id)
             .ok_or_else(VaultDenied::no_access)?;
-        if state.entries[at].state != EntryState::Pending
-            && self.flaw != FakeFlaw::ClaimNotSingleUse
-        {
+        if !state.entries[at].pending && self.flaw != FakeFlaw::ClaimNotSingleUse {
             return Err(VaultDenied::no_access());
         }
+        state.entries[at].pending = false;
         state.entries[at].state = EntryState::Forgotten;
         state.entries[at].value.clear();
         Ok(())

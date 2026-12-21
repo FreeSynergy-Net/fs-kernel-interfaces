@@ -28,4 +28,4 @@ pub use fixture::{OpenVault, VaultFixture, VaultWorld, WorldEntry};
 pub use rows_catalog::run_catalog_reader_conformance;
 pub use rows_words::run_word_matcher_conformance;
 pub use run::run_vault_access_conformance;
-pub use world::{Sender, canary_value, sender_stamp, standard_world};
+pub use world::{Sender, canary_value, sender_stamp, sender_stamp_for, standard_world};

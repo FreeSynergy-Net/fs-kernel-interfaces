@@ -223,7 +223,6 @@ pub enum EntryState {
     Disabled = 1,
     Rotating = 2,
     Forgotten = 3,
-    Pending = 4,
 }
 
 impl ::capnp::introspect::Introspect for EntryState {
@@ -240,7 +239,6 @@ impl ::core::convert::TryFrom<u16> for EntryState {
             1 => ::core::result::Result::Ok(Self::Disabled),
             2 => ::core::result::Result::Ok(Self::Rotating),
             3 => ::core::result::Result::Ok(Self::Forgotten),
-            4 => ::core::result::Result::Ok(Self::Pending),
             n => ::core::result::Result::Err(::capnp::NotInSchema(n)),
         }
     }
@@ -253,39 +251,36 @@ impl ::capnp::traits::HasTypeId for EntryState {
     const TYPE_ID: u64 = 0xde00_ec18_e382_1268u64;
 }
 mod entry_state {
-pub(crate) static ENCODED_NODE: [::capnp::Word; 41] = [
+pub(crate) static ENCODED_NODE: [::capnp::Word; 37] = [
     ::capnp::word(0, 0, 0, 0, 6, 0, 6, 0),
     ::capnp::word(104, 18, 130, 227, 24, 236, 0, 222),
     ::capnp::word(12, 0, 0, 0, 2, 0, 0, 0),
     ::capnp::word(113, 197, 150, 43, 158, 65, 244, 181),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(95, 17, 0, 0, 36, 19, 0, 0),
+    ::capnp::word(95, 17, 0, 0, 116, 18, 0, 0),
     ::capnp::word(21, 0, 0, 0, 186, 0, 0, 0),
     ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(25, 0, 0, 0, 127, 0, 0, 0),
+    ::capnp::word(25, 0, 0, 0, 103, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(118, 97, 117, 108, 116, 46, 99, 97),
     ::capnp::word(112, 110, 112, 58, 69, 110, 116, 114),
     ::capnp::word(121, 83, 116, 97, 116, 101, 0, 0),
     ::capnp::word(0, 0, 0, 0, 1, 0, 1, 0),
-    ::capnp::word(20, 0, 0, 0, 1, 0, 2, 0),
+    ::capnp::word(16, 0, 0, 0, 1, 0, 2, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(53, 0, 0, 0, 58, 0, 0, 0),
+    ::capnp::word(41, 0, 0, 0, 58, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(1, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(45, 0, 0, 0, 74, 0, 0, 0),
+    ::capnp::word(33, 0, 0, 0, 74, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(2, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(41, 0, 0, 0, 74, 0, 0, 0),
+    ::capnp::word(29, 0, 0, 0, 74, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(3, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(37, 0, 0, 0, 82, 0, 0, 0),
-    ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(4, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(33, 0, 0, 0, 66, 0, 0, 0),
+    ::capnp::word(25, 0, 0, 0, 82, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(97, 99, 116, 105, 118, 101, 0, 0),
     ::capnp::word(100, 105, 115, 97, 98, 108, 101, 100),
@@ -294,7 +289,6 @@ pub(crate) static ENCODED_NODE: [::capnp::Word; 41] = [
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(102, 111, 114, 103, 111, 116, 116, 101),
     ::capnp::word(110, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(112, 101, 110, 100, 105, 110, 103, 0),
 ];
 pub(crate) fn get_annotation_types(child_index: Option<u16>, index: u32) -> ::capnp::introspect::Type {
     ::capnp::introspect::panic_invalid_annotation_indices(child_index, index)
@@ -636,7 +630,7 @@ pub mod entry_meta {
             ::capnp::word(113, 197, 150, 43, 158, 65, 244, 181),
             ::capnp::word(7, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(129, 19, 0, 0, 18, 22, 0, 0),
+            ::capnp::word(209, 18, 0, 0, 98, 21, 0, 0),
             ::capnp::word(21, 0, 0, 0, 178, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -9081,7 +9075,7 @@ pub mod vault_access_spec {
             ::capnp::word(113, 197, 150, 43, 158, 65, 244, 181),
             ::capnp::word(3, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(23, 39, 0, 0, 109, 39, 0, 0),
+            ::capnp::word(103, 38, 0, 0, 189, 38, 0, 0),
             ::capnp::word(21, 0, 0, 0, 226, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
