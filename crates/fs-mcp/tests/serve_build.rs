@@ -110,7 +110,7 @@ fn a_run_returns_at_once_with_its_id_and_the_result_comes_in_one_answer() {
     let a = call(
         &s,
         "build.run",
-        json!({"repo": "/srv/FreeSynergy/fs-types", "what": "check", "packages": ["fs-types"]}),
+        json!({"repo": "/srv/FreeSynergy/fs-kernel-types", "what": "check", "packages": ["fs-types"]}),
     );
     assert_eq!(a["result"]["structuredContent"]["run"], "run-1", "{a}");
     let r = call(
@@ -150,12 +150,36 @@ fn the_seat_cannot_build_outside_its_folder_or_ask_for_a_denied_kind() {
     for args in [
         json!({"repo": "/etc", "what": "check"}),
         json!({"repo": "/srv/FreeSynergy/../etc", "what": "check"}),
-        json!({"repo": "/srv/FreeSynergy/fs-types", "what": "clean"}),
-        json!({"repo": "/srv/FreeSynergy/fs-types", "what": "publish"}),
+        json!({"repo": "/srv/FreeSynergy/fs-kernel-types", "what": "clean"}),
+        json!({"repo": "/srv/FreeSynergy/fs-kernel-types", "what": "publish"}),
     ] {
         let a = call(&s, "build.run", args.clone());
         assert_eq!(a["result"]["isError"], true, "{args}: {a}");
     }
+    assert!(port.asked.borrow().is_empty(), "nothing reached the queue");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_symlink_that_walks_out_of_the_folder_is_refused() {
+    let port = FakePort::default();
+    let s = server(&port);
+    let base = std::path::PathBuf::from(format!(
+        "/srv/FreeSynergy/.scratch/b1-symlink-{}",
+        std::process::id()
+    ));
+    std::fs::create_dir_all(&base).unwrap();
+    let link = base.join("out");
+    let _ = std::fs::remove_file(&link);
+    std::os::unix::fs::symlink("/etc", &link).unwrap();
+    let a = call(
+        &s,
+        "build.run",
+        json!({"repo": link.to_str().unwrap(), "what": "check"}),
+    );
+    std::fs::remove_file(&link).unwrap();
+    std::fs::remove_dir(&base).unwrap();
+    assert_eq!(a["result"]["isError"], true, "{a}");
     assert!(port.asked.borrow().is_empty(), "nothing reached the queue");
 }
 

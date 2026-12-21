@@ -90,12 +90,18 @@ impl<P: BuildPort> BuildCalls<P> {
         if !self.permit.allows_what(&what) {
             return Err(bad("what", "this seat may not ask for that kind of run"));
         }
-        if !self.permit.allows_repo(Path::new(&repo)) {
+        // Canonical first (no symlink or `..` walks out of the folder), then checked against the PERMIT root; the
+        // build module's own settings can only narrow that, never widen it.
+        let canonical = Path::new(&repo)
+            .canonicalize()
+            .map_err(|_| bad("repo", "the repo folder does not exist"))?;
+        if !self.permit.allows_repo(&canonical) {
             return Err(bad(
                 "repo",
                 "the repo is outside the folder this seat may build",
             ));
         }
+        let repo = canonical.to_string_lossy().into_owned();
         let mut packages = Vec::new();
         for i in 0..input.count("packages")?.unwrap_or(0) {
             packages.push(
