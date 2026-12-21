@@ -8,8 +8,10 @@
 //! (`stored` | `proposed`). A fact that is missing answers `Open`, which a caller counts as `No` (fail closed).
 //! Deviation: none.
 
-use crate::module::kinds;
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+
 use crate::module::Refusal;
+use crate::module::kinds;
 use fs_kernel_decision::Answer;
 use fs_types::Utc;
 
@@ -97,13 +99,15 @@ fn present(bound: &Bound) -> Result<Answer, Refusal> {
 
 fn at_least(bound: &Bound) -> Result<Answer, Refusal> {
     let [name, of, min] = arguments(bound, ["name", "of", "min"])?;
-    let min: i128 = min.trim().parse().map_err(|_| bad("`min` is a whole number"))?;
+    let min: i128 = min
+        .trim()
+        .parse()
+        .map_err(|_| bad("`min` is a whole number"))?;
     Ok(match field(bound, of, name)? {
         None => Answer::Open,
-        Some(text) => text
-            .trim()
-            .parse::<i128>()
-            .map_or(Answer::Open, |n| if n >= min { Answer::Yes } else { Answer::No }),
+        Some(text) => text.trim().parse::<i128>().map_or(Answer::Open, |n| {
+            if n >= min { Answer::Yes } else { Answer::No }
+        }),
     })
 }
 
@@ -135,11 +139,26 @@ fn is_person(bound: &Bound) -> Result<Answer, Refusal> {
 }
 
 const LEAVES: [Leaf; 5] = [
-    Leaf { key: "field.present", test: present },
-    Leaf { key: "field.at-least", test: at_least },
-    Leaf { key: "field.not-equal", test: not_equal },
-    Leaf { key: "record.is-anchor", test: is_anchor },
-    Leaf { key: "sender.is-person", test: is_person },
+    Leaf {
+        key: "field.present",
+        test: present,
+    },
+    Leaf {
+        key: "field.at-least",
+        test: at_least,
+    },
+    Leaf {
+        key: "field.not-equal",
+        test: not_equal,
+    },
+    Leaf {
+        key: "record.is-anchor",
+        test: is_anchor,
+    },
+    Leaf {
+        key: "sender.is-person",
+        test: is_person,
+    },
 ];
 
 impl Keyed for Leaf {
