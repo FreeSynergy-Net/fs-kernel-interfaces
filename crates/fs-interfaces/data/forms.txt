@@ -436,6 +436,15 @@ offer@1.0.0 | Offer | planned | One software offer as a tree: releases, files, c
 > value | text | - | 0..1
 = parent parent
 
+# declared@1.0.0 (22.12.2026, c3, vault-facts step 4; written with AI help): what ONE package says it brings and uses, as a tree by `parent`: root `part` = package (name = the package); below it `part` = kind (name = the kind name) with `part` = field children (name = the field's part name, basic = the basic type word), and `part` = uses (name = the module) with `part` = kind children (name = the kind name). These are CLAIMS of the package, carried as the catalog accepted them; a package that declares nothing has NO row: a missing row means "not declared", never "none". No channel names a module: the reader asks the tree for what it needs.
+declared@1.0.0 | Declared | planned | What one package says it brings and uses: its kinds with their fields and what it uses of other modules, as a tree; a missing row means not declared
+> items | records | ! | 1
+> parent | reference | - | 0..1
+> part | text | ! | 1
+> name | text | ! | 1
+> basic | text | - | 0..1
+= parent parent
+
 # ai-settings@1.0.0 and ai-choices@1.0.0 (person module, the AI section; written 14.12.2026 with AI help). A form name is one word (no dot): the module form of the AI settings is `ai-settings`, served by the module `person`.
 # ai-settings: the settings of ONE AI actor (scope = the id of its record): name, holder, transport, model, role. The holder changes them by four commands, one per channel; the module refuses every other caller, so a form of a reader that is no holder carries no command in `may`.
 # ai-choices: the names a catalog of the AI section allows, one row per name (scope = the sort: transport, model or role); it is the source of the options of a command field, so a value is chosen, never typed.
