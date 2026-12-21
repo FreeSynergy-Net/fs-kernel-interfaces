@@ -6,7 +6,7 @@ use fs_types::contract_name::ProviderName;
 use fs_types::{BasicValue, CheckedName, ObjectId, PersonArt, PersonRef, SecretId, Utc};
 
 use super::fixture::{VaultWorld, WorldEntry};
-use crate::module::{Actor, Caller, Context};
+use crate::module::{Actor, Caller, Context, Initiator};
 use crate::object::{Command, CommandKey, KindName, ProfileRef, Stamped};
 use crate::vault::{AccessName, EntryKind, FieldName};
 use crate::vault_capnp::EntryState;
@@ -20,6 +20,10 @@ pub enum Sender {
     Bot,
     /// A run (workflow step, capture run) on a person's seat.
     Run,
+    /// A run a PERSON started, stamped by the door as such (a form submit served inside a run).
+    RunByPerson,
+    /// A run an AI seat started.
+    RunByAi,
 }
 
 /// The canary: the value of every entry of the standard world.
@@ -43,6 +47,15 @@ fn person() -> PersonRef {
 /// Never for the fixed words used here.
 #[must_use]
 pub fn sender_stamp(sender: Sender, at: Utc) -> Stamped {
+    sender_stamp_for(sender, at, "vault.use")
+}
+
+/// A stamp of `sender` for the command `key`, made at `at`.
+///
+/// # Panics
+/// Never for the fixed words used here.
+#[must_use]
+pub fn sender_stamp_for(sender: Sender, at: Utc, key: &str) -> Stamped {
     let caller = Caller::Connection {
         system_id: "1000".into(),
         system_name: None,
@@ -56,10 +69,15 @@ pub fn sender_stamp(sender: Sender, at: Utc) -> Stamped {
     let command = Command::new(
         KindName::parse("Entry").expect("a kind"),
         "Update",
-        &CommandKey::parse("vault.use").expect("a command key"),
+        &CommandKey::parse(key).expect("a command key"),
     );
+    let run = || ProfileRef::named("sealed").expect("a profile");
     if sender == Sender::Run {
-        command.stamped_by_run(who, at, ProfileRef::named("sealed").expect("a profile"))
+        command.stamped_by_run(who, at, run())
+    } else if sender == Sender::RunByPerson {
+        command.stamped_by_run(who.started_by(Initiator::Person), at, run())
+    } else if sender == Sender::RunByAi {
+        command.stamped_by_run(who.as_ai(), at, run())
     } else {
         command.stamped_by_connection(who, at)
     }

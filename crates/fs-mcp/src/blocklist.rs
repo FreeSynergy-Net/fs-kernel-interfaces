@@ -57,6 +57,10 @@ impl Blocklist {
                     Target::owner(VAULT, "SecretInput"),
                     "the value goes from the secret field of a form to the vault, never through an agent (ADR 0054 addendum 2 (c))",
                 ),
+                (
+                    Target::owner(VAULT, "PendingInput"),
+                    "the cancel of a typed secret nobody has claimed yet is held by the dialog that made it, never by an agent (ADR 0054 addendum 2 (c))",
+                ),
                 e(
                     "AccountSetup",
                     "secret",
@@ -88,6 +92,10 @@ impl Blocklist {
                 (
                     "SecretInput",
                     "the capability that takes a secret value; an agent never carries it (ADR 0054 addendum 2 (c))",
+                ),
+                (
+                    "PendingInput",
+                    "the capability that cancels a typed secret; an agent never carries it (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     "Guard",

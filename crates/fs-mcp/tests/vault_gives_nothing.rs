@@ -129,6 +129,7 @@ fn the_vault_has_the_methods_of_the_plan_and_all_are_listed() {
         ("Vault", "cancelRotate"),
         ("Lease", "material"),
         ("SecretInput", "submit"),
+        ("PendingInput", "cancel"),
         // V0-a: the introduction and the access it makes are never tools either (kit row K11)
         ("Vault", "introduce"),
         ("VaultAccess", "lease"),
@@ -180,7 +181,7 @@ fn the_fixed_list_alone_holds_with_the_screen_lifted_and_no_marks() {
     // a human release lifts the screen for the three interfaces; no marks otherwise: only the fixed list is left
     let lifted = MarkFiles::from_sources(&[(
         "vault",
-        "[release]\n\"Vault\" = \"test\"\n\"VaultAccess\" = \"test\"\n\"Lease\" = \"test\"\n\"SecretInput\" = \"test\"\n\"SecretId\" = \"test\"\n",
+        "[release]\n\"Vault\" = \"test\"\n\"VaultAccess\" = \"test\"\n\"Lease\" = \"test\"\n\"SecretInput\" = \"test\"\n\"PendingInput\" = \"test\"\n\"SecretId\" = \"test\"\n",
     )])
     .unwrap();
     let c = catalog(&lifted, Blocklist::standard());

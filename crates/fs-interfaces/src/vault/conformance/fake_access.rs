@@ -169,7 +169,13 @@ impl VaultAccess for FakeAccess {
         let at = self
             .ask(VaultAction::Meta, Some(id), None)?
             .ok_or_else(VaultDenied::no_access)?;
-        Ok(self.vault.state().borrow().entries[at].meta())
+        let state = self.vault.state();
+        let state = state.borrow();
+        // A pending entry answers like an unknown id.
+        if state.entries[at].pending {
+            return Err(VaultDenied::no_access());
+        }
+        Ok(state.entries[at].meta())
     }
 
     async fn list(&self, _: &Stamped) -> Result<Vec<EntryMeta>, VaultDenied> {
@@ -180,28 +186,30 @@ impl VaultAccess for FakeAccess {
             .borrow()
             .entries
             .iter()
+            .filter(|e| !e.pending)
             .map(StoredEntry::meta)
             .collect())
     }
 
-    async fn claim_input(&self, id: &SecretId, _: &Stamped) -> Result<(), VaultDenied> {
+    async fn claim_input(&self, id: &SecretId, stamped: &Stamped) -> Result<(), VaultDenied> {
         // Everything but a clean claim answers like an unknown id.
         self.ask(VaultAction::ClaimInput, Some(id), None)?;
         let shared = self.vault.state();
         let mut state = shared.borrow_mut();
         let at = state.position(id).ok_or_else(VaultDenied::no_access)?;
         let entry = &mut state.entries[at];
-        let mine = entry
-            .target
-            .as_ref()
-            .is_some_and(|t| Some(&t.door) == self.access.name())
-            || self.vault.flaw() == FakeFlaw::ClaimIgnoresTarget;
-        let open = entry.state == EntryState::Pending
+        // The target is the door AND the command: the stamp of the claim names the command of the module.
+        let mine = entry.target.as_ref().is_some_and(|t| {
+            Some(&t.door) == self.access.name()
+                && t.command.as_str() == stamped.command().what.command
+        }) || self.vault.flaw() == FakeFlaw::ClaimIgnoresTarget;
+        let open = entry.pending
             || (self.vault.flaw() == FakeFlaw::ClaimNotSingleUse && entry.target.is_some());
         if !open || !mine {
             return Err(VaultDenied::no_access());
         }
         // Pending -> usable, once, and only by this door (the person's submit was the consent).
+        entry.pending = false;
         entry.state = EntryState::Active;
         if let Some(name) = self.access.name() {
             entry.allowed.push(name.clone());

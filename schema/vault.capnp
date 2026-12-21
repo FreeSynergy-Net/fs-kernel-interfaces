@@ -53,7 +53,6 @@ enum EntryState {
   disabled  @1;                  # no lease and no showOnce until `enable`
   rotating  @2;                  # a new value was asked for; the old one is wiped after `confirm`; `cancelRotate` wipes the new one and keeps the old
   forgotten @3;
-  pending   @4;                  # a dialog of the person typed it FOR a module: unusable until that module's door `claimInput`s it; wiped when never claimed or when cancelled
 }
 
 # The metadata of an entry: the AS2 side. Never the value, never a hash or a prefix of it.

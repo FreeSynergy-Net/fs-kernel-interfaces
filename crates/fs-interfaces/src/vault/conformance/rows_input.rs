@@ -6,7 +6,7 @@ use fs_types::{CheckedName, Secret, SecretId};
 
 use super::fixture::{Report, VaultFixture};
 use super::run::{Env, attempt, now, refused};
-use super::world::{Sender, sender_stamp};
+use super::world::{Sender, sender_stamp, sender_stamp_for};
 use crate::vault::{
     AccessName, EntryKind, EntryLabel, InputTarget, NewEntry, PendingInput, Purpose, VaultDenied,
     VaultReason,
@@ -28,6 +28,11 @@ fn typed_for_broadcast() -> NewEntry {
     .bound_to(target)
 }
 
+/// The stamp of the claim: the command of the module the secret was typed for.
+fn claim_stamp(who: Sender) -> crate::object::Stamped {
+    sender_stamp_for(who, now(), "broadcast.start")
+}
+
 fn purpose() -> Purpose {
     Purpose::parse("deploy.broadcast-start").expect("a purpose")
 }
@@ -47,13 +52,14 @@ pub(super) fn run(fixture: &dyn VaultFixture, report: &mut Report) {
 
 fn k14_claim(fixture: &dyn VaultFixture, report: &mut Report) {
     let env = Env::new(fixture);
-    let stamp = sender_stamp(Sender::Person, now());
+    let stamp = claim_stamp(Sender::Person);
+    let person = sender_stamp(Sender::Person, now());
     // Pending: nobody can use it, not even the target door, until it is claimed.
     let rule = "K14.a-pending-entry-cannot-be-leased";
     let got = attempt(report, rule, async {
         let (id, _keep) = typed(&env).await?;
         let door = env.access(TARGET.0, TARGET.1, TARGET.2).await?;
-        door.lease(&id, &purpose(), &stamp).await.map(|_| ())
+        door.lease(&id, &purpose(), &person).await.map(|_| ())
     });
     report.ensure(refused(got, VaultReason::NoAccess), rule);
     // Another door cannot claim it; the answer is that of an unknown id.
@@ -78,13 +84,63 @@ fn k14_claim(fixture: &dyn VaultFixture, report: &mut Report) {
         let (id, _keep) = typed(&env).await?;
         let door = env.access(TARGET.0, TARGET.1, TARGET.2).await?;
         door.claim_input(&id, &stamp).await?;
-        door.lease(&id, &purpose(), &stamp).await?;
+        door.lease(&id, &purpose(), &person).await?;
         Ok::<_, VaultDenied>(door.claim_input(&id, &stamp).await)
     });
     report.ensure(
         matches!(got, Some(Ok(Err(ref d))) if d.reason() == VaultReason::NoAccess),
         rule,
     );
+    // The right door claiming for ANOTHER command of the module is refused: the target is the door AND the command.
+    let rule = "K14.the-right-door-for-another-command-cannot-claim";
+    let got = attempt(report, rule, async {
+        let (id, _keep) = typed(&env).await?;
+        let door = env.access(TARGET.0, TARGET.1, TARGET.2).await?;
+        door.claim_input(
+            &id,
+            &sender_stamp_for(Sender::Person, now(), "broadcast.stop"),
+        )
+        .await
+    });
+    report.ensure(refused(got, VaultReason::NoAccess), rule);
+    // A pending entry answers like an unknown id to meta and never shows in the list.
+    let rule = "K14.a-pending-entry-is-not-listed-and-has-no-meta";
+    let got = attempt(report, rule, async {
+        let (id, _keep) = typed(&env).await?;
+        let manager = env
+            .access("person-field", "fs-vaults", "vault-list")
+            .await?;
+        let listed = manager.list(&person).await?.iter().any(|m| m.id == id);
+        let meta = manager.meta(&id, &person).await;
+        Ok::<_, VaultDenied>(!listed && meta.is_err())
+    });
+    report.ensure(matches!(got, Some(Ok(true))), rule);
+    // The claim needs a command a PERSON started: a person themselves and a run a person started pass; a bot, a run an AI started and a
+    // run nobody stamped never do (the host decorator answers before the vault is asked).
+    for (who, passes) in [
+        (Sender::Person, true),
+        (Sender::RunByPerson, true),
+        (Sender::Bot, false),
+        (Sender::RunByAi, false),
+        (Sender::Run, false),
+    ] {
+        let rule = format!(
+            "K14.claim-by-{who:?}-{}",
+            if passes { "passes" } else { "is-refused" }
+        );
+        let got = attempt(report, &rule, async {
+            let (id, _keep) = typed(&env).await?;
+            let door = env.host(
+                env.access(TARGET.0, TARGET.1, TARGET.2).await?,
+                "fs-module-broadcast",
+                None,
+            );
+            Ok::<_, VaultDenied>(door.claim_input(&id, &claim_stamp(who)).await)
+        });
+        let ok = matches!(got, Some(Ok(Ok(()))));
+        let no = matches!(got, Some(Ok(Err(ref d))) if d.reason() == VaultReason::NoAccess);
+        report.ensure(if passes { ok } else { no }, &rule);
+    }
     // An id nobody typed answers the same as a refusal: no way to tell them apart.
     let rule = "K14.an-unknown-id-and-a-foreign-id-answer-alike";
     let got = attempt(report, rule, async {
@@ -101,14 +157,14 @@ fn k14_claim(fixture: &dyn VaultFixture, report: &mut Report) {
 
 fn k14_cancel(fixture: &dyn VaultFixture, report: &mut Report) {
     let env = Env::new(fixture);
-    let stamp = sender_stamp(Sender::Person, now());
+    let stamp = claim_stamp(Sender::Person);
     // Cancelling a pending entry works once; the entry is then gone for the target door.
     let rule = "K14.cancel-wipes-a-pending-entry";
     let got = attempt(report, rule, async {
         let (id, keep) = typed(&env).await?;
         keep.cancel().await?;
         let door = env.access(TARGET.0, TARGET.1, TARGET.2).await?;
-        Ok::<_, VaultDenied>(door.claim_input(&id, &stamp).await)
+        Ok::<_, VaultDenied>(door.claim_input(&id, &claim_stamp(Sender::Person)).await)
     });
     report.ensure(
         matches!(got, Some(Ok(Err(ref d))) if d.reason() == VaultReason::NoAccess),

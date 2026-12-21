@@ -17,6 +17,7 @@ use super::{
     AccessName, EntryMeta, Granted, Lease, NewEntry, Purpose, SecretField, StampWindow,
     VaultAccess, VaultDenied,
 };
+use crate::module::Initiator;
 use crate::object::{ProfileRef, Stamped};
 
 /// Pattern: Parameter Object - what is asked of the permit profile: may this run profile lease for this runner? `#[non_exhaustive]`.
@@ -108,6 +109,18 @@ impl HostVaultAccess {
     fn person(&self, stamped: &Stamped) -> Result<(), VaultDenied> {
         self.fresh(stamped)?;
         if stamped.who().in_person() {
+            Ok(())
+        } else {
+            Err(VaultDenied::no_access())
+        }
+    }
+
+    /// What a typed secret's claim needs: a person started it, themselves or through a run (a form submit served inside a run), as the
+    /// door attested ([`Context::initiator`]). A run an AI started, a module's seat and a bot stay refused, and so does a door that
+    /// could not tell.
+    fn initiated_by_person(&self, stamped: &Stamped) -> Result<(), VaultDenied> {
+        self.fresh(stamped)?;
+        if stamped.who().initiator() == Initiator::Person {
             Ok(())
         } else {
             Err(VaultDenied::no_access())
@@ -226,8 +239,8 @@ impl VaultAccess for HostVaultAccess {
     }
 
     async fn claim_input(&self, id: &SecretId, stamped: &Stamped) -> Result<(), VaultDenied> {
-        // Only the person's own command claims: a run an AI started, a module seat or a bot never does.
-        self.person(stamped)?;
+        // Only a command a person started claims: a run an AI started, a module seat or a bot never does.
+        self.initiated_by_person(stamped)?;
         self.inner.claim_input(id, stamped).await
     }
 }
