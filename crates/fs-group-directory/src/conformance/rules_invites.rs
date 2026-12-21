@@ -192,7 +192,7 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
         return;
     };
     if !cx
-        .advance(Duration::from_secs(2 * 3_600), "invitations: Expired")
+        .advance(Duration::from_hours(2), "invitations: Expired")
         .await
     {
         return;
