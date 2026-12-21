@@ -4,6 +4,7 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c1): the leaf `record.is-anchor` takes an optional argument `field`: `record.is-anchor(field="describes")` is yes when the reference field of the stored record points to the anchor (a profile that describes the owner), read from the new fact `anchor_ref_fact(field)` (`about.stored.ref.<field>.anchor`, `yes`|`no`); a fact that is absent or anything else (field absent, not a reference, target unknown) answers `Open` (fail closed). Without `field` the leaf is unchanged. Kit rows in `tests/object_record_leaves.rs`.
 - Added: `Offers`, `Offer`, `Locked`, `Resolved`, `OffersScope` and `OffersSource` in `fs-interfaces` `object` (the contract between the object layer and every frontend): the resolved kind answers word -> workflow name, minus the absent words, with a word its rights or the record's state forbid shown locked and its reason as a text-object name; resolved once. `Locked::missing` is a list of `Needed` of the decision standard (no new dependency). Kit rows OF0-OF7 (`check_offers`, `check_offers_value`, feature `conformance`) and `FakeOffers` (feature `fake`). Needs `fs-kernel-types` 0.1.20 (`WorkflowName`); every crate of the workspace now takes the types as `fs-kernel-types` (renamed in the registry from `fs-types` after 0.1.12, key `fs-types` kept) and the conformance frame as `fs-kernel-types-conformance`. Not buildable from the registry until types 0.1.20 is served.
 
 ## 0.7.16

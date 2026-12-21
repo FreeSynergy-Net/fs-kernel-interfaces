@@ -1,4 +1,4 @@
-//! The generic leaves of a record rule: `field.present`, `field.at-least`, `field.not-equal`, `record.is-anchor`, `sender.is-person`.
+//! The generic leaves of a record rule: `field.present`, `field.at-least`, `field.not-equal`, `record.is-anchor` (optional `field`), `sender.is-person`.
 //!
 //! Pattern: Factory Method in a Registry (beside the combinators of `condition_makers`) - one object per leaf, each a maker of
 //! a condition that is already decided. A leaf reads only the FACTS it was asked about ([`Bound::facts`]); it never reads a
@@ -30,6 +30,12 @@ pub const RECORD_LEAVES: &[&str] = &[
 
 /// The fact: the record asked about is the anchor of its store ("me"); `yes` or `no`.
 pub const FACT_ANCHOR: &str = "about.anchor";
+/// The name of the fact "the reference field `field` of the stored record points to the anchor"; `yes` or `no`,
+/// absent when the asker cannot resolve it (field absent, not a reference, target unknown).
+#[must_use]
+pub fn anchor_ref_fact(field: &str) -> String {
+    format!("about.stored.ref.{field}.anchor")
+}
 /// The fact: what kind of actor sent the command (`person` ...), from the stamp only.
 pub const FACT_SENDER_KIND: &str = "about.sender.kind";
 
@@ -120,9 +126,26 @@ fn not_equal(bound: &Bound) -> Result<Answer, Refusal> {
     })
 }
 
+/// The optional `field` of `record.is-anchor`: at most once, nothing else is known.
+fn anchor_field(bound: &Bound) -> Result<Option<&str>, Refusal> {
+    let mut found = None;
+    for argument in bound.args() {
+        if argument.path != "field" {
+            return Err(bad("an unknown argument"));
+        }
+        if found.replace(argument.text.as_str()).is_some() {
+            return Err(bad("an argument twice"));
+        }
+    }
+    Ok(found)
+}
+
 fn is_anchor(bound: &Bound) -> Result<Answer, Refusal> {
-    arguments(bound, [])?;
-    Ok(match bound.fact(FACT_ANCHOR) {
+    let fact = match anchor_field(bound)? {
+        Some(field) => bound.fact(&anchor_ref_fact(field)),
+        None => bound.fact(FACT_ANCHOR),
+    };
+    Ok(match fact {
         Some("yes") => Answer::Yes,
         Some("no") => Answer::No,
         _ => Answer::Open,

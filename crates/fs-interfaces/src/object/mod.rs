@@ -61,7 +61,8 @@ pub use self::condition::{All, Answering, Any, Condition, Not, One};
 pub use self::condition_args::{SPEC_ARGS_MAX, SPEC_DEPTH_MAX, SPEC_NODES_MAX, SPEC_TEXT_MAX};
 pub use self::condition_ask::ConditionAsk;
 pub use self::condition_leaves::{
-    FACT_ANCHOR, FACT_SENDER_KIND, RECORD_LEAVES, field_fact, register_record_leaves,
+    FACT_ANCHOR, FACT_SENDER_KIND, RECORD_LEAVES, anchor_ref_fact, field_fact,
+    register_record_leaves,
 };
 pub use self::condition_makers::{COMBINATORS, register_combinators};
 pub use self::condition_spec::{
