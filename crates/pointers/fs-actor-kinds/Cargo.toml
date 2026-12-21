@@ -10,7 +10,7 @@ repository = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-kernel-actor-kinds = { path = "../../../crates/fs-actor-kinds", version = "0.7.12", registry = "freesynergy" }
+fs-kernel-actor-kinds = { path = "../../../crates/fs-actor-kinds", version = "0.7.13", registry = "freesynergy" }
 
 [features]
 conformance = ["fs-kernel-actor-kinds/conformance"]

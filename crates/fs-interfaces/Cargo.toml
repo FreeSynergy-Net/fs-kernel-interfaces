@@ -10,7 +10,7 @@ publish = ["freesynergy"]
 
 [dependencies]
 # The one `Report` of every conformance kit.
-fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.12", registry = "freesynergy", optional = true }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.7.13", registry = "freesynergy", optional = true }
 capnp = "0.27"
 # The vault access is an async capability behind `Rc<dyn ...>` (local, `?Send`).
 async-trait = "0.1"
@@ -19,11 +19,11 @@ semver = "1.0.28"
 # The basic types (ADR 0093): the generated code points at `::fs_types::types_capnp`. No re-export from here.
 fs-types = { version = "0.1.7", registry = "freesynergy" }
 # The one registry type, a leaf (std only); re-exported as `object::registry`.
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.12", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.13", registry = "freesynergy" }
 # What a format package declares (media type, direction, shape): a leaf too; the trait `object::Format` returns it.
-fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.7.12", registry = "freesynergy" }
+fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.7.13", registry = "freesynergy" }
 # The decision standard, a leaf (registry key and fs-types); re-exported as `decision`, `Answer` also as `object::Answer`.
-fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.12", registry = "freesynergy" }
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.13", registry = "freesynergy" }
 # The renderer contract files (`data/renderers/*.toml`; TOML is the one format of external files): parse only, no serde derive.
 toml = { version = "0.8", default-features = false, features = ["parse"] }
 # The installed catalog is JSON: the one reader of `vault.runs_with` takes the parsed value (a typed tree of our own would copy it).
@@ -38,7 +38,7 @@ capnpc = "0.27"
 # ... and the official compiler (as WASM) is the oracle in tests/generated_matches_official.rs.
 capnpc-embedded = "0.2"
 # The conformance kit of the decision standard, run over the bridge to `Condition` (tests/object_decision_bridge.rs).
-fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.12", registry = "freesynergy", features = ["kit"] }
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.7.13", registry = "freesynergy", features = ["kit"] }
 
 [features]
 # Test sources of the local owner (`owner::fake`: FixedOwner, NoOwner, `check`); not for production.

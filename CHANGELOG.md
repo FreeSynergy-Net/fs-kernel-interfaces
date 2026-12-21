@@ -2,7 +2,7 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
+## 0.7.13
 
 - `fs-kernel-module` (object layer step 1, order 1b S2): the sheet keys of `catalog/commands.json` that the object host reads: `rights` at the top (`read_rights`: the NAME of the rights rule of the package), and per kind `owned` (reference fields whose records go with their owner, `DeclaredKind::owned`) and `rules` (`DeclaredKind::rules`, `DeclaredRule { word, says, spec }`: a condition in the flat path form of `ConditionSpec` and the name of the text object that gives the reason). Additive: a file without the keys reads as before.
 
