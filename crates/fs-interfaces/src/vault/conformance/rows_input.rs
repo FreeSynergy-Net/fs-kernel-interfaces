@@ -6,7 +6,7 @@ use fs_types::{CheckedName, Secret, SecretId};
 
 use super::fixture::{Report, VaultFixture};
 use super::run::{Env, attempt, now, refused};
-use super::world::{Sender, sender_stamp, sender_stamp_for};
+use super::world::{Sender, Starter, sender_stamp, starter_stamp};
 use crate::vault::{
     AccessName, EntryKind, EntryLabel, InputTarget, NewEntry, PendingInput, Purpose, VaultDenied,
     VaultReason,
@@ -29,8 +29,8 @@ fn typed_for_broadcast() -> NewEntry {
 }
 
 /// The stamp of the claim: the command of the module the secret was typed for.
-fn claim_stamp(who: Sender) -> crate::object::Stamped {
-    sender_stamp_for(who, now(), "broadcast.start")
+fn claim_stamp(who: Starter) -> crate::object::Stamped {
+    starter_stamp(who, now(), "broadcast.start")
 }
 
 fn purpose() -> Purpose {
@@ -52,7 +52,7 @@ pub(super) fn run(fixture: &dyn VaultFixture, report: &mut Report) {
 
 fn k14_claim(fixture: &dyn VaultFixture, report: &mut Report) {
     let env = Env::new(fixture);
-    let stamp = claim_stamp(Sender::Person);
+    let stamp = claim_stamp(Starter::Person);
     let person = sender_stamp(Sender::Person, now());
     // Pending: nobody can use it, not even the target door, until it is claimed.
     let rule = "K14.a-pending-entry-cannot-be-leased";
@@ -98,7 +98,7 @@ fn k14_claim(fixture: &dyn VaultFixture, report: &mut Report) {
         let door = env.access(TARGET.0, TARGET.1, TARGET.2).await?;
         door.claim_input(
             &id,
-            &sender_stamp_for(Sender::Person, now(), "broadcast.stop"),
+            &starter_stamp(Starter::Person, now(), "broadcast.stop"),
         )
         .await
     });
@@ -118,11 +118,11 @@ fn k14_claim(fixture: &dyn VaultFixture, report: &mut Report) {
     // The claim needs a command a PERSON started: a person themselves and a run a person started pass; a bot, a run an AI started and a
     // run nobody stamped never do (the host decorator answers before the vault is asked).
     for (who, passes) in [
-        (Sender::Person, true),
-        (Sender::RunByPerson, true),
-        (Sender::Bot, false),
-        (Sender::RunByAi, false),
-        (Sender::Run, false),
+        (Starter::Person, true),
+        (Starter::RunByPerson, true),
+        (Starter::Bot, false),
+        (Starter::RunByAi, false),
+        (Starter::Run, false),
     ] {
         let rule = format!(
             "K14.claim-by-{who:?}-{}",
@@ -157,14 +157,14 @@ fn k14_claim(fixture: &dyn VaultFixture, report: &mut Report) {
 
 fn k14_cancel(fixture: &dyn VaultFixture, report: &mut Report) {
     let env = Env::new(fixture);
-    let stamp = claim_stamp(Sender::Person);
+    let stamp = claim_stamp(Starter::Person);
     // Cancelling a pending entry works once; the entry is then gone for the target door.
     let rule = "K14.cancel-wipes-a-pending-entry";
     let got = attempt(report, rule, async {
         let (id, keep) = typed(&env).await?;
         keep.cancel().await?;
         let door = env.access(TARGET.0, TARGET.1, TARGET.2).await?;
-        Ok::<_, VaultDenied>(door.claim_input(&id, &claim_stamp(Sender::Person)).await)
+        Ok::<_, VaultDenied>(door.claim_input(&id, &claim_stamp(Starter::Person)).await)
     });
     report.ensure(
         matches!(got, Some(Ok(Err(ref d))) if d.reason() == VaultReason::NoAccess),

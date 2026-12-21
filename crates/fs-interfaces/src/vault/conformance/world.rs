@@ -20,7 +20,20 @@ pub enum Sender {
     Bot,
     /// A run (workflow step, capture run) on a person's seat.
     Run,
-    /// A run a PERSON started, stamped by the door as such (a form submit served inside a run).
+}
+
+/// Who started the command a stamp is for, as the door attested it (the claim of a typed secret asks this, not only "a person").
+/// A new enum beside [`Sender`] so that the exhaustive `Sender` stays as it was.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Starter {
+    /// A person themselves.
+    Person,
+    /// A bot or an AI seat (no run).
+    Bot,
+    /// A run nobody stamped.
+    Run,
+    /// A run a PERSON started (a form submit served inside a run).
     RunByPerson,
     /// A run an AI seat started.
     RunByAi,
@@ -47,20 +60,28 @@ fn person() -> PersonRef {
 /// Never for the fixed words used here.
 #[must_use]
 pub fn sender_stamp(sender: Sender, at: Utc) -> Stamped {
-    sender_stamp_for(sender, at, "vault.use")
+    starter_stamp(
+        match sender {
+            Sender::Person => Starter::Person,
+            Sender::Bot => Starter::Bot,
+            Sender::Run => Starter::Run,
+        },
+        at,
+        "vault.use",
+    )
 }
 
-/// A stamp of `sender` for the command `key`, made at `at`.
+/// A stamp of a command `key` started by `starter`, made at `at`.
 ///
 /// # Panics
 /// Never for the fixed words used here.
 #[must_use]
-pub fn sender_stamp_for(sender: Sender, at: Utc, key: &str) -> Stamped {
+pub fn starter_stamp(starter: Starter, at: Utc, key: &str) -> Stamped {
     let caller = Caller::Connection {
         system_id: "1000".into(),
         system_name: None,
     };
-    let actor = if sender == Sender::Bot {
+    let actor = if starter == Starter::Bot {
         Actor::Bot
     } else {
         Actor::Person
@@ -72,11 +93,11 @@ pub fn sender_stamp_for(sender: Sender, at: Utc, key: &str) -> Stamped {
         &CommandKey::parse(key).expect("a command key"),
     );
     let run = || ProfileRef::named("sealed").expect("a profile");
-    if sender == Sender::Run {
+    if starter == Starter::Run {
         command.stamped_by_run(who, at, run())
-    } else if sender == Sender::RunByPerson {
+    } else if starter == Starter::RunByPerson {
         command.stamped_by_run(who.started_by(Initiator::Person), at, run())
-    } else if sender == Sender::RunByAi {
+    } else if starter == Starter::RunByAi {
         command.stamped_by_run(who.as_ai(), at, run())
     } else {
         command.stamped_by_connection(who, at)
