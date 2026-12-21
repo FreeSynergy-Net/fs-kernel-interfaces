@@ -8,8 +8,8 @@ use std::collections::BTreeSet;
 use super::{Offers, OffersScope, OffersSource};
 
 /// The broken rows of one answer; empty means conformant. Rows: OF1 a word is never both offered and locked; OF2 every word
-/// appears once; OF3 every locked word carries a reason (a name, by its type) and every offered word a workflow (by its type, so
-/// the row is the pair being read back); OF4 the order is the same on every reading.
+/// appears once; OF3 every locked word carries a reason (a name, by its type) and every
+/// offered word a workflow (the pair is read back); OF7 what a locked word waits for lists each `Needed` once; OF4 the order is the same on every reading.
 #[must_use]
 pub fn check_offers_value(offers: &Offers) -> Vec<&'static str> {
     let mut broken = Vec::new();
@@ -30,6 +30,12 @@ pub fn check_offers_value(offers: &Offers) -> Vec<&'static str> {
             .any(|l| offers.reason_of(l.word()) != Some(l.reason()))
     {
         broken.push("OF3 an offered word has its workflow and a locked word its reason");
+    }
+    if offers
+        .locked()
+        .any(|l| l.missing().iter().collect::<BTreeSet<_>>().len() != l.missing().len())
+    {
+        broken.push("OF7 a locked word lists each thing it waits for once");
     }
     let again: Vec<_> = offers.offered().map(|o| o.word().clone()).collect();
     if again != offered {

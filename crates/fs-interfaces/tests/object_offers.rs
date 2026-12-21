@@ -1,6 +1,7 @@
 //! The offers of a resolved kind: absent words never show, locked words carry a reason, the order holds; and the kit catches
 //! a source that breaks a row.
 
+use fs_kernel_decision::{NeedKey, Needed};
 use fs_kernel_interfaces::module::RecordId;
 use fs_kernel_interfaces::object::{
     FakeOffers, Locked, Offer, Offers, OffersScope, OffersSource, Reply, Resolved, check_offers,
@@ -74,8 +75,11 @@ fn locked_keeps_what_is_missing() {
         word("delete"),
         ObjectName::parse("rule.delete.in-use").expect("name"),
     )
-    .lacking([ObjectName::parse("rule.needs.owner").expect("name")]);
-    assert_eq!(lock.missing().len(), 1);
+    .lacking([Needed::of(NeedKey::fixed("holder.confirm"))]);
+    assert_eq!(
+        lock.missing(),
+        [Needed::of(NeedKey::fixed("holder.confirm"))]
+    );
 }
 
 #[test]
@@ -111,5 +115,21 @@ fn the_kit_catches_an_absent_word_that_shows() {
     assert!(
         broken.iter().any(|row| row.starts_with("OF5")),
         "{broken:?}"
+    );
+}
+
+#[test]
+fn the_kit_catches_a_need_listed_twice() {
+    let need = || Needed::of(NeedKey::fixed("holder.confirm"));
+    let offers = Offers::from_resolved([Resolved::Locked(
+        Locked::new(
+            word("delete"),
+            ObjectName::parse("rule.delete.in-use").expect("name"),
+        )
+        .lacking([need(), need()]),
+    )]);
+    assert_eq!(
+        check_offers_value(&offers),
+        ["OF7 a locked word lists each thing it waits for once"]
     );
 }

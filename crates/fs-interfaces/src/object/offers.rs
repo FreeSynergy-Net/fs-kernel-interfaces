@@ -4,10 +4,12 @@
 //! stays: the words offered (each with the workflow it starts) and the words shown locked (each with the reason). A word the
 //! kind does not carry at all (`absent`) is not in it, so nothing can offer it by mistake.
 
+use fs_kernel_decision::Needed;
 use fs_types::ObjectName;
 use fs_types::contract_name::{CommandWord, WorkflowName};
 
 /// Pattern: Value Object - one word that may be used, and the workflow it starts (never a command by a special path).
+/// This is the action offer; it is not the catalog offer (`Offer` of `fs-kernel-catalogs`, an offer of a package).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Offer {
     word: CommandWord,
@@ -40,7 +42,7 @@ impl Offer {
 pub struct Locked {
     word: CommandWord,
     reason: ObjectName,
-    missing: Vec<ObjectName>,
+    missing: Vec<Needed>,
 }
 
 impl Locked {
@@ -54,9 +56,9 @@ impl Locked {
         }
     }
 
-    /// And what is missing for it to open (names of text objects that say what), in the order given.
+    /// And what it waits for to open (the things of the decision standard), in the order given.
     #[must_use]
-    pub fn lacking(mut self, missing: impl IntoIterator<Item = ObjectName>) -> Self {
+    pub fn lacking(mut self, missing: impl IntoIterator<Item = Needed>) -> Self {
         self.missing.extend(missing);
         self
     }
@@ -73,9 +75,9 @@ impl Locked {
         &self.reason
     }
 
-    /// What is missing, if the resolver knows.
+    /// What it waits for, if the resolver knows; empty when nothing can open it.
     #[must_use]
-    pub fn missing(&self) -> &[ObjectName] {
+    pub fn missing(&self) -> &[Needed] {
         &self.missing
     }
 }
@@ -110,6 +112,7 @@ impl Entry {
 
 /// Pattern: Result Object - the offers of one kind (and record) for the asker: ordered as the resolver gave them, each word
 /// once, offered or locked, never both, never absent. Nothing walks the graph at click time: this is the whole answer.
+/// Not the catalog offer: these are the actions on a record, not the packages a catalog offers.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Offers {
     entries: Vec<Entry>,
