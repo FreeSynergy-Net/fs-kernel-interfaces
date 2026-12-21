@@ -1880,6 +1880,7 @@ fn out_types_capnp_field_description(r: ::fs_types::types_capnp::field_descripti
         }
         out.end();
     }
+    out.field("dimension", Value::Text(r.get_dimension()?.to_str()?));
     out.end();
     Ok(())
 }
@@ -1930,6 +1931,7 @@ fn out_types_capnp_type_description(r: ::fs_types::types_capnp::type_description
         }
         out.end();
     }
+    out.field("lineage", match r.get_lineage() { Ok(v) => enum_types_capnp_lineage(v), Err(x) => Value::UnknownEnum(x.0) });
     out.end();
     Ok(())
 }
@@ -1976,6 +1978,10 @@ fn enum_types_capnp_basic_type(v: ::fs_types::types_capnp::BasicType) -> Value<'
         ::fs_types::types_capnp::BasicType::LocalDateTime => Value::Enum("local-date-time"),
         ::fs_types::types_capnp::BasicType::ObjectId => Value::Enum("object-id"),
         ::fs_types::types_capnp::BasicType::InlineText => Value::Enum("inline-text"),
+        ::fs_types::types_capnp::BasicType::Measure => Value::Enum("measure"),
+        ::fs_types::types_capnp::BasicType::MediaType => Value::Enum("media-type"),
+        ::fs_types::types_capnp::BasicType::Gtin => Value::Enum("gtin"),
+        ::fs_types::types_capnp::BasicType::Secret => Value::Enum("secret"),
         #[allow(unreachable_patterns)]
         _ => Value::UnknownEnum(v as u16),
     }
@@ -1991,6 +1997,15 @@ fn enum_types_capnp_command_kind(v: ::fs_types::types_capnp::CommandKind) -> Val
         ::fs_types::types_capnp::CommandKind::Check => Value::Enum("check"),
         ::fs_types::types_capnp::CommandKind::Suggest => Value::Enum("suggest"),
         ::fs_types::types_capnp::CommandKind::Other => Value::Enum("other"),
+        #[allow(unreachable_patterns)]
+        _ => Value::UnknownEnum(v as u16),
+    }
+}
+
+fn enum_types_capnp_lineage(v: ::fs_types::types_capnp::Lineage) -> Value<'static> {
+    match v {
+        ::fs_types::types_capnp::Lineage::Many => Value::Enum("many"),
+        ::fs_types::types_capnp::Lineage::Single => Value::Enum("single"),
         #[allow(unreachable_patterns)]
         _ => Value::UnknownEnum(v as u16),
     }
