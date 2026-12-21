@@ -11,11 +11,11 @@ publish = ["freesynergy"]
 
 [dependencies]
 # `Host`, `Unsupported`, `Refusal`, `Keyed`, `Presence`: the door and the null object stay where they are.
-fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.7.13", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.7.14", registry = "freesynergy" }
 # `PackageName` and `Version` of the package systems.
-fs-kernel-catalogs = { path = "../fs-kernel-catalogs", version = "0.7.13", registry = "freesynergy" }
+fs-kernel-catalogs = { path = "../fs-kernel-catalogs", version = "0.7.14", registry = "freesynergy" }
 # The one registry type (a leaf, std only): the families are registered in it.
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.13", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.7.14", registry = "freesynergy" }
 # `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
 fs-types = { version = "0.1.7", registry = "freesynergy" }
 # Reads the data of the distro profiles (a table, no derive).
