@@ -243,7 +243,7 @@ fn convert_content_is_not_offered_by_default_and_the_guard_keeps_the_feature_rul
         Err(FormatProblem::NotOffered),
         "a feature the spec does not list is refused"
     );
-    assert!(out.is_empty());
+    assert_eq!(out, Vec::<u8>::new());
     assert_eq!(MeasuredFacts::new(1, 2, Vec::new()).bytes_out, 2);
     assert!(FeatureName::new("").is_none() && FeatureName::new("a b").is_none());
     let mut spec = fs_kernel_formats::FormatSpec::new(fs_kernel_formats::MediaType::new("text/x-notes").expect("a type"));
