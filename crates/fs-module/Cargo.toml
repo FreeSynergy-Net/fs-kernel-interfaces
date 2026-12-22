@@ -11,7 +11,7 @@ publish = ["freesynergy"]
 
 [dependencies]
 # The one `Report` of every conformance kit.
-fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.5", registry = "freesynergy", optional = true }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.6", registry = "freesynergy", optional = true }
 # Reads `commands.json` (tolerantly: unknown fields are ignored); the same crate as fs-kernel-mcp.
 serde_json = "1"
 # Reads the sheet (`commands.toml`): the Rust standard for external configuration files; pure Rust, builds for WASM/WASI.
@@ -24,9 +24,9 @@ fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.8.3", registry
 # The ONE version object (`Version` of the software ids); the sheet takes plain x.y.z only. Same workspace, no cycle (it does not depend on this crate).
 fs-kernel-catalogs = { path = "../fs-kernel-catalogs", version = "0.8.3", registry = "freesynergy" }
 # Same crate as the rest of this workspace; NO fs-rpc here (it depends on fs-kernel-interfaces itself: two sources in the lock).
-fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.5", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.6", registry = "freesynergy" }
 capnp-rpc = { version = "0.27", optional = true }
-fs-kernel-storage = { path = "../fs-storage", version = "0.8.5", registry = "freesynergy" }
+fs-kernel-storage = { path = "../fs-storage", version = "0.8.6", registry = "freesynergy" }
 # Art `time` is read as the shared type `DateTime` (strict RFC 3339); ONE fs-types in the lock (the floor of fs-kernel-interfaces, 0.1.7, wins).
 # Zone names (rule 22, `time-zone`): the same fs-jscalendar pin as fs-kernel-events; no zone parser of our own.
 fs-jscalendar = { version = "0.2", registry = "freesynergy", optional = true }
@@ -51,4 +51,4 @@ fake = ["conformance"]
 fs-kernel-module = { path = ".", features = ["fake"] }
 tokio = { version = "1", features = ["rt", "macros"] }
 # `owner::fake::person` builds the person of a test context.
-fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.5", registry = "freesynergy", features = ["fake"] }
+fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.6", registry = "freesynergy", features = ["fake"] }

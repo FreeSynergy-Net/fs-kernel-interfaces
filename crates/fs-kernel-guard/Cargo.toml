@@ -11,16 +11,16 @@ publish = ["freesynergy"]
 
 [dependencies]
 # The decision standard: `DecideAsync`, `Ruling`, `Why`, `Needed`.
-fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.5", registry = "freesynergy" }
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.6", registry = "freesynergy" }
 # `ProgramName`.
-fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.5", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.6", registry = "freesynergy" }
 # `RiskClass` (the ONE runtime risk vocabulary), a std-only leaf.
-fs-kernel-risk = { path = "../fs-kernel-risk", version = "0.8.5", registry = "freesynergy" }
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.5", registry = "freesynergy" }
+fs-kernel-risk = { path = "../fs-kernel-risk", version = "0.8.6", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.6", registry = "freesynergy" }
 # `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
 fs-types = { version = "0.2.0", registry = "freesynergy" }
 # Only with the feature `conformance`: the one `Report` of every conformance kit, and a runner for the async decision.
-fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.5", registry = "freesynergy", optional = true }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.6", registry = "freesynergy", optional = true }
 futures = { version = "0.3", default-features = false, features = ["std", "executor"], optional = true }
 
 [features]

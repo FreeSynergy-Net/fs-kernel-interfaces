@@ -11,8 +11,8 @@ repository.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
-fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.5", registry = "freesynergy" }
-fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.5", registry = "freesynergy" }
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.6", registry = "freesynergy" }
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.6", registry = "freesynergy" }
 # `Utc`, `Reference`, `Prose`, `CheckedName` and `TypeProblem`.
 fs-types = { version = "0.2.0", registry = "freesynergy" }
 # The one reader of SPDX expressions (Apache-2.0, EmbarkStudios); no own parser. Pinned exactly: the meaning of an
