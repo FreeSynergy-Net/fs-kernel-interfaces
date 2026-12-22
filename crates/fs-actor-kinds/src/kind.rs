@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use fs_kernel_registry::Keyed;
 
-use crate::{AbilitySays, ActorKindKey, As2Actor, Home, KindRule, TextKey, TrackKey};
+use crate::{AbilitySays, ActorKindKey, As2Actor, HomeKey, KindRule, TextKey, TrackKey};
 
 /// Pattern: Registry entry + Template Method - a kind declares only its difference; [`crate::ResolvedKind`] merges the
 /// parents. `Keyed::key` is the text of [`ActorKind::kind_key`].
@@ -21,7 +21,7 @@ pub trait ActorKind: Keyed + Send + Sync {
     fn label(&self) -> TextKey;
 
     /// The home module; `None` = as the parents say.
-    fn home(&self) -> Option<Home> {
+    fn home(&self) -> Option<HomeKey> {
         None
     }
 
