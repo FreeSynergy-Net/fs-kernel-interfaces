@@ -103,20 +103,6 @@ impl ThemeKind {
     pub fn from_word(word: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|k| k.word() == word)
     }
-
-    /// The old name of [`word`](Self::word), kept as an adapter until the next breaking release.
-    #[deprecated(since = "0.7.2", note = "renamed to `word`")]
-    #[must_use]
-    pub const fn key(self) -> &'static str {
-        self.word()
-    }
-
-    /// The old name of [`from_word`](Self::from_word), kept as an adapter until the next breaking release.
-    #[deprecated(since = "0.7.2", note = "renamed to `from_word`")]
-    #[must_use]
-    pub fn from_key(key: &str) -> Option<Self> {
-        Self::from_word(key)
-    }
 }
 
 impl Keyed for ThemeKind {

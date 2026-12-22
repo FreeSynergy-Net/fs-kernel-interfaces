@@ -28,13 +28,6 @@ impl Origin {
             Self::User => "user",
         }
     }
-
-    /// The old name of [`word`](Self::word), kept as an adapter until the next breaking release.
-    #[deprecated(since = "0.7.2", note = "renamed to `word`")]
-    #[must_use]
-    pub const fn key(self) -> &'static str {
-        self.word()
-    }
 }
 
 /// The key of a theme: its name and, when known, where it comes from.

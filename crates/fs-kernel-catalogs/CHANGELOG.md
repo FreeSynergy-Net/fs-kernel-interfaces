@@ -2,6 +2,10 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## Unreleased
+
+- Removed in 0.9.0 (breaking, deletion release; AI-written, Claude Sonnet 5.5, c12 for c6; family 2; fs-kernel-catalogs 0.9.0): the three overdue deprecated adapters of 0.7.2: `ThemeKind::key` and `ThemeKind::from_key` (use `word` / `from_word`) and `Origin::key` (use `word`; C8's report names it `ThemeRef::key`, the item sits in `impl Origin`). The `Keyed::key` trait method of `ThemeKind` is unchanged. Measured on 22.12.2026 over the origin default branch of all 192 org repos: no code uses them (only a doc comment in fs-kernel-components `theme_registry.rs:7`); inventory `ideas/INVENTORY-interfaces-0.9.0-deletions-2026-12-22.md` section 8.
+
 ## 0.8.7
 
 - Changed (AI-written, Claude Sonnet 5.5, c6): depends on fs-kernel-types instead of the retired package fs-types (no API change).
