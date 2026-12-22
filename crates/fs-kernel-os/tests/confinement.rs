@@ -62,7 +62,15 @@ fn memory_is_never_nothing_and_never_above_the_floor() {
 
 #[test]
 fn a_device_must_lie_below_dev_and_never_be_dev_itself() {
-    for bad in ["/dev", "/etc/passwd", "dev/null"] {
+    for bad in [
+        "/dev",
+        "/etc/passwd",
+        "dev/null",
+        "/dev/shm",
+        "/dev/shm/x",
+        "/dev/mqueue",
+        "/dev/hugepages/a",
+    ] {
         let mut plan = plan();
         plan.devices.push(PathBuf::from(bad));
         assert_eq!(

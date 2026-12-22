@@ -71,6 +71,19 @@ fn forbidden(path: &Path) -> bool {
     !path.is_absolute() || path == Path::new("/") || private || proc
 }
 
+/// Floor: folders below `/dev` that hold FILES (tmpfs), not devices; a plan never lists one as a device, whatever a profile says.
+const FILE_FOLDERS_IN_DEV: [&str; 3] = ["/dev/shm", "/dev/mqueue", "/dev/hugepages"];
+
+/// Whether `path` is a device path a plan may list: below `/dev`, not `/dev` itself, not a folder that holds files.
+fn device_ok(path: &Path) -> bool {
+    path.is_absolute()
+        && path.starts_with("/dev")
+        && path != Path::new("/dev")
+        && !FILE_FOLDERS_IN_DEV
+            .iter()
+            .any(|folder| path.starts_with(folder))
+}
+
 /// Bytes in a gibibyte.
 const GIB: u64 = 1 << 30;
 /// Floor: no plan may allow more memory than this (stricter yes, weaker never).
@@ -129,7 +142,7 @@ impl ConfinementPlan {
     }
 
     /// The floors: no path is relative, `/` and the private roots (`/home`, `/root`, `/run/user`, `/var/home`, `/tmp`, `/var/tmp`,
-    /// and every folder above them) are never read, `/proc` only as `/proc/self`, a device is below `/dev`.
+    /// and every folder above them) are never read, `/proc` only as `/proc/self`, a device is below `/dev` and never in `/dev/shm`, `/dev/mqueue` or `/dev/hugepages` (those hold files).
     ///
     /// # Errors
     /// [`ConfinementRefused::Floor`] naming the first path that breaks one.
@@ -143,7 +156,7 @@ impl ConfinementPlan {
             return Err(ConfinementRefused::Memory(self.memory));
         }
         for path in &self.devices {
-            if !path.is_absolute() || !path.starts_with("/dev") || path == Path::new("/dev") {
+            if !device_ok(path) {
                 return Err(ConfinementRefused::Floor(path.clone()));
             }
         }

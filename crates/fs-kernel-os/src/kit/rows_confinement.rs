@@ -30,6 +30,8 @@ pub fn check_confinement(fixture: &dyn ConfinementFixture) -> Vec<&'static str> 
     floor.read.push(PathBuf::from("/home"));
     let mut memory = good.clone();
     memory.memory = 0;
+    let mut file_folder = good.clone();
+    file_folder.devices.push(PathBuf::from("/dev/shm"));
     let mut minimum = good.clone();
     minimum.minimum = Some(fixture.level().map_or(1, |l| l.saturating_add(1)));
     if !matches!(
@@ -37,6 +39,12 @@ pub fn check_confinement(fixture: &dyn ConfinementFixture) -> Vec<&'static str> 
         Err(ConfinementRefused::Floor(_))
     ) {
         broken.push("K10 a plan that breaks a floor is refused");
+    }
+    if !matches!(
+        fixture.way().confine(&file_folder),
+        Err(ConfinementRefused::Floor(_))
+    ) {
+        broken.push("K10 a device that is a folder of files (/dev/shm) is refused");
     }
     if !matches!(
         fixture.way().confine(&memory),
