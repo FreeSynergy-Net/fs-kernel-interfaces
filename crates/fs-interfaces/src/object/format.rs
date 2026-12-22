@@ -20,7 +20,7 @@
 
 use std::io::{Read, Write};
 
-use fs_kernel_formats::{FormatSpec, KindKey};
+use fs_kernel_formats::{FeatureName, FormatSpec, KindKey};
 
 use super::{Keyed, LeftOut, Node, ReadLimits, Reading};
 
@@ -68,6 +68,30 @@ impl<W: Write> Write for BoundedWriter<W> {
 
     fn flush(&mut self) -> std::io::Result<()> {
         self.inner.flush()
+    }
+}
+
+/// Pattern: Value Object - what a conversion of content measured: sizes and the features the file required.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct MeasuredFacts {
+    /// Bytes read.
+    pub bytes_in: u64,
+    /// Bytes written.
+    pub bytes_out: u64,
+    /// The features the file required (for glTF: `extensionsRequired`), as the format measured them.
+    pub features: Vec<FeatureName>,
+}
+
+impl MeasuredFacts {
+    /// The facts of a conversion.
+    #[must_use]
+    pub fn new(bytes_in: u64, bytes_out: u64, features: Vec<FeatureName>) -> Self {
+        Self {
+            bytes_in,
+            bytes_out,
+            features,
+        }
     }
 }
 
@@ -127,4 +151,44 @@ pub trait Format: Keyed + Send + Sync {
     /// [`FormatProblem::NotOffered`] when the declaration does not write, or the root of the tree is not a kind it
     /// writes from; [`FormatProblem::Io`] when the writer fails.
     fn write(&self, tree: &Node, out: &mut dyn Write) -> Result<Written, FormatProblem>;
+
+    /// Streams the content of a file in and the canonical form of its kind out (for a model: a Draco glTF in, plain glTF
+    /// out), bounded and sealed: it is handed no store, no context and no path. The host wraps `out` in a
+    /// [`BoundedWriter`] and stores what comes out behind a file reference; the object carries the reference and the
+    /// measured facts, never the bytes. Call it through [`convert_checked`], which keeps the rule about features.
+    ///
+    /// Default: not offered. A new method with a default is additive (a format written before it keeps compiling).
+    ///
+    /// # Errors
+    /// [`FormatProblem::NotOffered`] (the default); [`FormatProblem::NotThisFormat`] / [`FormatProblem::Broken`] for the
+    /// bytes; [`FormatProblem::TooLarge`] at a bound; [`FormatProblem::Io`] when the reader or the writer fails.
+    fn convert_content(
+        &self,
+        src: &mut dyn Read,
+        out: &mut dyn Write,
+        limits: ReadLimits,
+    ) -> Result<MeasuredFacts, FormatProblem> {
+        let _ = (src, out, limits);
+        Err(FormatProblem::NotOffered)
+    }
+}
+
+/// Pattern: Guard - the rule the host keeps around [`Format::convert_content`]: a package converts only what its declaration
+/// says it can. `needed` are the features the file requires, measured by the host (beside the sniffer); a package that
+/// does not read, or that does not list every one of them, is refused as `NotOffered` and nothing is read from `src`.
+///
+/// # Errors
+/// [`FormatProblem::NotOffered`] as said, else what [`Format::convert_content`] gives.
+pub fn convert_checked(
+    format: &dyn Format,
+    needed: &[FeatureName],
+    src: &mut dyn Read,
+    out: &mut dyn Write,
+    limits: ReadLimits,
+) -> Result<MeasuredFacts, FormatProblem> {
+    let spec = format.spec();
+    if !spec.reads || !spec.covers_features(needed) {
+        return Err(FormatProblem::NotOffered);
+    }
+    format.convert_content(src, out, limits)
 }

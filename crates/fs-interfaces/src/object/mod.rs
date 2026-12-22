@@ -70,7 +70,7 @@ pub use self::condition_spec::{
 };
 pub use self::disclosure::Disclosure;
 pub use self::dispatch::{Dispatch, Link, Reply, Router};
-pub use self::format::{BoundedWriter, Format, FormatProblem, Written};
+pub use self::format::{BoundedWriter, Format, FormatProblem, MeasuredFacts, Written, convert_checked};
 pub use self::format_checked::{CheckedReading, ImportStep};
 pub use self::format_reading::{LeftOut, Made, NEVER_IMPORTED, ReadLimits, Reading, ReadingBreach};
 #[cfg(feature = "conformance")]

@@ -3,9 +3,9 @@
 //!
 //! It follows the ROWS, not semver: a new row is meant to break every fixture.
 
-use fs_kernel_formats::{CheckedName, KindKey};
+use fs_kernel_formats::{CheckedName, FeatureName, KindKey};
 
-use super::{Format, FormatProblem, Node, ReadLimits};
+use super::{Format, FormatProblem, Node, ReadLimits, convert_checked};
 use crate::module::Declaration;
 use fs_kernel_fixture_kit::Report;
 
@@ -18,7 +18,8 @@ use fs_kernel_fixture_kit::Report;
 /// reading of the sample breaks no rule of a reading ([`Reading::breaches`](super::Reading::breaches): only words declared for import
 /// nothing that takes away or touches members, every place once, `onto` only earlier places); the same bytes
 /// give the same reading; told a bound of zero things the format stops as too large; from an empty reader nothing is
-/// made; garbage is refused, never read as something.
+/// made; garbage is refused, never read as something; a conversion that needs a feature the declaration does not list is
+/// refused before anything is read.
 #[must_use]
 pub fn run_format(
     format: &dyn Format,
@@ -38,6 +39,17 @@ pub fn run_format(
         report.ensure(
             format.read(&mut &*sample, &undeclared, wide) == Err(FormatProblem::NotOffered),
             "a kind that is not declared is not offered",
+        );
+    }
+    // A file that requires a feature the declaration does not list is never converted, and nothing is read from it.
+    if let Some(unlisted) = FeatureName::new("conformance.not-a-feature") {
+        let mut out = Vec::new();
+        let mut src = sample;
+        report.ensure(
+            convert_checked(format, &[unlisted], &mut src, &mut out, wide) == Err(FormatProblem::NotOffered)
+                && out.is_empty()
+                && src.len() == sample.len(),
+            "a feature the declaration does not list is refused, and nothing is read or written",
         );
     }
     let mut sink = Vec::new();
