@@ -139,6 +139,7 @@ impl ResolvedKind {
     }
 
     /// The abilities never had, for the checks of this crate.
+    #[cfg(feature = "conformance")]
     pub(crate) fn never(&self) -> impl Iterator<Item = &AbilityKey> {
         self.never.iter()
     }
