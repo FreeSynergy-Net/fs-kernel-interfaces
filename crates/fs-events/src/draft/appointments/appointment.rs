@@ -83,6 +83,9 @@ pub struct AppointmentPatch {
     pub recurrence: Option<Vec<Recurrence>>,
     pub excluded_recurrence: Option<Vec<Recurrence>>,
     pub localizations: Option<Vec<Localization>>,
+    /// Moves the appointment to this calendar (the whole appointment; a provider refuses it in the patch of one occurrence).
+    /// The provider checks that the calendar exists, is not in the trash and takes events.
+    pub calendar: Option<ObjectId>,
 }
 
 /// Eine Ausnahme einer Serie, benannt durch die ursprüngliche lokale Startzeit des Vorkommens.

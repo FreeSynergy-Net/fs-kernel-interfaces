@@ -72,6 +72,9 @@ impl AppointmentPatch {
         if let Some(v) = p.excluded_recurrence {
             appt.excluded_recurrence = v;
         }
+        if let Some(v) = p.calendar {
+            appt.calendar = v;
+        }
         if let Some(v) = p.localizations {
             appt.localizations = v;
         }
@@ -108,6 +111,7 @@ pub fn merge(older: &AppointmentPatch, newer: &AppointmentPatch) -> AppointmentP
         recurrence: n.recurrence.or(o.recurrence),
         excluded_recurrence: n.excluded_recurrence.or(o.excluded_recurrence),
         localizations: n.localizations.or(o.localizations),
+        calendar: n.calendar.or(o.calendar),
     }
 }
 
