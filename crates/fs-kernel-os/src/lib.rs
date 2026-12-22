@@ -25,6 +25,9 @@
 
 mod activity;
 mod anchor;
+mod confinement;
+mod confinement_plan;
+mod confinement_report;
 mod family;
 mod fit;
 #[cfg(feature = "kit")]
@@ -44,6 +47,9 @@ mod trusted;
 
 pub use activity::{Activity, ActivitySource};
 pub use anchor::{Anchor, PersonAnchors, SystemAnchors};
+pub use confinement::Confinement;
+pub use confinement_plan::{ConfinementPlan, ConfinementRefused};
+pub use confinement_report::ConfinementReport;
 pub use family::OsFamily;
 pub use fit::Fit;
 pub use names::{DistroWord, FamilyName, PackageSystemName, ProfileName};

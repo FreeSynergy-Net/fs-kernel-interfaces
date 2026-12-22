@@ -9,7 +9,8 @@ use fs_kernel_interfaces::object::Host;
 
 use crate::offered::first_here;
 use crate::{
-    ActivitySource, FamilyName, Fit, Offered, PackageSystem, Places, Privilege, Processes,
+    ActivitySource, Confinement, FamilyName, Fit, Offered, PackageSystem, Places, Privilege,
+    Processes,
 };
 
 /// Pattern: Template - one operating-system family. Default methods ask the parents in declared order; the root answers
@@ -43,6 +44,11 @@ pub trait OsFamily: Send + Sync {
     /// Whether the person is active or idle.
     fn activity(&self) -> Offered<'_, dyn ActivitySource> {
         first_here("os.activity", self.parents(), |p| p.activity())
+    }
+
+    /// Confining the running process (what it may reach once it parses untrusted files); away where the family has no way.
+    fn confinement(&self) -> Offered<'_, dyn Confinement> {
+        first_here("os.confinement", self.parents(), |p| p.confinement())
     }
 
     /// The package systems of THIS family only (none by default).
