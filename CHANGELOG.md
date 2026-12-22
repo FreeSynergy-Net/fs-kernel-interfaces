@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+## 0.8.2
+
 - Added (additive; AI-written, Claude Sonnet 5.5, c6; advisors 22.12.): `StorageProvider::parent_of(&EntryId) -> Parent` and `place_of(&EntryId) -> Place` (defaults `Unsupported`, never a guessed value; an entry the asker may not see answers like a missing one), new `Parent` (`Of`/`Root`) and `Place` (`Live`/`Trash`), both `#[non_exhaustive]`; the fake implements them; kit rows `place.flips`, `parent.follows-move`, `parent.root-top`, `place.unseen-like-missing`.
 
 ## 0.8.1

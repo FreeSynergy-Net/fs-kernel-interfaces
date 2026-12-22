@@ -11,17 +11,17 @@ rust-version.workspace = true
 
 [dependencies]
 # `HasActorKind`: what kind of actor a view is (a leaf; nothing of this crate goes into it).
-fs-kernel-actor-kinds = { path = "../fs-actor-kinds", version = "0.8.1", registry = "freesynergy" }
+fs-kernel-actor-kinds = { path = "../fs-actor-kinds", version = "0.8.2", registry = "freesynergy" }
 # `Answer`: the three-way answer of the decision standard (a leaf).
-fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.1", registry = "freesynergy" }
+fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.2", registry = "freesynergy" }
 # The generated schema (`people_capnp`): the wire adapter of `PersonFactsAnswer` stands beside the value (not circular: fs-kernel-interfaces does not depend on this crate).
-fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.1", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.2", registry = "freesynergy" }
 fs-types = { version = "0.2.0", registry = "freesynergy" }
 async-trait = "0.1"
 # The text carrier of `facts_wire` writes and reads the capnp message itself.
 capnp = "0.27"
 # The one `Report` of every conformance kit.
-fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.1", registry = "freesynergy" }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.2", registry = "freesynergy" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros", "time"] }
