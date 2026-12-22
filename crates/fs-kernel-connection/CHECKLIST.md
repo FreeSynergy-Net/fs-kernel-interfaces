@@ -11,3 +11,4 @@
 - [ ] The kit rows for DNS rebinding (resolve once, connect to the checked address) need a real implementation to run against; the fake only records the resolved addresses.
 - [ ] Platform check: `wasm32-unknown-unknown` compiles; `wasm32-wasip2` is not yet checked on the build machine (target not installed).
 - [ ] Release: tag together with the next additive interfaces version; the crate is `publish = ["freesynergy"]`.
+- [ ] Swap the range table of `is_global` for std's `IpAddr::is_global` once it is stable (then the table and its tests go).
