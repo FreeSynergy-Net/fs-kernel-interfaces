@@ -2,8 +2,8 @@
 //!
 //! Pattern: Template Method (a fixed list of rows) - the key has no implementor, so the rows run against the type itself.
 
-use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::CheckedName;
 
 use super::{Fault, Rows};
 use crate::{ACTOR_KEY_MAX, HomeKey};
