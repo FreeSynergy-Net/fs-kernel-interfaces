@@ -19,7 +19,7 @@ use fs_kernel_types::{TypeProblem, Utc};
 
 use super::{
     Applied, Blob, ChangePage, ChangeRef, ChangesQuery, ClearedRevert, Context, Declaration,
-    Follow, Page, PageQuery, Refusal, RightsRules, SourceLevel, StepRef,
+    Follow, FormEntry, Page, PageQuery, Refusal, RightsRules, SourceLevel, StepRef,
 };
 use crate::object::{ConditionMaker, Registry, Stamped};
 
@@ -163,6 +163,13 @@ pub trait ModuleRead: 'static {
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of every method of this trait (the async ones are not linted)
     fn follows(&self, _cx: &Context, _form: &str, _scope: &str) -> Result<Follow, Refusal> {
         Ok(Follow::all())
+    }
+
+    /// Pattern: Null Object - the `forms.json` entries a module hands the starter when it has no `catalog/forms.json` of its own (a sheet
+    /// module: its host derives them). The default is the empty list: a module that ships its file is unchanged and the starter reads the
+    /// file. Pure and synchronous; it never reads data.
+    fn forms(&self) -> Vec<FormEntry> {
+        Vec::new()
     }
 }
 

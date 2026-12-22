@@ -27,6 +27,7 @@ mod declaration;
 mod denied;
 mod filter;
 mod follow;
+mod form_entry;
 mod initiator;
 pub mod kinds;
 mod module_seat;
@@ -67,6 +68,10 @@ pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore, ModuleRead};
 pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX, READ_SET};
 pub use self::denied::Denied;
 pub use self::follow::Follow;
+pub use self::form_entry::{
+    FORM_WORD_MAX, FieldBasic, FormEntry, FormEntryProblem, FormMap, FormWord, RawFormEntry,
+    RawFormMap,
+};
 pub use self::initiator::Initiator;
 pub use self::module_seat::ModuleSeat;
 pub use self::named::Named;
