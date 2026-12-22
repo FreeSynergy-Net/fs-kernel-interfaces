@@ -112,6 +112,55 @@ fn a_command_and_an_old_key_stand_once() {
     assert_eq!(refused(&key), "sheet-duplicate");
 }
 
+#[test]
+fn the_set_dependent_checks_refuse_what_the_sets_do_not_say() {
+    let absent = "absent = [{ function = \"search\", reason = \"book.absent.search\" }]";
+    assert_eq!(
+        refused(&KINDS.replace(
+            absent,
+            "absent = [{ function = \"nonsense\", reason = \"r\" }]"
+        )),
+        "sheet-absent-unknown"
+    );
+    assert_eq!(refused(&KINDS.replace(absent, "absent = [{ function = \"search\", reason = \"r\" }, { function = \"get\", reason = \"r\" }]").replace("[[commands]]\ncapability = \"book.scale\"", "[[commands]]\ncapability = \"book.get\"")), "sheet-absent-both");
+    assert_eq!(
+        refused(&KINDS.replace(
+            "{ set = \"records\", version = 1 }",
+            "{ set = \"records\", version = 99 }"
+        )),
+        "sheet-set-version-unknown"
+    );
+    assert_eq!(
+        refused(&KINDS.replace(
+            "{ set = \"records\", version = 1 }",
+            "{ set = \"nosuch\", version = 1 }"
+        )),
+        "sheet-set-unknown"
+    );
+    let old = "old_keys = [{ word = \"create\", key = \"shelf.add\" }]";
+    assert_eq!(
+        refused(&KINDS.replace(
+            old,
+            "old_keys = [{ word = \"search\", key = \"shelf.find\" }]"
+        )),
+        "sheet-old-key-word"
+    );
+    assert_eq!(
+        refused(&KINDS.replace(
+            old,
+            "old_keys = [{ word = \"create\", key = \"book.update\" }]"
+        )),
+        "sheet-old-key-primary"
+    );
+    assert_eq!(
+        refused(&KINDS.replace(
+            old,
+            "old_keys = [{ word = \"create\", key = \"book.scale\" }]"
+        )),
+        "sheet-old-key-primary"
+    );
+}
+
 /// Every `commands.toml` below `FS_SHEET_CORPUS` (`<dir>/<module>/commands.toml`, with the generated `catalog/commands.json` beside it) reads, and the typed sheet agrees with what the JSON readers say of the generated file (the parity row, until the JSON readers are retired).
 #[test]
 fn the_corpus_reads_and_agrees_with_the_generated_json() {

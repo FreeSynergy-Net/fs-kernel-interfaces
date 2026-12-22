@@ -699,7 +699,8 @@ These are the open items for this repo, moved here from the program checklist.
 
 ## read_sheet (cut `.scratch/ideas/CUT-read-sheet.md`, 23.12.2026)
 - [x] 23.12. S1 (fs-module): `read_sheet` + typed `Sheet`, word tables and kind resolving moved from fs-blueprint, parity row against the generated `commands.json` (env `FS_SHEET_CORPUS`)
-- [ ] 23.12. S1 second step: the set-dependent checks (old key joined by the kind and equal to no primary key or `[[commands]]` capability; offer-or-declare-away over joined-set words) are in; open: the names of rights and text objects (card (e)) need a catalog given to the reader, decision of the advisors
+- [x] 23.12. S1 second step: the set-dependent checks (unknown set or version, declared away without being a joined word or without a reason or beside a command, old key for a word the kind lacks or equal to a primary key or a `[[commands]]` capability) are in `read_sheet`
+- [ ] 23.12. S1 card (e): the names of rights and text objects a sheet uses are not checked (the reader has no catalog of them); decision of the advisors: pass a name catalog to `read_sheet_with`, or check in the host
 - [ ] 23.12. S1: run the parity row in CI against the shipped sheets of the module repos (a corpus folder is not committed here: it holds generated files); until S4 the module repos run the row themselves
 - [ ] 23.12. S1: `Sheet` lacks the digest over the CANONICAL serialisation of the resolved kinds (`[[parents]]`, cut 6a.3) and the pinned-kinds reader (`PinnedKinds` of fs-blueprint); both move in S2 together with the pinned-parent check
 - [ ] 23.12. S5: deprecate `read_commands`, `read_kinds`, `read_rights` (patch release, `#[deprecated]`), remove at the next breaking release; the parity row goes with them

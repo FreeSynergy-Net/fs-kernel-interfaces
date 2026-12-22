@@ -11,6 +11,7 @@ mod model;
 mod problem;
 mod read;
 mod resolve;
+mod set_checks;
 mod tables;
 mod vault;
 

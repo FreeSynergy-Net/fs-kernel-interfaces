@@ -7,11 +7,13 @@ use super::kinds_known::kinds_known;
 use super::model::{ModuleNeed, OldKey, ParentPin, Sheet, SheetKind};
 use super::problem::SheetProblem;
 use super::resolve::{owned_parts, resolve};
+use super::set_checks::check_against_sets;
 use super::tables::{PARENT, TOP};
 use super::vault::runs_with;
 use crate::commands_json::commands_in;
 use crate::declared::CommandKind;
 use crate::sets::kinds_in;
+use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey};
 use fs_types::CommandWord;
 use fs_types::describe::{BaseKinds, PublishedKinds};
@@ -146,6 +148,7 @@ pub fn read_sheet_with(text: &str, published: &dyn PublishedKinds) -> Result<She
             resolved: resolved.next().flatten(),
         });
     }
+    check_against_sets(&kinds, &commands, &FunctionSets::shipped())?;
     Ok(Sheet {
         module: owned_text(&doc, "module"),
         contract: owned_text(&doc, "contract"),
