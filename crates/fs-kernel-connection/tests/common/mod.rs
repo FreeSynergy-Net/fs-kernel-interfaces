@@ -36,6 +36,8 @@ pub fn scenarios() -> Scenarios {
         percent_host: entry("sample.percent-host"),
         idna_host: entry("sample.idna-host"),
         trailing_dot: entry("sample.trailing-dot"),
+        local_nat64: entry("sample.local-nat64"),
+        relay_anycast: entry("sample.relay-anycast"),
         unresolved: entry("sample.unresolved"),
         ranged: entry("sample.ranged"),
         ranged_content: "0123456789".repeat(10).into_bytes(),

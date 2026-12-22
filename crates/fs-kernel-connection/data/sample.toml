@@ -10,6 +10,8 @@ attribution = "attribution.sample-source"
 "internal.example.org" = ["10.0.0.5"]
 "multi.example.org" = ["93.184.216.36", "127.0.0.1"]
 "linklocal.example.org" = ["93.184.216.37", "fe80::1"]
+"nat64.example.org" = ["93.184.216.38", "64:ff9b:1::1"]
+"relay.example.org" = ["93.184.216.39", "192.88.99.1"]
 
 # The entries: name, allow-list, the start address, the limits of the sheet.
 [[entry]]
@@ -173,6 +175,22 @@ size_cap = 1024
 time_cap_ms = 10000
 expires_min_secs = 60
 
+[[entry]]
+name = "sample.local-nat64"
+hosts = ["nat64.example.org"]
+start = "https://nat64.example.org/x"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.relay-anycast"
+hosts = ["relay.example.org"]
+start = "https://relay.example.org/x"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
 # The recorded pages, by address.
 [[page]]
 url = "https://data.example.org/ok"
@@ -270,3 +288,15 @@ body = "012345678901234567890123456789012345678901234567890123456789012345678901
 media = "application/octet-stream"
 expires_secs = 3600
 range = "mismatch"
+
+[[page]]
+url = "https://nat64.example.org/x"
+body = "inside"
+media = "text/plain"
+expires_secs = 3600
+
+[[page]]
+url = "https://relay.example.org/x"
+body = "inside"
+media = "text/plain"
+expires_secs = 3600

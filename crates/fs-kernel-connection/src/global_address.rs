@@ -23,6 +23,7 @@ fn global4(a: Ipv4Addr) -> bool {
         || (o[0] == 169 && o[1] == 254)
         || (o[0] == 172 && (16..32).contains(&o[1]))
         || (o[0] == 192 && o[1] == 0 && o[2] <= 2)
+        || (o[0] == 192 && o[1] == 88 && o[2] == 99)
         || (o[0] == 192 && o[1] == 168)
         || (o[0] == 198 && (o[1] == 18 || o[1] == 19))
         || (o[0] == 198 && o[1] == 51 && o[2] == 100)
@@ -52,6 +53,10 @@ fn global6(a: Ipv6Addr) -> bool {
         return false;
     }
     if s[0] == 0x2001 && (s[1] == 0 || s[1] == 0x0db8) {
+        return false;
+    }
+    // 64:ff9b:1::/48 (RFC 8215, local-use NAT64) is local by definition: the whole /48 is refused.
+    if s[0] == 0x64 && s[1] == 0xff9b && s[2] == 1 {
         return false;
     }
     if s[0] == 0x64 && s[1] == 0xff9b && s[2..6].iter().all(|x| *x == 0) {
