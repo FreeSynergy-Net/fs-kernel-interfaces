@@ -4,7 +4,9 @@
 
 use super::fields::{commands_known, known, rows, text_of};
 use super::kinds_known::kinds_known;
+use super::limits::{check_counts, check_text, place_of};
 use super::model::{ModuleNeed, OldKey, ParentPin, Sheet, SheetKind};
+use super::names::{ContractName, Digest, HostNeed, ModuleName, RightsName, Version, name_problem};
 use super::problem::SheetProblem;
 use super::resolve::{owned_parts, resolve};
 use super::set_checks::check_against_sets;
@@ -19,8 +21,20 @@ use fs_types::CommandWord;
 use fs_types::describe::{BaseKinds, PublishedKinds};
 use toml::Table;
 
-fn owned_text(t: &Table, key: &str) -> String {
-    text_of(t, key).unwrap_or_default().to_owned()
+/// The text of a required header word; its absence is a refusal, never an empty name.
+fn required<'a>(t: &'a Table, key: &str, at: &str) -> Result<&'a str, SheetProblem> {
+    text_of(t, key).ok_or_else(|| {
+        SheetProblem::new("sheet-missing-field", format!("{at}: `{key}` is missing"))
+    })
+}
+
+fn version_of(text: &str, field: &str) -> Result<Version, SheetProblem> {
+    Version::parse(text)
+        .ok_or_else(|| SheetProblem::new("sheet-name", format!("`{field}` is not a version x.y.z")))
+}
+
+fn module_of(text: &str, field: &str) -> Result<ModuleName, SheetProblem> {
+    ModuleName::parse(text).map_err(|m| name_problem(field, m))
 }
 
 fn parents_of(doc: &Table) -> Result<Vec<ParentPin>, SheetProblem> {
@@ -28,9 +42,10 @@ fn parents_of(doc: &Table) -> Result<Vec<ParentPin>, SheetProblem> {
         .map(|row| {
             known(row, PARENT, "parents")?;
             Ok(ParentPin {
-                module: owned_text(row, "module"),
-                version: owned_text(row, "version"),
-                digest: owned_text(row, "digest"),
+                module: module_of(required(row, "module", "parents")?, "parents.module")?,
+                version: version_of(required(row, "version", "parents")?, "parents.version")?,
+                digest: Digest::parse(required(row, "digest", "parents")?)
+                    .map_err(|m| name_problem("parents.digest", m))?,
             })
         })
         .collect()
@@ -54,6 +69,7 @@ fn needs_of(doc: &Table) -> Result<Vec<ModuleNeed>, SheetProblem> {
                 return Err(bad(&format!("unknown field `{key}`")));
             }
             let module = text_of(row, "module").ok_or_else(|| bad("an entry has no `module`"))?;
+            let module = module_of(module, "requires.module")?;
             let required = row
                 .get("required")
                 .and_then(toml::Value::as_bool)
@@ -62,13 +78,12 @@ fn needs_of(doc: &Table) -> Result<Vec<ModuleNeed>, SheetProblem> {
                 None => None,
                 Some(v) => Some(
                     v.as_str()
-                        .filter(|s| super::fields::is_semver(s))
-                        .ok_or_else(|| bad("`at_least` is not x.y.z"))?
-                        .to_owned(),
+                        .and_then(Version::parse)
+                        .ok_or_else(|| bad("`at_least` is not x.y.z"))?,
                 ),
             };
             Ok(ModuleNeed {
-                module: module.to_owned(),
+                module,
                 required,
                 at_least,
             })
@@ -121,8 +136,16 @@ pub fn read_sheet(text: &str) -> Result<Sheet, SheetProblem> {
 /// # Errors
 /// As [`read_sheet`].
 pub fn read_sheet_with(text: &str, published: &dyn PublishedKinds) -> Result<Sheet, SheetProblem> {
-    let doc: Table =
-        toml::from_str(text).map_err(|e| SheetProblem::new("sheet-toml", e.to_string()))?;
+    check_text(text)?;
+    let doc: Table = toml::from_str(text).map_err(|e| {
+        // line and column only: the text of the line may hold a secret-looking value
+        let (line, column) = e.span().map_or((0, 0), |s| place_of(text, s.start));
+        SheetProblem::new(
+            "sheet-toml",
+            format!("not TOML at line {line}, column {column}"),
+        )
+    })?;
+    check_counts(&doc)?;
     known(&doc, TOP, "top level")?;
     commands_known(&doc)?;
     kinds_known(&doc)?;
@@ -150,16 +173,27 @@ pub fn read_sheet_with(text: &str, published: &dyn PublishedKinds) -> Result<She
     }
     check_against_sets(&kinds, &commands, &FunctionSets::shipped())?;
     Ok(Sheet {
-        module: owned_text(&doc, "module"),
-        contract: owned_text(&doc, "contract"),
-        contract_version: owned_text(&doc, "contract_version"),
+        module: module_of(required(&doc, "module", "top level")?, "module")?,
+        contract: ContractName::parse(required(&doc, "contract", "top level")?)
+            .map_err(|m| name_problem("contract", m))?,
+        contract_version: version_of(
+            required(&doc, "contract_version", "top level")?,
+            "contract_version",
+        )?,
         commands,
         kinds,
         parents: parents_of(&doc)?,
         requires: needs_of(&doc)?,
         form_source_level: form_source_level(&doc)?,
-        host: text_of(&doc, "host").map(str::to_owned),
-        rights: text_of(&doc, "rights").map(str::to_owned),
+        host: text_of(&doc, "host")
+            .map(|h| {
+                HostNeed::parse(h)
+                    .ok_or_else(|| SheetProblem::new("sheet-name", "`host` is not `>= x.y`"))
+            })
+            .transpose()?,
+        rights: text_of(&doc, "rights")
+            .map(|r| RightsName::parse(r).map_err(|m| name_problem("rights", m)))
+            .transpose()?,
         owner_optional: text_of(&doc, "owner") == Some("optional"),
         runs_with,
     })

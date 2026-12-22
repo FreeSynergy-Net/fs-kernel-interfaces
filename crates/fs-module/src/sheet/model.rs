@@ -2,22 +2,23 @@
 //!
 //! Pattern: Value Object (the sheet is read ONCE into these; everything else asks the object, nothing reads TOML keys again).
 
+use super::names::{ContractName, Digest, HostNeed, KindLabel, ModuleName, RightsName, Version};
 use crate::declared::DeclaredCommand;
 use crate::sets::DeclaredKind;
 use fs_kernel_interfaces::object::{CommandKey, KindName};
 use fs_kernel_interfaces::vault::EntryKind;
-use fs_types::{CommandWord, FieldDescription};
+use fs_types::{CommandWord, FieldDescription, StandardName};
 
 /// One `[[parents]]` row: the module that owns a parent kind, the exact version of its published catalog and the digest of it. Build time only.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ParentPin {
     /// The module that owns the parent kinds.
-    pub module: String,
-    /// The exact version of its published catalog (`x.y.z`).
-    pub version: String,
+    pub module: ModuleName,
+    /// The exact version of its published catalog.
+    pub version: Version,
     /// The digest of that catalog.
-    pub digest: String,
+    pub digest: Digest,
 }
 
 /// One `requires` row: a module this module needs (or only recommends).
@@ -25,11 +26,11 @@ pub struct ParentPin {
 #[non_exhaustive]
 pub struct ModuleNeed {
     /// The module's host name (`person`).
-    pub module: String,
+    pub module: ModuleName,
     /// `true` = needed, `false` = recommended.
     pub required: bool,
     /// The oldest version of it that is enough (`x.y.z`).
-    pub at_least: Option<String>,
+    pub at_least: Option<Version>,
 }
 
 /// An old command key of a joined word: the function `word` it was served for and the old `key` (deprecated by being listed).
@@ -47,9 +48,9 @@ pub struct OldKey {
 #[non_exhaustive]
 pub struct ResolvedKind {
     /// The standard the kind follows (the row's own, else the module's `contract`).
-    pub standard: String,
+    pub standard: StandardName,
     /// The label of the kind (the row's own, else the lower-cased `object`).
-    pub label: String,
+    pub label: KindLabel,
     /// The parents, in listed order.
     pub extends: Vec<KindName>,
     /// Every field: the inherited ones first, then the own ones, as the resolver of fs-types orders them.
@@ -73,11 +74,11 @@ pub struct SheetKind {
 #[non_exhaustive]
 pub struct Sheet {
     /// The module's name.
-    pub module: String,
+    pub module: ModuleName,
     /// The contract it serves (`module_v1`) and the version of it the sheet was written for.
-    pub contract: String,
+    pub contract: ContractName,
     /// See `contract`.
-    pub contract_version: String,
+    pub contract_version: Version,
     /// The commands (their kind is [`crate::CommandKind::default`]: the sheet does not say on what a command works).
     pub commands: Vec<DeclaredCommand>,
     /// The kinds.
@@ -89,9 +90,9 @@ pub struct Sheet {
     /// `form_source_level`: the level of the form source it serves (whole number from 1).
     pub form_source_level: Option<u32>,
     /// `host`: the oldest object host that serves a sheet-only module (`>= x.y`).
-    pub host: Option<String>,
+    pub host: Option<HostNeed>,
     /// `rights`: the NAME of the rights rule of the whole package.
-    pub rights: Option<String>,
+    pub rights: Option<RightsName>,
     /// `owner = "optional"`: the service may run without an owner.
     pub owner_optional: bool,
     /// The entry kinds of `[vault] runs_with`.

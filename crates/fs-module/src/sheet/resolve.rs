@@ -5,9 +5,10 @@
 use super::field_row::field_of_row;
 use super::fields::{flag_of, rows, text_of};
 use super::model::ResolvedKind;
+use super::names::{KindLabel, Mistake, name_problem};
 use super::problem::SheetProblem;
 use fs_types::describe::{KindSheet, PublishedKinds, TypeRegistry};
-use fs_types::{CheckedName, KindName, PartName, TypeDescription};
+use fs_types::{CheckedName, KindName, PartName, StandardName, TypeDescription};
 use toml::{Table, Value};
 
 fn says_sheet(kind: &Table) -> bool {
@@ -125,8 +126,9 @@ pub(crate) fn resolve(
             .get(kind.as_str())
             .ok_or_else(|| bad("a resolved kind is missing".into()))?;
         out[i] = Some(ResolvedKind {
-            standard: done.standard.as_str().to_owned(),
-            label: done.label.as_str().to_owned(),
+            standard: StandardName::parse(&done.standard)
+                .map_err(|_| name_problem("standard", Mistake::Character))?,
+            label: KindLabel::parse(&done.label).map_err(|m| name_problem("label", m))?,
             extends: done.parents().to_vec(),
             fields: done.fields.clone(),
         });
