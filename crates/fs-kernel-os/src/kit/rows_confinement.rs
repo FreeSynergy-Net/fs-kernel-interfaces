@@ -28,6 +28,10 @@ pub fn check_confinement(fixture: &dyn ConfinementFixture) -> Vec<&'static str> 
 
     let mut floor = good.clone();
     floor.read.push(PathBuf::from("/home"));
+    let mut dotdot = good.clone();
+    dotdot.read.push(PathBuf::from("/usr/../home/x"));
+    let mut proc_up = good.clone();
+    proc_up.read.push(PathBuf::from("/proc/self/../1"));
     let mut memory = good.clone();
     memory.memory = 0;
     let bad_devices: Vec<ConfinementPlan> =
@@ -54,6 +58,14 @@ pub fn check_confinement(fixture: &dyn ConfinementFixture) -> Vec<&'static str> 
         )
     }) {
         broken.push("K10 a device off the allow-list or on the deny floor (/dev/shm, /dev/mem, /dev/uinput, /dev/input) is refused");
+    }
+    if [&dotdot, &proc_up].iter().any(|plan| {
+        !matches!(
+            fixture.way().confine(plan),
+            Err(ConfinementRefused::Floor(_))
+        )
+    }) {
+        broken.push("K10 a read path with `..` or `.` is refused, never normalised (/usr/../home/x, /proc/self/../1)");
     }
     if !matches!(
         fixture.way().confine(&memory),

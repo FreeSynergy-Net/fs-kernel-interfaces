@@ -61,14 +61,17 @@ const PRIVATE_ROOTS: [&str; 6] = [
     "/var/tmp",
 ];
 
-/// Whether `path` is `/`, is, holds or lies below a private root, or is a `/proc` path other than `/proc/self` and below.
+/// Whether `path` is relative, holds a `.` or `..` (never normalised: refused), is `/`, is, holds or lies below a private root, or is a `/proc` path other than `/proc/self` and below.
 fn forbidden(path: &Path) -> bool {
     let private = PRIVATE_ROOTS
         .iter()
         .map(Path::new)
         .any(|root| path.starts_with(root) || root.starts_with(path));
     let proc = path.starts_with("/proc") && !path.starts_with("/proc/self");
-    !path.is_absolute() || path == Path::new("/") || private || proc
+    let unclean = !path
+        .components()
+        .all(|part| matches!(part, Component::RootDir | Component::Normal(_)));
+    !path.is_absolute() || unclean || path == Path::new("/") || private || proc
 }
 
 /// Floor (deny, no profile lifts it): below `/dev`, these are never a device of a plan - memory and port access, input injection,
