@@ -209,3 +209,14 @@ fn a_device_never_gets_more_than_read_write_ioctl() {
         assert_eq!(plan.check(), Err(ConfinementRefused::Rights(wider)));
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn a_path_that_is_not_text_is_refused() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    let mut plan = plan();
+    plan.read
+        .push(PathBuf::from(OsStr::from_bytes(b"/usr/\xff")));
+    assert!(matches!(plan.check(), Err(ConfinementRefused::Floor(_))));
+}

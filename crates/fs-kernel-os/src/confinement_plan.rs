@@ -79,7 +79,12 @@ fn forbidden(path: &Path) -> bool {
     let unclean = !path
         .components()
         .all(|part| matches!(part, Component::RootDir | Component::Normal(_)));
-    !path.is_absolute() || unclean || path == Path::new("/") || private || proc
+    !path.is_absolute()
+        || path.to_str().is_none()
+        || unclean
+        || path == Path::new("/")
+        || private
+        || proc
 }
 
 /// Floor (deny, no profile lifts it): below `/dev`, these are never a device of a plan - memory and port access, input injection,
