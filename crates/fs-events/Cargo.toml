@@ -10,6 +10,8 @@ repository.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
+# The address rule lives in fs-kernel-connection (moved from here); `ssrf` keeps its old public shape over it.
+fs-kernel-connection = { path = "../fs-kernel-connection", version = "0.8.2", registry = "freesynergy" }
 async-trait = "0.1"
 # The clock hook every fixture extends.
 fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.2", registry = "freesynergy" }

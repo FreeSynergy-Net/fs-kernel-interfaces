@@ -684,6 +684,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-connection"
+version = "0.8.2"
+dependencies = [
+ "async-trait",
+ "fs-kernel-connection",
+ "fs-kernel-types",
+ "fs-kernel-types-conformance",
+ "serde",
+ "toml 0.8.23",
+]
+
+[[package]]
 name = "fs-kernel-decision"
 version = "0.8.2"
 dependencies = [
@@ -702,6 +714,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "fs-jscalendar",
+ "fs-kernel-connection",
  "fs-kernel-fixture-kit",
  "fs-kernel-person-directory",
  "fs-types",

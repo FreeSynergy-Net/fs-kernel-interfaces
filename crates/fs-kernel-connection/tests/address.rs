@@ -1,0 +1,180 @@
+//! The address rule: the old feed behaviour and the Rev 5 floors of a source.
+
+use std::net::IpAddr;
+
+use fs_kernel_connection::{AddressRefusal, AddressRule, HostList, HostListProblem};
+
+fn ip(text: &str) -> IpAddr {
+    text.parse().expect("an address")
+}
+
+fn source() -> AddressRule {
+    AddressRule::source(HostList::new(["data.example.org", "Tiles.Example.org"]).expect("hosts"))
+}
+
+fn resolved(rule: &AddressRule, url: &str, addresses: &[&str]) -> Result<(), AddressRefusal> {
+    let list: Vec<IpAddr> = addresses.iter().map(|a| ip(a)).collect();
+    rule.check(url, |_| list).map(|_| ())
+}
+
+#[test]
+fn a_feed_takes_https_and_webcal_and_refuses_the_rest_as_before() {
+    let feed = AddressRule::feed();
+    assert!(feed.check_url("https://kalender.example.org/a.ics").is_ok());
+    assert!(
+        feed.check_url("webcal://kalender.example.org/a.ics")
+            .is_ok()
+    );
+    assert_eq!(
+        feed.check_url("http://example.org/").unwrap_err().code(),
+        "url.scheme"
+    );
+    assert_eq!(
+        feed.check_url("https://u:p@example.org/")
+            .unwrap_err()
+            .code(),
+        "url.credentials"
+    );
+    assert_eq!(
+        feed.check_url("https://localhost/").unwrap_err().code(),
+        "url.private"
+    );
+    assert_eq!(
+        feed.check_url("https://10.0.0.1/").unwrap_err().code(),
+        "url.private"
+    );
+    assert_eq!(
+        feed.check_url("https://[::1]/").unwrap_err().code(),
+        "url.private"
+    );
+    assert_eq!(feed.check_url("https:///x").unwrap_err().code(), "url.host");
+    assert!(feed.check_url("https://example.org:8443/x").is_ok());
+}
+
+#[test]
+fn a_feed_name_that_is_not_resolved_is_taken_as_public() {
+    assert!(
+        AddressRule::feed()
+            .check("https://a.example.org/", |_| vec![])
+            .is_ok()
+    );
+}
+
+#[test]
+fn a_source_goes_over_https_to_listed_hosts_only() {
+    let rule = source();
+    assert_eq!(
+        resolved(&rule, "https://data.example.org/x", &["93.184.216.34"]),
+        Ok(())
+    );
+    assert_eq!(
+        resolved(&rule, "https://TILES.example.org/1/2/3", &["93.184.216.34"]),
+        Ok(())
+    );
+    assert_eq!(
+        resolved(&rule, "http://data.example.org/x", &["93.184.216.34"]),
+        Err(AddressRefusal::Scheme)
+    );
+    assert_eq!(
+        resolved(&rule, "webcal://data.example.org/x", &["93.184.216.34"]),
+        Err(AddressRefusal::Scheme)
+    );
+    assert_eq!(
+        resolved(&rule, "https://evil.example.net/x", &["93.184.216.35"]),
+        Err(AddressRefusal::OffList)
+    );
+    assert_eq!(
+        resolved(&rule, "https://a@data.example.org/x", &["93.184.216.34"]),
+        Err(AddressRefusal::Credentials)
+    );
+    assert_eq!(
+        resolved(&rule, "https://data.example.org:8443/x", &["93.184.216.34"]),
+        Err(AddressRefusal::Port)
+    );
+}
+
+#[test]
+fn one_private_address_among_many_refuses_the_host() {
+    let rule = source();
+    let url = "https://data.example.org/x";
+    assert_eq!(
+        resolved(&rule, url, &["93.184.216.34", "127.0.0.1"]),
+        Err(AddressRefusal::Private)
+    );
+    assert_eq!(
+        resolved(&rule, url, &["93.184.216.34", "169.254.1.1"]),
+        Err(AddressRefusal::Private)
+    );
+    assert_eq!(
+        resolved(&rule, url, &["93.184.216.34", "fe80::1"]),
+        Err(AddressRefusal::Private)
+    );
+    assert_eq!(
+        resolved(&rule, url, &["10.1.2.3"]),
+        Err(AddressRefusal::Private)
+    );
+    assert_eq!(
+        resolved(&rule, url, &["::ffff:192.168.0.1"]),
+        Err(AddressRefusal::Private)
+    );
+}
+
+#[test]
+fn a_source_host_that_resolved_to_nothing_is_refused() {
+    assert_eq!(
+        resolved(&source(), "https://data.example.org/x", &[]),
+        Err(AddressRefusal::Unresolved)
+    );
+}
+
+#[test]
+fn a_refusal_is_a_word_never_the_address() {
+    let err = source()
+        .check_url("https://secret-host.example.org/token=abc")
+        .unwrap_err();
+    assert_eq!(err.code(), "url.off-list");
+    assert!(!format!("{err:?}").contains("secret"));
+}
+
+#[test]
+fn a_host_list_holds_plain_names_only() {
+    assert_eq!(
+        HostList::new(Vec::<&str>::new()).unwrap_err(),
+        HostListProblem::Empty
+    );
+    assert_eq!(
+        HostList::new(["*.example.org"]).unwrap_err(),
+        HostListProblem::Wildcard
+    );
+    assert_eq!(
+        HostList::new(["93.184.216.34"]).unwrap_err(),
+        HostListProblem::IpLiteral
+    );
+    assert_eq!(
+        HostList::new(["[::1]"]).unwrap_err(),
+        HostListProblem::IpLiteral
+    );
+    assert_eq!(
+        HostList::new(["example.org:443"]).unwrap_err(),
+        HostListProblem::NotAPlainName
+    );
+    assert_eq!(
+        HostList::new(["user@example.org"]).unwrap_err(),
+        HostListProblem::NotAPlainName
+    );
+    assert_eq!(
+        HostList::new(["https://example.org"]).unwrap_err(),
+        HostListProblem::NotAPlainName
+    );
+    assert_eq!(
+        HostList::new(["localhost"]).unwrap_err(),
+        HostListProblem::BadName
+    );
+    assert_eq!(
+        HostList::new(["-a.example.org"]).unwrap_err(),
+        HostListProblem::BadName
+    );
+    let ok = HostList::new(["Data.Example.ORG"]).expect("a list");
+    assert_eq!(ok.names(), ["data.example.org"]);
+    assert!(ok.contains("DATA.example.org"));
+}
