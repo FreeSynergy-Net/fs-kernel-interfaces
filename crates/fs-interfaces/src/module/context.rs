@@ -60,7 +60,7 @@ pub struct Context {
     program: Option<ProgramName>,
     // Boxed: a seat is rare, and a context is held by every future that serves a call (keeps them under the large-future limit).
     pub(super) module: Option<Box<ModuleSeat>>,
-    link: ConnectionMark,
+    pub(super) link: ConnectionMark,
     // Who started it, written by the door only (see `initiator.rs`).
     pub(super) initiator: Option<Initiator>,
 }
@@ -129,20 +129,6 @@ impl Context {
             self.link = of.link();
         }
         self
-    }
-
-    /// The same person at their own seat, over ANOTHER living connection `own` (a person's second connection: for example the
-    /// host connection of a program that works for them). Every field is copied, the initiator stamp included; only the
-    /// connection is swapped. `None` unless [`Context::in_person`] AND the initiator is a person: a run, a module seat and an AI seat (stamped `Ai`, though the actor is a person) get no copy. Only the
-    /// layer that owns `own` calls this; it moves nothing onto a connection the caller does not own.
-    #[must_use]
-    pub fn reconnected(&self, own: &Connection) -> Option<Self> {
-        if !self.in_person() || self.initiator() != Initiator::Person {
-            return None;
-        }
-        let mut copy = self.clone();
-        copy.link = own.link();
-        Some(copy)
     }
 
     /// Which connection this context came over. Whatever must belong to ONE connection and end with it (an open

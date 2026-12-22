@@ -131,9 +131,20 @@ pub(super) async fn store_blob(fx: &Fixture) -> Check {
         "a stranger asks for a stored blob by reference",
         |e| matches!(e, Error::NotFound(_) | Error::Unsupported { .. }),
     )?;
-    // M3: a stranger hears the same for bytes that exist elsewhere as for bytes that exist nowhere.
+    stranger_hears_the_same(fx, facts.file_ref(), &bytes, &opts).await?;
+    stays_out_of_the_walk(fx, &opts).await?;
+    limits_leave_nothing(fx, &opts).await
+}
+
+/// M3: a stranger hears the same for bytes that exist elsewhere as for bytes that exist nowhere.
+async fn stranger_hears_the_same(
+    fx: &Fixture,
+    file: &FileRef,
+    bytes: &[u8],
+    opts: &BlobOpts,
+) -> Check {
     want(
-        variant(&fx.fremd.stat_by_ref(facts.file_ref()).await)
+        variant(&fx.fremd.stat_by_ref(file).await)
             == variant(
                 &fx.fremd
                     .stat_by_ref(&ref_of(b"stored nowhere at all"))
@@ -143,13 +154,13 @@ pub(super) async fn store_blob(fx: &Fixture) -> Check {
     )?;
     let elsewhere = fx
         .fremd
-        .store_blob(&mut MemSource::from(bytes.clone()), &opts, &Ctl::none())
+        .store_blob(&mut MemSource::from(bytes.to_vec()), opts, &Ctl::none())
         .await;
     let nowhere = fx
         .fremd
         .store_blob(
             &mut MemSource::from(b"stored nowhere at all".to_vec()),
-            &opts,
+            opts,
             &Ctl::none(),
         )
         .await;
@@ -157,19 +168,28 @@ pub(super) async fn store_blob(fx: &Fixture) -> Check {
         variant(&elsewhere) == variant(&nowhere),
         "store_blob: a stranger can tell bytes that exist elsewhere from new bytes",
     )?;
-    // M2: the stored blob never shows in the asker's walk or list (it lives in a hidden space, found only by reference).
+    Ok(())
+}
+
+/// M2: the stored blob never shows in the asker's walk or list (it lives in a hidden space, found only by reference).
+async fn stays_out_of_the_walk(fx: &Fixture, opts: &BlobOpts) -> Check {
     let paths = |w: Vec<(String, crate::entry::Entry)>| {
         w.into_iter().map(|(p, e)| (p, e.id)).collect::<Vec<_>>()
     };
     let before = paths(walk(&*fx.anna).await?);
     let hidden = b"a blob that must stay out of every listing".to_vec();
     s(fx.anna
-        .store_blob(&mut MemSource::from(hidden), &opts, &Ctl::none())
+        .store_blob(&mut MemSource::from(hidden), opts, &Ctl::none())
         .await)?;
     want(
         paths(walk(&*fx.anna).await?) == before,
         "store_blob: the stored blob shows in the asker's walk or list",
     )?;
+    Ok(())
+}
+
+/// M4 and M1: a limit, a declared size over it and a source that dies half way leave nothing behind.
+async fn limits_leave_nothing(fx: &Fixture, opts: &BlobOpts) -> Check {
     let small = BlobOpts::new(
         ByteCount::new(4),
         Duration::from_secs(5),
@@ -209,7 +229,7 @@ pub(super) async fn store_blob(fx: &Fixture) -> Check {
                 &mut FailsAfterOne {
                     first: Some(first.to_vec()),
                 },
-                &opts,
+                opts,
                 &Ctl::none(),
             )
             .await,
