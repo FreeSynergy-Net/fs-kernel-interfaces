@@ -17,7 +17,7 @@ conformance = ["dep:fs-kernel-fixture-kit"]
 
 [dependencies]
 # `RiskClass` and `Mark` (a std-only leaf); re-exported here at the old paths.
-fs-kernel-risk = { path = "../fs-kernel-risk", version = "0.8.0", registry = "freesynergy" }
+fs-kernel-risk = { path = "../fs-kernel-risk", version = "0.8.1", registry = "freesynergy" }
 capnp = "0.27"
 # Our own pure-Rust schema compiler (ADR 0040), from crates.io (0.2.3, enum fallback). This crate is not published.
 capnp-compiler = { version = "0.2.3", default-features = false }
@@ -27,12 +27,12 @@ toml = "0.8"
 # The basic types (ADR 0093): their schema directory is an import path of the contracts.
 fs-types = { version = "0.2.0", registry = "freesynergy", optional = true }
 # The generated command code (`src/generated/tasks_cli.rs`) names the contracts of this repository and starts listeners.
-fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.0", optional = true }
+fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.1", optional = true }
 capnp-rpc = { version = "0.27", optional = true }
 # The server (stage 2) runs the calls of a line to the end on a local pool.
 futures = { version = "0.3", optional = true }
 # Only with the feature `conformance`: the one `Report` of every conformance kit.
-fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.0", registry = "freesynergy", optional = true }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.1", registry = "freesynergy", optional = true }
 
 [dev-dependencies]
 # The answers of the tools are checked against the schemas of the table (tests only); no network, no resolvers.

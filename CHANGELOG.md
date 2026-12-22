@@ -4,6 +4,9 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+## 0.8.1
+
+- Added (additive; AI-written, Claude Sonnet 5.5, c8, carried by c6; advisors 22.12.): `Format::convert_content(&self, src: &mut dyn Read, out: &mut dyn Write, limits: ReadLimits) -> Result<MeasuredFacts, FormatProblem>` (default `NotOffered`; the caller stores the output through `store_blob`), `MeasuredFacts`, `FeatureName`, `FormatSpec::reads_features` and `covers_features`, the guard `convert_checked` (a package that does not list every needed feature is refused as `NotOffered` before anything is read or written); kit row in `run_format` (10 -> 11 rows).
 - Added (additive; AI-written, Claude Sonnet 5.5, c10; advisors 22.12.): `RightsRules::sees(who, record) -> Seen` (default `Seen::Visible`, so no rule changes) and `Seen` (`Visible`/`Hidden`, non-exhaustive): a record the asker does not see is answered exactly as a missing one. The call sites (host page/count/resolve, the door) follow in their own releases.
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c4; advisor card 22.12.): `VaultReason::TooManyInputs` (word `too-many-inputs`, `VaultReason` is `#[non_exhaustive]`): the typing door has too many typed secrets waiting; only that door hears it.
