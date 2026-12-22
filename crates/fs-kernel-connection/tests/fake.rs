@@ -131,3 +131,36 @@ fn it_reads_other_data_of_the_same_shape_and_refuses_bad_data() {
         DataProblem::BadValue
     );
 }
+
+#[test]
+fn it_answers_ranges_and_refuses_bad_ones() {
+    use fs_kernel_connection::{ByteRange, ParamMember};
+    let fake = FakeFetch::sample();
+    let ask = |name: &str, start: u64, len: u64| {
+        let range = ParamMember::Range(ByteRange::new(start, len).unwrap());
+        let params = SourceParams::none().with(range).unwrap();
+        now(fake.fetch(&entry(name), &params, &ctl(t(0))))
+    };
+    assert_eq!(ask("sample.ranged", 95, 20).unwrap().bytes(), b"56789");
+    assert_eq!(ask("sample.ranged", 0, 3).unwrap().bytes(), b"012");
+    assert_eq!(
+        ask("sample.ranged", 100, 1).unwrap_err(),
+        FetchRefusal::RangeNotSatisfiable
+    );
+    assert_eq!(
+        ask("sample.range-ignored", 0, 3).unwrap_err(),
+        FetchRefusal::BadRange
+    );
+    assert_eq!(
+        ask("sample.range-short", 0, 3).unwrap_err(),
+        FetchRefusal::BadRange
+    );
+    assert_eq!(
+        ask("sample.range-mismatch", 0, 3).unwrap_err(),
+        FetchRefusal::BadRange
+    );
+    assert_eq!(
+        ask("sample.ranged", 0, 2000).unwrap_err(),
+        FetchRefusal::TooBig
+    );
+}

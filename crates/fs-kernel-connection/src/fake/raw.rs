@@ -38,4 +38,5 @@ pub(super) struct RawPage {
     pub expires_secs: Option<u64>,
     pub etag: Option<String>,
     pub took_ms: Option<u64>,
+    pub range: Option<String>,
 }

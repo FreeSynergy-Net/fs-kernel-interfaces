@@ -7,13 +7,14 @@ use fs_kernel_types_conformance::{Rule, Suite, SuiteId};
 use super::Fixture;
 use super::answer_rows::{Answer, NoCredentialSent};
 use super::cache_rows::{Expires, OfflineAged};
+use super::range_rows::{Capped, Honoured, Outside, WholeBody, WrongLength};
 use super::refusal_rows::{
     AnyLinkLocal, AnyLoopback, Backslash, CredentialEntry, HttpsOnly, IdnaHost, Limited,
     PercentHost, PrivateAddress, RedirectHttp, RedirectOffList, SizeCap, TimeCap, TrailingDot,
     Unresolved,
 };
 
-/// The rows K1 to K19, for every implementation of `Fetch`.
+/// The rows K1 to K24, for every implementation of `Fetch`.
 #[derive(Clone, Copy, Debug)]
 pub struct FetchSuite;
 
@@ -38,6 +39,11 @@ impl<F: Fixture> Suite<F> for FetchSuite {
             Box::new(IdnaHost),
             Box::new(TrailingDot),
             Box::new(Unresolved),
+            Box::new(Honoured),
+            Box::new(Capped),
+            Box::new(WholeBody),
+            Box::new(Outside),
+            Box::new(WrongLength),
             Box::new(Expires),
             Box::new(NoCredentialSent),
             Box::new(CredentialEntry),

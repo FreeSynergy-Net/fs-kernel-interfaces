@@ -32,6 +32,10 @@ pub enum FetchRefusal {
     NoCredentialAllowed,
     /// The host resolved to no address: nothing is checked, so nothing is fetched.
     Unresolved,
+    /// The range asked lies outside the answer.
+    RangeNotSatisfiable,
+    /// The answer to a range is not the range asked: the whole body, a wrong length, or a `Content-Range` that does not match.
+    BadRange,
     /// The entry is not known, or its address is unusable.
     Unknown,
 }
@@ -50,6 +54,8 @@ impl ErrorCode for FetchRefusal {
         Self::Limited,
         Self::NoCredentialAllowed,
         Self::Unresolved,
+        Self::RangeNotSatisfiable,
+        Self::BadRange,
         Self::Unknown,
     ];
 
@@ -66,6 +72,8 @@ impl ErrorCode for FetchRefusal {
             Self::Limited => "limited",
             Self::NoCredentialAllowed => "no-credential-allowed",
             Self::Unresolved => "unresolved",
+            Self::RangeNotSatisfiable => "range-not-satisfiable",
+            Self::BadRange => "bad-range",
             Self::Unknown => "unknown",
         }
     }

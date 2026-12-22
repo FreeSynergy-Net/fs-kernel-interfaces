@@ -54,11 +54,29 @@ fn names_tags_and_headers_are_checked_once() {
 #[test]
 fn the_refusal_words_are_stable_and_every_code_has_a_key() {
     assert_eq!(FetchRefusal::NotYetExpired.code(), "not-yet-expired");
-    assert_eq!(FetchRefusal::ALL.len(), 12);
+    assert_eq!(FetchRefusal::ALL.len(), 14);
     for code in FetchRefusal::ALL {
         assert_eq!(
             fs_kernel_types::coded::message_key(*code),
             format!("connection-fetch-refusal-{}", code.code())
         );
     }
+}
+
+#[test]
+fn a_byte_range_is_checked_and_builds_the_header() {
+    use fs_kernel_connection::ByteRange;
+    assert!(ByteRange::new(0, 0).is_err());
+    assert!(ByteRange::new(u64::MAX, 1).is_err());
+    assert!(ByteRange::new(u64::MAX - 5, 5).is_ok());
+    let range = ByteRange::new(100, 50).unwrap();
+    assert_eq!(range.http_header_value(), "bytes=100-149");
+    let params = SourceParams::none()
+        .with(ParamMember::Range(range))
+        .unwrap();
+    assert_eq!(params.byte_range(), Some(range));
+    // A new member leaves the others alone: a cell and a range together are fine, two ranges are not.
+    let cell = ParamMember::Cell(CellParam::from_hundredths(0, 0).unwrap());
+    assert!(params.clone().with(cell).is_ok());
+    assert!(params.with(ParamMember::Range(range)).is_err());
 }

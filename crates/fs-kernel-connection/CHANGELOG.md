@@ -13,3 +13,4 @@
 ### Fix round 1
 
 - `AddressRule` parses once with the `url` crate and `CheckedUrl` carries the `Url`; source addresses with a backslash, non-ASCII host or trailing dot are refused. An empty resolution is refused under every rule (`AddressRefusal::Unresolved`, `FetchRefusal::Unresolved`). `is_global` also refuses `100::/64` and `fec0::/10`. Kit rows K15 to K19.
+- Added: `ByteRange` and the parameter member `ParamMember::Range` (becomes the HTTP `Range`; the size cap applies to the range length), the refusals `RangeNotSatisfiable` and `BadRange`, kit rows K20 to K24 (range honoured, capped, whole body refused, outside the file, wrong length or `Content-Range`).
