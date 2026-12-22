@@ -53,9 +53,7 @@ pub(crate) fn check_against_sets(
         let key = &kind.declared.kind;
         let has = joined_words(kind, sets)?;
         let is_command = |word: &str| {
-            CommandKey::of(key, word)
-                .ok()
-                .is_some_and(|k| commands.iter().any(|c| c.key == k))
+            CommandKey::of(key, word).is_ok_and(|k| commands.iter().any(|c| c.key == k))
         };
         for absent in &kind.declared.absent {
             let here = format!("{key}.{}", absent.function);
@@ -80,7 +78,7 @@ pub(crate) fn check_against_sets(
             }
             let primary = has
                 .iter()
-                .any(|w| CommandKey::of(key, w).ok().is_some_and(|k| k == old.key));
+                .any(|w| CommandKey::of(key, w).is_ok_and(|k| k == old.key));
             if primary || commands.iter().any(|c| c.key == old.key) {
                 return Err(refuse("sheet-old-key-primary", here));
             }

@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-/// One refusal of [`crate::read_sheet`]: a fixed `code` (`sheet-unknown-field`) and what it is about (`kind `task`: unknown field `x``).
+/// One refusal of [`crate::read_sheet`]: a fixed `code` (`sheet-unknown-field`) and what it is about (the place and the word, as text).
 ///
 /// The `about` names the place and the word, never a value that could be secret.
 #[derive(Clone, Debug, PartialEq, Eq)]
