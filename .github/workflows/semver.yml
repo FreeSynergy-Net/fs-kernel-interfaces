@@ -74,16 +74,6 @@ jobs:
         with:
           package: fs-kernel-group-directory
           version: "0.7.14"
-      - name: semver fs-kernel-proposal-directory
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
-        with:
-          package: fs-kernel-proposal-directory
-          version: "0.7.14"
-      - name: semver fs-kernel-agreement-directory
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
-        with:
-          package: fs-kernel-agreement-directory
-          version: "0.7.14"
       - name: semver fs-kernel-signing
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
         with:
