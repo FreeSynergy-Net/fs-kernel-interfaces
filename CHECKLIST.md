@@ -709,3 +709,11 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 23.12. S5: deprecate `read_commands`, `read_kinds`, `read_rights` (patch release, `#[deprecated]`), remove at the next breaking release; the parity row goes with them
 - [ ] 23.12. (fs-tool-release, S2, card there): delete the duplicated word tables and the second resolver call of fs-blueprint (`module_commands_fields.rs`, `module_kinds*.rs`, `module_word_facts.rs`, the vault table reading of `module_vault.rs`) once the tool reads `read_sheet`
 
+
+## Shared gates found by the installer blocker (23.12.2026, Strategy + Advisor3 shared-gate plan; after the user blocker chain, not promoted)
+- [ ] 23.12. Module kit row (fs-kernel-module conformance): the forms the catalog declares (`catalog/forms.json`) equal the forms the service registers, by `name@version`. Would have caught the packages Update bug (`rows@1.1.0` declared, only `rows@1.0.0` registered: every page read 404, Update greyed).
+- [ ] 23.12. ONE shared range parser (semver `VersionReq`) for the host's contract ranges and the c7 gate `form-ranges`; `>=0.1, <0.2` is valid semver, so the host should accept it (decide with Advisor3). The 36-line data fix of the shipped forms stays (landed, forms d840aee6); the forms CI test `shipped_contract_ranges.rs` should then use the same parser (Advisor4 card K1) and the four `*_descriptions.rs` tests should read the expected range from one place (K1).
+- [ ] 23.12. Kit side of "settings declared or none": a module that declares settings the program reads must declare them, or declare none, checked by the kit (Strategy item (5)).
+- [ ] 23.12. Card (kit of storage blob rows): a provider without `store_blob` makes the `BlobLifecycle` rows return Ok early instead of being reported as skipped (`blob.delete.*`, `blob.by-ref.range`): report them as skipped with the reason.
+- [ ] 23.12. Card (BlobDecl): `DoorBlobLimits` is defined in this crate; the door must build it from its own data and call `declaration_within`; the refusal detail text of an above-door declaration is a bare English string: make it a text object. The flip "an undeclared command refuses bytes" is a behaviour change reserved for 0.9.0.
+- [ ] 23.12. Card (E3): `NullBytes::standing_in_for(&str)` is deleted at the 0.9.0 breaking release (no deprecation mark was added, §7a.13).
