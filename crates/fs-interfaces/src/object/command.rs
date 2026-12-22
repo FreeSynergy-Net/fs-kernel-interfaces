@@ -170,4 +170,19 @@ impl Stamped {
     pub fn command(&self) -> &Command {
         &self.command
     }
+
+    /// Pattern: Prototype - the same stamp on a copy with ONLY the arguments replaced (additive; the receiving end uses it
+    /// when it must narrow or complete the arguments, e.g. after a check).
+    /// `who` and `at` are kept by construction: the caller cannot pass them, so a sender is never changed. Kind, activity,
+    /// command key, record, expectation, step, trail and proofs stay as they were; `self` is not changed.
+    #[must_use]
+    pub fn with_args(&self, args: Vec<Value>) -> Stamped {
+        let mut command = self.command.clone();
+        command.what.args = args;
+        Stamped {
+            who: self.who.clone(),
+            at: self.at,
+            command,
+        }
+    }
 }
