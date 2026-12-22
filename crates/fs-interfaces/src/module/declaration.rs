@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use fs_kernel_decision::{Decide, Ruling, Why};
 
-use super::{AiAccess, Context, HasAudience, Refusal, Sees};
+use super::{AiAccess, Context, HasAudience, PageAudiences, Refusal, Sees};
 use crate::function_sets::FunctionSets;
 use crate::object::{CheckedName, CommandKey, KindName, PROOFS_MAX};
 
@@ -145,6 +145,7 @@ impl CommandFacts {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Declaration {
     commands: BTreeMap<CommandKey, CommandFacts>,
+    pub(super) pages: PageAudiences,
 }
 
 impl Declaration {
@@ -205,7 +206,10 @@ impl Declaration {
                 return Err(incomplete(key.as_str(), "is declared twice"));
             }
         }
-        Ok(Self { commands: by_key })
+        Ok(Self {
+            commands: by_key,
+            pages: PageAudiences::default(),
+        })
     }
 
     /// The facts of `key`; `None` = not declared.
