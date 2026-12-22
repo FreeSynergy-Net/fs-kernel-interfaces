@@ -12,7 +12,14 @@ use crate::FormSourceFixture;
 use fs_kernel_fixture_kit::Report;
 
 /// Run all rules in `LocalSet` context (capnp clients are not `Send`). Writes happen last (rule 7).
+///
+/// The rules run in a boxed future: the state of all of them together is large, and a caller that holds it in its own future
+/// (every kit test does) would carry it on its stack.
 pub async fn run_conformance(fx: &dyn FormSourceFixture) -> Report {
+    Box::pin(run_rules(fx)).await
+}
+
+async fn run_rules(fx: &dyn FormSourceFixture) -> Report {
     let mut cx = Cx::new(fx);
     rules_read::hello(&mut cx).await;
     rules_read::forms_listed(&mut cx).await;

@@ -5,6 +5,7 @@
 //! and gets yes, or a [`Refusal`]; it never reads the audience and decides for it (Tell, don't ask).
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use fs_kernel_decision::{Decide, Ruling, Why};
 
@@ -16,14 +17,16 @@ use super::{Audience, Context, Declaration, Refusal};
 /// [`PageQuery::form`]: super::PageQuery::form
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PageAudiences {
-    by_form: BTreeMap<String, Audience>,
+    /// Shared and absent while empty: the registry sits in every `Declaration`, which sits in futures of the kits.
+    by_form: Option<Arc<BTreeMap<String, Audience>>>,
 }
 
 impl PageAudiences {
     /// The same registry, with `audience` declared for the read form `form`.
     #[must_use]
     pub fn declaring(mut self, form: &str, audience: Audience) -> Self {
-        self.by_form.insert(form.to_owned(), audience);
+        Arc::make_mut(self.by_form.get_or_insert_with(Arc::default))
+            .insert(form.to_owned(), audience);
         self
     }
 
@@ -35,7 +38,13 @@ impl PageAudiences {
     #[allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
     pub fn admit(&self, form: &str, who: &Context) -> Result<(), Refusal> {
         let open = Audience::anyone();
-        match self.by_form.get(form).unwrap_or(&open).decide(who) {
+        match self
+            .by_form
+            .as_deref()
+            .and_then(|forms| forms.get(form))
+            .unwrap_or(&open)
+            .decide(who)
+        {
             Ruling::Yes(_) => Ok(()),
             Ruling::No(why) => Err(Refusal::forbidden(&why.code().to_string())),
             // An audience only says yes or no; anything else closes.
