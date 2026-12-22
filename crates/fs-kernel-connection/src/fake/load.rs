@@ -10,7 +10,7 @@ use fs_kernel_types::{BasicValue, MediaTypeName};
 
 use super::DataProblem;
 use super::raw::{RawData, RawEntry, RawPage};
-use super::recorded::{Answer, RecordedEntry, Reply};
+use super::recorded::{Answer, RangeBehaviour, RecordedEntry, Reply};
 use crate::{AttributionRef, ByteCap, Etag, HostList, LeaseRef, SourceRef, SourceSheet, TimeCap};
 
 /// Everything the fake holds, as objects.
@@ -89,5 +89,12 @@ fn reply(raw: &RawPage) -> Result<Reply, DataProblem> {
         expires: Duration::from_secs(raw.expires_secs.unwrap_or(0)),
         etag,
         took: Duration::from_millis(raw.took_ms.unwrap_or(0)),
+        range: match raw.range.as_deref() {
+            None | Some("honour") => RangeBehaviour::Honour,
+            Some("ignore") => RangeBehaviour::Ignore,
+            Some("short") => RangeBehaviour::Short,
+            Some("mismatch") => RangeBehaviour::Mismatch,
+            Some(_) => return Err(DataProblem::BadValue),
+        },
     }))
 }

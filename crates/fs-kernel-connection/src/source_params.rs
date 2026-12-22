@@ -36,6 +36,15 @@ impl SourceParams {
         &self.0
     }
 
+    /// The byte range, if there is one.
+    #[must_use]
+    pub fn byte_range(&self) -> Option<crate::ByteRange> {
+        self.0.iter().find_map(|m| match m {
+            ParamMember::Range(r) => Some(*r),
+            _ => None,
+        })
+    }
+
     /// The text that names these parameters in a cache key: sorted, so the order of `with` calls does not matter.
     #[must_use]
     pub fn cache_key(&self) -> String {

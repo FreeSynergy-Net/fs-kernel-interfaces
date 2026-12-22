@@ -25,6 +25,12 @@
 //! | K18 | [`TRAILING_DOT`] | a host with a trailing dot is refused |
 //! | K19 | [`UNRESOLVED`] | a host that resolved to no address is refused as unresolved |
 //!
+//! | K20 | [`RANGE_HONOURED`] | a byte range gives exactly the bytes asked |
+//! | K21 | [`RANGE_CAP`] | a range longer than the size cap is refused as too-big and nothing goes out |
+//! | K22 | [`RANGE_WHOLE_BODY`] | a server that ignores `Range` and sends the whole body is refused as bad-range |
+//! | K23 | [`RANGE_OUTSIDE`] | a range outside the file is refused as range-not-satisfiable |
+//! | K24 | [`RANGE_WRONG_LENGTH`] | a wrong length or a `Content-Range` that does not match is refused as bad-range |
+//!
 //! The rows run in this order on one fixture; the offline row is last and restores the network.
 //!
 //! Pattern: Template Method (the frame of `fs-kernel-types-conformance` runs a fixed list) with one Strategy object per row. It follows the
@@ -34,6 +40,7 @@ mod answer_rows;
 mod cache_rows;
 mod code;
 mod fixture;
+mod range_rows;
 mod refusal_rows;
 mod scenarios;
 mod suite;
@@ -44,6 +51,9 @@ pub use cache_rows::{EXPIRES, OFFLINE_AGED};
 pub use code::KitCode;
 pub use fixture::Fixture;
 pub use fs_kernel_types_conformance::{Need, Options, Report, RuleId, run};
+pub use range_rows::{
+    RANGE_CAP, RANGE_HONOURED, RANGE_OUTSIDE, RANGE_WHOLE_BODY, RANGE_WRONG_LENGTH,
+};
 pub use refusal_rows::{
     ANY_LINK_LOCAL, ANY_LOOPBACK, BACKSLASH, CREDENTIAL_ENTRY, HTTPS_ONLY, IDNA_HOST, LIMITED,
     PERCENT_HOST, PRIVATE_ADDRESS, REDIRECT_HTTP, REDIRECT_OFF_LIST, SIZE_CAP, TIME_CAP,

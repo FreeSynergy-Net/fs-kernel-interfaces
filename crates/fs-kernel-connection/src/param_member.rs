@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - a closed set of typed members; a new kind of parameter is a new member here.
 
-use crate::{CellParam, DateWindow, TileParam};
+use crate::{ByteRange, CellParam, DateWindow, TileParam};
 
 /// Pattern: Value Object - one typed, coarsened parameter. Never a free string the caller fills: the endpoint template of the
 /// entry takes only these. A new member is added here when a source needs it.
@@ -15,6 +15,8 @@ pub enum ParamMember {
     Tile(TileParam),
     /// A window of dates.
     Dates(DateWindow),
+    /// A range of bytes of the answer (becomes the HTTP `Range` of the request).
+    Range(ByteRange),
 }
 
 impl ParamMember {
@@ -24,6 +26,7 @@ impl ParamMember {
             Self::Cell(c) => c.key(),
             Self::Tile(t) => t.key(),
             Self::Dates(d) => d.key(),
+            Self::Range(r) => r.key(),
         }
     }
 
@@ -33,6 +36,7 @@ impl ParamMember {
             Self::Cell(_) => "cell",
             Self::Tile(_) => "tile",
             Self::Dates(_) => "dates",
+            Self::Range(_) => "range",
         }
     }
 }

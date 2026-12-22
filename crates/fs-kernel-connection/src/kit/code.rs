@@ -20,6 +20,8 @@ pub enum KitCode {
     Refetched,
     /// An offline answer was not marked offline, or came without its age.
     NotAged,
+    /// A range answer holds other bytes than the bytes asked.
+    WrongBytes,
     /// A header went out that a source fetch never sends.
     ForbiddenHeader,
 }
@@ -33,6 +35,7 @@ impl ErrorCode for KitCode {
         Self::OverCap,
         Self::Refetched,
         Self::NotAged,
+        Self::WrongBytes,
         Self::ForbiddenHeader,
     ];
 
@@ -44,6 +47,7 @@ impl ErrorCode for KitCode {
             Self::OverCap => "over-cap",
             Self::Refetched => "refetched",
             Self::NotAged => "not-aged",
+            Self::WrongBytes => "wrong-bytes",
             Self::ForbiddenHeader => "forbidden-header",
         }
     }

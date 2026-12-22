@@ -24,6 +24,19 @@ pub(super) enum Reply {
     Answer(Answer),
 }
 
+/// How the recorded server treats a `Range` request (a closed set of test behaviours).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum RangeBehaviour {
+    /// Answers exactly the bytes asked, with a matching `Content-Range`.
+    Honour,
+    /// Ignores `Range` and answers the whole body.
+    Ignore,
+    /// Answers one byte too few.
+    Short,
+    /// Answers the right bytes with a `Content-Range` that starts one byte off.
+    Mismatch,
+}
+
 /// A recorded answer.
 #[derive(Clone, Debug)]
 pub(super) struct Answer {
@@ -32,4 +45,5 @@ pub(super) struct Answer {
     pub expires: Duration,
     pub etag: Option<Etag>,
     pub took: Duration,
+    pub range: RangeBehaviour,
 }

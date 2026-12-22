@@ -12,7 +12,7 @@ Parts written with AI assistance (Claude). Working version, only lightly tested,
 
 ## Features
 
-- `kit`: the conformance kit (`kit::FetchSuite`, rows K1 to K19). Every implementation of `Fetch` runs it with a `kit::Fixture`.
+- `kit`: the conformance kit (`kit::FetchSuite`, rows K1 to K24). Every implementation of `Fetch` runs it with a `kit::Fixture`.
 - `fake`: `fake::FakeFetch`, answers from recorded entries (redirects, resolved addresses, bodies; `data/sample.toml`, invented hosts), no network. It passes its own kit.
 
 ## What is deliberately not here

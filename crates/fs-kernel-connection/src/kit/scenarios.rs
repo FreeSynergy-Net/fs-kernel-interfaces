@@ -40,4 +40,14 @@ pub struct Scenarios {
     pub trailing_dot: SourceRef,
     /// An entry whose host resolves to no address at all.
     pub unresolved: SourceRef,
+    /// An entry that serves a file of at least 100 bytes and honours `Range`.
+    pub ranged: SourceRef,
+    /// The whole file of `ranged`, to compare ranges with.
+    pub ranged_content: Vec<u8>,
+    /// An entry like `ranged` whose server ignores `Range` and answers the whole body.
+    pub range_ignored: SourceRef,
+    /// An entry like `ranged` whose server answers a range one byte short.
+    pub range_short: SourceRef,
+    /// An entry like `ranged` whose server answers a `Content-Range` that does not match the request.
+    pub range_mismatch: SourceRef,
 }

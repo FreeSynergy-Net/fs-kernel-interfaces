@@ -37,6 +37,11 @@ pub fn scenarios() -> Scenarios {
         idna_host: entry("sample.idna-host"),
         trailing_dot: entry("sample.trailing-dot"),
         unresolved: entry("sample.unresolved"),
+        ranged: entry("sample.ranged"),
+        ranged_content: "0123456789".repeat(10).into_bytes(),
+        range_ignored: entry("sample.range-ignored"),
+        range_short: entry("sample.range-short"),
+        range_mismatch: entry("sample.range-mismatch"),
     }
 }
 

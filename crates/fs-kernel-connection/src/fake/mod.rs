@@ -6,6 +6,7 @@
 mod cache;
 mod load;
 mod problem;
+mod range;
 mod raw;
 mod recorded;
 mod source;

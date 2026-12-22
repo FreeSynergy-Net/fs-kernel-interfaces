@@ -13,6 +13,7 @@ use fs_kernel_types::Utc;
 use super::DataProblem;
 use super::cache::Remembered;
 use super::load::{Loaded, load};
+use super::range::answer_range;
 use super::recorded::{Answer, RecordedEntry, Reply};
 use crate::{
     AttributionRef, ByteCap, CacheFacts, Ctl, Fetch, FetchRefusal, Fetched, HeaderName,
@@ -164,6 +165,14 @@ impl Fetch for FakeFetch {
         if let LimiterHint::NotYet { .. } = ctl.limiter() {
             return Err(FetchRefusal::Limited);
         }
+        let cap = recorded.sheet.size_cap_under(ctl.size_cap());
+        // The range is held to the cap before anything goes out: a range longer than the cap is never asked.
+        if params
+            .byte_range()
+            .is_some_and(|r| r.length() > cap.bytes() as u64)
+        {
+            return Err(FetchRefusal::TooBig);
+        }
         let key = (entry.clone(), params.cache_key());
         if let Some(kept) = self.cached_answer(&key, ctl.now()) {
             return Ok(kept);
@@ -171,8 +180,10 @@ impl Fetch for FakeFetch {
         if self.offline.get() {
             return Err(FetchRefusal::Offline);
         }
-        let answer = self.walk(recorded, ctl)?;
-        let cap = recorded.sheet.size_cap_under(ctl.size_cap());
+        let mut answer = self.walk(recorded, ctl)?;
+        if let Some(range) = params.byte_range() {
+            answer.body = answer_range(&answer, range)?;
+        }
         let fetched = self.fresh(&answer, recorded, cap, ctl.now())?;
         self.cache.borrow_mut().insert(
             key,

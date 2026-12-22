@@ -141,6 +141,38 @@ size_cap = 1024
 time_cap_ms = 10000
 expires_min_secs = 60
 
+[[entry]]
+name = "sample.ranged"
+hosts = ["data.example.org"]
+start = "https://data.example.org/file"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.range-ignored"
+hosts = ["data.example.org"]
+start = "https://data.example.org/file-ignore"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.range-short"
+hosts = ["data.example.org"]
+start = "https://data.example.org/file-short"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.range-mismatch"
+hosts = ["data.example.org"]
+start = "https://data.example.org/file-mismatch"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
 # The recorded pages, by address.
 [[page]]
 url = "https://data.example.org/ok"
@@ -211,3 +243,30 @@ url = "https://data.example.org/expiring"
 body = "short lived"
 media = "text/plain"
 expires_secs = 600
+
+[[page]]
+url = "https://data.example.org/file"
+body = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+media = "application/octet-stream"
+expires_secs = 3600
+
+[[page]]
+url = "https://data.example.org/file-ignore"
+body = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+media = "application/octet-stream"
+expires_secs = 3600
+range = "ignore"
+
+[[page]]
+url = "https://data.example.org/file-short"
+body = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+media = "application/octet-stream"
+expires_secs = 3600
+range = "short"
+
+[[page]]
+url = "https://data.example.org/file-mismatch"
+body = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+media = "application/octet-stream"
+expires_secs = 3600
+range = "mismatch"
