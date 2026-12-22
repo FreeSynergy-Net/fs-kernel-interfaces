@@ -21,6 +21,17 @@ pub enum PixelFormat {
     Rgba16Float,
 }
 
+impl PixelFormat {
+    /// Bytes of one pixel.
+    #[must_use]
+    pub fn bytes_per_pixel(self) -> usize {
+        match self {
+            Self::Rgba8UnormSrgb | Self::Bgra8UnormSrgb => 4,
+            Self::Rgba16Float => 8,
+        }
+    }
+}
+
 /// The picture the host asks the engine for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct FrameSpec {

@@ -5,6 +5,7 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 ## Unreleased
 
 - Added (additive; working version, only lightly tested, may change; written with AI help, Claude Sonnet 5.5, C9): `AppointmentPatch.calendar: Option<ObjectId>`: a patch can move an appointment to another calendar (`apply_to` sets it, `merge` lets the newer patch win; a provider checks that the calendar exists, is not in the trash and takes events, and refuses it in the patch of one occurrence). Needed for the month-view drag between calendars.
+- Added (additive; AI-written, Claude Sonnet 5.5, c8; Advisor1 view 23.12.): the byte-transport family of `fs-kernel-scene-frame`, for transports that move a finished picture as bytes (shared memory today; a socket or a browser message later). `FramePicture` (`FrameSize` + `PixelFormat` + stride + bytes, checked once), `ByteExport`/`ByteSink`, `ByteImport`/`ByteSource` (each half is a `FrameTransport`), `NullBytes` (offers nothing, refuses both halves, for wasm and sandboxes), the closed refusal words `ByteRefusal` (`#[non_exhaustive]`, no new `FrameError` variant), `PixelFormat::bytes_per_pixel`, the fake `bytes::fake::MemoryBytes` and the kit `bytes::kit::check_byte_transport`. Transports that share GPU memory keep their typed halves in the adapters (unchanged rule).
 
 ## 0.8.2
 
