@@ -6,6 +6,8 @@ Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6
 
 - Changed (AI-written, Claude Sonnet 5.5, c6): depends on fs-kernel-types instead of the retired package fs-types and fs-kernel-types-conformance instead of the retired fs-conformance (no API change).
 
+## 0.8.6
+
 ### Added
 
 - New crate, additive beside the existing contract crates (written with AI help, Claude Sonnet 5.5, worker): the trait `Fetch`, the rule `AddressRule` (https only, host allow-list `HostList`, every resolved address checked), the value objects `SourceRef`, `SourceParams` (members `CellParam`, `TileParam`, `DateWindow`), `Ctl`, `Fetched`, `CacheFacts`, `Served`, `SourceSheet`, `AttributionRef`, the typed refusals `FetchRefusal` and `AddressRefusal`, the conformance kit (feature `kit`, rows K1 to K14) and a recorded fake (feature `fake`). Working version, only lightly tested, may change.

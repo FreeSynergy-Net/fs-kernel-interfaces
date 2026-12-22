@@ -6,6 +6,8 @@ Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6
 
 - Changed (AI-written, Claude Sonnet 5.5, c6): depends on fs-kernel-types instead of the retired package fs-types and fs-kernel-types-conformance instead of the retired fs-conformance (no API change).
 
+## 0.8.6
+
 - New crate, additive beside the existing contract crates (written with AI help, Claude Sonnet 5.5, worker): the trait
   `WeatherSource`, the value objects `Cell`, `Grid`, `TimeWindow`, `WeatherQuantity`, `Vocabulary`, `WeatherCode`, `Reading`,
   `Sample`, `Attribution`, `Forecast`, `Refused`, the codes `SourceRefusal` and `ForecastProblem`, the conformance kit (feature
