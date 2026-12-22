@@ -9,8 +9,8 @@ use super::{Fault, Rows};
 use crate::{ACTOR_KEY_MAX, HomeKey};
 
 /// Rows of [`HomeKey`]: `home-person` and `home-group` (the well-known keys are exactly `person` and `group`),
-/// `home-equal` (equal text, equal key; a parse of the text gives the well-known key back), `home-form` (a hyphenated
-/// package name is a key), `home-empty`, `home-long`, `home-character` (upper case, space, dot at the ends, leading digit,
+/// `home-equal` (equal text, equal key; a parse of the text gives the well-known key back), `home-form` (a module name such as
+/// `workflow` is a key), `home-empty`, `home-long`, `home-character` (upper case, space, dot at the ends, leading digit,
 /// double or trailing hyphen are refused).
 #[must_use]
 pub fn check_home_keys() -> Vec<Fault> {
@@ -31,11 +31,7 @@ pub fn check_home_keys() -> Vec<Fault> {
         "home-equal",
         &"person",
     );
-    rows.check(
-        HomeKey::parse("fs-module-workflow").is_ok(),
-        "home-form",
-        &"fs-module-workflow",
-    );
+    rows.check(HomeKey::parse("workflow").is_ok(), "home-form", &"workflow");
     rows.check(
         HomeKey::parse("") == Err(TypeProblem::Empty),
         "home-empty",

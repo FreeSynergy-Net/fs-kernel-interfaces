@@ -88,7 +88,7 @@ key!(
 );
 key!(
     /// Pattern: Value Object - the key of a home: the module that is the source of truth of an actor (`person`, `group`,
-    /// `fs-module-workflow`). The set of homes grows, so it is a key and not an enum; which keys exist is declared by packages.
+    /// `workflow`: the owning MODULE name as the sheets write it, never a repo or package name). The set of homes grows, so it is a key and not an enum; which keys exist is declared by packages.
     HomeKey,
     dotted
 );
