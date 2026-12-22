@@ -6,7 +6,7 @@ use super::fields::{commands_known, known, rows, text_of};
 use super::kinds_known::kinds_known;
 use super::limits::{check_counts, check_text, place_of};
 use super::model::{ModuleNeed, OldKey, ParentPin, Sheet, SheetKind};
-use super::names::{ContractName, Digest, HostNeed, ModuleName, RightsName, Version, name_problem};
+use super::names::{ContractName, HostNeed, ModuleName, RightsName, name_problem, plain_version};
 use super::problem::SheetProblem;
 use super::resolve::{owned_parts, resolve};
 use super::set_checks::check_against_sets;
@@ -15,8 +15,10 @@ use super::vault::runs_with;
 use crate::commands_json::commands_in;
 use crate::declared::CommandKind;
 use crate::sets::kinds_in;
+use fs_kernel_catalogs::software::Version;
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey};
+use fs_kernel_signing::Digest;
 use fs_types::CommandWord;
 use fs_types::describe::{BaseKinds, PublishedKinds};
 use toml::Table;
@@ -33,6 +35,28 @@ fn version_of(text: &str, field: &str) -> Result<Version, SheetProblem> {
         .ok_or_else(|| SheetProblem::new("sheet-name", format!("`{field}` is not a version x.y.z")))
 }
 
+/// A pinned digest: exactly 64 LOWER-case hex digits (a sha256), never any other text.
+fn digest_of(text: &str) -> Result<Digest, SheetProblem> {
+    let bad = || {
+        SheetProblem::new(
+            "sheet-name",
+            "`parents.digest` is no sha256 in lower-case hex",
+        )
+    };
+    if text.bytes().any(|b| b.is_ascii_uppercase()) {
+        return Err(bad());
+    }
+    // a pin may be written `sha256-<hex>` or `sha256:<hex>`; the object holds the hex only
+    let hex = text
+        .strip_prefix("sha256-")
+        .or_else(|| text.strip_prefix("sha256:"))
+        .unwrap_or(text);
+    if hex.trim() != hex {
+        return Err(bad());
+    }
+    Digest::parse(hex).map_err(|_| bad())
+}
+
 fn module_of(text: &str, field: &str) -> Result<ModuleName, SheetProblem> {
     ModuleName::parse(text).map_err(|m| name_problem(field, m))
 }
@@ -44,8 +68,7 @@ fn parents_of(doc: &Table) -> Result<Vec<ParentPin>, SheetProblem> {
             Ok(ParentPin {
                 module: module_of(required(row, "module", "parents")?, "parents.module")?,
                 version: version_of(required(row, "version", "parents")?, "parents.version")?,
-                digest: Digest::parse(required(row, "digest", "parents")?)
-                    .map_err(|m| name_problem("parents.digest", m))?,
+                digest: digest_of(required(row, "digest", "parents")?)?,
             })
         })
         .collect()
@@ -78,7 +101,7 @@ fn needs_of(doc: &Table) -> Result<Vec<ModuleNeed>, SheetProblem> {
                 None => None,
                 Some(v) => Some(
                     v.as_str()
-                        .and_then(Version::parse)
+                        .and_then(plain_version)
                         .ok_or_else(|| bad("`at_least` is not x.y.z"))?,
                 ),
             };

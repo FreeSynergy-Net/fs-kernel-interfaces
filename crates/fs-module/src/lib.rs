@@ -104,10 +104,9 @@ pub use people_only_case::PeopleOnlyCase;
 pub use rules_json::{DeclaredRule, read_rights};
 pub use sets::{Absent, DeclaredKind, JoinedSet, SetFault, check_sets, read_kinds};
 pub use sheet::{
-    ContractName, Digest, HostNeed, KindLabel, ModuleName, ModuleNeed, OldKey, ParentPin,
-    ResolvedKind, RightsName, SHEET_BYTES_MAX, SHEET_COMMANDS_MAX, SHEET_DEPTH_MAX,
-    SHEET_EXTENDS_MAX, SHEET_FIELDS_MAX, SHEET_KINDS_MAX, Sheet, SheetKind, SheetProblem, Version,
-    read_sheet, read_sheet_with,
+    ContractName, HostNeed, KindLabel, ModuleName, ModuleNeed, OldKey, ParentPin, ResolvedKind,
+    RightsName, SHEET_BYTES_MAX, SHEET_COMMANDS_MAX, SHEET_DEPTH_MAX, SHEET_EXTENDS_MAX,
+    SHEET_FIELDS_MAX, SHEET_KINDS_MAX, Sheet, SheetKind, SheetProblem, read_sheet, read_sheet_with,
 };
 #[cfg(feature = "conformance")]
 pub use tree_case::TreeCase;

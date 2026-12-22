@@ -22,6 +22,6 @@ pub use limits::{
     SHEET_KINDS_MAX,
 };
 pub use model::{ModuleNeed, OldKey, ParentPin, ResolvedKind, Sheet, SheetKind};
-pub use names::{ContractName, Digest, HostNeed, KindLabel, ModuleName, RightsName, Version};
+pub use names::{ContractName, HostNeed, KindLabel, ModuleName, RightsName};
 pub use problem::SheetProblem;
 pub use read::{read_sheet, read_sheet_with};

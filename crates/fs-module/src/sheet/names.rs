@@ -2,8 +2,9 @@
 //!
 //! Pattern: Value Object (parse, don't validate; no `Default`, there is no empty name).
 //!
-//! These are local checked names because fs-types has no module name, contract name, version or digest yet; a card in CHECKLIST moves them to fs-types. `StandardName` of fs-types is used where it exists.
+//! These are local checked names because fs-types has no module name or contract name yet (the digest is `Digest` of fs-kernel-signing, the version is `Version` of fs-kernel-catalogs, never a third of either); a card in CHECKLIST moves them to fs-types. `StandardName` of fs-types is used where it exists.
 
+use fs_kernel_catalogs::software::Version;
 use std::fmt;
 
 /// Why a word is no such name; says the KIND of the mistake, never the text.
@@ -41,13 +42,6 @@ fn kebab(b: u8) -> bool {
 fn snake(b: u8) -> bool {
     kebab(b) || b == b'_'
 }
-fn digest_char(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b':' | b'+' | b'/' | b'=' | b'.')
-}
-fn any_start(b: u8) -> bool {
-    b.is_ascii_alphanumeric()
-}
-
 macro_rules! sheet_name {
     ($(#[$doc:meta])* $name:ident, $max:expr, $first:expr, $inside:expr) => {
         $(#[$doc])*
@@ -101,13 +95,6 @@ sheet_name!(
     kebab
 );
 sheet_name!(
-    /// The digest of a pinned catalog (`sha256-...`): letters, digits and `-_:+/=.`, at most 128 bytes.
-    Digest,
-    128,
-    any_start,
-    digest_char
-);
-sheet_name!(
     /// The label of a kind (the name of a text object, or the lower-cased kind name): one line without control characters, at most 128 bytes.
     KindLabel,
     128,
@@ -119,40 +106,10 @@ fn printable(b: u8) -> bool {
     !b.is_ascii_control()
 }
 
-/// Pattern: Value Object - a plain version `major.minor.patch` (no pre-release).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub struct Version {
-    /// The major number.
-    pub major: u32,
-    /// The minor number.
-    pub minor: u32,
-    /// The patch number.
-    pub patch: u32,
-}
-
 fn number(part: &str) -> Option<u32> {
     (!part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()))
         .then(|| part.parse().ok())
         .flatten()
-}
-
-impl Version {
-    /// Reads `x.y.z` once.
-    pub(crate) fn parse(text: &str) -> Option<Self> {
-        let mut parts = text.split('.');
-        let version = Self {
-            major: number(parts.next()?)?,
-            minor: number(parts.next()?)?,
-            patch: number(parts.next()?)?,
-        };
-        parts.next().is_none().then_some(version)
-    }
-}
-
-impl fmt::Display for Version {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}.{}.{}", self.major, self.minor, self.patch)
-    }
 }
 
 /// Pattern: Value Object - the oldest object host that serves a sheet-only module: `>= x.y` or `>= x.y.z`.
@@ -199,4 +156,9 @@ pub(crate) fn name_problem(field: &str, why: Mistake) -> super::problem::SheetPr
         Mistake::Character => "has a character the name does not allow",
     };
     super::problem::SheetProblem::new("sheet-name", format!("`{field}` {what}"))
+}
+
+/// A plain version `x.y.z` of the one `Version` object; a pre-release is no version of a sheet.
+pub(crate) fn plain_version(text: &str) -> Option<Version> {
+    Version::parse(text).filter(|v| v.3.is_none() && !text.contains(['-', '~']))
 }

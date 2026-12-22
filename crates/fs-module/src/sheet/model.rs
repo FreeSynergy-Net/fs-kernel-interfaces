@@ -2,11 +2,13 @@
 //!
 //! Pattern: Value Object (the sheet is read ONCE into these; everything else asks the object, nothing reads TOML keys again).
 
-use super::names::{ContractName, Digest, HostNeed, KindLabel, ModuleName, RightsName, Version};
+use super::names::{ContractName, HostNeed, KindLabel, ModuleName, RightsName};
 use crate::declared::DeclaredCommand;
 use crate::sets::DeclaredKind;
+use fs_kernel_catalogs::software::Version;
 use fs_kernel_interfaces::object::{CommandKey, KindName};
 use fs_kernel_interfaces::vault::EntryKind;
+use fs_kernel_signing::Digest;
 use fs_types::{CommandWord, FieldDescription, StandardName};
 
 /// One `[[parents]]` row: the module that owns a parent kind, the exact version of its published catalog and the digest of it. Build time only.

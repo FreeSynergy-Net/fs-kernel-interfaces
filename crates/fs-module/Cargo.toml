@@ -19,6 +19,10 @@ toml = { version = "1", default-features = false, features = ["parse", "serde"] 
 # The rule "watch sees the change within 1 s" waits with a timer (the host and the tests run on tokio anyway).
 tokio = { version = "1", features = ["time"], optional = true }
 capnp = { version = "0.27", optional = true }
+# The ONE sha256 digest object (a `[[parents]]` pin); a leaf of this workspace (fs-types + registry only), no cycle.
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.8.3", registry = "freesynergy" }
+# The ONE version object (`Version` of the software ids); the sheet takes plain x.y.z only. Same workspace, no cycle (it does not depend on this crate).
+fs-kernel-catalogs = { path = "../fs-kernel-catalogs", version = "0.8.3", registry = "freesynergy" }
 # Same crate as the rest of this workspace; NO fs-rpc here (it depends on fs-kernel-interfaces itself: two sources in the lock).
 fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.5", registry = "freesynergy" }
 capnp-rpc = { version = "0.27", optional = true }

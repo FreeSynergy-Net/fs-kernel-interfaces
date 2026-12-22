@@ -124,8 +124,31 @@ fn a_missing_or_malformed_header_word_is_refused_never_read_as_empty() {
         "sheet-name"
     );
     assert_eq!(
-        refused(&KINDS.replace("digest = \"sha256-abc\"", "digest = \"a b\"")),
+        refused(&KINDS.replace(
+            "digest = \"abababababababababababababababababababababababababababababababab\"",
+            "digest = \"a b\""
+        )),
         "sheet-name"
+    );
+    let pin = "digest = \"abababababababababababababababababababababababababababababababab\"";
+    for bad in [
+        "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "abab",
+        "sha512-abababababababababababababababababababababababababababababababab",
+    ] {
+        let line = format!("digest = \"{bad}\"");
+        assert_eq!(refused(&KINDS.replace(pin, &line)), "sheet-name");
+    }
+    // a sha256 prefix is stripped at the edge
+    let pinned = KINDS.replace(
+        pin,
+        "digest = \"sha256:abababababababababababababababababababababababababababababababab\"",
+    );
+    assert_eq!(
+        read_sheet(&pinned).expect("reads").parents[0]
+            .digest
+            .as_str(),
+        "abababababababababababababababababababababababababababababababab"
     );
     assert_eq!(
         refused(&KINDS.replace("rights = \"owner-only\"", "rights = \"Owner Only\"")),
