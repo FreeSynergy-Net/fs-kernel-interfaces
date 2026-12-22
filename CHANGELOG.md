@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c10; advisors 22.12.): `RightsRules::sees(who, record) -> Seen` (default `Seen::Visible`, so no rule changes) and `Seen` (`Visible`/`Hidden`, non-exhaustive): a record the asker does not see is answered exactly as a missing one. The call sites (host page/count/resolve, the door) follow in their own releases.
+
 - Added (additive; AI-written, Claude Sonnet 5.5, c4; advisor card 22.12.): `VaultReason::TooManyInputs` (word `too-many-inputs`, `VaultReason` is `#[non_exhaustive]`): the typing door has too many typed secrets waiting; only that door hears it.
 
 ## 0.8.0

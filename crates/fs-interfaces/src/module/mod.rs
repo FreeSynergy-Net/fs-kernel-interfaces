@@ -75,7 +75,7 @@ pub use self::pulled::{PulledBlob, PulledSize};
 pub use self::refusal::Refusal;
 pub use self::revert::{ClearedRevert, admit_revert};
 pub use self::revision_token::RevisionToken;
-pub use self::rules::{Ask, HiddenReason, RightsRules, Verdict};
+pub use self::rules::{Ask, HiddenReason, RightsRules, Seen, Verdict};
 pub use self::sees::Sees;
 pub use self::served::{AnsweredType, ServedKey};
 pub use self::source_level::SourceLevel;
