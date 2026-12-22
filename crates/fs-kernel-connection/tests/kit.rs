@@ -93,7 +93,7 @@ fn failed(report: &Report) -> Vec<RuleId> {
 fn the_fake_passes_every_row() {
     let report = report(fake_bench());
     assert_eq!(failed(&report), []);
-    assert_eq!(report.checked, 14);
+    assert_eq!(report.checked, 19);
     assert_eq!(report.skipped.len(), 0);
 }
 

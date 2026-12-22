@@ -11,6 +11,8 @@ publish = ["freesynergy"]
 
 [dependencies]
 async-trait = "0.1"
+# The WHATWG parser: the address is parsed ONCE here and the checked `Url` is what a client connects with (no second parse of text).
+url = { version = "2", default-features = false, features = ["std"] }
 # Checked values: `Utc`, `ProviderName`, `MediaTypeName`, `TypeProblem`, the coded errors.
 fs-kernel-types = { version = "0.2.0", registry = "freesynergy" }
 # The frame of every conformance run; only for the kit.

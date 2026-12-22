@@ -30,6 +30,8 @@ pub enum FetchRefusal {
     Limited,
     /// The entry holds a credential, or the address carries one: a source fetch has none.
     NoCredentialAllowed,
+    /// The host resolved to no address: nothing is checked, so nothing is fetched.
+    Unresolved,
     /// The entry is not known, or its address is unusable.
     Unknown,
 }
@@ -47,6 +49,7 @@ impl ErrorCode for FetchRefusal {
         Self::Offline,
         Self::Limited,
         Self::NoCredentialAllowed,
+        Self::Unresolved,
         Self::Unknown,
     ];
 
@@ -62,6 +65,7 @@ impl ErrorCode for FetchRefusal {
             Self::Offline => "offline",
             Self::Limited => "limited",
             Self::NoCredentialAllowed => "no-credential-allowed",
+            Self::Unresolved => "unresolved",
             Self::Unknown => "unknown",
         }
     }
@@ -82,7 +86,8 @@ impl From<AddressRefusal> for FetchRefusal {
             AddressRefusal::Credentials => Self::NoCredentialAllowed,
             AddressRefusal::Private => Self::Private,
             AddressRefusal::OffList | AddressRefusal::Port => Self::OffList,
-            AddressRefusal::Host | AddressRefusal::Unresolved => Self::Unknown,
+            AddressRefusal::Unresolved => Self::Unresolved,
+            AddressRefusal::Host => Self::Unknown,
         }
     }
 }

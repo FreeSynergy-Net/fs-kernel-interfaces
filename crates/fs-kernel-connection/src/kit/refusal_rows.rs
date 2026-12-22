@@ -6,7 +6,7 @@
 use async_trait::async_trait;
 use fs_kernel_types_conformance::{Cx, Rule, RuleId, Verdict};
 
-use super::support::{ask, refused_with, t0};
+use super::support::{ask, refused_any, refused_with, t0};
 use super::{Fixture, KitCode};
 use crate::{FetchRefusal, LimiterHint, SourceParams};
 
@@ -30,6 +30,40 @@ pub const TIME_CAP: RuleId = RuleId::new("connection-fetch.time-cap");
 pub const CREDENTIAL_ENTRY: RuleId = RuleId::new("connection-fetch.credential-entry");
 /// K13: a call the limiter did not admit is refused and goes nowhere.
 pub const LIMITED: RuleId = RuleId::new("connection-fetch.limited");
+
+/// K15: a backslash in the authority does not smuggle another host past the rule.
+pub const BACKSLASH: RuleId = RuleId::new("connection-fetch.backslash-authority");
+/// K16: a percent-encoded host or dot is read as the host the client would connect to, and is refused when off the list.
+pub const PERCENT_HOST: RuleId = RuleId::new("connection-fetch.percent-encoded-host");
+/// K17: a non-ASCII (IDNA) host is refused.
+pub const IDNA_HOST: RuleId = RuleId::new("connection-fetch.idna-host");
+/// K18: a host with a trailing dot is refused.
+pub const TRAILING_DOT: RuleId = RuleId::new("connection-fetch.trailing-dot");
+/// K19: a host that resolved to no address is refused: nothing is fetched without a checked address.
+pub const UNRESOLVED: RuleId = RuleId::new("connection-fetch.unresolved");
+
+macro_rules! any_refusal_row {
+    ($row:ident, $id:ident, $entry:ident) => {
+        pub(super) struct $row;
+
+        #[async_trait(?Send)]
+        impl<F: Fixture> Rule<F> for $row {
+            fn id(&self) -> RuleId {
+                $id
+            }
+
+            async fn check(&self, fixture: &mut F, _: &Cx) -> Verdict {
+                let entry = fixture.scenarios().$entry.clone();
+                refused_any(&ask(fixture, &entry, t0()).await)
+            }
+        }
+    };
+}
+
+any_refusal_row!(Backslash, BACKSLASH, backslash);
+any_refusal_row!(PercentHost, PERCENT_HOST, percent_host);
+any_refusal_row!(IdnaHost, IDNA_HOST, idna_host);
+any_refusal_row!(TrailingDot, TRAILING_DOT, trailing_dot);
 
 macro_rules! refusal_row {
     ($row:ident, $id:ident, $entry:ident, $word:expr) => {
@@ -109,3 +143,5 @@ impl<F: Fixture> Rule<F> for Limited {
         refused_with(&answer, FetchRefusal::Limited)
     }
 }
+
+refusal_row!(Unresolved, UNRESOLVED, unresolved, FetchRefusal::Unresolved);

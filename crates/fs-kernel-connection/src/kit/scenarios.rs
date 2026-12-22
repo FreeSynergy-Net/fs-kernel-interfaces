@@ -30,4 +30,14 @@ pub struct Scenarios {
     pub expiring: SourceRef,
     /// An entry whose sheet names a credential.
     pub credentialed: SourceRef,
+    /// An entry whose address hides another host behind a backslash in the authority.
+    pub backslash: SourceRef,
+    /// An entry whose host is written with a percent-encoded dot.
+    pub percent_host: SourceRef,
+    /// An entry whose host is non-ASCII (IDNA).
+    pub idna_host: SourceRef,
+    /// An entry whose host ends in a dot.
+    pub trailing_dot: SourceRef,
+    /// An entry whose host resolves to no address at all.
+    pub unresolved: SourceRef,
 }

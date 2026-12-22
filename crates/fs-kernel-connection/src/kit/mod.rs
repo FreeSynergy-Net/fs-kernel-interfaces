@@ -19,6 +19,11 @@
 //! | K12 | [`CREDENTIAL_ENTRY`] | an entry with a credential is refused |
 //! | K13 | [`LIMITED`] | a call the limiter did not admit is refused as limited and sends nothing |
 //! | K14 | [`OFFLINE_AGED`] | offline, the last cached answer comes with its age, marked offline |
+//! | K15 | [`BACKSLASH`] | a backslash in the authority smuggles no other host past the rule |
+//! | K16 | [`PERCENT_HOST`] | a percent-encoded host or dot is read as the host a client connects to; off the list it is refused |
+//! | K17 | [`IDNA_HOST`] | a non-ASCII (IDNA) host is refused |
+//! | K18 | [`TRAILING_DOT`] | a host with a trailing dot is refused |
+//! | K19 | [`UNRESOLVED`] | a host that resolved to no address is refused as unresolved |
 //!
 //! The rows run in this order on one fixture; the offline row is last and restores the network.
 //!
@@ -40,8 +45,9 @@ pub use code::KitCode;
 pub use fixture::Fixture;
 pub use fs_kernel_types_conformance::{Need, Options, Report, RuleId, run};
 pub use refusal_rows::{
-    ANY_LINK_LOCAL, ANY_LOOPBACK, CREDENTIAL_ENTRY, HTTPS_ONLY, LIMITED, PRIVATE_ADDRESS,
-    REDIRECT_HTTP, REDIRECT_OFF_LIST, SIZE_CAP, TIME_CAP,
+    ANY_LINK_LOCAL, ANY_LOOPBACK, BACKSLASH, CREDENTIAL_ENTRY, HTTPS_ONLY, IDNA_HOST, LIMITED,
+    PERCENT_HOST, PRIVATE_ADDRESS, REDIRECT_HTTP, REDIRECT_OFF_LIST, SIZE_CAP, TIME_CAP,
+    TRAILING_DOT, UNRESOLVED,
 };
 pub use scenarios::Scenarios;
 pub use suite::FetchSuite;

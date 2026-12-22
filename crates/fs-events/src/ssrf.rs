@@ -10,6 +10,9 @@ use fs_kernel_connection::AddressRule;
 
 use crate::draft::{BasicValue, Reference};
 
+/// The address of a name the table does not know: public, so only the listed names are private.
+const PUBLIC: IpAddr = IpAddr::V4(std::net::Ipv4Addr::new(93, 184, 216, 34));
+
 /// `None` when the address may be fetched, else the code of the problem (never the address itself).
 #[must_use]
 pub fn refusal<S: std::hash::BuildHasher>(
@@ -18,7 +21,8 @@ pub fn refusal<S: std::hash::BuildHasher>(
 ) -> Option<&'static str> {
     AddressRule::feed()
         .check(&url.canonical(), |host| {
-            dns.get(host).copied().into_iter().collect()
+            // The fake resolver of the feed code: a name not in the table is public (a stand-in address, the example host).
+            vec![dns.get(host).copied().unwrap_or(PUBLIC)]
         })
         .err()
         .map(fs_kernel_connection::AddressRefusal::code)

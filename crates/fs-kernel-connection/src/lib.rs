@@ -8,6 +8,9 @@
 //!   [`Ctl`] (now, caps, limiter hint), [`SourceSheet`] (hosts and limits as data).
 //! * Feature `kit`: the conformance kit every implementation must run. Feature `fake`: a recorded fake, no network.
 //!
+//! The address is parsed ONCE (WHATWG, the `url` crate) and [`CheckedUrl`] carries the parsed `Url`: a client builds its request
+//! from it and never re-reads text. A fetch never connects without a checked address: an empty resolution is refused under every rule.
+//!
 //! No sockets, no DNS, no clock in here: the resolver's answer and the time are passed in, so the crate compiles for WASM and WASI.
 //!
 //! Deliberately not here: the HTTP implementation, the egress layer, the limiter, accounts and abilities (later steps of the
