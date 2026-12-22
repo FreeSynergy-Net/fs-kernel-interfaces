@@ -5,6 +5,7 @@
 //!   Enforced once, in the door; nothing here enforces anything.
 //! * [`RiskClass`] - reused from `fs-kernel-risk` (also at the old path of `fs-kernel-mcp`), the ONE runtime risk vocabulary; [`RiskClass::releasable`] is its fact
 //!   (a security floor). There is no second enum here.
+//! * [`GuardMethod`] - the nine words of the signed protocol, shared by every signer and verifier (a closed set, `ALL`, `served_word`).
 //! * Values: [`ParticipantName`], [`CallId`], [`Release`] (was `AiGrant`), [`GuardMode`] (unset reads Stopped),
 //!   [`Sensitivity`] (unknown counts as marked), [`Allowance`], [`Refused`] with its [`GuardReason`].
 //! * Feature `conformance`: [`conformance::run_gate_conformance`] (the rules every gate must pass) and
@@ -26,6 +27,7 @@ mod allowance;
 mod ask;
 mod gate;
 mod ids;
+mod method;
 mod mode;
 mod refused;
 mod release;
@@ -39,6 +41,7 @@ pub use ask::CallAsk;
 pub use fs_kernel_risk::{Mark, RiskClass};
 pub use gate::{Gate, PERSON_ANSWER, person_answer};
 pub use ids::{CallId, ParticipantName};
+pub use method::{GuardMethod, ServedWord, UnknownMethod};
 pub use mode::GuardMode;
 pub use refused::{GuardReason, Refused};
 pub use release::{NotReleasable, Release};
