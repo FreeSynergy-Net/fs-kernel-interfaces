@@ -65,11 +65,7 @@ impl NullBytes {
         Self(id)
     }
 
-    /// A Null transport that stands in for the transport called `name`.
-    #[deprecated(
-        since = "0.8.5",
-        note = "use `NullBytes::standing_in(TransportId)`: a name is no identity"
-    )]
+    /// A Null transport that stands in for the transport called `name`. Old shape: `standing_in(TransportId)` is the one to use; this one is deleted at the 0.9.0 breaking release (no new deprecation mark here: its callers are in this workspace, they are changed in that release).
     #[must_use]
     pub fn standing_in_for(name: &str) -> Self {
         Self::standing_in(TransportId::new(name))

@@ -264,3 +264,5 @@ translations | Translations program | planned | The words of your programs in ev
 weather | Weather | planned | Current weather and forecasts as objects for a place; the sources sit behind their own source modules (fs-module-weather)
 donation | Donations | planned | Gifts of money, time or resources and who gave what; a security family module (fs-module-donation)
 message | Messages module | planned | The messages themselves: who said what to whom, kept as objects; the Messages program shows them (fs-module-message)
+# clock (0.8.6, appended): the module topic of fs-module-clock (world clocks, alarms, timers, stopwatch).
+clock | Clock | planned | World clocks, alarms, timers and a stopwatch (fs-module-clock)
