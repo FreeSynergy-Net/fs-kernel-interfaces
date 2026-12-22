@@ -1,0 +1,11 @@
+# Changelog
+
+## Unreleased
+
+### Added
+
+- New crate, additive beside the existing contract crates (written with AI help, Claude Sonnet 5.5, worker): the trait `Fetch`, the rule `AddressRule` (https only, host allow-list `HostList`, every resolved address checked), the value objects `SourceRef`, `SourceParams` (members `CellParam`, `TileParam`, `DateWindow`), `Ctl`, `Fetched`, `CacheFacts`, `Served`, `SourceSheet`, `AttributionRef`, the typed refusals `FetchRefusal` and `AddressRefusal`, the conformance kit (feature `kit`, rows K1 to K14) and a recorded fake (feature `fake`). Working version, only lightly tested, may change.
+
+### Changed
+
+- `AddressRule` moved here from `fs-kernel-events` (`ssrf.rs`); `fs_kernel_events::ssrf::refusal` keeps its signature and its codes (`url.scheme`, `url.host`, `url.credentials`, `url.private`) and calls the moved rule.
