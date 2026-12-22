@@ -4,6 +4,9 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+## 0.8.4
+
+- Added (additive; AI-written, Claude Sonnet 5.5, c16, carried by c6): the capability topics `movie`, `movies` and `translations` (status planned) in `data/capabilities.txt` (append-only data lines).
 - Added (additive; AI-written, Claude Sonnet 5.5, worker for c5): `Stamped::with_args(&self, Vec<Value>) -> Stamped`: the same stamp (`who`, `at`) and command with only the arguments replaced; the caller cannot pass `who` or `at`; all proofs of the command are dropped (a re-argued command asks anew).
 
 ## 0.8.3
