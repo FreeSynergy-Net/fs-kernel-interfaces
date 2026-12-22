@@ -38,7 +38,7 @@ pub struct Scenarios {
     pub idna_host: SourceRef,
     /// An entry whose host ends in a dot.
     pub trailing_dot: SourceRef,
-    /// An entry whose host resolves to several addresses, one in 64:ff9b:1::/48 (local-use NAT64).
+    /// An entry whose host resolves to several addresses, one in `64:ff9b:1::/48` (local-use NAT64).
     pub local_nat64: SourceRef,
     /// An entry whose host resolves to several addresses, one in 192.88.99.0/24 (6to4 relay anycast).
     pub relay_anycast: SourceRef,
