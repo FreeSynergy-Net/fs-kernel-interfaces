@@ -52,6 +52,11 @@ fn global6(a: Ipv6Addr) -> bool {
     if (s[0] == 0x0100 && s[1..4].iter().all(|x| *x == 0)) || s[0] & 0xffc0 == 0xfec0 {
         return false;
     }
+    // 2001:2::/48 (benchmarking), 2001:10::/28 and 2001:20::/28 (ORCHID): never public hosts.
+    if s[0] == 0x2001 && (s[1] == 2 && s[2] == 0 || s[1] & 0xfff0 == 0x10 || s[1] & 0xfff0 == 0x20)
+    {
+        return false;
+    }
     if s[0] == 0x2001 && (s[1] == 0 || s[1] == 0x0db8) {
         return false;
     }

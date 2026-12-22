@@ -269,3 +269,17 @@ fn local_use_nat64_and_relay_anycast_are_not_global() {
     assert!(!is_global(ip("192.88.99.255")));
     assert!(is_global(ip("192.88.98.1")));
 }
+
+#[test]
+fn benchmarking_and_orchid_ranges_are_not_global() {
+    use fs_kernel_connection::is_global;
+    assert!(!is_global(ip("2001:2::1")));
+    assert!(!is_global(ip("2001:2:0:ffff::1")));
+    assert!(is_global(ip("2001:2:1::1")));
+    assert!(!is_global(ip("2001:10::1")));
+    assert!(!is_global(ip("2001:1f:ffff::1")));
+    assert!(!is_global(ip("2001:20::1")));
+    assert!(!is_global(ip("2001:2f::1")));
+    assert!(is_global(ip("2001:30::1")));
+    assert!(is_global(ip("2001:4860:4860::8888")));
+}
