@@ -1,0 +1,29 @@
+[package]
+name = "fs-kernel-connection"
+description = "The connection standard of FreeSynergy, first step: the address rule every outside address must pass, and the one capability `Fetch` that brings public internet bytes in (value objects, typed refusal, conformance kit, recorded fake)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+async-trait = "0.1"
+# Checked values: `Utc`, `ProviderName`, `MediaTypeName`, `TypeProblem`, the coded errors.
+fs-kernel-types = { version = "0.2.0", registry = "freesynergy" }
+# The frame of every conformance run; only for the kit.
+fs-kernel-types-conformance = { version = "0.2.0", registry = "freesynergy", optional = true }
+# Only for the fake: its recorded answers are a TOML import file, read once into objects.
+serde = { version = "1", features = ["derive"], optional = true }
+toml = { version = "0.8", optional = true }
+
+[features]
+# The kit (`kit`): test equipment, off by default.
+kit = ["dep:fs-kernel-types-conformance"]
+# The recorded fake with its sample data: test equipment, off by default.
+fake = ["dep:serde", "dep:toml"]
+
+[dev-dependencies]
+fs-kernel-connection = { path = ".", features = ["kit", "fake"] }
