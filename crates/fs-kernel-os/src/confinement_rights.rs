@@ -8,7 +8,7 @@ use crate::ConfinementRefused;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[allow(clippy::struct_excessive_bools)]
 pub struct DeviceRights {
-    /// Read the node.
+    /// Read the node, and list a device folder (`/dev/dri`; the graphics stack finds its card that way).
     pub read: bool,
     /// Write the node.
     pub write: bool,
