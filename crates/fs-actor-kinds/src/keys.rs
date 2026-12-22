@@ -1,7 +1,7 @@
 //! The keys of this contract.
 //!
 //! Pattern: Value Object under a Layer Supertype (`fs_kernel_types::contract_name::CheckedName`) - checked once, an object from
-//! there on. The five keys are declared by one macro; only their form differs.
+//! there on. The six keys are declared by one macro; only their form differs.
 
 use fs_kernel_types::TypeProblem;
 use fs_kernel_types::contract_name::CheckedName;
@@ -87,6 +87,12 @@ key!(
     dotted
 );
 key!(
+    /// Pattern: Value Object - the key of a home: the module that is the source of truth of an actor (`person`, `group`,
+    /// `fs-module-workflow`). The set of homes grows, so it is a key and not an enum; which keys exist is declared by packages.
+    HomeKey,
+    dotted
+);
+key!(
     /// Pattern: Value Object - the key of a translatable text (`actor-kind.core.human`).
     TextKey,
     dotted
@@ -124,5 +130,19 @@ impl ActorKindKey {
     #[must_use]
     pub fn top() -> Self {
         Self(Self::TOP.to_owned())
+    }
+}
+
+impl HomeKey {
+    /// The key of the home `person`. Only the KEY stands here; the module behind it is declared by its package.
+    #[must_use]
+    pub fn person() -> Self {
+        Self("person".to_owned())
+    }
+
+    /// The key of the home `group`.
+    #[must_use]
+    pub fn group() -> Self {
+        Self("group".to_owned())
     }
 }

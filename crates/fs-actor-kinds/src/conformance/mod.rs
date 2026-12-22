@@ -7,6 +7,7 @@ mod change;
 mod directory;
 mod entries;
 mod facts;
+mod home;
 mod merge;
 mod rows;
 
@@ -14,6 +15,7 @@ pub use change::check_change;
 pub use directory::check_directory;
 pub use entries::{check_ability, check_kind, check_rule};
 pub use facts::check_facts;
+pub use home::check_home_keys;
 pub use merge::check_try_step;
 pub use rows::Fault;
 use rows::Rows;

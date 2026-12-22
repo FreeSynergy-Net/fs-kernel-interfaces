@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use fs_kernel_actor_kinds::{
-    Ability, AbilityKey, ActorFacts, ActorKindKey, Binding, Consequence, Home, KindDirectory,
+    Ability, AbilityKey, ActorFacts, ActorKindKey, Binding, Consequence, HomeKey, KindDirectory,
     KindGraph, KindRule, KindRuling, MemberCount, Missing, ResolvedKind, StateHeld, Step, TextKey,
     TrackKey, Warnings,
 };
@@ -95,7 +95,7 @@ impl KindDirectory for Directory {
 pub fn directory() -> Directory {
     let leave = Step::leaving(kind("xx.old"));
     let enter = Step::entering(kind("xx.new"));
-    let of = |key: &str, home: Home| {
+    let of = |key: &str, home: HomeKey| {
         ResolvedKind::of(kind(key))
             .descending_from([ActorKindKey::top()])
             .at_home(home)
@@ -103,20 +103,20 @@ pub fn directory() -> Directory {
     let track = TrackKey::parse("registration").expect("sample key");
     let kinds = [
         ResolvedKind::of(ActorKindKey::top()),
-        of("core.ai", Home::Person).granting([ability("is-ai")]),
-        of("core.human", Home::Person).granting([ability("is-human"), ability("can-sign")]),
-        of("core.group", Home::Group),
-        of("xx.old", Home::Person)
+        of("core.ai", HomeKey::person()).granting([ability("is-ai")]),
+        of("core.human", HomeKey::person()).granting([ability("is-human"), ability("can-sign")]),
+        of("core.group", HomeKey::group()),
+        of("xx.old", HomeKey::person())
             .on_tracks([track])
             .ruled_by([rule(&leave, warn("warn.leave"))]),
-        of("xx.new", Home::Person)
+        of("xx.new", HomeKey::person())
             .granting([ability("can-sign")])
             .ruled_by([rule(&enter, warn("warn.enter"))]),
-        of("xx.strict", Home::Group)
+        of("xx.strict", HomeKey::group())
             .granting([ability("is-human"), ability("nobody-knows")])
             .ruled_by([rule(&enter, no("lack.one")), rule(&enter, no("lack.two"))]),
-        of("xx.quiet", Home::Person).ruled_by([rule(&enter, Ruling::Nothing)]),
-        of("xx.typo", Home::Person).never_having([ability("can-sgin")]),
+        of("xx.quiet", HomeKey::person()).ruled_by([rule(&enter, Ruling::Nothing)]),
+        of("xx.typo", HomeKey::person()).never_having([ability("can-sgin")]),
     ];
     Directory {
         kinds: kinds.into_iter().map(|k| (k.key().clone(), k)).collect(),

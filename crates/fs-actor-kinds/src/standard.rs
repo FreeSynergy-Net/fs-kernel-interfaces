@@ -1,15 +1,6 @@
-//! The two closed sets a kind names: where its actors live, and what they are in `ActivityStreams` 2.0.
+//! What an actor is in `ActivityStreams` 2.0.
 //!
-//! Pattern: Value Object - two closed sets; a `match` over them stands in this file only.
-
-/// Pattern: Value Object - the ONE home module of an actor, its source of truth. Closed: person or group.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Home {
-    /// The person module.
-    Person,
-    /// The group module.
-    Group,
-}
+//! Pattern: Value Object - a closed set (the vocabulary of the standard); a `match` over it stands in this file only.
 
 /// Pattern: Value Object - the actor types of `ActivityStreams` 2.0 (the closed set of the vocabulary).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

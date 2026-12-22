@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use common::{Directory, ability, actor, directory, kind};
 use fs_kernel_actor_kinds::conformance::{check_change, check_directory};
 use fs_kernel_actor_kinds::{
-    Ability, AbilityKey, ActorFilter, ActorKindKey, Home, KindDirectory, KindGraph, KindRulings,
+    Ability, AbilityKey, ActorFilter, ActorKindKey, HomeKey, KindDirectory, KindGraph, KindRulings,
     Missing, ResolvedKind,
 };
 use fs_kernel_decision::{Answer, Ruling};
@@ -42,7 +42,7 @@ struct Fickle(Directory, AtomicUsize, [ResolvedKind; 2]);
 
 impl Fickle {
     fn between(from: &str, to: &str) -> Self {
-        let harmless = |key: &str| ResolvedKind::of(kind(key)).at_home(Home::Person);
+        let harmless = |key: &str| ResolvedKind::of(kind(key)).at_home(HomeKey::person());
         let first = [harmless(from), harmless(to).granting([ability("can-sign")])];
         Self(directory(), AtomicUsize::new(0), first)
     }

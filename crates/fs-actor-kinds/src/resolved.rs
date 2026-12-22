@@ -11,7 +11,7 @@ use fs_kernel_types::contract_name::CommandKey;
 
 use crate::ruling::collected;
 use crate::{
-    AbilityKey, ActorFacts, ActorKindKey, As2Actor, Home, KindRule, KindRuling, Step, TrackKey,
+    AbilityKey, ActorFacts, ActorKindKey, As2Actor, HomeKey, KindRule, KindRuling, Step, TrackKey,
     Warnings,
 };
 
@@ -21,7 +21,7 @@ use crate::{
 pub struct ResolvedKind {
     key: ActorKindKey,
     ancestors: Vec<ActorKindKey>,
-    home: Option<Home>,
+    home: Option<HomeKey>,
     as2: Option<As2Actor>,
     granted: BTreeSet<AbilityKey>,
     never: BTreeSet<AbilityKey>,
@@ -54,7 +54,7 @@ impl ResolvedKind {
 
     /// The home module.
     #[must_use]
-    pub fn at_home(mut self, home: Home) -> Self {
+    pub fn at_home(mut self, home: HomeKey) -> Self {
         self.home = Some(home);
         self
     }
@@ -108,8 +108,8 @@ impl ResolvedKind {
 
     /// The home module; `None` for a kind no actor lives as (the top kind).
     #[must_use]
-    pub fn home(&self) -> Option<Home> {
-        self.home
+    pub fn home(&self) -> Option<HomeKey> {
+        self.home.clone()
     }
 
     /// The `ActivityStreams` 2.0 type.
