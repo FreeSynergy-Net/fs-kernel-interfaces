@@ -260,3 +260,7 @@ translation | Translations | planned | Shown texts: one named text with every la
 movie | Movies | planned | Movies with their credits: a movie is a creative work, a credit is a person (a reference) in a role (fs-module-movie)
 movies | Movies program | planned | Your movies and who made them: the list and one movie with its credits (fs-movies)
 translations | Translations program | planned | The words of your programs in every language: the texts by name and one text with its languages (fs-translations)
+# weather, donation, message (0.8.5, appended): the module topics of fs-module-weather, fs-module-donation and fs-module-message (the catalog names them; the capability key `messenger` of the Messages program stays, ADR 0087). Their command keys are not on this list yet.
+weather | Weather | planned | Current weather and forecasts as objects for a place; the sources sit behind their own source modules (fs-module-weather)
+donation | Donations | planned | Gifts of money, time or resources and who gave what; a security family module (fs-module-donation)
+message | Messages module | planned | The messages themselves: who said what to whom, kept as objects; the Messages program shows them (fs-module-message)

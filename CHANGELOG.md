@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c15/c6): the capability topics `picture` (c15), `weather`, `donation` and `message` (status per line) in `data/capabilities.txt` (append-only data lines; the catalog modules of the same names need them).
+
 ## 0.8.4
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c16, carried by c6): the capability topics `movie`, `movies` and `translations` (status planned) in `data/capabilities.txt` (append-only data lines).
