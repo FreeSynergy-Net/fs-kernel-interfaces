@@ -31,6 +31,9 @@
 //! | K23 | [`RANGE_OUTSIDE`] | a range outside the file is refused as range-not-satisfiable |
 //! | K24 | [`RANGE_WRONG_LENGTH`] | a wrong length or a `Content-Range` that does not match is refused as bad-range |
 //!
+//! | K25 | [`LOCAL_NAT64`] | a name with several addresses, one in 64:ff9b:1::/48, is refused as private |
+//! | K26 | [`RELAY_ANYCAST`] | a name with several addresses, one in 192.88.99.0/24, is refused as private |
+//!
 //! The rows run in this order on one fixture; the offline row is last and restores the network.
 //!
 //! Pattern: Template Method (the frame of `fs-kernel-types-conformance` runs a fixed list) with one Strategy object per row. It follows the
@@ -56,8 +59,8 @@ pub use range_rows::{
 };
 pub use refusal_rows::{
     ANY_LINK_LOCAL, ANY_LOOPBACK, BACKSLASH, CREDENTIAL_ENTRY, HTTPS_ONLY, IDNA_HOST, LIMITED,
-    PERCENT_HOST, PRIVATE_ADDRESS, REDIRECT_HTTP, REDIRECT_OFF_LIST, SIZE_CAP, TIME_CAP,
-    TRAILING_DOT, UNRESOLVED,
+    LOCAL_NAT64, PERCENT_HOST, PRIVATE_ADDRESS, REDIRECT_HTTP, REDIRECT_OFF_LIST, RELAY_ANYCAST,
+    SIZE_CAP, TIME_CAP, TRAILING_DOT, UNRESOLVED,
 };
 pub use scenarios::Scenarios;
 pub use suite::FetchSuite;

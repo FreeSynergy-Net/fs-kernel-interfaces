@@ -257,3 +257,15 @@ fn site_local_and_discard_ipv6_are_not_global() {
     assert!(fs_kernel_connection::is_global(ip("2606:4700::1111")));
     assert!(fs_kernel_connection::is_global(ip("100:0:0:1::1")));
 }
+
+#[test]
+fn local_use_nat64_and_relay_anycast_are_not_global() {
+    use fs_kernel_connection::is_global;
+    assert!(!is_global(ip("64:ff9b:1::1")));
+    assert!(!is_global(ip("64:ff9b:1:ffff:ffff:ffff:ffff:ffff")));
+    assert!(is_global(ip("64:ff9b::808:808")));
+    assert!(!is_global(ip("64:ff9b::7f00:1")));
+    assert!(!is_global(ip("192.88.99.1")));
+    assert!(!is_global(ip("192.88.99.255")));
+    assert!(is_global(ip("192.88.98.1")));
+}

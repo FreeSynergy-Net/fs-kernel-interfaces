@@ -95,6 +95,8 @@ fn it_refuses_with_the_named_word() {
     assert_eq!(word("sample.idna-host"), FetchRefusal::Unknown);
     assert_eq!(word("sample.trailing-dot"), FetchRefusal::Unknown);
     assert_eq!(word("sample.unresolved"), FetchRefusal::Unresolved);
+    assert_eq!(word("sample.local-nat64"), FetchRefusal::Private);
+    assert_eq!(word("sample.relay-anycast"), FetchRefusal::Private);
     assert_eq!(word("sample.nobody"), FetchRefusal::Unknown);
 }
 
