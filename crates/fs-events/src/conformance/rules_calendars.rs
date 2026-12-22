@@ -125,9 +125,8 @@ pub(super) async fn cascade(cx: &mut Cx<'_>) {
         cx.ensure(false, "delete: answers");
         return;
     };
-    let stale = dir
-        .delete_calendar(c.id, Revision::read(c.revision.number() + 5))
-        .await;
+    let late = Revision::read(c.revision.number() + 5);
+    let stale = dir.delete_calendar(c.id, late).await;
     cx.fails(
         &stale,
         "delete_calendar: a stale revision is Changed",
