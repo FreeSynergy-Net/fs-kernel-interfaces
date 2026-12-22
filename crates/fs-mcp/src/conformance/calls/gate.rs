@@ -8,7 +8,7 @@
 
 use fs_kernel_interfaces::module::{Actor, Caller, Context};
 use fs_kernel_interfaces::object::ProfileRef;
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 
 use super::door::Counting;
 use super::fixture::ConformanceFixture;
@@ -66,9 +66,9 @@ fn connection_of(actor: Actor) -> Option<Context> {
         system_id: "1000".into(),
         system_name: None,
     };
-    let person = fs_types::PersonRef {
-        id: fs_types::Reference::parse("https://example.net/people/ada").ok()?,
-        art: fs_types::PersonArt::Person,
+    let person = fs_kernel_types::PersonRef {
+        id: fs_kernel_types::Reference::parse("https://example.net/people/ada").ok()?,
+        art: fs_kernel_types::PersonArt::Person,
         abzug: None,
     };
     Some(Context::from_connection(caller, actor, person))

@@ -32,7 +32,7 @@ pub struct Fixture {
     /// A foreign tree (local disk): import source, never a place to save to.
     pub local: Box<dyn StorageProvider>,
     /// The bot's person reference (it must never appear as an owner).
-    pub bot_ref: fs_types::PersonRef,
+    pub bot_ref: fs_kernel_types::PersonRef,
 }
 
 /// Note the verdict of the rule `id` in the report: a failed rule keeps its reason.

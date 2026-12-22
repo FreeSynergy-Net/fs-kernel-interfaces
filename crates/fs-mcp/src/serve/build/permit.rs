@@ -111,7 +111,7 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf();
         let mut p = Permit::builder().unwrap();
         p.repo_root.clone_from(&root);
-        assert!(p.allows_repo(&root.join("fs-types")));
+        assert!(p.allows_repo(&root.join("fs-kernel-types")));
         let sibling = format!("{}X", root.display());
         assert!(!p.allows_repo(&Path::new(&sibling).join("a")));
         assert!(!p.allows_repo(&root.join("..").join("etc")));

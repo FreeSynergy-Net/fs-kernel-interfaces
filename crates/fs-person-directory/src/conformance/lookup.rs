@@ -5,7 +5,7 @@
 use super::{ConformanceFixture, Report, Seeds, entry};
 use crate::person_directory_v1::{Error, PersonArt, PersonDirectory, PersonRef};
 use crate::person_lookup::{AddressMatch, PersonLookup};
-use fs_types::{BasicValue, ContactAddress, Reference};
+use fs_kernel_types::{BasicValue, ContactAddress, Reference};
 
 /// Rules that need only the trait: one match, no match, propose through the lookup, display.
 pub(super) async fn rules(dir: &dyn PersonDirectory, s: &Seeds, r: &mut Report) {

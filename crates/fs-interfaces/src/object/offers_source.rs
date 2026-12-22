@@ -3,7 +3,7 @@
 //! Pattern: Strategy - ONE method; the object host implements it over the resolved kind, the components and the workflow runner
 //! only read the answer.
 
-use fs_types::contract_name::KindName;
+use fs_kernel_types::contract_name::KindName;
 
 use super::{Offers, Reply};
 use crate::module::RecordId;

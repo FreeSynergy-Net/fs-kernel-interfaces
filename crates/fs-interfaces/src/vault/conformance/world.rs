@@ -2,8 +2,8 @@
 //!
 //! Pattern: Builder (plain helpers) - one world, five senders.
 
-use fs_types::contract_name::ProviderName;
-use fs_types::{BasicValue, CheckedName, ObjectId, PersonArt, PersonRef, SecretId, Utc};
+use fs_kernel_types::contract_name::ProviderName;
+use fs_kernel_types::{BasicValue, CheckedName, ObjectId, PersonArt, PersonRef, SecretId, Utc};
 
 use super::fixture::{VaultWorld, WorldEntry};
 use crate::module::{Actor, Caller, Context, Initiator};
@@ -47,7 +47,7 @@ pub fn canary_value() -> Vec<u8> {
 
 fn person() -> PersonRef {
     PersonRef {
-        id: fs_types::Reference::parse("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01")
+        id: fs_kernel_types::Reference::parse("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01")
             .expect("absolute reference"),
         art: PersonArt::Person,
         abzug: None,

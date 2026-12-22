@@ -83,7 +83,7 @@ fn what_decide_refuses_and_what_sees_hides_agree() {
         &who,
         "group.update",
         Some("urn:uuid:secret"),
-        fs_types::Utc::from_millis(0),
+        fs_kernel_types::Utc::from_millis(0),
     );
     assert!(rules.decide(&ask).granted().is_none());
 }
@@ -99,7 +99,7 @@ fn a_decide_that_allows_a_named_record_implies_sees_visible() {
         &who,
         "group.update",
         Some("urn:uuid:mine"),
-        fs_types::Utc::from_millis(0),
+        fs_kernel_types::Utc::from_millis(0),
     );
     assert!(rules.decide(&ask).granted().is_some());
     assert!(rules.sees(&who, "urn:uuid:mine").is_visible());

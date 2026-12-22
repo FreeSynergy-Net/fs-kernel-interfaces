@@ -1,9 +1,9 @@
 //! The law of `Ready`, for synchronous rules only.
 //!
-//! Pattern: Strategy - one object per row behind `fs_conformance::Rule`.
+//! Pattern: Strategy - one object per row behind `fs_kernel_types_conformance::Rule`.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Rule, RuleId, Verdict};
+use fs_kernel_types_conformance::{Cx, Rule, RuleId, Verdict};
 
 use super::rows::{fail_at, inputs};
 use super::{Fixture, KitCode};

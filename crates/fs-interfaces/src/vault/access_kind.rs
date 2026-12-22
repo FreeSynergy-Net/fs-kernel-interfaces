@@ -6,9 +6,9 @@
 use std::fmt;
 
 use fs_kernel_registry::{Keyed, Registry};
-use fs_types::CheckedName;
-use fs_types::TypeProblem;
-use fs_types::contract_name::ProviderName;
+use fs_kernel_types::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::ProviderName;
 
 use super::{EntryKind, FieldName, VaultAction, VaultDenied, VaultSettings};
 

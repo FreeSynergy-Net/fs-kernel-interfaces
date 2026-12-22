@@ -6,7 +6,7 @@ use fs_kernel_fixture_kit::Report;
 use serde_json::{Value, json};
 
 use crate::vault::{AccessKind, CatalogReader, EntryKind};
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 const MODULE: &str = "fs-module-broadcast";
 

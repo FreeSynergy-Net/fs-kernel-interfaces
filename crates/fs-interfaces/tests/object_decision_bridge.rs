@@ -11,7 +11,7 @@ use fs_kernel_interfaces::object::{
     Answer, Answering, CheckedName, Condition, ConditionAsk, Dispatch, Fulfilled, Fulfils, Judged,
     Unfulfilled,
 };
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 /// A leaf with a fixed answer.
 struct Says(Answer);

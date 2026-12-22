@@ -3,7 +3,7 @@
 //! Pattern: Value Object (Layer Supertype helper) - a family, a package system and a distro are named alike: 1 to 64 of
 //! `a-z 0-9 -`, the first a letter or digit. Written once, so the three names cannot drift apart.
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 /// The longest name of this contract, in bytes.
 pub const NAME_MAX: usize = 64;
@@ -33,8 +33,8 @@ macro_rules! plain_name {
         #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
         pub struct $name(String);
 
-        impl ::fs_types::contract_name::CheckedName for $name {
-            fn parse(text: &str) -> Result<Self, ::fs_types::TypeProblem> {
+        impl ::fs_kernel_types::contract_name::CheckedName for $name {
+            fn parse(text: &str) -> Result<Self, ::fs_kernel_types::TypeProblem> {
                 $crate::plain_name::check(text)?;
                 Ok(Self(text.to_owned()))
             }

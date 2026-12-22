@@ -9,7 +9,7 @@ use crate::entry::{Entry, Kind, PageReq, Root, RootKind, Sort, Usage};
 use crate::error::{Error, Result};
 use crate::ids::EntryId;
 use async_trait::async_trait;
-use fs_types::{BasicValue, PageCursor, Problem};
+use fs_kernel_types::{BasicValue, PageCursor, Problem};
 
 pub(super) const TRASH: &str = "trash";
 

@@ -28,7 +28,10 @@ async fn trash(cx: &mut Cx<'_>) {
     cx.member(g.id, &p).await;
     cx.ensure(
         matches!(
-            err(&cx.rec().delete(g.id, Revision(g.revision.0 + 99)).await),
+            err(&cx
+                .rec()
+                .delete(g.id, Revision::read(g.revision.number() + 99))
+                .await),
             Some(Error::Changed { .. })
         ),
         "delete: an old revision is Changed",

@@ -174,7 +174,7 @@ fn sync(
         if let Some(mut a) = known {
             if a.title != *title {
                 a.title.clone_from(title);
-                a.revision = Revision(a.revision.0 + 1);
+                a.revision = Revision::read(a.revision.number() + 1);
                 a.updated = now;
                 s.record(&a, HistoryKind::Update, Vec::new());
                 updated.push(a.id);

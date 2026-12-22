@@ -3,13 +3,13 @@
 //! KANDIDAT 1, NICHT GESPERRT (Pilot fs-people, Stufe 2, 2026-11-16). Dieser ORDNER `person_directory_v1/` wird
 //! nach `strategie-ok` als Ganzes gesperrt (ADR 0043: kleine Dateien, jede <= 300 Zeilen). Hash =
 //! `/srv/FreeSynergy/.scratch/tools/hash-ordner.sh person_directory_v1`. Dateien: `mod.rs` (dieser Kopf),
-//! `shared.rs` (`pub use` auf `fs-types` ab v0.0.22, fs-kernel-interfaces), `view.rs` (Ansichten, Vorschläge,
+//! `shared.rs` (`pub use` auf `fs-kernel-types` ab v0.0.22, fs-kernel-interfaces), `view.rs` (Ansichten, Vorschläge,
 //! Änderungen), `excerpt.rs` (typisierter Abzug-Auszug), `errors.rs` (typisierte Fehler), `api.rs` (Trait
 //! `PersonDirectory`).
 //! Eine Stand-in-Kopie gibt es nicht mehr. `shared.rs` führt einen Alias: `Place` ist dort `PageCursor`
-//! (Weiterblätter-Stelle). `ContactAddress` (Erreichbarkeit) und `Address` (Postanschrift) heißen wie in `fs-types`.
+//! (Weiterblätter-Stelle). `ContactAddress` (Erreichbarkeit) und `Address` (Postanschrift) heißen wie in `fs-kernel-types`.
 //! Die Datei ist nicht byte-gleich mit `appointments_v1/shared.rs` (gesperrter Kalender-Ordner, nicht angefasst).
-//! Weichen Namen, Konstruktoren (`parse`/`new`) oder Zugriffsmethoden von `fs-types` ab, ist das ein Sprung.
+//! Weichen Namen, Konstruktoren (`parse`/`new`) oder Zugriffsmethoden von `fs-kernel-types` ab, ist das ein Sprung.
 //!
 //! Zweck: die VERBRAUCHER-Seite von People. Kalender, Tasks, Groups und jedes Programm mit einem Feld "wer" halten nur
 //! einen `PersonRef` (ADR 0085 Regel 3) und fragen diesen Trait nach Anzeige, Auswahl-Vorschlägen, Vorschlag neuer

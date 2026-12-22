@@ -10,7 +10,7 @@ use fs_kernel_interfaces::decision::{Ready, Ruling};
 use fs_kernel_interfaces::module::fake::{CREATE, OwnerOnly, SET};
 use fs_kernel_interfaces::module::{Actor, Allowed, Ask, Caller, Context, Denied, Verdict};
 use fs_kernel_interfaces::owner::fake::person;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 const ALICE: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 const BOB: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e02";

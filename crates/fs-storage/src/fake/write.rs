@@ -8,7 +8,7 @@ use super::state::{Fault, Node, World};
 use crate::entry::{Change, ChangeKind, Entry, Kind, OnConflict, WriteOpts};
 use crate::error::{Error, Result};
 use crate::ids::EntryId;
-use fs_types::{MediaType, Problem};
+use fs_kernel_types::{MediaType, Problem};
 
 pub(super) fn bad(field: &str, reason: &str) -> Error {
     Error::Invalid(vec![Problem {

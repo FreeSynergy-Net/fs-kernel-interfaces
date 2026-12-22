@@ -9,8 +9,8 @@ use fs_kernel_interfaces::formsource_capnp::{notice, record_page};
 use fs_kernel_interfaces::module::{Notice, Page, kinds};
 use fs_kernel_interfaces::object::Keyed;
 use fs_kernel_interfaces::owner::OwnerProblem;
-use fs_types::ObjectName;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::ObjectName;
+use fs_kernel_types::contract_name::CheckedName;
 
 fn no_me() -> OwnerProblem {
     OwnerProblem::NoMe {

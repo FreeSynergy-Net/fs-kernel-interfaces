@@ -1,11 +1,11 @@
 //! `GeneratorName`: the AS2 `generator` of an entry, checked once (parse, don't validate).
 //!
-//! Pattern: Value Object under a Layer Supertype (`fs_types::contract_name::CheckedName`), extending `ProviderName` - a
+//! Pattern: Value Object under a Layer Supertype (`fs_kernel_types::contract_name::CheckedName`), extending `ProviderName` - a
 //! generator is a program or module key (`capture`, `net.example.scanner`), no file name, so it IS a kind of provider key and
 //! delegates every rule to it; only the meaning differs (what made an entry). No rule is copied here.
 
-use fs_types::TypeProblem;
-use fs_types::contract_name::{CheckedName, ProviderName};
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::{CheckedName, ProviderName};
 use std::fmt;
 use std::str::FromStr;
 

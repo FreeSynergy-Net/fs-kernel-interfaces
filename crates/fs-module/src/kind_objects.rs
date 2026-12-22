@@ -3,12 +3,12 @@
 //!
 //! Pattern: Specification (one check, run by every module's own test), like [`crate::check_kind_names`].
 
-use fs_types::ValueKinds;
+use fs_kernel_types::ValueKinds;
 
 use crate::sets::{DeclaredKind, SetFault};
 
 /// Checks `object` of every kind against the type descriptions the module ships (`described`, usually its
-/// `fs_types::TypeRegistry`). A kind without `object` is not this row's business. Empty = green.
+/// `fs_kernel_types::TypeRegistry`). A kind without `object` is not this row's business. Empty = green.
 /// `about` is `<kind>.<object>`.
 ///
 /// It is opt-in: no suite runs it by itself, a module is held to it from the moment its test calls it.

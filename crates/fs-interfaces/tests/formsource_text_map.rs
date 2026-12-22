@@ -87,7 +87,7 @@ fn an_old_value_has_no_languages() {
 #[test]
 fn the_rust_value_starts_without_a_text_map() {
     let value = fs_kernel_interfaces::module::Value::new("kind", "Holiday");
-    assert_eq!(value.text_map, fs_types::Line::default());
+    assert_eq!(value.text_map, fs_kernel_types::Line::default());
     assert_eq!(
         value.text_map,
         fs_kernel_interfaces::module::Value::default().text_map

@@ -1,5 +1,5 @@
 //! The command key and the kind key in the contract: what is built from an object of them, and what is found by the text a
-//! caller sent. The form of the two names is tested in `fs-types` (`contract_keys`).
+//! caller sent. The form of the two names is tested in `fs-kernel-types` (`contract_keys`).
 //!
 //! Pattern: Specification (one case per promise of a signature).
 

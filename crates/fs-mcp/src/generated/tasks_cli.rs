@@ -1205,7 +1205,7 @@ fn set_tasks_capnp_tasks_support_report_params(mut b: ::fs_kernel_interfaces::ta
 }
 
 #[allow(unused_variables, unused_mut)]
-fn set_types_capnp_type_catalog_describe_params(mut b: ::fs_types::types_capnp::type_catalog::describe_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
+fn set_types_capnp_type_catalog_describe_params(mut b: ::fs_kernel_types::types_capnp::type_catalog::describe_params::Builder<'_>, inp: &mut dyn Input, path: &str) -> Result<(), CallError> {
     Ok(())
 }
 
@@ -1820,7 +1820,7 @@ fn out_tasks_capnp_tasks_support_report_results(r: ::fs_kernel_interfaces::tasks
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_types_capnp_command_description(r: ::fs_types::types_capnp::command_description::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_types_capnp_command_description(r: ::fs_kernel_types::types_capnp::command_description::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "CommandDescription");
     out.field("name", Value::Text(r.get_name()?.to_str()?));
     out.field("kind", match r.get_kind() { Ok(v) => enum_types_capnp_command_kind(v), Err(x) => Value::UnknownEnum(x.0) });
@@ -1847,7 +1847,7 @@ fn out_types_capnp_command_description(r: ::fs_types::types_capnp::command_descr
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_types_capnp_field_description(r: ::fs_types::types_capnp::field_description::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_types_capnp_field_description(r: ::fs_kernel_types::types_capnp::field_description::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "FieldDescription");
     out.field("name", Value::Text(r.get_name()?.to_str()?));
     out.field("basic", match r.get_basic() { Ok(v) => enum_types_capnp_basic_type(v), Err(x) => Value::UnknownEnum(x.0) });
@@ -1886,7 +1886,7 @@ fn out_types_capnp_field_description(r: ::fs_types::types_capnp::field_descripti
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_types_capnp_type_catalog_describe_results(r: ::fs_types::types_capnp::type_catalog::describe_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_types_capnp_type_catalog_describe_results(r: ::fs_kernel_types::types_capnp::type_catalog::describe_results::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "");
     {
         let l = r.get_types()?;
@@ -1901,7 +1901,7 @@ fn out_types_capnp_type_catalog_describe_results(r: ::fs_types::types_capnp::typ
 }
 
 #[allow(unused_variables, unused_mut)]
-fn out_types_capnp_type_description(r: ::fs_types::types_capnp::type_description::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
+fn out_types_capnp_type_description(r: ::fs_kernel_types::types_capnp::type_description::Reader<'_>, name: &str, out: &mut dyn Output) -> Result<(), CallError> {
     out.begin_struct(name, "TypeDescription");
     out.field("name", Value::Text(r.get_name()?.to_str()?));
     out.field("program", Value::Text(r.get_program()?.to_str()?));
@@ -1949,63 +1949,65 @@ fn enum_tasks_capnp_readiness(v: ::fs_kernel_interfaces::tasks_capnp::Readiness)
     }
 }
 
-fn enum_types_capnp_basic_type(v: ::fs_types::types_capnp::BasicType) -> Value<'static> {
+fn enum_types_capnp_basic_type(v: ::fs_kernel_types::types_capnp::BasicType) -> Value<'static> {
     match v {
-        ::fs_types::types_capnp::BasicType::Unknown => Value::Enum("unknown"),
-        ::fs_types::types_capnp::BasicType::Text => Value::Enum("text"),
-        ::fs_types::types_capnp::BasicType::MultilineText => Value::Enum("multiline-text"),
-        ::fs_types::types_capnp::BasicType::Email => Value::Enum("email"),
-        ::fs_types::types_capnp::BasicType::Phone => Value::Enum("phone"),
-        ::fs_types::types_capnp::BasicType::Name => Value::Enum("name"),
-        ::fs_types::types_capnp::BasicType::Address => Value::Enum("address"),
-        ::fs_types::types_capnp::BasicType::Place => Value::Enum("place"),
-        ::fs_types::types_capnp::BasicType::Date => Value::Enum("date"),
-        ::fs_types::types_capnp::BasicType::DateTime => Value::Enum("date-time"),
-        ::fs_types::types_capnp::BasicType::Language => Value::Enum("language"),
-        ::fs_types::types_capnp::BasicType::Link => Value::Enum("link"),
-        ::fs_types::types_capnp::BasicType::Image => Value::Enum("image"),
-        ::fs_types::types_capnp::BasicType::Key => Value::Enum("key"),
-        ::fs_types::types_capnp::BasicType::Choice => Value::Enum("choice"),
-        ::fs_types::types_capnp::BasicType::Keywords => Value::Enum("keywords"),
-        ::fs_types::types_capnp::BasicType::Reference => Value::Enum("reference"),
-        ::fs_types::types_capnp::BasicType::Integer => Value::Enum("integer"),
-        ::fs_types::types_capnp::BasicType::Duration => Value::Enum("duration"),
-        ::fs_types::types_capnp::BasicType::Flag => Value::Enum("flag"),
-        ::fs_types::types_capnp::BasicType::Whole => Value::Enum("whole"),
-        ::fs_types::types_capnp::BasicType::Time => Value::Enum("time"),
-        ::fs_types::types_capnp::BasicType::Color => Value::Enum("color"),
-        ::fs_types::types_capnp::BasicType::TimeZone => Value::Enum("time-zone"),
-        ::fs_types::types_capnp::BasicType::LocalDateTime => Value::Enum("local-date-time"),
-        ::fs_types::types_capnp::BasicType::ObjectId => Value::Enum("object-id"),
-        ::fs_types::types_capnp::BasicType::InlineText => Value::Enum("inline-text"),
-        ::fs_types::types_capnp::BasicType::Measure => Value::Enum("measure"),
-        ::fs_types::types_capnp::BasicType::MediaType => Value::Enum("media-type"),
-        ::fs_types::types_capnp::BasicType::Gtin => Value::Enum("gtin"),
-        ::fs_types::types_capnp::BasicType::Secret => Value::Enum("secret"),
+        ::fs_kernel_types::types_capnp::BasicType::Unknown => Value::Enum("unknown"),
+        ::fs_kernel_types::types_capnp::BasicType::Text => Value::Enum("text"),
+        ::fs_kernel_types::types_capnp::BasicType::MultilineText => Value::Enum("multiline-text"),
+        ::fs_kernel_types::types_capnp::BasicType::Email => Value::Enum("email"),
+        ::fs_kernel_types::types_capnp::BasicType::Phone => Value::Enum("phone"),
+        ::fs_kernel_types::types_capnp::BasicType::Name => Value::Enum("name"),
+        ::fs_kernel_types::types_capnp::BasicType::Address => Value::Enum("address"),
+        ::fs_kernel_types::types_capnp::BasicType::Place => Value::Enum("place"),
+        ::fs_kernel_types::types_capnp::BasicType::Date => Value::Enum("date"),
+        ::fs_kernel_types::types_capnp::BasicType::DateTime => Value::Enum("date-time"),
+        ::fs_kernel_types::types_capnp::BasicType::Language => Value::Enum("language"),
+        ::fs_kernel_types::types_capnp::BasicType::Link => Value::Enum("link"),
+        ::fs_kernel_types::types_capnp::BasicType::Image => Value::Enum("image"),
+        ::fs_kernel_types::types_capnp::BasicType::Key => Value::Enum("key"),
+        ::fs_kernel_types::types_capnp::BasicType::Choice => Value::Enum("choice"),
+        ::fs_kernel_types::types_capnp::BasicType::Keywords => Value::Enum("keywords"),
+        ::fs_kernel_types::types_capnp::BasicType::Reference => Value::Enum("reference"),
+        ::fs_kernel_types::types_capnp::BasicType::Integer => Value::Enum("integer"),
+        ::fs_kernel_types::types_capnp::BasicType::Duration => Value::Enum("duration"),
+        ::fs_kernel_types::types_capnp::BasicType::Flag => Value::Enum("flag"),
+        ::fs_kernel_types::types_capnp::BasicType::Whole => Value::Enum("whole"),
+        ::fs_kernel_types::types_capnp::BasicType::Time => Value::Enum("time"),
+        ::fs_kernel_types::types_capnp::BasicType::Color => Value::Enum("color"),
+        ::fs_kernel_types::types_capnp::BasicType::TimeZone => Value::Enum("time-zone"),
+        ::fs_kernel_types::types_capnp::BasicType::LocalDateTime => Value::Enum("local-date-time"),
+        ::fs_kernel_types::types_capnp::BasicType::ObjectId => Value::Enum("object-id"),
+        ::fs_kernel_types::types_capnp::BasicType::InlineText => Value::Enum("inline-text"),
+        ::fs_kernel_types::types_capnp::BasicType::Measure => Value::Enum("measure"),
+        ::fs_kernel_types::types_capnp::BasicType::MediaType => Value::Enum("media-type"),
+        ::fs_kernel_types::types_capnp::BasicType::Gtin => Value::Enum("gtin"),
+        ::fs_kernel_types::types_capnp::BasicType::Secret => Value::Enum("secret"),
+        ::fs_kernel_types::types_capnp::BasicType::Line => Value::Enum("line"),
+        ::fs_kernel_types::types_capnp::BasicType::Prose => Value::Enum("prose"),
         #[allow(unreachable_patterns)]
         _ => Value::UnknownEnum(v as u16),
     }
 }
 
-fn enum_types_capnp_command_kind(v: ::fs_types::types_capnp::CommandKind) -> Value<'static> {
+fn enum_types_capnp_command_kind(v: ::fs_kernel_types::types_capnp::CommandKind) -> Value<'static> {
     match v {
-        ::fs_types::types_capnp::CommandKind::Unknown => Value::Enum("unknown"),
-        ::fs_types::types_capnp::CommandKind::Create => Value::Enum("create"),
-        ::fs_types::types_capnp::CommandKind::Change => Value::Enum("change"),
-        ::fs_types::types_capnp::CommandKind::Find => Value::Enum("find"),
-        ::fs_types::types_capnp::CommandKind::Delete => Value::Enum("delete"),
-        ::fs_types::types_capnp::CommandKind::Check => Value::Enum("check"),
-        ::fs_types::types_capnp::CommandKind::Suggest => Value::Enum("suggest"),
-        ::fs_types::types_capnp::CommandKind::Other => Value::Enum("other"),
+        ::fs_kernel_types::types_capnp::CommandKind::Unknown => Value::Enum("unknown"),
+        ::fs_kernel_types::types_capnp::CommandKind::Create => Value::Enum("create"),
+        ::fs_kernel_types::types_capnp::CommandKind::Change => Value::Enum("change"),
+        ::fs_kernel_types::types_capnp::CommandKind::Find => Value::Enum("find"),
+        ::fs_kernel_types::types_capnp::CommandKind::Delete => Value::Enum("delete"),
+        ::fs_kernel_types::types_capnp::CommandKind::Check => Value::Enum("check"),
+        ::fs_kernel_types::types_capnp::CommandKind::Suggest => Value::Enum("suggest"),
+        ::fs_kernel_types::types_capnp::CommandKind::Other => Value::Enum("other"),
         #[allow(unreachable_patterns)]
         _ => Value::UnknownEnum(v as u16),
     }
 }
 
-fn enum_types_capnp_lineage(v: ::fs_types::types_capnp::Lineage) -> Value<'static> {
+fn enum_types_capnp_lineage(v: ::fs_kernel_types::types_capnp::Lineage) -> Value<'static> {
     match v {
-        ::fs_types::types_capnp::Lineage::Many => Value::Enum("many"),
-        ::fs_types::types_capnp::Lineage::Single => Value::Enum("single"),
+        ::fs_kernel_types::types_capnp::Lineage::Many => Value::Enum("many"),
+        ::fs_kernel_types::types_capnp::Lineage::Single => Value::Enum("single"),
         #[allow(unreachable_patterns)]
         _ => Value::UnknownEnum(v as u16),
     }

@@ -5,7 +5,7 @@
 //! default set is data (`data/distro-profiles.toml`), replaceable by the caller.
 
 use fs_kernel_interfaces::object::Host;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use crate::{DistroWord, FamilyName, ProfileName};
 

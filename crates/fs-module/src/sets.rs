@@ -9,7 +9,7 @@
 
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey, KindKey, KindName};
-use fs_types::{PartName, TypeProblem, ValueKindName};
+use fs_kernel_types::{PartName, TypeProblem, ValueKindName};
 use serde_json::Value;
 
 use crate::commands_json::{CommandsJsonError, list_at, text_at};

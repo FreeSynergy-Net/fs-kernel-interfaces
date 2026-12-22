@@ -4,8 +4,8 @@
 
 use std::fmt;
 
-use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::CheckedName;
 
 /// The longest [`Term`], in bytes.
 pub const TERM_MAX: usize = 64;

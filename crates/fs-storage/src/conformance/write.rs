@@ -7,7 +7,7 @@ use crate::conformance::fixture::nm;
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{ChangeKind, Delete, Kind, OnConflict, RootKind, Token, WriteOpts};
 use crate::error::Error;
-use fs_types::MediaType;
+use fs_kernel_types::MediaType;
 
 fn opts(on: OnConflict) -> WriteOpts {
     WriteOpts {

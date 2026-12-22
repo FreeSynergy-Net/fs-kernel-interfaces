@@ -39,7 +39,7 @@ this crate never depends on fs-calendars. Tasks (`assignee`) and groups (members
 
 ## Planned (not in P0)
 
-- P0b (only AFTER the lift of fs-people-core and fs-people-server to fs-types v0.0.22, step L0: the lock holds v0.0.22 and v0.0.14 side by side, and the two are different types): `PeopleDirectory` over the current `PeopleRepo` (store v4): resolve by uid, suggest over search plus rank,
+- P0b (only AFTER the lift of fs-people-core and fs-people-server to fs-kernel-types v0.0.22, step L0: the lock holds v0.0.22 and v0.0.14 side by side, and the two are different types): `PeopleDirectory` over the current `PeopleRepo` (store v4): resolve by uid, suggest over search plus rank,
   propose as a card with `state: proposed`, excerpt from the card, changes over `PeopleFeed`. It lives in
   `fs-people-core` or `fs-people-server`, not here, so this crate stays light.
 - P0c: `people.capnp` and `RemoteDirectory`.

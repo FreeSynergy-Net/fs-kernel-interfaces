@@ -27,7 +27,7 @@ impl CapnpcSource {
         }
     }
 
-    /// Also reads the contracts in `dir` (for example `fs_types::SCHEMA_DIR`, ADR 0093): it becomes an import
+    /// Also reads the contracts in `dir` (for example `fs_kernel_types::SCHEMA_DIR`, ADR 0093): it becomes an import
     /// path, so `import "/types.capnp"` resolves, and its contracts are listed like the others.
     #[must_use]
     pub fn with_schemas(mut self, dir: impl AsRef<Path>) -> Self {

@@ -3,8 +3,8 @@
 //! Pattern: Value Object - read through methods; the text is referred to by name (define once, CLAUDE.md §7a.8), never sent as a sentence.
 
 use fs_kernel_decision::ReasonCode;
-use fs_types::ObjectName;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::ObjectName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use super::{NamedKind, kinds};
 use crate::object::Keyed;

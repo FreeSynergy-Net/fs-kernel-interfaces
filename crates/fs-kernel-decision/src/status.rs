@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 /// Pattern: Value Object - the HTTP-like status of a problem kind, 400 to 599. No `Default`: there is no empty status.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

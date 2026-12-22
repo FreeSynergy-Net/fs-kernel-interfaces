@@ -6,7 +6,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use fs_kernel_decision::Ruling;
 use fs_kernel_interfaces::module::ProgramName;
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 use super::fixture::{GateFixture, Report};
 use crate::{

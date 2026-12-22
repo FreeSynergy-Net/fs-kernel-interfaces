@@ -12,7 +12,7 @@ use fs_kernel_os::{
     Activity, DistroProfiles, ElevatedRun, FamilyName, FamilyRegistry, Fit, OsFamily, Places,
     SessionPerson,
 };
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 pub fn name(text: &str) -> FamilyName {
     FamilyName::parse(text).unwrap()

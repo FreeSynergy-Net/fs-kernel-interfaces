@@ -4,7 +4,7 @@
 
 use crate::blob_store::ImageSize;
 use crate::entry::Entry;
-use fs_types::{FileRef, MediaType, PersonRef};
+use fs_kernel_types::{FileRef, MediaType, PersonRef};
 
 /// A number of bytes (a size is a quantity, never a bare number a caller must interpret).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

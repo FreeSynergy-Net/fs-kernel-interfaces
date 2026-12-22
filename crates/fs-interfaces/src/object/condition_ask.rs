@@ -4,7 +4,7 @@
 //! condition has an input `G` of the decision standard. Not [`Asked`](super::Asked): that is the step of a permit, which
 //! has no link and no time.
 
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use super::Dispatch;
 

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - parse, don't validate: an empty not-yet cannot be built.
 
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::Needed;
 

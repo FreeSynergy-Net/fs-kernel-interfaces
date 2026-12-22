@@ -7,8 +7,8 @@ use std::rc::Rc;
 
 use async_trait::async_trait;
 use fs_kernel_decision::{Decide, NeedKey, Needed, Pending, Ruling};
-use fs_types::CheckedName;
-use fs_types::SecretId;
+use fs_kernel_types::CheckedName;
+use fs_kernel_types::SecretId;
 
 use super::fake_access::FakeAccess;
 use super::fake_state::{State, StoredEntry};
@@ -217,5 +217,5 @@ impl VaultFixture for FakeFixture {
 /// An id of the standard world.
 #[must_use]
 pub fn entry_id(n: u8) -> SecretId {
-    SecretId::new(fs_types::ObjectId([n; 16]))
+    SecretId::new(fs_kernel_types::ObjectId([n; 16]))
 }

@@ -7,8 +7,8 @@ use fs_kernel_interfaces::object::{
     FakeOffers, Locked, Offer, Offers, OffersScope, OffersSource, Reply, Resolved, check_offers,
     check_offers_hidden, check_offers_value,
 };
-use fs_types::ObjectName;
-use fs_types::contract_name::{CheckedName, CommandWord, KindName, WorkflowName};
+use fs_kernel_types::ObjectName;
+use fs_kernel_types::contract_name::{CheckedName, CommandWord, KindName, WorkflowName};
 use futures::executor::block_on;
 
 fn word(text: &str) -> CommandWord {

@@ -19,7 +19,7 @@ toml = { version = "1", default-features = false, features = ["parse", "serde"] 
 # The rule "watch sees the change within 1 s" waits with a timer (the host and the tests run on tokio anyway).
 tokio = { version = "1", features = ["time"], optional = true }
 capnp = { version = "0.27", optional = true }
-# The ONE sha256 digest object (a `[[parents]]` pin); a leaf of this workspace (fs-types + registry only), no cycle.
+# The ONE sha256 digest object (a `[[parents]]` pin); a leaf of this workspace (fs-kernel-types + registry only), no cycle.
 fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.8.3", registry = "freesynergy" }
 # The ONE version object (`Version` of the software ids); the sheet takes plain x.y.z only. Same workspace, no cycle (it does not depend on this crate).
 fs-kernel-catalogs = { path = "../fs-kernel-catalogs", version = "0.8.3", registry = "freesynergy" }
@@ -27,11 +27,11 @@ fs-kernel-catalogs = { path = "../fs-kernel-catalogs", version = "0.8.3", regist
 fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.6", registry = "freesynergy" }
 capnp-rpc = { version = "0.27", optional = true }
 fs-kernel-storage = { path = "../fs-storage", version = "0.8.6", registry = "freesynergy" }
-# Art `time` is read as the shared type `DateTime` (strict RFC 3339); ONE fs-types in the lock (the floor of fs-kernel-interfaces, 0.1.7, wins).
+# Art `time` is read as the shared type `DateTime` (strict RFC 3339); ONE fs-kernel-types in the lock (the floor of fs-kernel-interfaces, 0.1.7, wins).
 # Zone names (rule 22, `time-zone`): the same fs-jscalendar pin as fs-kernel-events; no zone parser of our own.
 fs-jscalendar = { version = "0.2", registry = "freesynergy", optional = true }
 # 0.1.5 is the first with `value_kind` (`ValueKindName`, `ValueKinds`).
-fs-types = { version = "0.2.0", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 
 # Browser only (wasm32-unknown-unknown): ids get their random bytes from Web Crypto (`globalThis.crypto.getRandomValues`).
 # No weak fallback: without it the call panics. No effect on other targets.

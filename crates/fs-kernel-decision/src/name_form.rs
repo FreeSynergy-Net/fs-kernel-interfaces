@@ -2,7 +2,7 @@
 //!
 //! Pattern: Specification (one check, used by both names).
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 /// The longest [`NeedKey`](crate::NeedKey) or [`ReasonCode`](crate::ReasonCode), in bytes.
 pub const DOTTED_NAME_MAX: usize = 64;

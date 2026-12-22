@@ -5,8 +5,8 @@
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use fs_types::CheckedName;
-use fs_types::contract_name::ProviderName;
+use fs_kernel_types::CheckedName;
+use fs_kernel_types::contract_name::ProviderName;
 use toml::Table;
 
 /// The source of the defaults, for programs that read it themselves.

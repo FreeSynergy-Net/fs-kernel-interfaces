@@ -9,7 +9,7 @@ use crate::entry::Kind;
 use crate::error::{Error, Result};
 use crate::facts::ByteCount;
 use async_trait::async_trait;
-use fs_types::{BasicValue, FileRef, MediaType, Reference};
+use fs_kernel_types::{BasicValue, FileRef, MediaType, Reference};
 use std::fmt::Write;
 use std::time::Duration;
 

@@ -6,7 +6,7 @@ use super::{ObjectId, Problem, Revision};
 
 /// Fehler des Themas. Eine unbekannte oder hier nicht gültige Zone ist KEIN eigener Fehler (Typ-Tausch,
 /// Entscheidung 2a): sie ist `Invalid` mit einem [`Problem`] am Feld (`zone`, `view_zone`, `changes.zone` …) und
-/// dem Code der Zonenprüfung aus `fs_types::TypeProblem` (heute `zone.bad`). Die Form prüft `fs_types::Zone`,
+/// dem Code der Zonenprüfung aus `fs_kernel_types::TypeProblem` (heute `zone.bad`). Die Form prüft `fs_kernel_types::Zone`,
 /// ob eine IANA-Zone existiert, sagt die tz-Datenbank (fs-jscalendar `time::Zone::parse`); nie raten (ADR 0085).
 #[derive(Clone, Debug)]
 #[non_exhaustive]

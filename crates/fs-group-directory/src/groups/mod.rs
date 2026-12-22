@@ -4,7 +4,7 @@
 //! trägt alle (gleiche Verbindung). Die Vertragsnummer für den Handshake ist 1.
 //!
 //! Der Vertrag gilt als Ganzes und ist NICHT gesperrt (Sperre aufgehoben, Nutzerwort 23.11.2026). Dateien (jede
-//! <= 300 Zeilen, ADR 0043): `mod.rs` (dieser Kopf), `shared.rs` (`pub use` der Basistypen aus `fs-types`), `group.rs`,
+//! <= 300 Zeilen, ADR 0043): `mod.rs` (dieser Kopf), `shared.rs` (`pub use` der Basistypen aus `fs-kernel-types`), `group.rs`,
 //! `nesting.rs` (Kante, Modus, Zustimmung, Regel der wirksamen Mitglieder), `members.rs`, `rights.rs`, `errors.rs`,
 //! `api.rs` (Fassade `Groups`) und `api_records.rs`, `api_nesting.rs`, `api_members.rs`, `api_invites.rs`, `api_rights.rs`, `api_log.rs` (die sechs schmalen Traits), `api_governance.rs` (Trait `GroupGovernance`), `level.rs` (Stufen, Rollen-IRIs, Bereich),
 //! `admin.rs` (Bereich, Eingriff), `operator.rs` (Betreiber, Bereich `Server`, nur lokal vergebbar), `addon.rs` (Zusätze), `mirror.rs` (Trait `Mirroring`, verbrauchter Trait

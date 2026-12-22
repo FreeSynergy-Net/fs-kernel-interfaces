@@ -10,7 +10,7 @@ use std::task::{Context, Poll, Waker};
 use fs_kernel_interfaces::object::{
     All, Answer, Any, Condition, Dispatch, Keyed, Not, One, Refused, Registry, Router,
 };
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 /// The futures of this contract never wait in these tests: one poll must finish them.
 fn now<F: Future>(future: F) -> F::Output {

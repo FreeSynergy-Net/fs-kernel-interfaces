@@ -6,7 +6,7 @@ use fs_kernel_person_directory::{
     ExcerptField, ExcerptValue, PersonDirectory, Resolved, SAMPLE_NAMES, sample, sample_address,
     sample_card, sample_name, sample_ref,
 };
-use fs_types::{ContactAddress, ContactValue};
+use fs_kernel_types::{ContactAddress, ContactValue};
 
 fn count(card: &[ExcerptValue], field: ExcerptField) -> usize {
     card.iter().filter(|v| v.field() == field).count()

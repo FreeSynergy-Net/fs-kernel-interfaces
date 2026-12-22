@@ -3,7 +3,7 @@
 //! Pattern: Strategy - the rules of a data kind are exchangeable (ADR 0097 E4), the flow in the wrapper stays the same.
 
 use fs_kernel_decision::{Decide, Ruling};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use super::{Allowed, Context, Denied};
 

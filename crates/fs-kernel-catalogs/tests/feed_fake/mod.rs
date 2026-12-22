@@ -13,7 +13,7 @@ use fs_kernel_catalogs::{
     SourceId,
 };
 use fs_kernel_decision::ReasonCode;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Flaw {

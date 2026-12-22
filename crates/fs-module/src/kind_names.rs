@@ -6,7 +6,7 @@
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::module::READ_SET;
 use fs_kernel_interfaces::object::CheckedName;
-use fs_types::{BasicType, FieldDescription};
+use fs_kernel_types::{BasicType, FieldDescription};
 
 use crate::sets::{DeclaredKind, SetFault};
 
@@ -16,7 +16,7 @@ use crate::sets::{DeclaredKind, SetFault};
 /// `about` is `<kind>.<field>`, and `<kind>` for `names-without-object`.
 ///
 /// A green field is a single `Text`, shown as is, or a single `Name` (`JSContact` Name, RFC 9553), shown as
-/// `fs_types::Name::display()` (the full name, else the components joined). `MultilineText`, `Email` and `Key` are red
+/// `fs_kernel_types::Name::display()` (the full name, else the components joined). `MultilineText`, `Email` and `Key` are red
 /// on purpose: an address or a key is no name and is more sensitive.
 ///
 /// - `names-not-readable`: nobody could answer the name: the kind does not join `records.read` (directly or through a

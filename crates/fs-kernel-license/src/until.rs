@@ -5,7 +5,7 @@
 use std::any::Any;
 
 use fs_kernel_decision::Ruling;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::constraint::{incomparable, unknown_fact};
 use crate::{Constraint, Operand, Unmet, UseContext};

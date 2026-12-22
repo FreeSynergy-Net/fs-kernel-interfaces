@@ -11,7 +11,7 @@ use fs_kernel_decision::kit::{
     self, Case, Fixture, KitCode, Options, ReadySuite, Report, RuleId, run,
 };
 use fs_kernel_decision::{Decide, Needed, Pending, Ready, Ruling};
-use fs_types::coded::ErrorCode;
+use fs_kernel_types::coded::ErrorCode;
 
 /// The input of the sample rule: what its facts say.
 #[derive(Clone, Copy, Debug)]

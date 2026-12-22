@@ -2,9 +2,9 @@
 //!
 //! Pattern: Template Method (rows over a fresh vault each, the decorator of the fixture around a real access).
 
-use fs_types::CheckedName;
-use fs_types::Utc;
-use fs_types::contract_name::ProviderName;
+use fs_kernel_types::CheckedName;
+use fs_kernel_types::Utc;
+use fs_kernel_types::contract_name::ProviderName;
 
 use super::fake::entry_id;
 use super::fixture::{Report, VaultFixture};

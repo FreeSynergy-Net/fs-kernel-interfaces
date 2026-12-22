@@ -9,7 +9,7 @@ use fs_kernel_catalogs::software::Version;
 use fs_kernel_interfaces::object::{CommandKey, KindName};
 use fs_kernel_interfaces::vault::EntryKind;
 use fs_kernel_signing::Digest;
-use fs_types::{CommandWord, FieldDescription, StandardName};
+use fs_kernel_types::{CommandWord, FieldDescription, StandardName};
 
 /// One `[[parents]]` row: the module that owns a parent kind, the exact version of its published catalog and the digest of it. Build time only.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -55,7 +55,7 @@ pub struct ResolvedKind {
     pub label: KindLabel,
     /// The parents, in listed order.
     pub extends: Vec<KindName>,
-    /// Every field: the inherited ones first, then the own ones, as the resolver of fs-types orders them.
+    /// Every field: the inherited ones first, then the own ones, as the resolver of fs-kernel-types orders them.
     pub fields: Vec<FieldDescription>,
 }
 

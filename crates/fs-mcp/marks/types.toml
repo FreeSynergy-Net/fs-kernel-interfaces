@@ -15,5 +15,5 @@ describe = "read"
 [[tool_release]]
 tool = "TypeCatalog.describe"
 reason = "false alarm: the comment of `FieldDescription.choices` says 'the allowed keys' of a choice field: the values a person may pick (labels of the language files), no key material"
-source = "fs-types types.capnp:91 (FieldDescription.choices)"
+source = "fs-kernel-types types.capnp:91 (FieldDescription.choices)"
 paths = ["types/FieldDescription.choices"]

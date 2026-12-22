@@ -8,7 +8,7 @@
 
 use fs_kernel_interfaces::module::Value as Pair;
 use fs_kernel_interfaces::object::{CheckedName, ConditionSpec};
-use fs_types::{CommandWord, PartName};
+use fs_kernel_types::{CommandWord, PartName};
 use serde_json::Value;
 
 use crate::commands_json::{CommandsJsonError, list_at, text_at};

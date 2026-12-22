@@ -5,7 +5,7 @@
 
 use std::fmt;
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 use super::ThemeName;
 

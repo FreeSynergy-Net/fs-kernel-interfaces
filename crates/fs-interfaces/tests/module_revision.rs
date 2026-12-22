@@ -8,7 +8,7 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::{CheckedName, Command, CommandKey, KindName};
 use fs_kernel_interfaces::owner::fake::person;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as TaskCx, Poll, Waker};

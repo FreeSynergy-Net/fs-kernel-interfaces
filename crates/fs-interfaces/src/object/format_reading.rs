@@ -9,7 +9,7 @@
 use std::collections::BTreeSet;
 
 use fs_kernel_formats::KindKey;
-use fs_types::contract_name::{CheckedName, CommandKey};
+use fs_kernel_types::contract_name::{CheckedName, CommandKey};
 
 use super::CheckedReading;
 use crate::module::{CommandFacts, Declaration, Value};

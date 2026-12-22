@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use fs_types::{CheckedName, TypeProblem};
+use fs_kernel_types::{CheckedName, TypeProblem};
 
 /// The longest participant name, in bytes.
 const PARTICIPANT_MAX: usize = 64;

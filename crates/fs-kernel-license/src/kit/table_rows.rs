@@ -1,10 +1,10 @@
 //! The rows over the table under test: L3, L4, L7, L10 and L11.
 //!
-//! Pattern: Strategy - one object per row behind `fs_conformance::Rule`.
+//! Pattern: Strategy - one object per row behind `fs_kernel_types_conformance::Rule`.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Need, Rule, RuleId, Verdict};
 use fs_kernel_decision::Ruling;
+use fs_kernel_types_conformance::{Cx, Need, Rule, RuleId, Verdict};
 
 use super::facts::{actions, claim, duty_facts, named, term};
 use super::parse_rows::fail;

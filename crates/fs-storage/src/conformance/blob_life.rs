@@ -10,7 +10,7 @@ use crate::ctl::{Ctl, MemSource};
 use crate::error::{Error, Result};
 use crate::facts::ByteCount;
 use fs_kernel_fixture_kit::Report;
-use fs_types::{BasicValue, FileRef, MediaType, Reference};
+use fs_kernel_types::{BasicValue, FileRef, MediaType, Reference};
 use std::fmt::Write;
 use std::time::Duration;
 

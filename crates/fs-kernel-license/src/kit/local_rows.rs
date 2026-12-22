@@ -1,11 +1,11 @@
 //! The rows that build their own two-row table: L5 and L6.
 //!
-//! Pattern: Strategy - one object per row behind `fs_conformance::Rule`.
+//! Pattern: Strategy - one object per row behind `fs_kernel_types_conformance::Rule`.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Rule, RuleId, Verdict};
 use fs_kernel_decision::Ruling;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
+use fs_kernel_types_conformance::{Cx, Rule, RuleId, Verdict};
 
 use super::facts::{named, operand, term};
 use super::parse_rows::fail;

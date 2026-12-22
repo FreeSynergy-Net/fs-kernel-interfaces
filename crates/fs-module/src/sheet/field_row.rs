@@ -1,10 +1,10 @@
-//! One field of a kind: the row a person writes in `commands.toml` becomes the `FieldDescription` of fs-types.
+//! One field of a kind: the row a person writes in `commands.toml` becomes the `FieldDescription` of fs-kernel-types.
 //!
-//! Pattern: Adapter (nothing about a field is decided here, the narrowing rules live in the field object; the basic type is spelled by `BasicType::from_word` of fs-types, so there is no second word list).
+//! Pattern: Adapter (nothing about a field is decided here, the narrowing rules live in the field object; the basic type is spelled by `BasicType::from_word` of fs-kernel-types, so there is no second word list).
 
 use super::fields::{flag_of, text_of};
 use super::problem::SheetProblem;
-use fs_types::{BasicType, CheckedName as _, DimensionName, FieldDescription};
+use fs_kernel_types::{BasicType, CheckedName as _, DimensionName, FieldDescription};
 use toml::{Table, Value};
 
 fn bad(about: String) -> SheetProblem {
@@ -14,7 +14,7 @@ fn bad(about: String) -> SheetProblem {
 /// The field a row says (its words were checked by the table of known words).
 ///
 /// # Errors
-/// The basic type is no word of fs-types, `dimension` stands on a field that is no `measure`, or it is no dimension name.
+/// The basic type is no word of fs-kernel-types, `dimension` stands on a field that is no `measure`, or it is no dimension name.
 pub(crate) fn field_of_row(row: &Table) -> Result<FieldDescription, SheetProblem> {
     let name = text_of(row, "name").unwrap_or_default();
     let basic = text_of(row, "basic")

@@ -3,7 +3,7 @@
 //! Pattern: Adapter - views and references that were built before actor kinds answer with a kind key. The coarse word of a
 //! reference (`PersonArt`) becomes a key HERE and nowhere else.
 
-use fs_types::{PersonArt, PersonRef};
+use fs_kernel_types::{PersonArt, PersonRef};
 
 use crate::ActorKindKey;
 

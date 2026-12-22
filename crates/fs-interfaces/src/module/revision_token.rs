@@ -1,7 +1,7 @@
 //! The revision of a record as the module wrote it: an opaque token the host carries and never reads.
 //!
 //! Pattern: Memento + Optimistic Lock token (the `ETag` of HTTP `If-Match`) - a read gives the token, the write sends it back as the
-//! precondition. Deviation: the host never parses or compares it, the module alone does; so it is no number and no `fs_types::Revision`.
+//! precondition. Deviation: the host never parses or compares it, the module alone does; so it is no number and no `fs_kernel_types::Revision`.
 
 /// The revision text as the module served it ([`RecordView::revision`](super::RecordView::revision)) and as a caller sends it back
 /// ([`Invocation::expected_revision`](super::Invocation::expected_revision)). Compared exactly, never interpreted.

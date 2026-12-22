@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value object (parse, don't validate) - text becomes a [`ToolName`] or a [`PlacePath`] once, at the edge, with the check
 //! inside; an empty, blank or malformed name cannot exist, so a grant for one cannot exist either. Both are compared whole and
-//! exactly: `entries` is not `entries.text`. The place type stays here and does not reuse `fs_types::FieldPath`: that one names
+//! exactly: `entries` is not `entries.text`. The place type stays here and does not reuse `fs_kernel_types::FieldPath`: that one names
 //! one field of a description record, this one names a dotted place in a tool result.
 
 use std::fmt;

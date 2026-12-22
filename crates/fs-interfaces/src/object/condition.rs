@@ -10,7 +10,7 @@ use std::future::Future;
 use std::pin::Pin;
 
 use fs_kernel_decision::Answer;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::module::Refusal;
 

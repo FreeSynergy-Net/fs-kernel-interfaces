@@ -1,9 +1,9 @@
 //! The laws D6 to D8 and D10, replayed over the answers of the implementor's own samples.
 //!
-//! Pattern: Strategy - one object per row behind `fs_conformance::Rule`.
+//! Pattern: Strategy - one object per row behind `fs_kernel_types_conformance::Rule`.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Rule, RuleId, Verdict};
+use fs_kernel_types_conformance::{Cx, Rule, RuleId, Verdict};
 
 use super::replay::Replay;
 use super::rows::fail;

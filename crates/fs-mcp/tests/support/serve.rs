@@ -13,7 +13,7 @@ use fs_kernel_mcp::serve::{
     BotSeat, Connection, ConnectionKey, DenyAll, Server, ServerInfo, Started, TasksCalls,
 };
 use fs_kernel_mcp::{Blocklist, Catalog, Generator, ToolGenerator, tasks_mcp};
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 use futures::executor::LocalPool;
 use serde_json::{Value, json};
 
@@ -111,9 +111,9 @@ pub fn bot_seat() -> BotSeat {
         system_id: "1000".into(),
         system_name: None,
     };
-    let person = fs_types::PersonRef {
-        id: fs_types::Reference::parse("https://example.net/people/bot").unwrap(),
-        art: fs_types::PersonArt::Person,
+    let person = fs_kernel_types::PersonRef {
+        id: fs_kernel_types::Reference::parse("https://example.net/people/bot").unwrap(),
+        art: fs_kernel_types::PersonArt::Person,
         abzug: None,
     };
     BotSeat::of(&Context::from_connection(caller, Actor::Bot, person)).expect("a bot seat")

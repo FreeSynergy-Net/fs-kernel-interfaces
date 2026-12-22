@@ -209,7 +209,7 @@ impl fmt::Display for Error {
         match self {
             Self::NotFound(m) => write!(f, "not found: {m:?}"),
             Self::Changed { current } => {
-                write!(f, "changed meanwhile (now revision {})", current.0)
+                write!(f, "changed meanwhile (now revision {})", current.number())
             }
             Self::Forbidden { right, .. } => write!(f, "not allowed: needs {right:?}"),
             Self::Cycle { path } => write!(f, "would close a cycle of {} groups", path.len()),

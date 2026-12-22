@@ -7,7 +7,7 @@ use fs_kernel_person_directory::conformance::run_names_conformance;
 use fs_kernel_person_directory::{
     DisplayName, NamesWireError, PersonName, PersonNamesAnswer, PersonNamesPage,
 };
-use fs_types::{BasicValue as _, PageCursor, Reference};
+use fs_kernel_types::{BasicValue as _, PageCursor, Reference};
 
 const A: &str = "urn:uuid:01a2728d-09e7-778a-bb28-93da3d82e57c";
 const B: &str = "urn:uuid:01a2728d-09e7-778a-bb28-93da3d82e57d";

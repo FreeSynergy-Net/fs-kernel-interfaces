@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use super::{Fault, Rows};
 use crate::{Ability, ActorFacts, ActorKind, ActorKindKey, KindRule, Step};

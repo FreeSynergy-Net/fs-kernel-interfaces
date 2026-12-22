@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy (test variants of [`LocalOwner`]) plus Specification for [`check`] (a fixed set of three rules a source must satisfy). Deviation: not a Template Method, there are no overridable steps; the same rules run for every source and the source is the only thing that varies.
 
-use fs_types::{BasicValue, PersonArt, PersonRef};
+use fs_kernel_types::{BasicValue, PersonArt, PersonRef};
 
 use super::{LocalOwner, OwnerProblem};
 
@@ -42,7 +42,7 @@ pub fn sample() -> PersonRef {
 #[must_use]
 pub fn person(iri: &str) -> PersonRef {
     PersonRef {
-        id: fs_types::Reference::parse(iri).expect("absolute reference"),
+        id: fs_kernel_types::Reference::parse(iri).expect("absolute reference"),
         art: PersonArt::Person,
         abzug: None,
     }

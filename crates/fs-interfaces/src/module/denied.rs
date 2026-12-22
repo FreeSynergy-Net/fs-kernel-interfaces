@@ -3,7 +3,7 @@
 //! Pattern: Strategy - the reason answers for itself ([`Why`]); it is turned into a [`Refusal`](super::Refusal) only at the edge.
 
 use fs_kernel_decision::{ProblemKind, ReasonCode, Why};
-use fs_types::{CheckedName as _, TypeProblem};
+use fs_kernel_types::{CheckedName as _, TypeProblem};
 
 use super::kinds;
 

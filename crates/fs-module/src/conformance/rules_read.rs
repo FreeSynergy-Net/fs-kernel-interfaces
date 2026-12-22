@@ -5,7 +5,7 @@
 use std::collections::HashSet;
 
 use fs_kernel_interfaces::forms::{FORM_SOURCE_MIN_LEVEL, find_key, parse_key};
-use fs_types::{BasicValue, DateTime};
+use fs_kernel_types::{BasicValue, DateTime};
 
 use super::cx::Cx;
 

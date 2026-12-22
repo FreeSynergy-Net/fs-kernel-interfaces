@@ -2,7 +2,7 @@
 //!
 //! Pattern: Parameter Object - what a rule is asked about, beside the facts as they are now.
 
-use fs_types::contract_name::{CheckedName, CommandKey};
+use fs_kernel_types::contract_name::{CheckedName, CommandKey};
 
 use crate::{ActorKindKey, MemberCount, StateKey};
 

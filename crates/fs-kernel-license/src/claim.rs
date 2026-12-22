@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - who stated the license, when, where from, in which words (kept verbatim).
 
-use fs_types::{Prose, Utc};
+use fs_kernel_types::{Prose, Utc};
 
 use crate::{Provenance, StatedBy};
 

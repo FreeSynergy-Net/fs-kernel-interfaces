@@ -40,7 +40,7 @@ fn a_new_interface_without_marks_is_listed_and_counts_as_unknown() {
         "interface Extra { wipe @0 () -> (); look @1 () -> (label :Text); }\ninterface Messenger2 { extra @0 () -> (extra :Extra); }",
     );
     let contracts = CapnpcSource::new(&e.0)
-        .with_schemas(fs_types::SCHEMA_DIR)
+        .with_schemas(fs_kernel_types::SCHEMA_DIR)
         .contracts()
         .unwrap();
     let c = generate_with(&contracts, &marks(), Blocklist::standard());
@@ -64,7 +64,7 @@ fn a_new_guard_interface_never_becomes_a_tool_even_when_marked_read() {
         "interface Guard { allow @0 (what :Text) -> (); }\ninterface Holder { guard @0 () -> (guard :Guard); }",
     );
     let contracts = CapnpcSource::new(&e.0)
-        .with_schemas(fs_types::SCHEMA_DIR)
+        .with_schemas(fs_kernel_types::SCHEMA_DIR)
         .contracts()
         .unwrap();
     let mark_all =
@@ -86,7 +86,7 @@ fn a_new_secret_field_is_excluded_until_somebody_releases_it() {
     let extra = "struct Link { url @0 :Text; apiToken @1 :Text; }\ninterface Links { open @0 (link :Link) -> (); }";
     let e = Edited::new("secret", extra);
     let contracts = CapnpcSource::new(&e.0)
-        .with_schemas(fs_types::SCHEMA_DIR)
+        .with_schemas(fs_kernel_types::SCHEMA_DIR)
         .contracts()
         .unwrap();
     let marked =
@@ -132,7 +132,7 @@ fn review_counterexamples_on_a_copy_of_the_real_schemas() {
         interface LabG { take @0 (source :C.Blob) -> (); }";
     let e = Edited::new("review2", extra);
     let contracts = CapnpcSource::new(&e.0)
-        .with_schemas(fs_types::SCHEMA_DIR)
+        .with_schemas(fs_kernel_types::SCHEMA_DIR)
         .contracts()
         .unwrap();
     let c = generate_with(&contracts, &marks(), Blocklist::standard());
@@ -166,7 +166,7 @@ fn named_parameter_structures_with_groups_or_unions_are_never_a_tool() {
         interface LabH { a5 @0 () -> Acct; a4 @1 Pure -> (); }";
     let e = Edited::new("named", extra);
     let contracts = CapnpcSource::new(&e.0)
-        .with_schemas(fs_types::SCHEMA_DIR)
+        .with_schemas(fs_kernel_types::SCHEMA_DIR)
         .contracts()
         .unwrap();
     let marked = fs_kernel_mcp::MarkFiles::from_sources(&[("messenger", "[Pure]\ndanger = { risk = \"excluded\", reason = \"test\" }\n[LabH]\na5 = \"read\"\na4 = \"read\"\n")]).unwrap();
@@ -192,7 +192,7 @@ fn a_listener_method_with_an_unclear_event_makes_no_resource() {
         interface Api { subscribe @0 (listener :EvListener) -> (subscription :C.Subscription); }";
     let e = Edited::new("evlistener", extra);
     let contracts = CapnpcSource::new(&e.0)
-        .with_schemas(fs_types::SCHEMA_DIR)
+        .with_schemas(fs_kernel_types::SCHEMA_DIR)
         .contracts()
         .unwrap();
     let marked =

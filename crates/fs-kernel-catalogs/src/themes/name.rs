@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 /// Is `name` a name that stays in its folder and in a list: not empty, no `,`, no `@` (it names the source:
 /// `soft@user`), no blank, no path, not hidden? THE one rule; [`ThemeName::parse`] asks it.

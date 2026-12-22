@@ -7,7 +7,7 @@ use fs_kernel_interfaces::module::{
     ChangeKind, ChangeRef, Conflict, FieldClash, NamedKind, Origin, Refusal, kinds,
 };
 use fs_kernel_interfaces::object::{CheckedName, Keyed, KindName};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 /// A kind of a module's own, with a key nothing checked yet.
 struct Own(&'static str);

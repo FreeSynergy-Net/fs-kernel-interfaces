@@ -20,7 +20,7 @@ pub enum Named {
     #[non_exhaustive]
     Shown {
         /// The value of the field the owner declares as the name of the kind. Never the id. A `Text` field is shown as is;
-        /// a `Name` field (`JSContact` Name, RFC 9553) as `fs_types::Name::display()` (the full name, else the components
+        /// a `Name` field (`JSContact` Name, RFC 9553) as `fs_kernel_types::Name::display()` (the full name, else the components
         /// joined).
         name: String,
         /// A second line that tells records with the same name apart; the owner sends only what the person may see.

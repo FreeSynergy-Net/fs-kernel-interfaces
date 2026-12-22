@@ -14,7 +14,7 @@ use crate::error::{Error, Result};
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
 use async_trait::async_trait;
-use fs_types::{MediaType, Page, PersonRef};
+use fs_kernel_types::{MediaType, Page, PersonRef};
 
 /// A fixed read-only tree: `Downloads/` and `scan.pdf`. `with_write_bug` makes `write` succeed (a mutant).
 #[derive(Clone, Debug, Default)]

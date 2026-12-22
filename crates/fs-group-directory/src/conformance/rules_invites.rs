@@ -69,7 +69,7 @@ async fn invitations(cx: &mut Cx<'_>) {
                 .inv()
                 .answer_invitation(
                     inv.id,
-                    Revision(inv.revision.0 + 9),
+                    Revision::read(inv.revision.number() + 9),
                     InvitationAnswer::Accept
                 )
                 .await),

@@ -8,7 +8,7 @@ use decision_bridge::{
 use fs_kernel_interfaces::decision::Ruling;
 use fs_kernel_interfaces::decision::kit::{Case, DecisionSuite, Fixture, Options, run};
 use fs_kernel_interfaces::object::{ConditionAsk, Fulfilled, Judged, Unfulfilled};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 fn two_reads() -> Vec<Part> {
     vec![Box::new(Reads), Box::new(Reads)]

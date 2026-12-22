@@ -2,7 +2,7 @@
 //!
 //! Pattern: Adapter port - the home module answers for its actor, read-only.
 
-use fs_types::{Date, Whole};
+use fs_kernel_types::{Date, Whole};
 
 use crate::{ActorKindKey, StateKey, TrackKey};
 

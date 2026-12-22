@@ -2,8 +2,8 @@
 //! 1.4.0 as WASM) produces, and what our own compiler (`capnp-compiler`) produces. This keeps the
 //! committed files honest and tests our compiler against the official one on the real schemas.
 //!
-//! The schemas say `import "/types.capnp"`; the import path is `fs_types::SCHEMA_DIR` (ADR 0093) and the
-//! generated code points at `::fs_types::types_capnp`. Output goes to the test target
+//! The schemas say `import "/types.capnp"`; the import path is `fs_kernel_types::SCHEMA_DIR` (ADR 0093) and the
+//! generated code points at `::fs_kernel_types::types_capnp`. Output goes to the test target
 //! (`CARGO_TARGET_TMPDIR`), never to `/tmp` (memory).
 
 use std::collections::HashMap;
@@ -41,7 +41,7 @@ const SCHEMAS: [&str; 26] = [
     "scene",
 ];
 
-/// File id of `types.capnp` in `fs-types`.
+/// File id of `types.capnp` in `fs-kernel-types`.
 const TYPES_FILE_ID: u64 = 0x916f_ad50_f1c1_4440;
 
 fn root() -> PathBuf {
@@ -54,7 +54,10 @@ fn generate(request: &[u8], tag: &str) -> PathBuf {
     std::fs::create_dir_all(&out).unwrap();
     capnpc::codegen::CodeGenerationCommand::new()
         .output_directory(&out)
-        .crates_provide_map(HashMap::from([(TYPES_FILE_ID, "fs_types".to_owned())]))
+        .crates_provide_map(HashMap::from([(
+            TYPES_FILE_ID,
+            "fs_kernel_types".to_owned(),
+        )]))
         .run(request)
         .unwrap();
     out
@@ -86,7 +89,7 @@ fn assert_same(dir: &Path, who: &str) {
 fn official_compiler_output_is_committed() {
     let schema = root().join("schema");
     let mut cmd = capnpc_embedded::CompileCommand::new();
-    let types = stage::reachable(Path::new(fs_types::SCHEMA_DIR)).unwrap();
+    let types = stage::reachable(Path::new(fs_kernel_types::SCHEMA_DIR)).unwrap();
     cmd.import_path(types.path());
     // the annotations of the generators (`$Cli.secret`): the schemas import them, the official compiler reads them too
     let marks = stage::reachable(Path::new(capnp_compiler::SCHEMA_DIR)).unwrap();
@@ -103,7 +106,7 @@ fn own_compiler_output_is_committed() {
     let schema = root().join("schema");
     let mut cmd = capnp_compiler::CompileCommand::new();
     cmd.src_prefix(&schema);
-    let types = stage::reachable(Path::new(fs_types::SCHEMA_DIR)).unwrap();
+    let types = stage::reachable(Path::new(fs_kernel_types::SCHEMA_DIR)).unwrap();
     cmd.import_path(types.path());
     let marks = stage::reachable(Path::new(capnp_compiler::SCHEMA_DIR)).unwrap();
     cmd.import_path(marks.path());

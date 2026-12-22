@@ -10,8 +10,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use async_trait::async_trait;
 use fs_kernel_decision::Decide;
-use fs_types::contract_name::ProviderName;
-use fs_types::{Secret, SecretId, Utc};
+use fs_kernel_types::contract_name::ProviderName;
+use fs_kernel_types::{Secret, SecretId, Utc};
 
 use super::{
     AccessName, EntryMeta, Granted, Lease, NewEntry, Purpose, SecretField, StampWindow,

@@ -9,7 +9,7 @@ use std::cell::RefCell;
 
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_module::{DeclaredKind, check_kind_names, check_sets, read_kinds};
-use fs_types::{BasicType, FieldDescription};
+use fs_kernel_types::{BasicType, FieldDescription};
 
 fn kk(text: &str) -> KindKey {
     KindKey::parse(text).expect("a kind key")

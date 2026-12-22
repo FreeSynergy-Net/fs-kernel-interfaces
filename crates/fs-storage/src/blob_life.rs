@@ -6,7 +6,7 @@ use crate::ctl::Ctl;
 use crate::error::Result;
 use crate::provider::{StorageProvider, not_possible};
 use async_trait::async_trait;
-use fs_types::FileRef;
+use fs_kernel_types::FileRef;
 
 /// Pattern: Value Object (closed set) - What `delete_blob` did for the asker. The only success is that the asker's own copy is gone;
 /// everything else (a reference nobody stored, one of someone else, one already dropped) is the error `NotFound`, the same for all three.

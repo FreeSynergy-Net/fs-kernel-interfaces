@@ -2,8 +2,8 @@
 //! fills a text channel as a value kind of its own.
 
 use fs_kernel_interfaces::forms::{self, Art, MARK_CHANNEL, MARK_KEY_MAX, MarkKey};
-use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::CheckedName;
 
 #[test]
 fn mark_is_one_optional_channel_more_and_nothing_else_changed() {

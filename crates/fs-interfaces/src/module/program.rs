@@ -1,11 +1,11 @@
 //! Which program asks: the name a door writes into a [`Context`](super::Context).
 //!
-//! Pattern: Value Object under a Layer Supertype (`fs_types::CheckedName`) - checked once at the edge, then read as written.
+//! Pattern: Value Object under a Layer Supertype (`fs_kernel_types::CheckedName`) - checked once at the edge, then read as written.
 //! The form is the one of the program name of the settings (`fs-settings` `ProgramName`): the SHORT name (`calendars`, never
 //! `fs-calendars`), so one program has one value wherever a right or a stored value is tied to it. `fs-settings` takes this
 //! one later (card).
 
-use fs_types::{CheckedName, TypeProblem};
+use fs_kernel_types::{CheckedName, TypeProblem};
 
 /// The longest name of a program, in bytes.
 pub const PROGRAM_NAME_MAX: usize = 32;

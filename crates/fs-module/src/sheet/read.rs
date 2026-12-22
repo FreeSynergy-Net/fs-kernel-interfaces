@@ -19,8 +19,8 @@ use fs_kernel_catalogs::software::Version;
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey};
 use fs_kernel_signing::Digest;
-use fs_types::CommandWord;
-use fs_types::describe::{BaseKinds, PublishedKinds};
+use fs_kernel_types::CommandWord;
+use fs_kernel_types::describe::{BaseKinds, PublishedKinds};
 use toml::Table;
 
 /// The text of a required header word; its absence is a refusal, never an empty name.

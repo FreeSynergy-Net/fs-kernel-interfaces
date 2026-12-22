@@ -5,7 +5,7 @@ mod common;
 use common::{Bench, around, key, now, permitting, six, with};
 use fs_kernel_license::kit::{self, KitCode, LicenseSuite, Options, Report, RuleId, run};
 use fs_kernel_license::{KnownPolicies, NoTable, Permission, Policy, Rule};
-use fs_types::coded::ErrorCode;
+use fs_kernel_types::coded::ErrorCode;
 
 fn report(table: impl KnownPolicies) -> Report {
     let mut bench = Bench {

@@ -3,7 +3,7 @@
 //! Pattern: Template Method (rows over a fresh vault each).
 
 use fs_kernel_decision::Ruling;
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 use super::fake::entry_id;
 use super::fixture::{Report, VaultFixture};

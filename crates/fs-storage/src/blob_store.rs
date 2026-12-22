@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use fs_types::MediaType;
+use fs_kernel_types::MediaType;
 
 use crate::facts::ByteCount;
 

@@ -9,7 +9,7 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::{CheckedName as _, Command, CommandKey, KindName};
 use fs_kernel_interfaces::owner::fake::person;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 /// A source that must never be read: the default refuses before the first byte.
 struct NeverRead;

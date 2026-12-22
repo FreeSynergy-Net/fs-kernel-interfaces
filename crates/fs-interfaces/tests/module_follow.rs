@@ -10,7 +10,7 @@ use fs_kernel_interfaces::module::{
     Declaration, Follow, ModuleRead, Origin, Page, PageQuery, Refusal, RightsRules,
 };
 use fs_kernel_interfaces::owner::fake::person;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 fn cx() -> Context {
     let caller = Caller::Connection {

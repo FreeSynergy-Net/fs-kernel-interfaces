@@ -3,7 +3,7 @@
 
 use fs_kernel_interfaces::object::Node;
 use fs_kernel_signing::{Digest, SignatureKind};
-use fs_types::{BasicValue, Text};
+use fs_kernel_types::{BasicValue, Text};
 
 use super::{
     Artifact, Cell, Compare, DestinationId, Mirror, MirrorState, OFFER_DEPTH, OFFER_KIND, Offer,

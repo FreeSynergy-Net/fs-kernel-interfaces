@@ -21,7 +21,7 @@ async fn change(cx: &mut Cx<'_>) {
         description: Some(Some("changed".to_owned())),
         ..GroupPatch::default()
     };
-    let stale = Revision(g.revision.0 + 7);
+    let stale = Revision::read(g.revision.number() + 7);
     cx.ensure(
         matches!(
             err(&cx.rec().update(g.id, stale, patch.clone()).await),

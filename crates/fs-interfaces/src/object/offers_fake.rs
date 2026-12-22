@@ -4,7 +4,7 @@
 
 use super::{Offers, OffersScope, OffersSource, Reply, Resolved};
 use crate::module::RecordId;
-use fs_types::contract_name::KindName;
+use fs_kernel_types::contract_name::KindName;
 
 /// Pattern: Fake - answers every scope with the same resolved answers.
 #[derive(Clone, Debug, Default)]

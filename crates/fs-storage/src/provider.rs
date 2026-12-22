@@ -15,7 +15,7 @@ use crate::generator_name::GeneratorName;
 use crate::ids::{EntryId, split_path};
 use crate::place::{Parent, Place};
 use async_trait::async_trait;
-use fs_types::{FileRef, Page};
+use fs_kernel_types::{FileRef, Page};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 

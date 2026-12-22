@@ -10,7 +10,7 @@ use fs_kernel_guard::{
     Release, RiskClass, Sensitivity, person_answer,
 };
 use fs_kernel_interfaces::module::ProgramName;
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 #[test]
 fn the_fake_passes_every_rule() {

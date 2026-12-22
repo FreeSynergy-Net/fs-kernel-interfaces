@@ -14,7 +14,7 @@ use crate::facts::{ByteCount, StorageFacts};
 use crate::ids::EntryId;
 use crate::provider::StorageProvider;
 use async_trait::async_trait;
-use fs_types::{FileRef, Page};
+use fs_kernel_types::{FileRef, Page};
 
 /// The media type the fake gives every blob (it does not sniff).
 const MEDIA: &str = "application/octet-stream";
@@ -25,7 +25,7 @@ impl FakeBlobs {
         StorageFacts::new(
             make_ref(bytes, MEDIA),
             ByteCount::new(bytes.len() as u64),
-            fs_types::MediaType(MEDIA.to_owned()),
+            fs_kernel_types::MediaType(MEDIA.to_owned()),
             self.asker.clone(),
         )
     }

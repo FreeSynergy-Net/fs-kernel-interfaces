@@ -111,7 +111,7 @@ async fn main() {
     for who in [&carl, &dora] {
         fake.set_asker(who.clone());
         let r = fake
-            .detach_addon(attached.id, Revision(attached.revision.0 + 1))
+            .detach_addon(attached.id, Revision::read(attached.revision.number() + 1))
             .await;
         println!("detach by a non-manager: {:?}", r.err());
     }

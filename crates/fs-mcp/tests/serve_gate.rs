@@ -6,7 +6,7 @@ mod support;
 use fs_kernel_interfaces::module::{Actor, Caller, Context};
 use fs_kernel_mcp::serve::{BotSeat, DenyAll, PersonSeat, Refused, Server, Started, TasksCalls};
 use fs_kernel_mcp::tasks_mcp;
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 use serde_json::json;
 use support::serve::{ask, bot_seat, catalog, client, info, keyed, meta, request};
 
@@ -83,9 +83,9 @@ fn seat_of(actor: Actor) -> Context {
         system_id: "1000".into(),
         system_name: None,
     };
-    let person = fs_types::PersonRef {
-        id: fs_types::Reference::parse("https://example.net/people/ada").unwrap(),
-        art: fs_types::PersonArt::Person,
+    let person = fs_kernel_types::PersonRef {
+        id: fs_kernel_types::Reference::parse("https://example.net/people/ada").unwrap(),
+        art: fs_kernel_types::PersonArt::Person,
         abzug: None,
     };
     Context::from_connection(caller, actor, person)

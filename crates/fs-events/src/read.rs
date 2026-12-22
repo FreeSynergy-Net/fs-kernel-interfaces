@@ -89,7 +89,12 @@ impl FakeAppointments {
             })
             .collect();
         if trash == Trash::Only {
-            all.sort_by_key(|c| (s.cal_deleted.get(&c.id).map(fs_types::Utc::millis), c.id));
+            all.sort_by_key(|c| {
+                (
+                    s.cal_deleted.get(&c.id).map(fs_kernel_types::Utc::millis),
+                    c.id,
+                )
+            });
         }
         all
     }

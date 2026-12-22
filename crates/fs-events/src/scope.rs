@@ -69,7 +69,7 @@ pub(crate) fn commit(
     kind: HistoryKind,
     changes: Vec<FieldChange>,
 ) -> Appointment {
-    new.revision = Revision(old_rev.0 + 1);
+    new.revision = Revision::read(old_rev.number() + 1);
     new.sequence += 1;
     new.updated = state.now;
     state.record(&new, kind, changes);

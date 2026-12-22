@@ -18,7 +18,7 @@ fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.8.6", registry 
 fs-kernel-risk = { path = "../fs-kernel-risk", version = "0.8.6", registry = "freesynergy" }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.6", registry = "freesynergy" }
 # `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
-fs-types = { version = "0.2.0", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 # Only with the feature `conformance`: the one `Report` of every conformance kit, and a runner for the async decision.
 fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.6", registry = "freesynergy", optional = true }
 futures = { version = "0.3", default-features = false, features = ["std", "executor"], optional = true }

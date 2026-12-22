@@ -1,8 +1,8 @@
-//! Pattern: Value Object under a Layer Supertype (`fs_types::contract_name::CheckedName`) – what a signature was made FOR,
+//! Pattern: Value Object under a Layer Supertype (`fs_kernel_types::contract_name::CheckedName`) – what a signature was made FOR,
 //! checked once; the standard purposes are named data (`data/purposes.txt`), never an enum.
 
-use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::CheckedName;
 
 /// The name of the notation that carries the purpose in a detached OpenPGP signature: a HASHED, NON-critical signature
 /// notation (RFC 9580 section 5.2.3.24), so foreign tools ignore it and it cannot be changed without breaking the

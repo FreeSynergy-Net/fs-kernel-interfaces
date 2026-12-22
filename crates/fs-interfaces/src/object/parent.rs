@@ -13,7 +13,7 @@ pub trait Object {
     /// The identity: the IRI of the object (`urn:uuid:...` locally, `https://...` for a foreign one).
     fn id(&self) -> &str;
 
-    /// The kind: the name of its `fs_types::TypeDescription` (`Person`, `Group`, `Task`).
+    /// The kind: the name of its `fs_kernel_types::TypeDescription` (`Person`, `Group`, `Task`).
     fn kind(&self) -> &KindName;
 
     /// A command of this object's kind on this object: `activity` is the AS2 type, `key` the contract key.

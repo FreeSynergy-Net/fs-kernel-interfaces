@@ -18,7 +18,7 @@ use crate::ids::EntryId;
 use crate::place::{Parent, Place};
 use crate::provider::StorageProvider;
 use async_trait::async_trait;
-use fs_types::{FileRef, Page};
+use fs_kernel_types::{FileRef, Page};
 
 /// Chunk size of a write body and the limit of the fake.
 const CHUNK: usize = 4096;

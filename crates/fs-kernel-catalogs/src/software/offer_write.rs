@@ -2,7 +2,7 @@
 
 use fs_kernel_interfaces::module::Value;
 use fs_kernel_interfaces::object::Node;
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 
 use super::{
     Artifact, Mirror, OFFER_KIND, OfferField, OfferId, OfferPart, Offered, Released, Requirement,

@@ -59,7 +59,7 @@ impl State {
             .find(|r| r.id == id)
             .ok_or(Error::NotFound(Missing::NestingRequest(id)))?;
         r.state = state;
-        r.revision = Revision(r.revision.0 + 1);
+        r.revision = Revision::read(r.revision.number() + 1);
         if answered {
             r.answered_by = Some(me);
             r.answered = Some(now);

@@ -6,7 +6,7 @@
 //! end of the link stamps it from the connection ([`Stamped`]). "Carries who sent it" is true from there on, and never forgeable.
 
 use crate::module::kinds;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::module::{Context, Invocation, ProgramName, Refusal, Value};
 
@@ -19,7 +19,7 @@ use super::{
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct Command {
-    /// The kind of object it is for: the name of its `fs_types::TypeDescription` (`Person`). The link routes by it.
+    /// The kind of object it is for: the name of its `fs_kernel_types::TypeDescription` (`Person`). The link routes by it.
     pub kind: KindName,
     /// The AS2 activity type (`Create`, `Update`, `Delete`, `Add`, `Move` ...), from the declaration of the command.
     pub activity: String,

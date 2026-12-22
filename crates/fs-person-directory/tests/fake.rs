@@ -10,7 +10,7 @@ use fs_kernel_person_directory::{
     ExcerptField, ExcerptValue, FailingDirectory, FakeDirectory, NoExcerptReason, PersonArt,
     PersonDirectory, PersonRef, Place, Resolved, Result, Suggest, Unreachable,
 };
-use fs_types::{BasicValue, Name, Reference, Text};
+use fs_kernel_types::{BasicValue, Name, Reference, Text};
 
 fn down() -> FailingDirectory {
     FailingDirectory::new(Error::Unavailable(Unreachable::Timeout))
@@ -240,7 +240,7 @@ async fn composite_chain_rules() {
         origin: None,
     };
     assert!(chain.propose_in(&e, Some(b)).await.is_ok());
-    let foreign = fs_types::ObjectId([7; 16]);
+    let foreign = fs_kernel_types::ObjectId([7; 16]);
     assert!(matches!(
         chain.propose_in(&e, Some(foreign)).await,
         Err(Error::BatchClosed(_))

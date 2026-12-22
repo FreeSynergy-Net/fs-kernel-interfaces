@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object (rows plus the place of the next page; no agent mark, no other fact).
 
-use fs_types::{BasicValue as _, PageCursor, Reference};
+use fs_kernel_types::{BasicValue as _, PageCursor, Reference};
 
 use super::lines::{Block, blocks, once};
 use super::{DisplayName, NamesWireError};

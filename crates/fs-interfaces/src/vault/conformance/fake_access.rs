@@ -4,7 +4,7 @@
 
 use async_trait::async_trait;
 use fs_kernel_decision::{Decide, Ruling};
-use fs_types::{CheckedName, Secret, SecretId};
+use fs_kernel_types::{CheckedName, Secret, SecretId};
 
 use super::fake::{FakeFlaw, FakeRules, FakeVault};
 use super::fake_state::{FakeLease, FakeSink, StoredEntry};

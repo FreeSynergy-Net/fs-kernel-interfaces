@@ -8,7 +8,7 @@ use std::sync::atomic::AtomicUsize;
 
 use common::Denied;
 use fs_kernel_decision::{All, Any, FirstSays, Ruling, Why};
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 use rules::{R, Says, both_ways, four};
 
 const NO: Denied = Denied("no-rule");

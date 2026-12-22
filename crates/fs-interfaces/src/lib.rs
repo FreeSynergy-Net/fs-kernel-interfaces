@@ -32,8 +32,8 @@
 //! * [`owner`] - where a process takes the local owner from (`LocalOwner`; test sources behind the feature `fake`)
 //!
 //! The basic types (e-mail, phone, person reference, instant, `TypeCatalog` ...) and their schema live in the crate
-//! `fs-types` (ADR 0093), not here, and are not re-exported: a program that needs them depends on `fs-types` itself.
-//! The generated modules reference them as `::fs_types::types_capnp`.
+//! `fs-kernel-types` (ADR 0093), not here, and are not re-exported: a program that needs them depends on `fs-kernel-types` itself.
+//! The generated modules reference them as `::fs_kernel_types::types_capnp`.
 //!
 //! [`provider`] holds the Rust side of the provider rule: [`Unsupported`] and [`Capabilities`].
 //!

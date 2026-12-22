@@ -12,7 +12,7 @@ use crate::person_directory_v1::{
     Result, Suggest,
 };
 use async_trait::async_trait;
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 
 fn forbidden<T>() -> Result<T> {
     Err(Error::Forbidden {

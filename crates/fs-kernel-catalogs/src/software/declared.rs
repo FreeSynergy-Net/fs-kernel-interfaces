@@ -2,7 +2,7 @@
 //! unchanged by the catalog (the same way as [`FormatSpec`](fs_kernel_formats::FormatSpec)). The catalog states only what
 //! a package CLAIMS; a module that reads it (for example the vault) narrows with it, never widens.
 
-use fs_types::{BasicType, FieldDescription, KindName, ProviderName};
+use fs_kernel_types::{BasicType, FieldDescription, KindName, ProviderName};
 
 /// The fields of one kind the package brings, as its own description declares them (the one `FieldDescription`, not a
 /// second shape of it).
@@ -77,7 +77,7 @@ impl Declared {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fs_types::CheckedName;
+    use fs_kernel_types::CheckedName;
 
     fn kind(text: &str) -> KindName {
         KindName::parse(text).unwrap()

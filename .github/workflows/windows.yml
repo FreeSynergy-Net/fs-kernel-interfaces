@@ -17,7 +17,7 @@ jobs:
       cache: ${{ github.event_name != 'workflow_dispatch' || inputs.cache }} # push: cache on; by hand: the input above
     #   (more, optional)
     #   runner: windows-2022          # explicit, never *-latest
-    #   packages: "fs-types fs-foo"   # -p each; default: --workspace
+    #   packages: "fs-kernel-types fs-foo"   # -p each; default: --workspace
     #   features: "--all-features"    # default
     #   clippy-extra: "-W clippy::pedantic"
     #   no-fail-fast: true

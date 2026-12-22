@@ -12,7 +12,7 @@
 //! library behind [`KindDirectory`]), no law, and no right - an ability only narrows, the door grants.
 //!
 //! Pattern: Registry + Template Method over an `extends` graph - each kind answers for itself and asks its parents only for
-//! what it does not declare. [`ActorKindKey`] is not `fs_types::contract_name::KindKey` (the key of a kind of OBJECT, first
+//! what it does not declare. [`ActorKindKey`] is not `fs_kernel_types::contract_name::KindKey` (the key of a kind of OBJECT, first
 //! part of its command keys).
 
 #![deny(missing_docs)]

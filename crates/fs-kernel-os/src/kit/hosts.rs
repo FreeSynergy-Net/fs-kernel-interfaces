@@ -4,7 +4,7 @@
 
 use fs_kernel_interfaces::module::Value;
 use fs_kernel_interfaces::object::Host;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use crate::ProfileName;
 

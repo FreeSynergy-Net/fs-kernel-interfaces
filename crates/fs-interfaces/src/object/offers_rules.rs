@@ -45,7 +45,7 @@ pub fn check_offers_value(offers: &Offers) -> Vec<&'static str> {
 pub async fn check_offers(
     source: &dyn OffersSource,
     scope: &OffersScope,
-    absent: &[fs_types::contract_name::CommandWord],
+    absent: &[fs_kernel_types::contract_name::CommandWord],
 ) -> Vec<&'static str> {
     let first = source.offers(scope).await;
     let second = source.offers(scope).await;
@@ -53,7 +53,7 @@ pub async fn check_offers(
         return vec!["OF0 asking for offers is answered, not refused"];
     };
     let mut broken = check_offers_value(&first);
-    let shown = |word: &fs_types::contract_name::CommandWord| {
+    let shown = |word: &fs_kernel_types::contract_name::CommandWord| {
         first.offered().any(|o| o.word() == word) || first.locked().any(|l| l.word() == word)
     };
     if absent.iter().any(shown) {

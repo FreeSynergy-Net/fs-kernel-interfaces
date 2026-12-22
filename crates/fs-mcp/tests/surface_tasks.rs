@@ -230,7 +230,7 @@ fn without_the_releases_exactly_two_tools_are_refused_each_with_its_reason() {
             path: "common/SupportReport.entries".to_owned()
         })
     );
-    // "the allowed keys" in the comment of `FieldDescription.choices` (fs-types); the label comments ("translation key") are no hits since rule R1
+    // "the allowed keys" in the comment of `FieldDescription.choices` (fs-kernel-types); the label comments ("translation key") are no hits since rule R1
     assert_eq!(
         why("types/TypeCatalog.describe"),
         Some(Why::SecretSuspect {

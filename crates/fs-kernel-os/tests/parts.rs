@@ -11,7 +11,7 @@ use fs_kernel_os::kit::{
     check_trusted,
 };
 use fs_kernel_os::{Activity, PackageSystemName, Places};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 #[test]
 fn k4_privilege_asks_every_time() {

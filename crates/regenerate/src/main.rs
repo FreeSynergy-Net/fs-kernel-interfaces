@@ -5,8 +5,8 @@
 //! cargo run -p fs-kernel-interfaces-regenerate
 //! ```
 //!
-//! The basic types come from `fs-types` (ADR 0093): the schemas say `import "/types.capnp"`, the import path is
-//! `fs_types::SCHEMA_DIR`, and the generated code points at `::fs_types::types_capnp`.
+//! The basic types come from `fs-kernel-types` (ADR 0093): the schemas say `import "/types.capnp"`, the import path is
+//! `fs_kernel_types::SCHEMA_DIR`, and the generated code points at `::fs_kernel_types::types_capnp`.
 
 use std::collections::HashMap;
 
@@ -17,7 +17,7 @@ mod commands;
 
 use capnp_compiler::CompileCommand;
 
-/// File id of `types.capnp` in `fs-types`.
+/// File id of `types.capnp` in `fs-kernel-types`.
 pub(crate) const TYPES_FILE_ID: u64 = 0x916f_ad50_f1c1_4440;
 
 const SCHEMAS: [&str; 26] = [
@@ -53,10 +53,10 @@ fn main() {
     let mut cmd = CompileCommand::new();
     cmd.src_prefix("schema");
     // On Windows the Cargo checkout can be on another drive than the repository; the compiler reaches one drive only.
-    let types = stage::reachable(std::path::Path::new(fs_types::SCHEMA_DIR))
-        .expect("schema directory of fs-types");
+    let types = stage::reachable(std::path::Path::new(fs_kernel_types::SCHEMA_DIR))
+        .expect("schema directory of fs-kernel-types");
     println!(
-        "fs-types schema: {}",
+        "fs-kernel-types schema: {}",
         if types.is_staged() {
             "copy"
         } else {
@@ -76,7 +76,10 @@ fn main() {
     std::fs::create_dir_all("crates/fs-interfaces/src").expect("create src");
     capnpc::codegen::CodeGenerationCommand::new()
         .output_directory("crates/fs-interfaces/src")
-        .crates_provide_map(HashMap::from([(TYPES_FILE_ID, "fs_types".to_owned())]))
+        .crates_provide_map(HashMap::from([(
+            TYPES_FILE_ID,
+            "fs_kernel_types".to_owned(),
+        )]))
         .run(&request[..])
         .expect("code generation failed");
     println!(

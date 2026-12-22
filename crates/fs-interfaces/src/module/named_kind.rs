@@ -4,7 +4,7 @@
 //! constant and no existing file changes.
 
 use fs_kernel_decision::{ProblemKind, ReasonCode, Status, Why};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use crate::object::Keyed;
 

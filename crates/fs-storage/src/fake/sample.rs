@@ -15,7 +15,7 @@ use super::state::{Group, Node, World};
 use crate::entry::{Entry, Kind, Root, RootKind};
 use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
-use fs_types::{BasicValue, FileRef, MediaType, PersonArt, PersonRef, Reference, Utc};
+use fs_kernel_types::{BasicValue, FileRef, MediaType, PersonArt, PersonRef, Reference, Utc};
 use sha2::{Digest, Sha256};
 use std::fmt::Write;
 

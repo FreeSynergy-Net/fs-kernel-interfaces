@@ -6,8 +6,8 @@
 use fs_kernel_interfaces::forms::{
     self, Art, Form, PINNED_CHANNEL, PINNED_LABEL_CHANNEL, PINNED_ORDER_CHANNEL, PinnedLabel,
 };
-use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::CheckedName;
 
 const PINNED: [(&str, Art); 3] = [
     (PINNED_CHANNEL, Art::Flag),

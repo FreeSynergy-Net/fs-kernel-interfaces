@@ -3,7 +3,7 @@
 //! Pattern: none (test).
 
 use fs_kernel_module::{DeclaredKind, check_kind_objects};
-use fs_types::{
+use fs_kernel_types::{
     BasicType, CheckedName, FieldDescription, KindKey, KindName, TypeDescription, TypeRegistry,
 };
 

@@ -6,8 +6,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use async_trait::async_trait;
-use fs_types::contract_name::ProviderName;
-use fs_types::{CheckedName, ObjectId, Secret, SecretId};
+use fs_kernel_types::contract_name::ProviderName;
+use fs_kernel_types::{CheckedName, ObjectId, Secret, SecretId};
 
 use super::fake::FakeFlaw;
 use super::fixture::WorldEntry;

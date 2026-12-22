@@ -8,7 +8,7 @@
 
 use std::fmt;
 
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 use crate::module::{Notice, Refusal, kinds};
 

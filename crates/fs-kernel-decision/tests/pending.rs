@@ -1,8 +1,8 @@
 //! Why not yet: never empty, the earliest time, everything missing once.
 
 use fs_kernel_decision::{NeedKey, Needed, Pending};
-use fs_types::Utc;
-use fs_types::contract_name::{CheckedName, KindName};
+use fs_kernel_types::Utc;
+use fs_kernel_types::contract_name::{CheckedName, KindName};
 
 fn need(word: &str) -> Needed {
     Needed::of(NeedKey::parse(word).expect("a key"))

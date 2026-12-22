@@ -2,7 +2,7 @@
 //!
 //! Both schema compilers (`capnp-compiler` and the embedded official one) reach only the drive of the current
 //! directory: they drop the drive letter of a path and resolve the rest on the current drive. A directory such as
-//! `fs_types::SCHEMA_DIR` (inside the Cargo checkout, `C:\Users\..\.cargo`) is therefore "no such file" when the work
+//! `fs_kernel_types::SCHEMA_DIR` (inside the Cargo checkout, `C:\Users\..\.cargo`) is therefore "no such file" when the work
 //! happens on `D:`. [`reachable`] copies the `.capnp` files of such a directory into a folder below the current
 //! directory and removes it again when the guard is dropped. On the same drive (and everywhere except Windows) nothing is
 //! copied and the directory is used as it is.

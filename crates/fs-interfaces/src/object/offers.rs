@@ -5,8 +5,8 @@
 //! kind does not carry at all (`absent`) is not in it, so nothing can offer it by mistake.
 
 use fs_kernel_decision::Needed;
-use fs_types::ObjectName;
-use fs_types::contract_name::{CommandWord, WorkflowName};
+use fs_kernel_types::ObjectName;
+use fs_kernel_types::contract_name::{CommandWord, WorkflowName};
 
 /// Pattern: Value Object - one word that may be used, and the workflow it starts (never a command by a special path).
 /// An offer is NEVER a permission: it is what was true when the answer was resolved; the door decides again at invoke, and a word whose right is gone meanwhile is refused.

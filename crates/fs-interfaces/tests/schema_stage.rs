@@ -125,7 +125,7 @@ fn windows_drive_letters_are_read_in_every_form() {
 #[test]
 fn the_fs_types_schema_is_reachable_from_here_on_windows() {
     // The Cargo checkout may be on another drive than the repository (the runner: C: and D:).
-    let r = stage::reachable(Path::new(fs_types::SCHEMA_DIR)).unwrap();
+    let r = stage::reachable(Path::new(fs_kernel_types::SCHEMA_DIR)).unwrap();
     assert!(
         r.path().join("types.capnp").is_file(),
         "{}",

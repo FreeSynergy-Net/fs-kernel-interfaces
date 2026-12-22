@@ -8,7 +8,7 @@ use fs_kernel_license::{
     Duty, Excess, License, LicenseName, Loosening, Override, Permission, Policy, PolicyTable,
     Reach, Rule, Until,
 };
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 fn license(text: &str, table: &PolicyTable) -> License {
     License::named(LicenseName::parse(text).expect("a license"), claim(), table)

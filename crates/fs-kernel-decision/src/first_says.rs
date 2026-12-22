@@ -2,7 +2,7 @@
 //!
 //! Pattern: Chain of Responsibility - each rule answers or passes on.
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 use crate::{Decide, DecideAsync, Deciding, Ruling};
 

@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use fs_kernel_interfaces::object::Host;
 use fs_kernel_registry::{Keyed, Refused, Registry};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use crate::{DistroProfiles, FamilyName, OsFamily};
 

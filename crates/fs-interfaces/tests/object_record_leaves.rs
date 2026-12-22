@@ -11,7 +11,7 @@ use fs_kernel_interfaces::object::{
     KindName, Node, RECORD_LEAVES, Registry, Reply, TreeAsk, anchor_ref_fact, field_fact,
     register_combinators, register_record_leaves,
 };
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 /// A bus that refuses everything: the leaves must answer without it.
 struct Denied;

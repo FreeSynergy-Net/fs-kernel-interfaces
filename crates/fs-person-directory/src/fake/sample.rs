@@ -26,7 +26,7 @@
 
 use super::{Entry, FakeDirectory};
 use crate::person_directory_v1::{EntryState, ExcerptValue, PersonArt, PersonRef};
-use fs_types::{
+use fs_kernel_types::{
     Address, AddressKind, BasicValue, ContactAddress, EmailAddress, FileRef, MediaType, Name,
     PhoneNumber, Reference, Text,
 };

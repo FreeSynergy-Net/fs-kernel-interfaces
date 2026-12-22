@@ -3,7 +3,7 @@
 //! Pattern: Facade (one door for the trait, the value types, a fake with a sample tree and the conformance rules).
 //!
 //! One contract, no `_vN` (ADR 0045 addendum). It REPLACES `schema/files.capnp` (0 consumers, marked as replaced there).
-//! `Entry.owner` is a [`PersonRef`] (a person or a group), `Entry.file_ref` is the [`FileRef`] of fs-types (sha256).
+//! `Entry.owner` is a [`PersonRef`] (a person or a group), `Entry.file_ref` is the [`FileRef`] of fs-kernel-types (sha256).
 //! There is no own rights model: the provider decides per asker (the person on whose behalf it is called); the real
 //! module resolves group owners at run time through the group contract (ADR 0095). An AI is never an owner.
 //!
@@ -41,7 +41,7 @@ pub use fake::{
     ALL_FAULTS, BlobFault, FakeBlobs, FakeLocal, FakeStorage, Fault, Sample, blob_rules_for,
     rules_for, sample,
 };
-pub use fs_types::{FileRef, MediaType, PersonArt, PersonRef};
+pub use fs_kernel_types::{FileRef, MediaType, PersonArt, PersonRef};
 pub use generator_name::GeneratorName;
 pub use ids::{EntryId, split_path, validate_name};
 pub use place::{Parent, Place};

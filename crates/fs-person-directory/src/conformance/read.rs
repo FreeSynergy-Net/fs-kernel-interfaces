@@ -7,7 +7,7 @@ use crate::person_directory_v1::{
     EntryState, Error, ExcerptField, Matched, NoExcerptReason, PersonArt, PersonDirectory,
     PersonRef, Resolved, Suggest,
 };
-use fs_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, Reference};
 
 fn query(text: &str, limit: u16, proposed: bool) -> Suggest {
     Suggest {

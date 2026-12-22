@@ -14,7 +14,7 @@ use fs_kernel_interfaces::vault::{
 };
 use fs_kernel_interfaces::vault::{AccessName, EntryMeta, Lease, NewEntry, Purpose, SecretField};
 use fs_kernel_interfaces::vault::{Granted, StampClock};
-use fs_types::{CheckedName as _, ProviderName, Secret, SecretId, Utc};
+use fs_kernel_types::{CheckedName as _, ProviderName, Secret, SecretId, Utc};
 
 fn may(kind: &str, package: &str, part: &str) -> bool {
     AccessKinds::standard(VaultSettings::standard())
@@ -35,7 +35,7 @@ fn the_wire_word_is_change_way_and_a_door_without_the_power_says_no_access() {
     assert_eq!(VaultAction::ChangeWay.word().as_str(), "change-way");
     let stamp = fs_kernel_interfaces::vault::conformance::sender_stamp(
         fs_kernel_interfaces::vault::conformance::Sender::Person,
-        fs_types::Utc::from_millis(0),
+        fs_kernel_types::Utc::from_millis(0),
     );
     let answer = futures::executor::block_on(NoVaultAccess.change_way(&stamp));
     assert_eq!(answer.err(), Some(VaultDenied::no_access()));
@@ -170,7 +170,7 @@ fn the_host_decorator_forwards_every_method_of_the_access() {
     let inner = Rc::new(Counting::default());
     let host = host(Rc::clone(&inner));
     let stamp = sender_stamp(Sender::Person, Utc::from_millis(1_800_000_000_000));
-    let id = SecretId::new(fs_types::ObjectId([1; 16]));
+    let id = SecretId::new(fs_kernel_types::ObjectId([1; 16]));
     let entry = NewEntry::new(
         EntryKind::parse("stream-key").expect("a kind"),
         EntryLabel::parse("a key").expect("a label"),

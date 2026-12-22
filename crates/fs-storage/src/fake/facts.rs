@@ -7,7 +7,7 @@ use super::state::{Node, RefMode, World};
 use crate::error::{Error, Result};
 use crate::facts::StorageFacts;
 use crate::ids::EntryId;
-use fs_types::FileRef;
+use fs_kernel_types::FileRef;
 
 /// The checksum of a file as hex text (the id of a not found answer).
 fn hex_of(file: &FileRef) -> String {

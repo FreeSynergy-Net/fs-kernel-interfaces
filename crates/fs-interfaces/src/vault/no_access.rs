@@ -4,7 +4,7 @@
 //! `list` and `meta` included (labels are data too).
 
 use async_trait::async_trait;
-use fs_types::{Secret, SecretId};
+use fs_kernel_types::{Secret, SecretId};
 
 use super::{
     AccessName, EntryMeta, Lease, NewEntry, Purpose, SecretField, VaultAccess, VaultDenied,

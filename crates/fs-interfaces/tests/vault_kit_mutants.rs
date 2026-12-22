@@ -14,7 +14,7 @@ use fs_kernel_interfaces::vault::{
     AccessName, EntryMeta, HostParts, Lease, NewEntry, Purpose, RunAsk, SecretField, VaultAccess,
     VaultDenied, VaultRoot,
 };
-use fs_types::{Secret, SecretId};
+use fs_kernel_types::{Secret, SecretId};
 
 fn red_on(report: &fs_kernel_fixture_kit::Report, prefix: &str) -> bool {
     report

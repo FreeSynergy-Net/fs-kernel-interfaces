@@ -31,7 +31,7 @@
 //! partial ([`Options::partial`], then listed as skipped, never passed) or names the row in [`Options::skip`]: the
 //! opt-out stands in the implementor's test.
 //!
-//! Pattern: Template Method (the frame of `fs-conformance` runs a fixed list) with one Strategy object per row. It
+//! Pattern: Template Method (the frame of `fs-kernel-types-conformance` runs a fixed list) with one Strategy object per row. It
 //! follows the ROWS, not semver: a new row is meant to break every fixture. Test equipment: feature `kit`.
 
 mod code;
@@ -45,7 +45,7 @@ mod suite;
 
 pub use code::KitCode;
 pub use fixture::{Case, Fixture};
-pub use fs_conformance::{Need, Options, Report, RuleId, run};
+pub use fs_kernel_types_conformance::{Need, Options, Report, RuleId, run};
 pub use laws::{LAW_KEEPING, LAW_KLEENE, LAW_SILENCE, LAW_TABLE};
 pub use ready_row::READY;
 pub use request::{

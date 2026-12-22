@@ -11,7 +11,7 @@ use fs_kernel_interfaces::object::{
     Command, Dispatch, Link, Pending, ProofFixture, ProofScene, ProofSeat, ProofWorld, Redeem,
     Reply, Router, Sight, SocketSide, SocketWorlds, WrittenDown, not_shown,
 };
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 use super::fake::{AUDIENCE, BYSTANDER, CAP, Flaw, Seat, Table, asker, other};
 

@@ -11,7 +11,7 @@ use fs_kernel_interfaces::object::{
     Reply, Stamped, StateCase, check_package_state, check_state_unaskable,
 };
 use fs_kernel_interfaces::owner::fake::sample;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 /// `true`: keeps the rules. `false`: calls everything absent and takes arguments.
 struct Backend(bool);

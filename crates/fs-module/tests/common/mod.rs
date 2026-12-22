@@ -11,7 +11,7 @@ use fs_kernel_interfaces::object::{Command, Stamped};
 use fs_kernel_interfaces::owner::fake::person;
 use fs_kernel_module::conformance::run_conformance;
 use fs_kernel_module::{FakeFixture, FakeSource, Mode};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")

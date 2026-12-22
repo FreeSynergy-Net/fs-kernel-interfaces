@@ -15,7 +15,7 @@ fn schema_dir() -> PathBuf {
 
 fn request(files: &[&str]) -> Vec<u8> {
     let dir = schema_dir();
-    let types = stage::reachable(Path::new(fs_types::SCHEMA_DIR)).unwrap();
+    let types = stage::reachable(Path::new(fs_kernel_types::SCHEMA_DIR)).unwrap();
     let marks = stage::reachable(Path::new(SCHEMA_DIR)).unwrap();
     let mut cmd = CompileCommand::new();
     cmd.src_prefix(&dir);

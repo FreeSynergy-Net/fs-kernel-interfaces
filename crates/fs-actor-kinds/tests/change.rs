@@ -8,8 +8,8 @@ use fs_kernel_actor_kinds::{
 };
 use fs_kernel_decision::{Reasons, Ruling, Why};
 use fs_kernel_registry::Keyed;
-use fs_types::contract_name::CheckedName;
-use fs_types::{BasicValue, Date};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{BasicValue, Date};
 
 fn reasons(ruling: Ruling<KindChange, Reasons<Missing>>) -> Vec<(String, String)> {
     let Ruling::No(lacking) = ruling else {

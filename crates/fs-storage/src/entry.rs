@@ -4,7 +4,7 @@
 
 use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
-use fs_types::{FileRef, MediaType, PageCursor, PersonRef, Utc};
+use fs_kernel_types::{FileRef, MediaType, PageCursor, PersonRef, Utc};
 
 /// What an entry is. A `Link` is never followed; an `App` entry is a tree of another program (read-only, export form).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

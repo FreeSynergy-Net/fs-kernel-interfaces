@@ -3,7 +3,7 @@
 //! Pattern: Error enum (typed cause plus fields); `Display` is for developers, a person sees translations by key.
 
 use crate::ids::EntryId;
-use fs_types::Problem;
+use fs_kernel_types::Problem;
 use std::fmt;
 
 /// Why a name or path was refused.

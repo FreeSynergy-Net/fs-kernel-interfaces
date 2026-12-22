@@ -13,7 +13,7 @@ use fs_kernel_os::kit::{
 use fs_kernel_os::{
     DistroProfile, DistroProfiles, DistroWord, Fit, NoFamily, OsFamily, ProfileName,
 };
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 fn row(family: &str, p: Option<&str>, q: Option<&str>, l: Option<&str>) -> SecurityRow {
     SecurityRow {

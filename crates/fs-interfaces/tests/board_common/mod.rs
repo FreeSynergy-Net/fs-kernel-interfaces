@@ -10,7 +10,7 @@ use fs_kernel_interfaces::board::fake::Row;
 use fs_kernel_interfaces::board::{CardSource, Column, ColumnSource, Source};
 use fs_kernel_interfaces::module::{Actor, Caller, Context};
 use fs_kernel_interfaces::object::{CheckedName, KindName, ObjectRef};
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context as Poll, Poll as State, Waker};
@@ -22,10 +22,11 @@ pub fn now<T>(future: impl Future<Output = T>) -> T {
     }
 }
 
-pub fn person(name: &str) -> fs_types::PersonRef {
-    fs_types::PersonRef {
-        id: fs_types::Reference::parse(&format!("https://example.net/people/{name}")).unwrap(),
-        art: fs_types::PersonArt::Person,
+pub fn person(name: &str) -> fs_kernel_types::PersonRef {
+    fs_kernel_types::PersonRef {
+        id: fs_kernel_types::Reference::parse(&format!("https://example.net/people/{name}"))
+            .unwrap(),
+        art: fs_kernel_types::PersonArt::Person,
         abzug: None,
     }
 }
@@ -44,7 +45,7 @@ pub fn obj(id: &str) -> ObjectRef {
 
 /// Three cards ada sees, one only bob sees.
 pub fn rows() -> Vec<Row> {
-    let row = |id: &str, value: &str, seen_by: Vec<fs_types::Reference>| Row {
+    let row = |id: &str, value: &str, seen_by: Vec<fs_kernel_types::Reference>| Row {
         object: obj(id),
         value: value.into(),
         title: format!("title {id}"),

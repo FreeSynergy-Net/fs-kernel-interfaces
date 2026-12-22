@@ -1,4 +1,4 @@
-//! Auszug für den eingefrorenen Abzug (ADR 0085 §3/§4): je Feld ein Wert mit dem Typ aus `fs-types` (ADR 0086),
+//! Auszug für den eingefrorenen Abzug (ADR 0085 §3/§4): je Feld ein Wert mit dem Typ aus `fs-kernel-types` (ADR 0086),
 //! kein untypisierter Text und kein Paar, das nicht zusammenpasst.
 //!
 //! Pattern: Value Object (typisierte Variante je Feld; `ExcerptValue::field` ist die einzige Zuordnung).
@@ -20,7 +20,7 @@ pub enum ExcerptField {
     Phone,
 }
 
-/// Wert eines Auszugsfeldes, typisiert nach `fs-types`. Die Variante bestimmt das Feld (`field`), also gibt es keine
+/// Wert eines Auszugsfeldes, typisiert nach `fs-kernel-types`. Die Variante bestimmt das Feld (`field`), also gibt es keine
 /// falschen Paare. `non_exhaustive`: Erweiterung gemeinsam mit `ExcerptField`, additiv.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -29,7 +29,7 @@ pub enum ExcerptValue {
     GivenName(Text),
     Surname(Text),
     Organization(Text),
-    /// Postanschrift (`fs_types::Address`, `JSContact` `Address`), nicht die Erreichbarkeit (`ContactAddress`).
+    /// Postanschrift (`fs_kernel_types::Address`, `JSContact` `Address`), nicht die Erreichbarkeit (`ContactAddress`).
     Postal(Address),
     Email(EmailAddress),
     Phone(PhoneNumber),

@@ -1,5 +1,5 @@
 //! A kind name at the edge of this contract. The form of the name itself is tested where it lives
-//! (`fs_types::contract_name`).
+//! (`fs_kernel_types::contract_name`).
 
 use fs_kernel_interfaces::object::Keyed as _;
 

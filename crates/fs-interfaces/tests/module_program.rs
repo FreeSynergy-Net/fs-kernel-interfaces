@@ -7,7 +7,7 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::{Command, CommandKey, KindName};
 use fs_kernel_interfaces::owner::fake::person;
-use fs_types::{CheckedName, TypeProblem, Utc};
+use fs_kernel_types::{CheckedName, TypeProblem, Utc};
 
 fn seat() -> Context {
     Context::from_connection(

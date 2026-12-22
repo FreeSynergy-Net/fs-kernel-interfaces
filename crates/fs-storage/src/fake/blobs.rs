@@ -6,7 +6,7 @@
 
 use crate::error::{Error, Result};
 use crate::ids::EntryId;
-use fs_types::{BasicValue, FileRef, PersonRef};
+use fs_kernel_types::{BasicValue, FileRef, PersonRef};
 use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::sync::{Arc, Mutex};

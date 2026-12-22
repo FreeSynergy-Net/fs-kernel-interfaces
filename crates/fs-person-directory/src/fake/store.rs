@@ -74,7 +74,7 @@ impl Entry {
             ai: self.ai,
             describes: self.describes.clone(),
             avatar: self.avatar.clone(),
-            rev: Revision(self.rev),
+            rev: Revision::read(self.rev),
         }
     }
 }

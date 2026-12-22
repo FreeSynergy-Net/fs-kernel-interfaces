@@ -32,7 +32,7 @@ fn the_binary_writes_exactly_the_committed_generated_files() {
         )
         .unwrap();
     }
-    // The copy of the schema directory of fs-types (the Windows path) is forced, so Linux walks it too.
+    // The copy of the schema directory of fs-kernel-types (the Windows path) is forced, so Linux walks it too.
     let out = Command::new(env!("CARGO_BIN_EXE_regenerate"))
         .current_dir(&work)
         .env("FS_SCHEMA_STAGE_ALWAYS", "1")
@@ -45,8 +45,8 @@ fn the_binary_writes_exactly_the_committed_generated_files() {
         String::from_utf8_lossy(&out.stderr)
     );
     assert!(
-        String::from_utf8_lossy(&out.stdout).contains("fs-types schema: copy"),
-        "regenerate reads the schema directory of fs-types through the staging guard"
+        String::from_utf8_lossy(&out.stdout).contains("fs-kernel-types schema: copy"),
+        "regenerate reads the schema directory of fs-kernel-types through the staging guard"
     );
     let fresh = work.join("crates/fs-interfaces/src");
     let committed = root().join("crates/fs-interfaces/src");

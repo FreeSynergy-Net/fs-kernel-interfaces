@@ -29,7 +29,7 @@ async fn create(cx: &mut Cx<'_>) {
         "create: the reference is urn:uuid of the id",
     );
     cx.ensure(
-        !g.name.is_empty() && g.revision.0 > 0,
+        !g.name.is_empty() && g.revision.number() > 0,
         "create: name and revision are set",
     );
     cx.ensure(

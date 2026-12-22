@@ -102,7 +102,7 @@ impl State {
             .find(|a| a.id == id)
             .ok_or(Error::NoSuchAddon(id))?;
         row.kind = kind;
-        row.revision = Revision(old.revision.0 + 1);
+        row.revision = Revision::read(old.revision.number() + 1);
         let done = row.clone();
         self.note_addon(done.group, AddonVerb::Updated, done.kind.iri());
         Ok(done)

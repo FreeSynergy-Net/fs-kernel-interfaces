@@ -4,7 +4,7 @@
 
 use super::{Report, Seeds, entry};
 use crate::person_directory_v1::{ObjectId, PersonArt, PersonDirectory, PersonRef, Resolved};
-use fs_types::{BasicValue, ContactAddress};
+use fs_kernel_types::{BasicValue, ContactAddress};
 use std::future::Future;
 use std::pin::pin;
 use std::task::{Context, Waker};

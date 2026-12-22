@@ -74,7 +74,7 @@ async fn members(cx: &mut Cx<'_>) {
     );
     cx.ensure(
         cx.mem()
-            .remove_member(m.id, Revision(m.revision.0 + 9))
+            .remove_member(m.id, Revision::read(m.revision.number() + 9))
             .await
             .is_err(),
         "remove_member: an old revision fails",

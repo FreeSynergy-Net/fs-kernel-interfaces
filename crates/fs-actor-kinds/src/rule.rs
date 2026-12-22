@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy - one rule, one object.
 
-use fs_types::contract_name::CommandKey;
+use fs_kernel_types::contract_name::CommandKey;
 
 use crate::{ActorFacts, KindRuling, Step};
 

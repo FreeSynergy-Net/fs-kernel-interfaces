@@ -7,7 +7,7 @@ use crate::person_directory_v1::{
     ChangeKind, Error, ExcerptField, NoExcerptReason, PersonArt, PersonDirectory, PersonRef, Place,
     Resolved, Suggest,
 };
-use fs_types::ContactAddress;
+use fs_kernel_types::ContactAddress;
 
 fn suggest(text: &str, arten: Vec<PersonArt>) -> Suggest {
     Suggest {

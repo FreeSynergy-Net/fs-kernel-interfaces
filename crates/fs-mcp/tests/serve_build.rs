@@ -27,7 +27,7 @@ fn summary(run: &str, state: &str) -> RunSummary {
         run: run.into(),
         state: state.into(),
         what: "check".into(),
-        repo: "fs-types".into(),
+        repo: "fs-kernel-types".into(),
         asked_by: "seat".into(),
         errors: 1,
         warnings: 2,
@@ -124,7 +124,7 @@ fn a_run_returns_at_once_with_its_id_and_the_result_comes_in_one_answer() {
     let answer = call(
         &srv,
         "build.run",
-        json!({"repo": repo(), "what": "check", "packages": ["fs-types"]}),
+        json!({"repo": repo(), "what": "check", "packages": ["fs-kernel-types"]}),
     );
     assert_eq!(
         answer["result"]["structuredContent"]["run"], "run-1",

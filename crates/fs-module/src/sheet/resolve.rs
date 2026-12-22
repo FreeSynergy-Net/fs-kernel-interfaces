@@ -1,14 +1,14 @@
-//! The kinds of a sheet, resolved: the `[[kinds]]` rows that say `extends` or `field` become `KindSheet`s of fs-types, ONE batch goes through `TypeRegistry::resolve`.
+//! The kinds of a sheet, resolved: the `[[kinds]]` rows that say `extends` or `field` become `KindSheet`s of fs-kernel-types, ONE batch goes through `TypeRegistry::resolve`.
 //!
-//! Pattern: Template Method + Adapter (there is no resolver here: the order of parents, the conflict rules and the narrowing rules all live in fs-types; a refusal is an error of the READ, so a broken sheet is red in the module's own CI and never a surprise at run time).
+//! Pattern: Template Method + Adapter (there is no resolver here: the order of parents, the conflict rules and the narrowing rules all live in fs-kernel-types; a refusal is an error of the READ, so a broken sheet is red in the module's own CI and never a surprise at run time).
 
 use super::field_row::field_of_row;
 use super::fields::{flag_of, rows, text_of};
 use super::model::ResolvedKind;
 use super::names::{KindLabel, Mistake, name_problem};
 use super::problem::SheetProblem;
-use fs_types::describe::{KindSheet, PublishedKinds, TypeRegistry};
-use fs_types::{CheckedName, KindName, PartName, StandardName, TypeDescription};
+use fs_kernel_types::describe::{KindSheet, PublishedKinds, TypeRegistry};
+use fs_kernel_types::{CheckedName, KindName, PartName, StandardName, TypeDescription};
 use toml::{Table, Value};
 
 fn says_sheet(kind: &Table) -> bool {

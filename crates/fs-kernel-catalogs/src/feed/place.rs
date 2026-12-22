@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 use crate::Source;
 

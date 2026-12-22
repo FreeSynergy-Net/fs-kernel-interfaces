@@ -23,7 +23,7 @@
 //! left the row is a failure (`capability-missing`) unless the run is partial ([`Options::partial`]) or names the row in
 //! [`Options::skip`]: the opt-out stands in the implementor's test.
 //!
-//! Pattern: Template Method (the frame of `fs-conformance` runs a fixed list) with one Strategy object per row. It
+//! Pattern: Template Method (the frame of `fs-kernel-types-conformance` runs a fixed list) with one Strategy object per row. It
 //! follows the ROWS, not semver: a new row is meant to break every fixture. Test equipment: feature `kit`.
 
 mod code;
@@ -40,7 +40,7 @@ pub use code::KitCode;
 pub use export_duty_rows::{EXPORT_DUTIES, PROHIBITION};
 pub use export_rows::{CONTAINMENT, OVERRIDE};
 pub use fixture::Fixture;
-pub use fs_conformance::{Need, Options, Report, RuleId, run};
+pub use fs_kernel_types_conformance::{Need, Options, Report, RuleId, run};
 pub use local_rows::{AND_UNION, MISSING_FACT};
 pub use parse_rows::{REFUSES_BROKEN, ROUND_TRIP};
 pub use suite::LicenseSuite;

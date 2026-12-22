@@ -4,7 +4,7 @@
 //! initiator and the module seat. Deviation: the run is named by an [`ObjectRef`] (kind + id of the run object), because no
 //! run-id type exists; [`Context::run`] stays the NAME of the permit profile and is not this.
 
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 use super::Context;
 use crate::object::ObjectRef;

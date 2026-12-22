@@ -6,7 +6,7 @@ use fs_kernel_interfaces::vault::conformance::run_catalog_reader_conformance;
 use fs_kernel_interfaces::vault::{
     AccessKind, CatalogProblem, CatalogReader, EntryKind, StandardCatalogReader, VaultSettings,
 };
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 use serde_json::{Value, json};
 
 fn standard() -> StandardCatalogReader {

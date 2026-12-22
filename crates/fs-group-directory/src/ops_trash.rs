@@ -37,7 +37,7 @@ impl State {
             .filter(|r| r.state == RequestState::Pending && (r.child == id || r.parent == id))
         {
             r.state = RequestState::Withdrawn;
-            r.revision = Revision(r.revision.0 + 1);
+            r.revision = Revision::read(r.revision.number() + 1);
         }
         self.bags.insert(id, bag);
         if let Some(row) = self.groups.get_mut(&id) {
@@ -89,7 +89,7 @@ impl State {
         self.grants.extend(bag.grants);
         if let Some(row) = self.groups.get_mut(&id) {
             row.deleted = None;
-            row.group.revision = Revision(row.group.revision.0 + 1);
+            row.group.revision = Revision::read(row.group.revision.number() + 1);
             row.group.updated = now;
         }
         for e in bag.edges {
@@ -112,7 +112,7 @@ impl State {
     pub(crate) fn touch_deleted(&mut self, id: ObjectId) -> bool {
         match self.groups.get_mut(&id).filter(|r| r.deleted.is_some()) {
             Some(row) => {
-                row.group.revision = Revision(row.group.revision.0 + 1);
+                row.group.revision = Revision::read(row.group.revision.number() + 1);
                 true
             }
             None => false,

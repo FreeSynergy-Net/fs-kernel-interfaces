@@ -1,11 +1,11 @@
 //! Where a bad name becomes a refusal.
 //!
-//! Pattern: Adapter - `fs_types::CheckedName::parse` answers with a `TypeProblem`; the edge of a module answers with a
+//! Pattern: Adapter - `fs_kernel_types::CheckedName::parse` answers with a `TypeProblem`; the edge of a module answers with a
 //! [`Refusal`]. This is the one place that turns the one into the other, for every checked name. Deviation: it is an extension
 //! trait over a foreign type, not a wrapping object.
 
 use crate::module::kinds;
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 use super::CheckedName;
 use crate::module::Refusal;

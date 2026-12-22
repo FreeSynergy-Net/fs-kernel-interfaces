@@ -10,7 +10,7 @@ use fs_kernel_actor_kinds::{
 };
 use fs_kernel_decision::{ReasonCode, Reasons, Ruling};
 use fs_kernel_registry::Keyed;
-use fs_types::contract_name::{CheckedName, CommandKey};
+use fs_kernel_types::contract_name::{CheckedName, CommandKey};
 
 pub fn kind(text: &str) -> ActorKindKey {
     ActorKindKey::parse(text).expect("sample key")

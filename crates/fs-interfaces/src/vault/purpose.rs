@@ -5,7 +5,7 @@
 
 use std::fmt;
 
-use fs_types::{CheckedName, TypeProblem};
+use fs_kernel_types::{CheckedName, TypeProblem};
 
 /// The longest word of a purpose, in bytes.
 const WORD_MAX: usize = 24;

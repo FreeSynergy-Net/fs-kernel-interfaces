@@ -14,8 +14,8 @@
 //! Condition for both halves: a module runs in the `LocalSet` of the wrapper (capnp-rpc, `spawn_local`); its futures
 //! are not `Send` and it must not `tokio::spawn` its own work that needs `&self`.
 
-use fs_types::contract_name::{CheckedName, ProviderName};
-use fs_types::{TypeProblem, Utc};
+use fs_kernel_types::contract_name::{CheckedName, ProviderName};
+use fs_kernel_types::{TypeProblem, Utc};
 
 use super::{
     Applied, Blob, ChangePage, ChangeRef, ChangesQuery, ClearedRevert, Context, Declaration,

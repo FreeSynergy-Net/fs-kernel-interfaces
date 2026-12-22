@@ -14,7 +14,7 @@ use fs_kernel_interfaces::object::{
     All, Answer, Answering, Any, CheckedName, Command, Condition, Dispatch, Fulfilled, KindName,
     Node, Not, Reply, TreeAsk, Unfulfilled,
 };
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 pub fn now<F: Future>(future: F) -> F::Output {
     match pin!(future).poll(&mut Context::from_waker(Waker::noop())) {

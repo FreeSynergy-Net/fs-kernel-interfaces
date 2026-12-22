@@ -18,7 +18,7 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::Command;
 use fs_kernel_interfaces::owner::fake::person;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")

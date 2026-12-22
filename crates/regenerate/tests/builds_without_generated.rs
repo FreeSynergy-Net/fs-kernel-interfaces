@@ -1,5 +1,5 @@
 //! The generator must build and run when its own output is missing or stale (it would not compile against a new
-//! `fs-types` before it ran): `regenerate` takes `fs-kernel-mcp` without the feature `generated`, so `tasks_cli.rs` and
+//! `fs-kernel-types` before it ran): `regenerate` takes `fs-kernel-mcp` without the feature `generated`, so `tasks_cli.rs` and
 //! `tasks_mcp.rs` are not part of what it builds. Pattern: none (tests).
 
 use std::path::Path;

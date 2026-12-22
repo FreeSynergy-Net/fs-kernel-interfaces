@@ -7,7 +7,7 @@ use fs_kernel_interfaces::object::{
     Registry,
 };
 use fs_kernel_module::check_leaf_maker;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 struct Always;
 

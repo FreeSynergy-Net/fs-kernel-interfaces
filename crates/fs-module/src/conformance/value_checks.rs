@@ -6,8 +6,8 @@
 use fs_jscalendar::time::Zone;
 use fs_kernel_interfaces::forms::{MarkKey, PinnedLabel};
 use fs_kernel_interfaces::object::{Keyed, Registry};
-use fs_types::contract_name::CheckedName;
-use fs_types::{BasicValue, Duration};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{BasicValue, Duration};
 
 use super::css_names::NAMES;
 
@@ -57,7 +57,7 @@ impl ValueCheck for Color {
 }
 
 /// `estimated` = `estimatedDuration` (RFC 8984 sections 5.2.3 and 1.4.6): an ISO 8601 duration such as `PT1H` (no spaces, no
-/// sign); `fs-types` reads the subset.
+/// sign); `fs-kernel-types` reads the subset.
 struct Estimated;
 
 impl Keyed for Estimated {

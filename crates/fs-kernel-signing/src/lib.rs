@@ -32,4 +32,4 @@ pub use signer::{PublicKey, SignError, SignRequest, Signature, Signer};
 pub use stage::{Stage, Staged, Unmatched};
 pub use verifier::{Verified, Verifier, VerifyError, VerifyRequest};
 // `CheckedName` is the trait that parses a `Purpose`.
-pub use fs_types::contract_name::CheckedName;
+pub use fs_kernel_types::contract_name::CheckedName;

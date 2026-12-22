@@ -6,8 +6,8 @@
 use std::cmp::Ordering;
 use std::hash::{Hash, Hasher};
 
-use fs_types::contract_name::KindName;
-use fs_types::{Text, TextObject};
+use fs_kernel_types::contract_name::KindName;
+use fs_kernel_types::{Text, TextObject};
 
 use crate::NeedKey;
 

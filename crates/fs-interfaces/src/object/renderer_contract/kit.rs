@@ -6,7 +6,7 @@ use crate::module::Value;
 use crate::object::{KindName, Node, Renderer};
 use fs_kernel_decision::Decide;
 use fs_kernel_fixture_kit::Report;
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 fn walk(contract: &RendererContract, node: &Node, r: &mut Report) {
     let rule = KindName::parse(&node.kind)

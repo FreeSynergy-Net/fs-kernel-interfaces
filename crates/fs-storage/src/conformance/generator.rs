@@ -6,7 +6,7 @@
 
 use super::fixture::{Check, want};
 use crate::generator_name::GeneratorName;
-use fs_types::contract_name::PROVIDER_NAME_MAX;
+use fs_kernel_types::contract_name::PROVIDER_NAME_MAX;
 
 /// Text no generator may be, with a word for the failure message.
 fn malformed() -> Vec<(String, &'static str)> {

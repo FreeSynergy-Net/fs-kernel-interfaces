@@ -114,7 +114,7 @@ async fn mode_changes(cx: &mut Cx<'_>) {
         .nest()
         .change_nesting_mode(
             e.id,
-            crate::groups::shared::Revision(e.revision.0 + 9),
+            crate::groups::shared::Revision::read(e.revision.number() + 9),
             NestingMode::Single,
         )
         .await;

@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Weak};
 
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 use super::{Claimed, Initiator, ModuleSeat, ProgramName, RunMark};
 use crate::object::ProfileRef;

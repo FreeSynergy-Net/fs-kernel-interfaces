@@ -29,7 +29,7 @@ pub struct Channel { pub method: String, pub uri: String }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct Roles { pub owner: bool, pub attendee: bool, pub optional: bool, pub informational: bool, pub chair: bool, pub contact: bool }
 
-// Wer teilnimmt (`Attendee`, aus fs-types): Mensch, KI oder Gruppe (`Actor(PersonRef)`), Ressource (Gerät, Raum als
+// Wer teilnimmt (`Attendee`, aus fs-kernel-types): Mensch, KI oder Gruppe (`Actor(PersonRef)`), Ressource (Gerät, Raum als
 // Ressource) oder Ort, beide Verweise auf fs-resources (ADR 0087). Ein Raum ist kein Akteur (ADR 0076 Regel 1). Der Export
 // leitet die JSCalendar-`kind` ab: Actor+Person/Profile = individual, Group/Organization = group, Resource, Location.
 

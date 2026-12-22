@@ -96,7 +96,12 @@ async fn transfer(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
     cx.ensure(
         matches!(
             err(&v
-                .transfer_ownership(mine.id, Revision(mine.revision.0 + 9), &p, false)
+                .transfer_ownership(
+                    mine.id,
+                    Revision::read(mine.revision.number() + 9),
+                    &p,
+                    false
+                )
                 .await),
             Some(Error::Changed { .. })
         ),

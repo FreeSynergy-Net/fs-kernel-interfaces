@@ -8,7 +8,7 @@ use crate::entry::{Change, ChangeKind, Entry, PageReq};
 use crate::error::{Error, Result};
 use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
-use fs_types::{PageCursor, Problem};
+use fs_kernel_types::{PageCursor, Problem};
 
 impl World {
     /// Every entry of one generator the asker may read, newest first, paged.

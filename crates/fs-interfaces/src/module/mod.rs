@@ -90,5 +90,5 @@ pub use self::values::{
     Applied, Blob, HiddenField, Invocation, Page, PageQuery, RecordView, StepRef, Value,
 };
 pub use self::words::{READ_COMMAND, REVERT_COMMAND, START_COMMAND, WATCH_COMMAND};
-/// Who provides: the name object of [`ModuleRead::provider_name`]. It lives in `fs_types::contract_name`.
-pub use fs_types::contract_name::{PROVIDER_NAME_MAX, ProviderName};
+/// Who provides: the name object of [`ModuleRead::provider_name`]. It lives in `fs_kernel_types::contract_name`.
+pub use fs_kernel_types::contract_name::{PROVIDER_NAME_MAX, ProviderName};

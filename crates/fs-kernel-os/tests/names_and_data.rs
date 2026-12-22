@@ -1,7 +1,7 @@
 //! Pattern: Conformance suite (consumer) - the names are parsed once, the shipped profile data is valid.
 
 use fs_kernel_os::{DistroProfiles, FACT_ID, FamilyName, PackageSystemName, SessionPerson};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 #[test]
 fn a_family_name_is_one_to_sixty_four_of_plain_characters() {

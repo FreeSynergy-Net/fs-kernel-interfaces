@@ -7,7 +7,7 @@ use fs_kernel_storage::conformance::{BlobFixture, run_blob_lifecycle};
 use fs_kernel_storage::{
     BlobDrop, BlobFault, BlobLifecycle, Ctl, Error, FakeBlobs, FakeStorage, blob_rules_for, sample,
 };
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 
 fn fixture(fault: Option<BlobFault>) -> BlobFixture {
     let s = sample();
@@ -59,10 +59,11 @@ async fn every_blob_mutant_breaks_the_row_named_for_it() {
 async fn a_provider_that_does_not_override_stays_unsupported() {
     let s = sample();
     let plain = FakeStorage::new(&s.anna);
-    let never = fs_types::FileRef {
-        iri: fs_types::Reference::parse(&format!("urn:sha256:{}", "0".repeat(64))).expect("iri"),
+    let never = fs_kernel_types::FileRef {
+        iri: fs_kernel_types::Reference::parse(&format!("urn:sha256:{}", "0".repeat(64)))
+            .expect("iri"),
         sha256: [0; 32],
-        media_type: fs_types::MediaType("application/octet-stream".to_owned()),
+        media_type: fs_kernel_types::MediaType("application/octet-stream".to_owned()),
     };
     let got = plain.delete_blob(&never, &Ctl::none()).await;
     assert!(matches!(got, Err(Error::Unsupported { .. })));

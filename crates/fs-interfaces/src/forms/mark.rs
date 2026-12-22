@@ -1,11 +1,11 @@
 //! The value of the channel `mark` (`rows@1.1.0`, `single-record@1.3.0`): which kind of actor a record is, shown as a mark.
 //!
-//! Pattern: Value Object under a Layer Supertype (`fs_types::contract_name::CheckedName`) - checked once, an object from there on.
+//! Pattern: Value Object under a Layer Supertype (`fs_kernel_types::contract_name::CheckedName`) - checked once, an object from there on.
 //! The form of the key is that of an actor-kind key (`<package>.<name>`), so the contract of actor kinds fills the same channel with
 //! its keys and nothing here changes.
 
-use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::CheckedName;
 
 /// The longest key of a mark, in bytes.
 pub const MARK_KEY_MAX: usize = 128;

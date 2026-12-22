@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - data without behaviour, equal values are equal. Deviation: `#[non_exhaustive]` structs, so build them with the constructors.
 
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use super::Origin;
 

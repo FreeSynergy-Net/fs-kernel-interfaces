@@ -4,7 +4,7 @@
 //! says cannot be pulled apart afterwards. Its wire shape (`type`, `status`, `detail`, conflict) is unchanged.
 
 use fs_kernel_decision::{Needed, Pending, ProblemKind, Status, Why};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use super::{Conflict, NamedKind, kinds};
 use crate::object::Keyed;

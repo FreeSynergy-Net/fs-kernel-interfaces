@@ -187,7 +187,7 @@ impl State {
         let mut done = m.clone();
         if let Some(row) = self.members.iter_mut().find(|x| x.id == id) {
             row.role = role.cloned();
-            row.revision = Revision(m.revision.0 + 1);
+            row.revision = Revision::read(m.revision.number() + 1);
             done = row.clone();
         }
         self.log(
@@ -222,7 +222,7 @@ impl State {
         self.members.retain(|x| x.id != id);
         self.former.push(Membership {
             until: Some(now),
-            revision: Revision(m.revision.0 + 1),
+            revision: Revision::read(m.revision.number() + 1),
             ..m.clone()
         });
         self.log(m.group, HistoryKind::MemberRemoved { person: m.person });

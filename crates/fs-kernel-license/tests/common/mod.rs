@@ -10,8 +10,8 @@ use fs_kernel_license::{
     Action, Claim, Duty, KnownPolicies, LicenseKey, Permission, PersonProfileRef, Policy,
     PolicyTable, Provenance, Rule, StatedBy, Term, UseContext,
 };
-use fs_types::contract_name::CheckedName;
-use fs_types::{BasicValue, Prose, Reference, Utc};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{BasicValue, Prose, Reference, Utc};
 
 pub fn term(word: &str) -> Term {
     Term::parse(word).expect("a word")

@@ -4,8 +4,8 @@
 
 use fs_kernel_storage::GeneratorName;
 use fs_kernel_storage::conformance::generator_rule;
-use fs_types::TypeProblem;
-use fs_types::contract_name::{CheckedName, PROVIDER_NAME_MAX, ProviderName};
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::{CheckedName, PROVIDER_NAME_MAX, ProviderName};
 
 #[test]
 fn takes_a_program_or_module_key_as_written() {

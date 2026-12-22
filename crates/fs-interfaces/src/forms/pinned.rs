@@ -1,11 +1,11 @@
 //! The channels `pinned`, `pinned-order` and `pinned-label` of `rows@1.2.0`: a row the module marks as pinned (the generic "My Card" list).
 //!
-//! Pattern: Value Object under a Layer Supertype (`fs_types::contract_name::CheckedName`) - the label is checked once, an object name from there on.
-//! The label is the NAME of a text object (`fs_types::ObjectName`, e.g. `mycard.you`), never the words: the frontend shows the object in the
+//! Pattern: Value Object under a Layer Supertype (`fs_kernel_types::contract_name::CheckedName`) - the label is checked once, an object name from there on.
+//! The label is the NAME of a text object (`fs_kernel_types::ObjectName`, e.g. `mycard.you`), never the words: the frontend shows the object in the
 //! language of the viewer.
 
-use fs_types::contract_name::CheckedName;
-use fs_types::{ObjectName, TypeProblem};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{ObjectName, TypeProblem};
 
 /// The name of the channel that says a row is pinned (a flag).
 pub const PINNED_CHANNEL: &str = "pinned";

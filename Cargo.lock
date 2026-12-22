@@ -602,15 +602,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-conformance"
-version = "0.2.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c3b3391fa1d6b5b7997dbf61e3a3ff486bb8ecfdfece7e30a8cd5c4da27cff1d"
-dependencies = [
- "fs-kernel-types-conformance",
-]
-
-[[package]]
 name = "fs-events"
 version = "0.8.6"
 dependencies = [
@@ -655,7 +646,7 @@ dependencies = [
  "fs-kernel-actor-kinds",
  "fs-kernel-decision",
  "fs-kernel-registry",
- "fs-types",
+ "fs-kernel-types",
  "semver",
 ]
 
@@ -670,7 +661,7 @@ dependencies = [
  "fs-kernel-interfaces",
  "fs-kernel-registry",
  "fs-kernel-signing",
- "fs-types",
+ "fs-kernel-types",
  "sha2",
 ]
 
@@ -692,10 +683,10 @@ name = "fs-kernel-decision"
 version = "0.8.6"
 dependencies = [
  "async-trait",
- "fs-conformance",
  "fs-kernel-decision",
  "fs-kernel-registry",
- "fs-types",
+ "fs-kernel-types",
+ "fs-kernel-types-conformance",
 ]
 
 [[package]]
@@ -709,7 +700,7 @@ dependencies = [
  "fs-kernel-connection",
  "fs-kernel-fixture-kit",
  "fs-kernel-person-directory",
- "fs-types",
+ "fs-kernel-types",
  "tokio",
  "uuid",
 ]
@@ -729,7 +720,7 @@ dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-formats",
  "fs-kernel-registry",
- "fs-types",
+ "fs-kernel-types",
 ]
 
 [[package]]
@@ -740,7 +731,7 @@ dependencies = [
  "fs-kernel-actor-kinds",
  "fs-kernel-fixture-kit",
  "fs-kernel-person-directory",
- "fs-types",
+ "fs-kernel-types",
  "tokio",
 ]
 
@@ -754,7 +745,7 @@ dependencies = [
  "fs-kernel-interfaces",
  "fs-kernel-registry",
  "fs-kernel-risk",
- "fs-types",
+ "fs-kernel-types",
  "futures",
 ]
 
@@ -772,7 +763,7 @@ dependencies = [
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-kernel-storage",
- "fs-types",
+ "fs-kernel-types",
  "futures",
  "semver",
  "serde_json",
@@ -786,7 +777,7 @@ dependencies = [
  "capnp-compiler",
  "capnpc",
  "fs-kernel-mcp",
- "fs-types",
+ "fs-kernel-types",
 ]
 
 [[package]]
@@ -794,11 +785,11 @@ name = "fs-kernel-license"
 version = "0.8.6"
 dependencies = [
  "async-trait",
- "fs-conformance",
  "fs-kernel-decision",
  "fs-kernel-license",
  "fs-kernel-registry",
- "fs-types",
+ "fs-kernel-types",
+ "fs-kernel-types-conformance",
  "spdx",
 ]
 
@@ -812,7 +803,7 @@ dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-interfaces",
  "fs-kernel-risk",
- "fs-types",
+ "fs-kernel-types",
  "futures",
  "jsonschema",
  "serde",
@@ -833,7 +824,7 @@ dependencies = [
  "fs-kernel-module",
  "fs-kernel-signing",
  "fs-kernel-storage",
- "fs-types",
+ "fs-kernel-types",
  "serde_json",
  "tokio",
  "toml 1.2.3+spec-1.1.0",
@@ -848,7 +839,7 @@ dependencies = [
  "fs-kernel-interfaces",
  "fs-kernel-os",
  "fs-kernel-registry",
- "fs-types",
+ "fs-kernel-types",
  "toml 0.8.23",
 ]
 
@@ -862,7 +853,7 @@ dependencies = [
  "fs-kernel-decision",
  "fs-kernel-fixture-kit",
  "fs-kernel-interfaces",
- "fs-types",
+ "fs-kernel-types",
  "tokio",
 ]
 
@@ -897,7 +888,7 @@ dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-registry",
  "fs-kernel-signing",
- "fs-types",
+ "fs-kernel-types",
  "sha2",
 ]
 
@@ -907,16 +898,16 @@ version = "0.8.6"
 dependencies = [
  "async-trait",
  "fs-kernel-fixture-kit",
- "fs-types",
+ "fs-kernel-types",
  "sha2",
  "tokio",
 ]
 
 [[package]]
 name = "fs-kernel-types"
-version = "0.2.0"
+version = "0.2.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "2028153e0ffd49bc40484a8ce1672e6aa4811b0a18fe38450307adf8fa0f2d62"
+checksum = "b3858462e6bcb3a9356b712b492847b314022dc10754a71ee6d4710eff0d1719"
 dependencies = [
  "capnp",
  "caseless",
@@ -945,9 +936,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types-conformance"
-version = "0.2.0"
+version = "0.2.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "5e862bc4212f08132b9e7e146d060725e0106df61a1f207205e0c155fa24a6c9"
+checksum = "73e3e4f465acdb683fe52bf547623f5f78b0dbad9efc2af7af75b471c16c5b2f"
 dependencies = [
  "async-trait",
  "fs-kernel-types",

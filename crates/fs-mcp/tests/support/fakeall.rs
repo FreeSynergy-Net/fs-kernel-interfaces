@@ -5,7 +5,7 @@
 use std::future::{Future, ready};
 
 use fs_kernel_interfaces::tasks_capnp::{boards, items, tasks};
-use fs_types::types_capnp::type_catalog;
+use fs_kernel_types::types_capnp::type_catalog;
 
 pub struct All;
 struct AllItems;

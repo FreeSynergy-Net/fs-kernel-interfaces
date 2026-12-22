@@ -4,7 +4,7 @@
 //! Pattern: Policy (one function per question; no rights model of its own, ADR 0095).
 
 use super::state::{Fault, Node, World};
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 pub(super) struct Actor<'a> {
     pub who: &'a PersonRef,

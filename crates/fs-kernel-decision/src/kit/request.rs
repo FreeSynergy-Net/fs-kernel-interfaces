@@ -1,11 +1,11 @@
 //! The rows of the answer to a request: `request.*`.
 //!
-//! Pattern: Strategy - one object per row behind `fs_conformance::Rule`; the implementor hands answers and its codes.
+//! Pattern: Strategy - one object per row behind `fs_kernel_types_conformance::Rule`; the implementor hands answers and its codes.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Rule, RuleId, Suite, SuiteId, Verdict};
-use fs_types::Surroundings;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::Surroundings;
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types_conformance::{Cx, Rule, RuleId, Suite, SuiteId, Verdict};
 
 use super::KitCode;
 use super::rows::{fail, fail_at};

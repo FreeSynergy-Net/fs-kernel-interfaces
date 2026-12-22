@@ -8,7 +8,7 @@
 //! with the `runs_with` of ITS OWN catalog and only when its package is the module of that catalog (review VA-M5): a spec never says its
 //! own `runs_with`. Fail closed means "no access", never "less": a bad entry refuses the whole list, nothing is dropped silently.
 
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 use serde_json::Value;
 
 use super::{AccessKind, AccessKinds, EntryKind, VaultSettings};

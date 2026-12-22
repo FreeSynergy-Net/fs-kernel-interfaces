@@ -120,7 +120,11 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
         matches!(
             err(&cx
                 .nest()
-                .answer_nesting_request(r.id, Revision(r.revision.0 + 9), RequestAnswer::Approve)
+                .answer_nesting_request(
+                    r.id,
+                    Revision::read(r.revision.number() + 9),
+                    RequestAnswer::Approve
+                )
                 .await),
             Some(Error::Changed { .. })
         ),

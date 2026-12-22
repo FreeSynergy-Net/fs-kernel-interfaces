@@ -2,7 +2,7 @@
 
 use super::{KindRule, NodeRole, RendererKey, ValueRule, ValueShape, ValueWord};
 use crate::object::KindName;
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 use toml::{Table, Value};
 
 /// Why a contract file or a word of it is refused.

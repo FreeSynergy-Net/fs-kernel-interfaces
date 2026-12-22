@@ -1,8 +1,8 @@
 //! The two checked names and the status: checked once.
 
 use fs_kernel_decision::{DOTTED_NAME_MAX, NeedKey, ReasonCode, Status};
-use fs_types::TypeProblem;
-use fs_types::contract_name::{CheckedName, check_name};
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::{CheckedName, check_name};
 
 fn rules<N: CheckedName>() {
     let longest = "a".repeat(DOTTED_NAME_MAX);

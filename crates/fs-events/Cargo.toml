@@ -19,9 +19,9 @@ fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.6", registr
 fs-kernel-person-directory = { path = "../fs-person-directory", version = "0.8.6", registry = "freesynergy" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 chrono-tz = "0.10"
-# The shared types of the contract: fs-jscalendar main 99432936d6b1f546311cdb9438df3d9814f5e680 and fs-types ddd9e136 are the same pins as the rest of this workspace, so the lock holds ONE fs-types.
+# The shared types of the contract: fs-jscalendar main 99432936d6b1f546311cdb9438df3d9814f5e680 and fs-kernel-types ddd9e136 are the same pins as the rest of this workspace, so the lock holds ONE fs-kernel-types.
 fs-jscalendar = { version = "0.2", registry = "freesynergy" }
-fs-types = { version = "0.2.0", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 tokio = { version = "1", features = ["time"] }
 
 # Browser only (wasm32-unknown-unknown): ids get their random bytes from Web Crypto (`globalThis.crypto.getRandomValues`).

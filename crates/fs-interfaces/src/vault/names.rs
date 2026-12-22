@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use fs_types::{CheckedName, TypeProblem};
+use fs_kernel_types::{CheckedName, TypeProblem};
 
 fn lower_word(text: &str, max: usize, inside: &[u8]) -> Result<(), TypeProblem> {
     let Some(first) = text.bytes().next() else {

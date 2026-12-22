@@ -83,7 +83,8 @@ async fn sample_covers_every_state() {
     assert!(
         matches!(d.resolve(&r(11)).await, Ok(Resolved::Found(v)) if v.state == EntryState::Proposed)
     );
-    let amara = fs_types::ContactAddress::parse("mailto:amara@example.org").expect("address");
+    let amara =
+        fs_kernel_types::ContactAddress::parse("mailto:amara@example.org").expect("address");
     let ids: Vec<_> = d
         .views_at_address(&amara)
         .await

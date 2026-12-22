@@ -127,7 +127,7 @@ impl State {
             .find(|i| i.id == id)
             .ok_or(Error::NotFound(Missing::Invitation(id)))?;
         i.state = state;
-        i.revision = Revision(i.revision.0 + 1);
+        i.revision = Revision::read(i.revision.number() + 1);
         i.answered = Some(now);
         let done = i.clone();
         self.log(

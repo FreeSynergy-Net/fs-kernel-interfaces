@@ -5,7 +5,7 @@
 use super::{ConformanceFixture, extra, fixture_rules, lookup, read, write};
 use crate::person_directory_v1::{CAPABILITIES, Error, PersonDirectory, PersonRef, ProposeEntry};
 use fs_kernel_fixture_kit::Report;
-use fs_types::{BasicValue, ContactAddress};
+use fs_kernel_types::{BasicValue, ContactAddress};
 
 /// `result` must be an error that `want` accepts.
 pub(crate) fn is_err<T>(
@@ -82,7 +82,7 @@ pub async fn run_unsupported(dir: &dyn PersonDirectory) -> Report {
     let is_unsupported = |e: &Error| matches!(e, Error::Unsupported { .. });
     let caps = dir.capabilities();
     let off = |name: &str| caps.0.iter().any(|(c, on)| c == name && !*on);
-    let origin = fs_types::Reference::parse("urn:uuid:00000000-0000-7000-8000-00000000ffff");
+    let origin = fs_kernel_types::Reference::parse("urn:uuid:00000000-0000-7000-8000-00000000ffff");
     if let Ok(origin) = origin {
         let opened = dir.open_batch(&origin).await;
         is_err(&mut r, &opened, "open_batch: Unsupported", is_unsupported);

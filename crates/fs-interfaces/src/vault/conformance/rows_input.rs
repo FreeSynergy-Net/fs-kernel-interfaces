@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template Method (rows over a fresh vault each).
 
-use fs_types::{CheckedName, Secret, SecretId};
+use fs_kernel_types::{CheckedName, Secret, SecretId};
 
 use super::fixture::{Report, VaultFixture};
 use super::run::{Env, attempt, now, refused};
@@ -19,7 +19,8 @@ const OTHER: (&str, &str, &str) = ("runner", "fs-module-other", "");
 fn typed_for_broadcast() -> NewEntry {
     let target = InputTarget::new(
         AccessName::parse("runner:fs-module-broadcast").expect("a name"),
-        fs_types::contract_name::CommandKey::parse("broadcast.start").expect("a command key"),
+        fs_kernel_types::contract_name::CommandKey::parse("broadcast.start")
+            .expect("a command key"),
     );
     NewEntry::new(
         EntryKind::parse("stream-key").expect("a kind"),

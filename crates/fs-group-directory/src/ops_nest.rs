@@ -214,7 +214,7 @@ impl State {
             .ok_or(Error::NotFound(Missing::Nesting(id)))?;
         let from = e.mode;
         e.mode = mode;
-        e.revision = Revision(e.revision.0 + 1);
+        e.revision = Revision::read(e.revision.number() + 1);
         let edge = e.clone();
         self.log(
             edge.child,
@@ -254,7 +254,7 @@ impl State {
             r.state == RequestState::Pending && r.child == e.child && r.parent == e.parent
         }) {
             r.state = RequestState::Withdrawn;
-            r.revision = Revision(r.revision.0 + 1);
+            r.revision = Revision::read(r.revision.number() + 1);
         }
         self.log(e.child, HistoryKind::NestingRemoved { other: e.parent });
         self.log(e.parent, HistoryKind::NestingRemoved { other: e.child });

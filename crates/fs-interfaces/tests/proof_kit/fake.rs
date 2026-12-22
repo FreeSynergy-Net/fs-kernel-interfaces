@@ -14,7 +14,7 @@ use fs_kernel_interfaces::object::{
     TreeAsk, not_shown,
 };
 use fs_kernel_interfaces::owner::fake::person;
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {

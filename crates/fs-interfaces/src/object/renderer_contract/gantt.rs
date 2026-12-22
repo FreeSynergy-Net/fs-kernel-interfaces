@@ -5,7 +5,7 @@
 
 use super::{ContractProblem, KindRule, NodeRole, RendererContract, ValuePath, ValueRule};
 use crate::object::KindName;
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 use std::sync::OnceLock;
 
 /// The contract file as written in `data/renderers/gantt.toml`, for programs that read it themselves.
@@ -70,7 +70,7 @@ impl GanttKind {
     /// The word as written on `Node::kind`.
     #[must_use]
     pub fn as_str(&self) -> &str {
-        use fs_types::CheckedName as _;
+        use fs_kernel_types::CheckedName as _;
         self.name.as_str()
     }
 

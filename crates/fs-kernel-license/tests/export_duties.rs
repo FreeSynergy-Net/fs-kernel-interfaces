@@ -5,7 +5,7 @@ mod common;
 use common::{around, claim, duty, operand, person, six, term, with};
 use fs_kernel_decision::Ruling;
 use fs_kernel_license::{License, LicenseName, Override, Permission, Policy, Reach, Rule, Until};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 #[test]
 fn passed_on_override_keeps_attribution_through_proposed_export() {

@@ -41,7 +41,7 @@
 //! carries no proof · the proof of another parameter is not taken · both link modes.
 
 use crate::module::kinds;
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 use crate::module::{Actor, Refusal};
 

@@ -14,7 +14,7 @@ use std::fmt;
 const MAX_NAME: usize = 255;
 
 /// The name of ONE file in a source: `catalog.xml`, `catalog.xml.asc`, `timestamp.json`, `3.root.json`.
-/// Never a path. Not a text for people, so not an `fs-types` text: its alphabet is closed (ASCII lower-case letters,
+/// Never a path. Not a text for people, so not an `fs-kernel-types` text: its alphabet is closed (ASCII lower-case letters,
 /// digits, `.`, `_`, `-`), it begins with a letter or a digit, does not end with `.` and is at most 255 bytes long.
 /// A name outside these rules (a TUF role whose name needs encoding) cannot be asked for; the object then refuses
 /// the file.

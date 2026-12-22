@@ -7,7 +7,7 @@ use fs_kernel_interfaces::vault::{
     AccessKinds, AccessName, FieldName, Purpose, StampWindow, VaultReason, VaultSettings,
     VaultSettingsProblem,
 };
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 #[test]
 fn the_fake_passes_every_row() {

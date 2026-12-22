@@ -7,10 +7,10 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 use fs_kernel_decision::{Decide, Needed, Pending, Ruling};
-use fs_types::Utc;
-use fs_types::contract_name::ProviderName;
+use fs_kernel_types::Utc;
+use fs_kernel_types::contract_name::ProviderName;
 
-use fs_types::CheckedName;
+use fs_kernel_types::CheckedName;
 
 use super::fixture::{OpenVault, Report, VaultFixture};
 use super::world::standard_world;

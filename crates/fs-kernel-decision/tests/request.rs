@@ -8,9 +8,11 @@ use fs_kernel_decision::{
     Accepted, CONFIRM, NO_SAY, NeedKey, Needed, Pending, ReasonCode, Refusal, RequestAnswer,
     Ruling, ask, asks_confirm,
 };
-use fs_types::contract_name::CheckedName;
-use fs_types::variants::{CommonSets, LanguageChain};
-use fs_types::{BasicValue, Language, ObjectName, Surroundings, Text, TextObject, Translated};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::variants::{CommonSets, LanguageChain};
+use fs_kernel_types::{
+    BasicValue, Language, ObjectName, Surroundings, Text, TextObject, Translated,
+};
 
 fn around() -> Surroundings {
     Surroundings::new(

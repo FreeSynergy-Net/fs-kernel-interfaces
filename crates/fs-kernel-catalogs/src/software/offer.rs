@@ -7,7 +7,7 @@ use fs_kernel_formats::{FormatSpec, ServiceSpec};
 use fs_kernel_signing::Digest;
 
 use super::{Artifact, Declared, PackageName, Release, Requirement, TargetId};
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 
 use crate::{Entry, EntryId, Line, Prose};
 
@@ -82,7 +82,7 @@ impl Screenshot {
 /// is asked of it ([`Offer::for_target`], [`Translated::show`](crate::Translated::show)); whether the entry is locked, fits this machine or may be
 /// installed is decided by the module `packages` from the properties – never by a reader of the file.
 ///
-/// Texts are checked values (`fs-types`): a text of the file the door refuses is left out and reported in
+/// Texts are checked values (`fs-kernel-types`): a text of the file the door refuses is left out and reported in
 /// [`Reading::skipped`](crate::Reading), with the entry kept when its name and one title remain.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]

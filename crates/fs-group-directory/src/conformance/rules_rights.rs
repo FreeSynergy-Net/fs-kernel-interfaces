@@ -92,7 +92,7 @@ async fn grants(cx: &mut Cx<'_>) {
         matches!(
             err(&cx
                 .rig()
-                .revoke_grant(grant.id, Revision(grant.revision.0 + 9))
+                .revoke_grant(grant.id, Revision::read(grant.revision.number() + 9))
                 .await),
             Some(Error::Changed { .. })
         ),

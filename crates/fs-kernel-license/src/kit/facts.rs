@@ -3,8 +3,8 @@
 //! Pattern: Value Object (test data) - words of the ODRL vocabulary and the duties the published texts of six licenses
 //! require. Facts fixed by those standards, so they may stand in code; the table under test is what is checked against them.
 
-use fs_types::contract_name::CheckedName;
-use fs_types::{Prose, Utc};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{Prose, Utc};
 
 use crate::{Action, Claim, Duty, License, LicenseName, Provenance, StatedBy, Term};
 

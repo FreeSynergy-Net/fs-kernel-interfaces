@@ -76,7 +76,7 @@ async fn restore_after_the_period_or_without_a_delete_is_refused() {
 async fn respond_compares_against_expected() {
     let (s, f) = loaded();
     let a = s.get("invitation");
-    let stale = fs_kernel_events::draft::Revision(a.revision.0 + 5);
+    let stale = fs_kernel_events::draft::Revision::read(a.revision.number() + 5);
     let r = f
         .respond(
             a.id,

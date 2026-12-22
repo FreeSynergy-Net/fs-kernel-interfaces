@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 
 use fs_kernel_interfaces::owner::fake::{FixedOwner, NoOwner, check, person, sample};
 use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
-use fs_types::{PersonArt, PersonRef};
+use fs_kernel_types::{PersonArt, PersonRef};
 
 #[test]
 fn fixed_owner_passes() {

@@ -6,7 +6,7 @@ use fs_kernel_interfaces::object::Command;
 use fs_kernel_interfaces::object::CommandKey;
 use fs_kernel_interfaces::object::{CheckedName, KindName};
 use fs_kernel_interfaces::owner::fake::person;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")

@@ -73,7 +73,7 @@ impl State {
         self.tick();
         let row = &mut self.members[at];
         row.role = Some(owner.clone());
-        row.revision = Revision(row.revision.0 + 1);
+        row.revision = Revision::read(row.revision.number() + 1);
         let done = row.clone();
         self.log(
             g,
@@ -129,7 +129,7 @@ impl State {
         let at = self.members.iter().position(|m| m.id == id).unwrap_or(0);
         let row = &mut self.members[at];
         row.role = None;
-        row.revision = Revision(row.revision.0 + 1);
+        row.revision = Revision::read(row.revision.number() + 1);
         let done = row.clone();
         self.log(
             done.group,

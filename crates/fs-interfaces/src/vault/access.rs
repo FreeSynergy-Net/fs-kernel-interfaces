@@ -6,8 +6,8 @@
 use std::rc::Rc;
 
 use async_trait::async_trait;
-use fs_types::contract_name::CommandKey;
-use fs_types::{Secret, SecretId};
+use fs_kernel_types::contract_name::CommandKey;
+use fs_kernel_types::{Secret, SecretId};
 
 use super::{
     AccessKind, AccessName, EntryKind, EntryLabel, Lease, Purpose, SecretField, VaultDenied,

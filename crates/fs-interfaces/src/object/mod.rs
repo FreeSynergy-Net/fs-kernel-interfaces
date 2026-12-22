@@ -7,7 +7,7 @@
 //! caller-side face and their object-shaped inside. The order check -> change -> record -> report stays ONCE in `Guarded`, in both
 //! link modes.
 //!
-//! What is deliberately NOT here: the kind descriptions (`fs_types::TypeRegistry`, name -> fields and commands), the store
+//! What is deliberately NOT here: the kind descriptions (`fs_kernel_types::TypeRegistry`, name -> fields and commands), the store
 //! (`fs-objects`), the runtime (`fs-rpc`), drawing (components). This crate stays free of tokio and fs-rpc: futures are boxed and local.
 
 mod asked;
@@ -117,9 +117,9 @@ pub use self::trail::{Frame, Trail};
 pub use self::tree::{Node, Renderer, TreeAsk};
 /// The three answers of a [`Condition`]; the type and its logic live in the decision standard ([`crate::decision`]).
 pub use fs_kernel_decision::Answer;
-/// The checked names the object model speaks in. They live in `fs_types::contract_name`, where every contract crate can reach them.
-pub use fs_types::contract_name::{
+/// The checked names the object model speaks in. They live in `fs_kernel_types::contract_name`, where every contract crate can reach them.
+pub use fs_kernel_types::contract_name::{
     COMMAND_KEY_MAX, CheckedName, CommandKey, KIND_KEY_MAX, KIND_NAME_MAX, KindKey, KindName,
 };
 #[cfg(feature = "conformance")]
-pub use fs_types::contract_name::{NameFault, check_name};
+pub use fs_kernel_types::contract_name::{NameFault, check_name};

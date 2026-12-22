@@ -9,7 +9,7 @@ use crate::conformance::fixture::nm;
 use crate::ctl::Ctl;
 use crate::entry::{Kind, PageReq, RootKind};
 use crate::error::Error;
-use fs_types::PersonArt;
+use fs_kernel_types::PersonArt;
 use std::sync::Arc;
 
 pub(super) async fn roots_shape(fx: &Fixture) -> Check {

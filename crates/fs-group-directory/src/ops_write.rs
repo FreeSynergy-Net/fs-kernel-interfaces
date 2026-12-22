@@ -121,7 +121,7 @@ impl State {
             self.check_sensitive_switch(id, new.sensitive)?;
         }
         new.updated = self.tick();
-        new.revision = Revision(old.revision.0 + 1);
+        new.revision = Revision::read(old.revision.number() + 1);
         if let Some(row) = self.groups.get_mut(&id) {
             row.group = new.clone();
         }

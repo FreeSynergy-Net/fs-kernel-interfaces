@@ -5,7 +5,7 @@
 use std::sync::Mutex;
 
 use fs_kernel_interfaces::module::Refusal;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use super::ProcessesFixture;
 use crate::{

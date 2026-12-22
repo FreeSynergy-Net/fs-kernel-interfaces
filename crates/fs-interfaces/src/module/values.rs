@@ -39,7 +39,7 @@ pub struct Value {
     /// person's own words). With entries, `text` stays filled with the untagged or English value, which an old reader shows.
     /// Only a service fills it, in answers: in the arguments of an [`Invocation`] it is empty (the door refuses it,
     /// `bad-arguments`), so [`Invocation::canonical`] does not read it.
-    pub text_map: fs_types::Line,
+    pub text_map: fs_kernel_types::Line,
 }
 
 impl Value {
@@ -49,7 +49,7 @@ impl Value {
         Self {
             path: path.into(),
             text: text.into(),
-            text_map: fs_types::Line::default(),
+            text_map: fs_kernel_types::Line::default(),
         }
     }
 }

@@ -7,7 +7,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use fs_kernel_decision::Answer;
-use fs_types::contract_name::CommandKey;
+use fs_kernel_types::contract_name::CommandKey;
 
 use crate::ruling::collected;
 use crate::{

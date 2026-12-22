@@ -12,7 +12,7 @@ use crate::person_directory_v1::{
 };
 use crate::person_directory_v1::{ExcerptValue, PersonArt, PersonDirectory, PersonRef};
 use async_trait::async_trait;
-use fs_types::{BasicValue, ContactAddress, Name, Reference};
+use fs_kernel_types::{BasicValue, ContactAddress, Name, Reference};
 use std::sync::Arc;
 
 /// Owns a [`FakeDirectory`] and exposes its mutators to the conformance rules.

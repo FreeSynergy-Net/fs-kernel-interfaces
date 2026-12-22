@@ -5943,7 +5943,7 @@ pub mod people {
                 self.reader.total_size()
             }
             #[inline]
-            pub fn get_catalog(self) -> ::capnp::Result<::fs_types::types_capnp::type_catalog::Client> {
+            pub fn get_catalog(self) -> ::capnp::Result<::fs_kernel_types::types_capnp::type_catalog::Client> {
                 match self.reader.get_pointer_field(0).get_capability() { ::core::result::Result::Ok(c) => ::core::result::Result::Ok(::capnp::capability::FromClientHook::new(c)), ::core::result::Result::Err(e) => ::core::result::Result::Err(e)}
             }
             #[inline]
@@ -6005,11 +6005,11 @@ pub mod people {
                 self.builder.as_reader().total_size()
             }
             #[inline]
-            pub fn get_catalog(self) -> ::capnp::Result<::fs_types::types_capnp::type_catalog::Client> {
+            pub fn get_catalog(self) -> ::capnp::Result<::fs_kernel_types::types_capnp::type_catalog::Client> {
                 match self.builder.get_pointer_field(0).get_capability() { ::core::result::Result::Ok(c) => ::core::result::Result::Ok(::capnp::capability::FromClientHook::new(c)), ::core::result::Result::Err(e) => ::core::result::Result::Err(e)}
             }
             #[inline]
-            pub fn set_catalog(&mut self, value: ::fs_types::types_capnp::type_catalog::Client)  {
+            pub fn set_catalog(&mut self, value: ::fs_kernel_types::types_capnp::type_catalog::Client)  {
                 self.builder.reborrow().get_pointer_field(0).set_capability(value.client.hook);
             }
             #[inline]
@@ -6025,7 +6025,7 @@ pub mod people {
             }
         }
         impl Pipeline  {
-            pub fn get_catalog(&self) -> ::fs_types::types_capnp::type_catalog::Client {
+            pub fn get_catalog(&self) -> ::fs_kernel_types::types_capnp::type_catalog::Client {
                 ::capnp::capability::FromClientHook::new(self._typeless.get_pointer_field(0).as_cap())
             }
         }
@@ -6068,7 +6068,7 @@ pub mod people {
             ];
             pub(crate) fn get_field_types(index: u16) -> ::capnp::introspect::Type {
                 match index {
-                    0 => <::fs_types::types_capnp::type_catalog::Owned as ::capnp::introspect::Introspect>::introspect(),
+                    0 => <::fs_kernel_types::types_capnp::type_catalog::Owned as ::capnp::introspect::Introspect>::introspect(),
                     _ => ::capnp::introspect::panic_invalid_field_index(index),
                 }
             }
@@ -19825,7 +19825,7 @@ pub mod persons {
                 !self.reader.get_pointer_field(0).is_null()
             }
             #[inline]
-            pub fn get_edit(self) -> ::capnp::Result<::fs_types::types_capnp::edit::Reader<'a>> {
+            pub fn get_edit(self) -> ::capnp::Result<::fs_kernel_types::types_capnp::edit::Reader<'a>> {
                 ::capnp::traits::FromPointerReader::get_from_pointer(&self.reader.get_pointer_field(1), ::core::option::Option::None)
             }
             #[inline]
@@ -19903,15 +19903,15 @@ pub mod persons {
                 !self.builder.is_pointer_field_null(0)
             }
             #[inline]
-            pub fn get_edit(self) -> ::capnp::Result<::fs_types::types_capnp::edit::Builder<'a>> {
+            pub fn get_edit(self) -> ::capnp::Result<::fs_kernel_types::types_capnp::edit::Builder<'a>> {
                 ::capnp::traits::FromPointerBuilder::get_from_pointer(self.builder.get_pointer_field(1), ::core::option::Option::None)
             }
             #[inline]
-            pub fn set_edit(&mut self, value: ::fs_types::types_capnp::edit::Reader<'_>) -> ::capnp::Result<()> {
+            pub fn set_edit(&mut self, value: ::fs_kernel_types::types_capnp::edit::Reader<'_>) -> ::capnp::Result<()> {
                 ::capnp::traits::SetterInput::set_pointer_builder(self.builder.reborrow().get_pointer_field(1), value, false)
             }
             #[inline]
-            pub fn init_edit(self, ) -> ::fs_types::types_capnp::edit::Builder<'a> {
+            pub fn init_edit(self, ) -> ::fs_kernel_types::types_capnp::edit::Builder<'a> {
                 ::capnp::traits::FromPointerBuilder::init_pointer(self.builder.get_pointer_field(1), 0)
             }
             #[inline]
@@ -19930,7 +19930,7 @@ pub mod persons {
             pub fn get_id(&self) -> crate::common_capnp::uuid::Pipeline {
                 ::capnp::capability::FromTypelessPipeline::new(self._typeless.get_pointer_field(0))
             }
-            pub fn get_edit(&self) -> ::fs_types::types_capnp::edit::Pipeline {
+            pub fn get_edit(&self) -> ::fs_kernel_types::types_capnp::edit::Pipeline {
                 ::capnp::capability::FromTypelessPipeline::new(self._typeless.get_pointer_field(1))
             }
         }
@@ -19989,7 +19989,7 @@ pub mod persons {
             pub(crate) fn get_field_types(index: u16) -> ::capnp::introspect::Type {
                 match index {
                     0 => <crate::common_capnp::uuid::Owned as ::capnp::introspect::Introspect>::introspect(),
-                    1 => <::fs_types::types_capnp::edit::Owned as ::capnp::introspect::Introspect>::introspect(),
+                    1 => <::fs_kernel_types::types_capnp::edit::Owned as ::capnp::introspect::Introspect>::introspect(),
                     _ => ::capnp::introspect::panic_invalid_field_index(index),
                 }
             }

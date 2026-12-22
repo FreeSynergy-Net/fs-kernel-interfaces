@@ -6,7 +6,7 @@ use fs_kernel_mcp::{CapnpcSource, ContractSource};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dir = std::env::args().nth(1).unwrap_or_else(|| "schema".into());
     for c in CapnpcSource::new(dir)
-        .with_schemas(fs_types::SCHEMA_DIR)
+        .with_schemas(fs_kernel_types::SCHEMA_DIR)
         .contracts()?
     {
         for i in &c.interfaces {

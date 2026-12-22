@@ -14,7 +14,7 @@ use fs_kernel_interfaces::module::{
     Follow, ModuleCore, ModuleRead, Page, PageQuery, RecordView, RightsRules, StepRef, Value,
 };
 use fs_kernel_interfaces::object::Stamped;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::declared::CommandKind;
 use crate::fake::{FakeSource, Mode};

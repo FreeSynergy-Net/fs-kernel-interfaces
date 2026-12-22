@@ -13,7 +13,7 @@ use fs_kernel_interfaces::board::{
 use fs_kernel_interfaces::board_capnp::source;
 use fs_kernel_interfaces::module::{Actor, Caller, Context, Refusal};
 use fs_kernel_interfaces::object::{Keyed, ObjectRef, Registry, Reply};
-use fs_types::BasicValue;
+use fs_kernel_types::BasicValue;
 
 /// The kind `word`, checked.
 fn kn(word: &str) -> KindName {
@@ -70,9 +70,9 @@ fn someone() -> Context {
         system_id: "1000".into(),
         system_name: None,
     };
-    let person = fs_types::PersonRef {
-        id: fs_types::Reference::parse("https://example.net/people/ada").unwrap(),
-        art: fs_types::PersonArt::Person,
+    let person = fs_kernel_types::PersonRef {
+        id: fs_kernel_types::Reference::parse("https://example.net/people/ada").unwrap(),
+        art: fs_kernel_types::PersonArt::Person,
         abzug: None,
     };
     Context::from_connection(caller, Actor::Person, person)

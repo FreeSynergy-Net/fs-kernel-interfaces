@@ -76,7 +76,7 @@ pub(crate) const RULE: &[Field] = &[
     Field("says", true, word),
     Field("spec", true, plain),
 ];
-/// One own field of a kind sheet: the same words as `FieldDescription` of fs-types.
+/// One own field of a kind sheet: the same words as `FieldDescription` of fs-kernel-types.
 pub(crate) const KIND_FIELD: &[Field] = &[
     Field("name", true, word),
     Field("basic", true, word),
@@ -88,7 +88,7 @@ pub(crate) const KIND_FIELD: &[Field] = &[
     Field("read_only", false, flag),
     // the records of a reference field with `owned = true` go with their owner (trash, restore, purge)
     Field("owned", false, flag),
-    // for a `measure`: the dimension its unit belongs to (a lower kebab name, checked by fs-types)
+    // for a `measure`: the dimension its unit belongs to (a lower kebab name, checked by fs-kernel-types)
     Field("dimension", false, word),
 ];
 pub(crate) const SET: &[Field] = &[Field("set", true, word), Field("version", true, counted)];

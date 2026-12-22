@@ -3,7 +3,7 @@
 //! Pattern: Value Object (who, what name, the human/AI mark as the three-way answer; no other fact).
 
 use fs_kernel_decision::Answer;
-use fs_types::{BasicValue as _, Reference};
+use fs_kernel_types::{BasicValue as _, Reference};
 
 use super::lines::{blocks, once};
 use super::{DisplayName, NamesWireError};

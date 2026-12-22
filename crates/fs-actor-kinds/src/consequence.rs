@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - what a yes carries, with where it is said and as of when.
 
-use fs_types::{Date, Link, Text};
+use fs_kernel_types::{Date, Link, Text};
 
 use crate::TextKey;
 

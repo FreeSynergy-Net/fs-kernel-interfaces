@@ -8,8 +8,8 @@ use fs_kernel_license::{
     Basis, Denial, Duty, KnownPolicies, License, LicenseName, LicenseProblem, NoTable, Permission,
     Policy, PolicyTable, Rule, Until,
 };
-use fs_types::Utc;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::Utc;
+use fs_kernel_types::contract_name::CheckedName;
 
 fn name(text: &str) -> LicenseName {
     LicenseName::parse(text).expect("a license")

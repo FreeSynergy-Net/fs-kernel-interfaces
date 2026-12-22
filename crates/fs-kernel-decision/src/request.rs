@@ -13,8 +13,8 @@
 //! a fixture without samples (`NoSamples`).
 
 use fs_kernel_registry::Keyed;
-use fs_types::contract_name::CheckedName;
-use fs_types::{BasicValue, Surroundings, Text, TextObject, Variants};
+use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{BasicValue, Surroundings, Text, TextObject, Variants};
 
 use crate::{NeedKey, Needed, Pending, ProblemKind, ReasonCode, Ruling, Status, Why};
 

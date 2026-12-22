@@ -11,7 +11,7 @@ use fs_kernel_interfaces::module::{
     Allowed, Ask, Denied, HiddenReason, ModuleCore, ModuleRead, Refusal, RightsRules,
 };
 use fs_kernel_module::{FakeCore, FakeRules, FakeSource, Mode};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 // 1-3: the rights are in FakeRules, not in the module.
 

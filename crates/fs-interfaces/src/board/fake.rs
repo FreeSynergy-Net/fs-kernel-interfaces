@@ -7,7 +7,7 @@
 use super::{Card, CardAsk, CardPage, CardSource, Column, ColumnAsk, ColumnSource, Source};
 use crate::module::{Refusal, Value};
 use crate::object::{Keyed, ObjectRef, Reply};
-use fs_types::Reference;
+use fs_kernel_types::Reference;
 
 /// How many cards a page holds when the asker names no limit.
 const DEFAULT_PAGE: usize = 50;

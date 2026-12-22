@@ -4,7 +4,7 @@
 //! [`ConditionMaker`](super::ConditionMaker) can name it in a stored description.
 
 use fs_kernel_decision::DecideAsync;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use super::{Answering, Condition, ConditionAsk, Dispatch};
 

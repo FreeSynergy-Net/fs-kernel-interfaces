@@ -38,7 +38,7 @@ pub(super) async fn manage(cx: &mut Cx<'_>) {
         ..CalendarPatch::default()
     };
     let stale = dir
-        .update_calendar(c.id, Revision(c.revision.0 + 5), patch("x"))
+        .update_calendar(c.id, Revision::read(c.revision.number() + 5), patch("x"))
         .await;
     cx.fails(
         &stale,
@@ -53,7 +53,7 @@ pub(super) async fn manage(cx: &mut Cx<'_>) {
         return;
     };
     cx.ensure(
-        c2.name == "Zzconf manage 2" && c2.revision.0 > c.revision.0,
+        c2.name == "Zzconf manage 2" && c2.revision.number() > c.revision.number(),
         "update_calendar: changes the name and the revision",
     );
     let r = dir.update_calendar(c.id, c2.revision, patch(" ")).await;
@@ -125,7 +125,9 @@ pub(super) async fn cascade(cx: &mut Cx<'_>) {
         cx.ensure(false, "delete: answers");
         return;
     };
-    let stale = dir.delete_calendar(c.id, Revision(c.revision.0 + 5)).await;
+    let stale = dir
+        .delete_calendar(c.id, Revision::read(c.revision.number() + 5))
+        .await;
     cx.fails(
         &stale,
         "delete_calendar: a stale revision is Changed",

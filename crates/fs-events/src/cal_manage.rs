@@ -162,7 +162,7 @@ impl FakeAppointments {
                 sub.refresh = r;
             }
         }
-        new.revision = Revision(cur.revision.0 + 1);
+        new.revision = Revision::read(cur.revision.number() + 1);
         s.calendars
             .iter_mut()
             .filter(|c| c.id == id)

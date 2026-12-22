@@ -88,7 +88,7 @@ async fn attach(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
             err(&v
                 .update_addon(
                     f.id,
-                    crate::groups::shared::Revision(f.revision.0 + 5),
+                    crate::groups::shared::Revision::read(f.revision.number() + 5),
                     formal("Zzconf neu")
                 )
                 .await),
@@ -105,7 +105,8 @@ async fn attach(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
     );
     let upd = v.update_addon(f.id, f.revision, formal("Zzconf neu")).await;
     cx.ensure(
-        upd.as_ref().is_ok_and(|a| a.revision.0 == f.revision.0 + 1),
+        upd.as_ref()
+            .is_ok_and(|a| a.revision.number() == f.revision.number() + 1),
         "update_addon: revision moves",
     );
     let Ok(upd) = upd else { return };

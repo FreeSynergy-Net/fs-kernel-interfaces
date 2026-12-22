@@ -2,7 +2,7 @@
 //!
 //! They live in `fs-kernel-mcp`, not in `fs-kernel-interfaces`: the contract crate stays free of the run time of the generators
 //! (`capnp-compiler`, `capnp-rpc`), and the program that serves the tools is the one that holds the code. The code
-//! names the contracts of `fs-kernel-interfaces` and the basic types of `fs-types` by crate (`crates_provide_map`).
+//! names the contracts of `fs-kernel-interfaces` and the basic types of `fs-kernel-types` by crate (`crates_provide_map`).
 //!
 //! Pattern: Facade — `write` hides the compilation and the two generators behind one call.
 
@@ -39,7 +39,7 @@ pub fn write(import_path: &Path) {
     cli.crates_provide_map(HashMap::from([
         (TASKS_FILE_ID, "fs_kernel_interfaces".to_owned()),
         (COMMON_FILE_ID, "fs_kernel_interfaces".to_owned()),
-        (TYPES_FILE_ID, "fs_types".to_owned()),
+        (TYPES_FILE_ID, "fs_kernel_types".to_owned()),
     ]))
     .marks(Box::new(marks()))
     .output_directory(OUT_DIR)

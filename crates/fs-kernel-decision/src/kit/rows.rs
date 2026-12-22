@@ -1,10 +1,10 @@
 //! The rows that ask the implementor's rule: D1 to D5 and D9.
 //!
-//! Pattern: Strategy - one object per row behind `fs_conformance::Rule`.
+//! Pattern: Strategy - one object per row behind `fs_kernel_types_conformance::Rule`.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Need, Rule, RuleId, Verdict};
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types_conformance::{Cx, Need, Rule, RuleId, Verdict};
 
 use super::{Fixture, KitCode};
 use crate::{Answer, DecideAsync, Ruling, Why};

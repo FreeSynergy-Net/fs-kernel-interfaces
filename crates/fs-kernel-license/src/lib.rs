@@ -63,7 +63,7 @@ pub use conflict::Conflict;
 pub use constraint::{Constraint, incomparable, unknown_fact};
 pub use denial::{Denial, Denied};
 pub use duty::Duty;
-pub use fs_types::{Origin, PersonProfileRef, Provenance};
+pub use fs_kernel_types::{Origin, PersonProfileRef, Provenance};
 pub use granted::Granted;
 pub use known::{KnownPolicies, NoTable, PolicyTable};
 pub use license::License;

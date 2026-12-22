@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - what the caller knows about the use; a fact it does not know is absent, never guessed.
 
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::{PersonProfileRef, Term};
 

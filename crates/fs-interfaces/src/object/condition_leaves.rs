@@ -13,7 +13,7 @@
 use crate::module::Refusal;
 use crate::module::kinds;
 use fs_kernel_decision::Answer;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use super::{
     Answering, Bound, Condition, ConditionMaker, Dispatch, Keyed, Makers, Refused, Registry,

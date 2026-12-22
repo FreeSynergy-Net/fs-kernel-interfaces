@@ -33,7 +33,10 @@ async fn leaving_sets_until_and_the_row_survives_delete_and_restore() {
         .expect("former");
     assert_eq!(former.items.len(), 1);
     assert!(former.items[0].until.is_some());
-    assert_eq!(former.items[0].revision, Revision(m.revision.0 + 1));
+    assert_eq!(
+        former.items[0].revision,
+        Revision::read(m.revision.number() + 1)
+    );
     let gone = fake.get(g.id).await.expect("get").expect("group");
     fake.delete(g.id, gone.revision).await.expect("delete");
     fake.restore(g.id).await.expect("restore");

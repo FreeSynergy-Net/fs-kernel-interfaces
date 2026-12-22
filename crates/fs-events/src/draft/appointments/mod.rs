@@ -6,16 +6,16 @@
 //! Kalender verwalten, Papierkorb-Frist, Abo- und Konto-Kalender, Nutzerantworten 22-25 (Runde 2 nach Opus-Review),
 //! Nachlauf K1-K8 (Freigabe, Konto-Adresse, SSRF, KI-Eigentum, Papierkorb wie `tasks_v1`, Personen über fs-people).
 //! Feature-Freeze: offen (Nutzer).
-//! Dateien: `mod.rs` (dieser Kopf), `shared.rs` (`pub use` aus fs-types), `errors.rs` (Fehler des Themas), `time.rs`
+//! Dateien: `mod.rs` (dieser Kopf), `shared.rs` (`pub use` aus fs-kernel-types), `errors.rs` (Fehler des Themas), `time.rs`
 //! (`Span`, `When`; `Origin` aus fs-jscalendar), `parts.rs` (Unterobjekte; Regel und Erinnerung aus fs-jscalendar),
 //! `calendar.rs` (Kalender, Abo, Papierkorb-Frist), `appointment.rs`, `query.rs`, `api.rs` (Trait `Appointments`),
 //! `exchange.rs` (Grenze `Exchange`). Personen: `PersonDirectory` aus `person_directory_v1` (fs-people), verbraucht
 //! wie in `tasks_v1` (der Anbieter bekommt ihn im Konstruktor; kein eigener Port, kein Import hier).
 //!
-//! GEMEINSAME TYPEN (Pins: fs-types = fs-kernel-interfaces Tag v0.0.22, fs-jscalendar Tag v0.0.2, der fs-types v0.0.22
-//! verwendet; immer per `tag`, nie per `rev` desselben Commits: sonst stehen ZWEI fs-types im Lock und die Typen sind
+//! GEMEINSAME TYPEN (Pins: fs-kernel-types = fs-kernel-interfaces Tag v0.0.22, fs-jscalendar Tag v0.0.2, der fs-kernel-types v0.0.22
+//! verwendet; immer per `tag`, nie per `rev` desselben Commits: sonst stehen ZWEI fs-kernel-types im Lock und die Typen sind
 //! verschieden): `Utc`, `LocalDateTime`, `Date`, `Zone`, `Reference`, `PersonRef`, `Attendee`, `ContactAddress`, `ObjectId`, `Revision`, `MediaType`, `FileRef`, `Page`, `Capabilities`,
-//! `Problem` aus fs-types (`Place` = `PageCursor`); `Recurrence`/`RecurrenceRule` samt Teilen, `Alert` samt Teilen, `Origin` aus
+//! `Problem` aus fs-kernel-types (`Place` = `PageCursor`); `Recurrence`/`RecurrenceRule` samt Teilen, `Alert` samt Teilen, `Origin` aus
 //! fs-jscalendar. Ein anderer Name, Konstruktor oder Zugriff dort ist ein Sprung dieses Traits (ADR 0045).
 //!
 //! Pattern: Repository (Trait) + Port (ADR 0043/0045). Jede Methode ist Pflicht, keine Standardmethode (Lehre aus
@@ -42,8 +42,8 @@
 //! eigene Art: nie umgerechnet; entsteht nur durch Menschen, durch die eigene Marke (`X-FS-FLOATING` /
 //! `freesynergy.net:floating`) oder über den Kanal `Hub`, nie durch eine Zeit ohne Zone allein (Konformitätstest:
 //! Datei mit Zeit ohne Zone und ohne Marke ergibt `Timed { zone_assumed: true }`, nie `Floating`). Zonen: EINE Quelle
-//! der Wahrheit (Entscheidung 2a): die Form prüft `fs_types::Zone`, ob es eine IANA-Zone gibt, die tz-Datenbank
-//! (fs-jscalendar); eine unbekannte Zone ist `Error::Invalid` mit dem Zonen-Code von fs-types, kein eigener Fehler.
+//! der Wahrheit (Entscheidung 2a): die Form prüft `fs_kernel_types::Zone`, ob es eine IANA-Zone gibt, die tz-Datenbank
+//! (fs-jscalendar); eine unbekannte Zone ist `Error::Invalid` mit dem Zonen-Code von fs-kernel-types, kein eigener Fehler.
 //! Menschen (ADR 0085): nur `PersonRef` bzw. `Attendee`, nie ein freier Name. Speicher (ADR 0086): jedes Feld hat
 //! eine typisierte Spalte (PLAN.md Abschnitt 2).
 //!

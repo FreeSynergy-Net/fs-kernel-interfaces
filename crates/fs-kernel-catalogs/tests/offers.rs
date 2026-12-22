@@ -17,7 +17,7 @@ use fs_kernel_interfaces::object::{
     CheckedName, Command, Dispatch, KindName, Node, Reply, TreeAsk,
 };
 use fs_kernel_signing::{Digest, SignatureKind};
-use fs_types::{BasicValue, Text};
+use fs_kernel_types::{BasicValue, Text};
 
 /// Enough for objects that never wait.
 fn now<F: Future>(future: F) -> F::Output {

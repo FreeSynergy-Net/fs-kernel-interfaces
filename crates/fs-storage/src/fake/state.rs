@@ -3,7 +3,7 @@
 //! Pattern: Fake state behind one lock; `Fault` is a switch for conformance mutants (never set in normal use).
 
 use crate::entry::{Change, Entry, Root};
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
@@ -237,7 +237,7 @@ impl std::fmt::Debug for FakeStorage {
         write!(
             f,
             "FakeStorage({})",
-            fs_types::BasicValue::canonical(&self.asker.id)
+            fs_kernel_types::BasicValue::canonical(&self.asker.id)
         )
     }
 }

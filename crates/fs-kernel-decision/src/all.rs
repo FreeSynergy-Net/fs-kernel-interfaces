@@ -2,7 +2,7 @@
 //!
 //! Pattern: Composite - many rules answer as one rule.
 
-use fs_types::TypeProblem;
+use fs_kernel_types::TypeProblem;
 
 use crate::{Decide, DecideAsync, Deciding, Ruling};
 

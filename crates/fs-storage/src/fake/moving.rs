@@ -11,7 +11,7 @@ use crate::error::{Error, Result};
 use crate::ids::EntryId;
 
 impl World {
-    fn set_owner(&mut self, id: &str, owner: &fs_types::PersonRef) {
+    fn set_owner(&mut self, id: &str, owner: &fs_kernel_types::PersonRef) {
         let kids: Vec<String> = self
             .nodes
             .iter()
@@ -32,7 +32,7 @@ impl World {
         a: &Actor,
         to: &EntryId,
         skip: Fault,
-    ) -> Result<fs_types::PersonRef> {
+    ) -> Result<fs_kernel_types::PersonRef> {
         if a.fault == Some(skip) {
             return self
                 .nodes
@@ -173,6 +173,6 @@ const MAX_COPY_DEPTH: usize = 16;
 
 /// What a copy carries down unchanged: the new owner and the cancel/time limit.
 struct Env<'a> {
-    owner: &'a fs_types::PersonRef,
+    owner: &'a fs_kernel_types::PersonRef,
     ctl: &'a Ctl,
 }

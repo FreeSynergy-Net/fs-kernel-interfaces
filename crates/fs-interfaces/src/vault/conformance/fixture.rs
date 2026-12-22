@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 pub use fs_kernel_fixture_kit::Report;
-use fs_types::SecretId;
-use fs_types::contract_name::ProviderName;
+use fs_kernel_types::SecretId;
+use fs_kernel_types::contract_name::ProviderName;
 
 use crate::vault::{
     AccessName, EntryKind, FieldName, HostParts, HostVaultAccess, VaultAccess, VaultRoot,

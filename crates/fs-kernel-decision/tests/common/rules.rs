@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::task::{Context, Poll, Waker};
 
 use fs_kernel_decision::{Decide, DecideAsync, Deciding, NeedKey, Needed, Pending, Ruling};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 
 use super::Denied;
 

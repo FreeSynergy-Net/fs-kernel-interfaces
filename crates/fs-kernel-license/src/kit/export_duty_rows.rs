@@ -1,11 +1,11 @@
 //! The rows that build their own rows to test export: L12 and L13.
 //!
-//! Pattern: Strategy - one object per row behind `fs_conformance::Rule`.
+//! Pattern: Strategy - one object per row behind `fs_kernel_types_conformance::Rule`.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Rule, RuleId, Verdict};
 use fs_kernel_decision::Ruling;
-use fs_types::Utc;
+use fs_kernel_types::Utc;
+use fs_kernel_types_conformance::{Cx, Rule, RuleId, Verdict};
 
 use super::facts::{claim, named, operand, term};
 use super::parse_rows::fail;

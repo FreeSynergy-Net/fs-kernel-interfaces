@@ -12,7 +12,7 @@ use fs_kernel_interfaces::object::{
     Answer, Answering, Bound, COMBINATORS, Condition, ConditionMaker, ConditionSpec, Dispatch,
     Keyed, Makers, Registry, Router, SPEC_DEPTH_MAX, SPEC_NODES_MAX, register_combinators,
 };
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 struct Says(Answer);
 

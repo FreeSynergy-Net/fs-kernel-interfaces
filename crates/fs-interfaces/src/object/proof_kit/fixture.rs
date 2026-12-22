@@ -4,7 +4,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::time::Duration;
 
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 use crate::module::{Actor, Refusal};
 use crate::object::{Command, Dispatch, KindName, LINKED, Link, PROCESS, Reply, Sight};

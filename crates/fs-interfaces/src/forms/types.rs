@@ -10,7 +10,7 @@ pub enum Status {
     Planned,
 }
 
-/// The kind of value a channel takes; decides which fs-types basic types may fill it ([`Art::allowed_basics`]).
+/// The kind of value a channel takes; decides which fs-kernel-types basic types may fill it ([`Art::allowed_basics`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Art {
@@ -61,7 +61,7 @@ impl Art {
         .find(|a| a.name() == word)
     }
 
-    /// The fs-types basic types (names as in `fs_forms_bind::Basic`) a field may have to fill a channel of this art. Empty for
+    /// The fs-kernel-types basic types (names as in `fs_forms_bind::Basic`) a field may have to fill a channel of this art. Empty for
     /// `Records` and `Command`: those channels name a record type or a command, not a field.
     #[must_use]
     pub fn allowed_basics(self) -> &'static [&'static str] {
@@ -179,7 +179,7 @@ impl Channel {
         self.arts.contains(&art)
     }
 
-    /// Whether a field of this fs-types basic type (name as in `Art::allowed_basics`) may fill the channel: some art of the set lists it.
+    /// Whether a field of this fs-kernel-types basic type (name as in `Art::allowed_basics`) may fill the channel: some art of the set lists it.
     #[must_use]
     pub fn accepts_basic(&self, basic: &str) -> bool {
         self.arts

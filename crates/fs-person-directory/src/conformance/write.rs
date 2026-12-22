@@ -4,7 +4,7 @@
 
 use super::{Report, Seeds, address, entry, is_err};
 use crate::person_directory_v1::{ChangeKind, Error, ObjectId, PersonDirectory};
-use fs_types::{BasicValue, Reference};
+use fs_kernel_types::{BasicValue, Reference};
 
 fn is_invalid(e: &Error) -> bool {
     matches!(e, Error::Invalid(_))
