@@ -1,0 +1,33 @@
+//! The entries the rows ask.
+//!
+//! Pattern: Value Object - names of entries of the implementor's own catalog, one per situation.
+
+use crate::SourceRef;
+
+/// Pattern: Value Object - for each situation a row needs, the name of an entry the implementor made for it (the fake: the
+/// `sample.*` entries; a real implementation: entries of a local test server with recorded answers).
+#[derive(Clone, Debug)]
+pub struct Scenarios {
+    /// A good entry: answers a small body, https, on its list.
+    pub ok: SourceRef,
+    /// An entry whose answer redirects to a host that is not on its list.
+    pub redirect_off_list: SourceRef,
+    /// An entry whose answer redirects to an `http` address.
+    pub redirect_http: SourceRef,
+    /// An entry whose host resolves to a private address.
+    pub private: SourceRef,
+    /// An entry whose host resolves to several addresses, one of them loopback.
+    pub mixed: SourceRef,
+    /// An entry whose host resolves to several addresses, one of them link-local.
+    pub link_local: SourceRef,
+    /// An entry whose endpoint is `http`.
+    pub http_endpoint: SourceRef,
+    /// An entry whose answer is bigger than the size cap of [`super::Fixture::ctl`].
+    pub oversize: SourceRef,
+    /// An entry whose answer takes longer than the time cap of [`super::Fixture::ctl`].
+    pub slow: SourceRef,
+    /// An entry whose answer holds for some minutes (`Expires` in the future of the call).
+    pub expiring: SourceRef,
+    /// An entry whose sheet names a credential.
+    pub credentialed: SourceRef,
+}
