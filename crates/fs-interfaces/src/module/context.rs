@@ -10,13 +10,13 @@ use std::sync::{Arc, Weak};
 
 use fs_types::PersonRef;
 
-use super::{Claimed, Initiator, ModuleSeat, ProgramName};
+use super::{Claimed, Initiator, ModuleSeat, ProgramName, RunMark};
 use crate::object::ProfileRef;
 
 /// Pattern: Context Object - who asks, for ONE connection until it ends.
 ///
 /// The fields are private: they are read with the functions below and written only by the makers [`Context::from_connection`],
-/// [`Context::over`], [`Context::in_run`], [`Context::of_program`], [`Context::as_module_seat`], [`Context::started_by`], [`Context::as_ai`] and [`Context::with_claimed`]. Whoever holds a context (or a clone) cannot turn
+/// [`Context::over`], [`Context::in_run`], [`Context::of_program`], [`Context::as_module_seat`], [`Context::started_by`], [`Context::as_ai`], [`Context::with_run_mark`] and [`Context::with_claimed`]. Whoever holds a context (or a clone) cannot turn
 /// a bot into a person or take a run off it:
 ///
 /// ```compile_fail,E0616
@@ -63,6 +63,8 @@ pub struct Context {
     pub(super) link: ConnectionMark,
     // Who started it, written by the door only (see `initiator.rs`).
     pub(super) initiator: Option<Initiator>,
+    // Which run and who started it, written by the door only (see `run_mark.rs`); boxed like the seat.
+    pub(super) run_mark: Option<Box<RunMark>>,
 }
 
 impl Context {
@@ -79,6 +81,7 @@ impl Context {
             module: None,
             link: ConnectionMark::default(),
             initiator: None,
+            run_mark: None,
         }
     }
 

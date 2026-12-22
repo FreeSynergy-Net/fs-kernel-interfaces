@@ -44,11 +44,11 @@ impl Context {
 
     /// The same person at their own seat, over ANOTHER living connection `own` (a person's second connection: for example the
     /// host connection of a program that works for them). Every field is copied, the initiator stamp included; only the
-    /// connection is swapped. `None` unless [`Context::in_person`] AND the initiator is a person: a run, a module seat and an AI seat (stamped `Ai`, though the actor is a person) get no copy. Only the
+    /// connection is swapped. `None` unless [`Context::in_person`] AND the initiator is a person: a run (also one that only carries a run mark), a module seat and an AI seat (stamped `Ai`, though the actor is a person) get no copy. Only the
     /// layer that owns `own` calls this; it moves nothing onto a connection the caller does not own.
     #[must_use]
     pub fn reconnected(&self, own: &Connection) -> Option<Self> {
-        if !self.in_person() || self.initiator() != Initiator::Person {
+        if !self.in_person() || self.initiator() != Initiator::Person || self.run_mark.is_some() {
             return None;
         }
         let mut copy = self.clone();

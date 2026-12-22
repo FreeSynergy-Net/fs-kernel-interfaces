@@ -5,6 +5,7 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 ## Unreleased
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c15/c6): the capability topics `picture` (c15), `weather`, `donation` and `message` (status per line) in `data/capabilities.txt` (append-only data lines; the catalog modules of the same names need them).
+- Added (additive, SECURITY; AI-written, Claude Sonnet 5.5, worker for c6): `RunMark { run: ObjectRef, starter: PersonRef }`, `Context::with_run_mark` (door only, keep-first like `started_by`) and `Context::run_mark() -> Option<&RunMark>`; `None` reads as `run-source-missing`. Never read from arguments, the frame or the wire. `Context::reconnected` returns `None` for a context carrying a mark.
 
 ## 0.8.4
 
