@@ -42,7 +42,7 @@ pub const TRAILING_DOT: RuleId = RuleId::new("connection-fetch.trailing-dot");
 /// K19: a host that resolved to no address is refused: nothing is fetched without a checked address.
 pub const UNRESOLVED: RuleId = RuleId::new("connection-fetch.unresolved");
 
-/// K25: a name with several addresses, one in 64:ff9b:1::/48 (local-use NAT64), is refused as private.
+/// K25: a name with several addresses, one in `64:ff9b:1::/48` (local-use NAT64), is refused as private.
 pub const LOCAL_NAT64: RuleId = RuleId::new("connection-fetch.any-address-local-nat64");
 /// K26: a name with several addresses, one in 192.88.99.0/24 (6to4 relay anycast), is refused as private.
 pub const RELAY_ANYCAST: RuleId = RuleId::new("connection-fetch.any-address-relay-anycast");

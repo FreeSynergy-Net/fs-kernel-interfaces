@@ -31,7 +31,7 @@
 //! | K23 | [`RANGE_OUTSIDE`] | a range outside the file is refused as range-not-satisfiable |
 //! | K24 | [`RANGE_WRONG_LENGTH`] | a wrong length or a `Content-Range` that does not match is refused as bad-range |
 //!
-//! | K25 | [`LOCAL_NAT64`] | a name with several addresses, one in 64:ff9b:1::/48, is refused as private |
+//! | K25 | [`LOCAL_NAT64`] | a name with several addresses, one in `64:ff9b:1::/48`, is refused as private |
 //! | K26 | [`RELAY_ANYCAST`] | a name with several addresses, one in 192.88.99.0/24, is refused as private |
 //!
 //! The rows run in this order on one fixture; the offline row is last and restores the network.
