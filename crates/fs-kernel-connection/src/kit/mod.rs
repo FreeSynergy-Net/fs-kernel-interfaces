@@ -1,0 +1,47 @@
+//! The conformance kit of the fetch standard: ONE suite, run over every implementation (feature `kit`).
+//!
+//! An implementor writes a [`Fixture`] (its fetcher, the entries of [`Scenarios`] and the doors into it) and runs [`FetchSuite`]
+//! with [`run`]. The rows:
+//!
+//! | row | id | holds when |
+//! |---|---|---|
+//! | K1 | [`ANSWER`] | a good entry is answered, bytes inside the cap |
+//! | K2 | [`REDIRECT_OFF_LIST`] | a redirect off the allow-list is refused as off-list |
+//! | K3 | [`REDIRECT_HTTP`] | a redirect to `http` is refused as not-https |
+//! | K4 | [`PRIVATE_ADDRESS`] | a name resolving to a private address is refused as private |
+//! | K5 | [`ANY_LOOPBACK`] | a name with several addresses, one loopback, is refused as private |
+//! | K6 | [`ANY_LINK_LOCAL`] | a name with several addresses, one link-local, is refused as private |
+//! | K7 | [`HTTPS_ONLY`] | an `http` endpoint is refused as not-https |
+//! | K8 | [`SIZE_CAP`] | an answer over the size cap is refused as too-big: no byte reaches a parser |
+//! | K9 | [`TIME_CAP`] | an answer over the time cap is refused as too-slow |
+//! | K10 | [`EXPIRES`] | a second call before `Expires` is served from the cache or refused, the source is not asked |
+//! | K11 | [`NO_CREDENTIAL_SENT`] | no credential, cookie, `Authorization`, `Referer` or proxy credential goes out |
+//! | K12 | [`CREDENTIAL_ENTRY`] | an entry with a credential is refused |
+//! | K13 | [`LIMITED`] | a call the limiter did not admit is refused as limited and sends nothing |
+//! | K14 | [`OFFLINE_AGED`] | offline, the last cached answer comes with its age, marked offline |
+//!
+//! The rows run in this order on one fixture; the offline row is last and restores the network.
+//!
+//! Pattern: Template Method (the frame of `fs-kernel-types-conformance` runs a fixed list) with one Strategy object per row. It follows the
+//! ROWS, not semver: a new row is meant to break every fixture. Test equipment: feature `kit`.
+
+mod answer_rows;
+mod cache_rows;
+mod code;
+mod fixture;
+mod refusal_rows;
+mod scenarios;
+mod suite;
+mod support;
+
+pub use answer_rows::{ANSWER, NO_CREDENTIAL_SENT};
+pub use cache_rows::{EXPIRES, OFFLINE_AGED};
+pub use code::KitCode;
+pub use fixture::Fixture;
+pub use fs_kernel_types_conformance::{Need, Options, Report, RuleId, run};
+pub use refusal_rows::{
+    ANY_LINK_LOCAL, ANY_LOOPBACK, CREDENTIAL_ENTRY, HTTPS_ONLY, LIMITED, PRIVATE_ADDRESS,
+    REDIRECT_HTTP, REDIRECT_OFF_LIST, SIZE_CAP, TIME_CAP,
+};
+pub use scenarios::Scenarios;
+pub use suite::FetchSuite;
