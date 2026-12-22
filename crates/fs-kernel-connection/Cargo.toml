@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-connection"
 description = "The connection standard of FreeSynergy, first step: the address rule every outside address must pass, and the one capability `Fetch` that brings public internet bytes in (value objects, typed refusal, conformance kit, recorded fake)"
-version = "0.8.6"
+version = "0.8.7"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true

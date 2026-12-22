@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-events"
 description = "The contract `events` of FreeSynergy (appointments, calendars, invitations, free/busy): the trait `Appointments`, a fake, an empty, a failing and a slow provider, fixed sample data and conformance rules"
-version = "0.8.6"
+version = "0.8.7"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true

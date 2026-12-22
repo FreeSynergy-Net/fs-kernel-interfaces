@@ -97,9 +97,13 @@ fn row_2_every_publishable_crate_has_its_own_changelog_with_the_baseline_line() 
             continue;
         }
         let text = fs::read_to_string(dir.join("CHANGELOG.md")).unwrap_or_default();
+        // The release commit turns `## Unreleased` into `## <version>` (the chain's version step reads the first
+        // heading); the next commit puts a new `## Unreleased` on top. So the first heading is one of the two.
+        let own = own_version(&manifest).map(|(a, b, c)| format!("## {a}.{b}.{c}"));
+        let first = text.lines().find(|l| l.starts_with("## "));
         assert!(
-            text.contains("## Unreleased"),
-            "{name}: CHANGELOG.md has no `## Unreleased` section"
+            first == Some("## Unreleased") || first == own.as_deref(),
+            "{name}: the first CHANGELOG.md heading is neither `## Unreleased` nor the own version"
         );
         assert!(
             text.lines().any(|l| l.starts_with("Baseline: ")),

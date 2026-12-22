@@ -641,7 +641,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-actor-kinds"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "fs-kernel-actor-kinds",
  "fs-kernel-decision",
@@ -652,7 +652,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-catalogs"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "fs-kernel-catalogs",
  "fs-kernel-decision",
@@ -667,7 +667,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-connection"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "async-trait",
  "fs-kernel-connection",
@@ -680,7 +680,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "async-trait",
  "fs-kernel-decision",
@@ -691,7 +691,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-events"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "async-trait",
  "chrono",
@@ -715,7 +715,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-formats",
@@ -725,7 +725,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-group-directory"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "async-trait",
  "fs-kernel-actor-kinds",
@@ -737,7 +737,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-guard"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "fs-kernel-decision",
  "fs-kernel-fixture-kit",
@@ -751,7 +751,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "async-trait",
  "capnp",
@@ -782,7 +782,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-license"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "async-trait",
  "fs-kernel-decision",
@@ -813,7 +813,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-module"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -833,7 +833,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-os"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "fs-kernel-catalogs",
  "fs-kernel-interfaces",
@@ -845,7 +845,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-person-directory"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "async-trait",
  "capnp",
@@ -883,7 +883,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-signing"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-registry",
@@ -894,7 +894,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-storage"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "async-trait",
  "fs-kernel-fixture-kit",
@@ -946,7 +946,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-weather-source"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "async-trait",
  "fs-kernel-license",

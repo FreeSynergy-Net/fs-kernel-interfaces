@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-catalogs"
 description = "The contract `catalogs` of FreeSynergy: one trait `Catalog` (list, search, compare, import, export, add source) for every kind of catalog, kinds and exchange formats in registries, and the model of the first kind, the software catalog (declared targets, cells, artifacts, mirrors)"
-version = "0.8.6"
+version = "0.8.7"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
