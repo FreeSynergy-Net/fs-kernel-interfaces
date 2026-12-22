@@ -1,4 +1,4 @@
-//! The conformance kit of the OS contract: rows K1 to K9, and ONE fake per part.
+//! The conformance kit of the OS contract: rows K1 to K10, and ONE fake per part.
 //!
 //! Every family repo runs these rows (section 7a.5); a row returns the broken rows as words, empty means conformant (the shape
 //! of `check_package_state` in `fs-kernel-interfaces`).
@@ -14,29 +14,34 @@
 //! | K7 | [`check_processes`] | `start` runs as the session person; `running` is `Unknown` when the list cannot be read, and that counts as yes |
 //! | K8 | [`check_package_system`] | the state of a package system is absent, present with its version, or an error; "cannot ask" is never absent |
 //! | K9 | [`check_activity`] | unavailable is an answer, never a guess |
+//! | K10 | [`check_confinement`] | a plan that breaks a floor, asks no memory or more than the system gives is refused and changes nothing; a system that cannot confine says so and never claims a rule in force; a path a floor left out is said |
 //!
 //! K8 runs at the level of a package system; the state kit of the door (`check_package_state`) runs in `fs-os` over the generic
 //! door for every system of a family. Pattern: Template Method (a fixed list of rows) with one Strategy function per row.
 //! Test equipment: feature `kit`.
 
 mod fake_activity;
+mod fake_confinement;
 mod fake_family;
 mod fake_package;
 mod fake_places;
 mod fake_privilege;
 mod fake_processes;
 mod hosts;
+mod rows_confinement;
 mod rows_family;
 mod rows_places;
 mod rows_run;
 
 pub use fake_activity::FakeActivity;
+pub use fake_confinement::FakeConfinement;
 pub use fake_family::{FakeFamily, Stand};
 pub use fake_package::FakePackageSystem;
 pub use fake_places::FakePlaces;
 pub use fake_privilege::FakePrivilege;
 pub use fake_processes::{FakeProcesses, ProcessesCase};
 pub use hosts::{HostSample, samples};
+pub use rows_confinement::{ConfinementFixture, check_confinement};
 pub use rows_family::{SecurityRow, check_one_family_per_host, check_root, check_security_table};
 pub use rows_places::{PlacesFixture, check_places, check_trusted};
 pub use rows_run::{

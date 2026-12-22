@@ -88,3 +88,49 @@ fn the_minimum_is_refused_below_and_best_effort_accepts_nothing() {
         Err(ConfinementRefused::Below { wanted: 3, got: 0 })
     );
 }
+
+mod kit_k10 {
+    use fs_kernel_os::Confinement;
+    use fs_kernel_os::kit::{ConfinementFixture, FakeConfinement, check_confinement};
+
+    struct Fixture(FakeConfinement);
+
+    impl ConfinementFixture for Fixture {
+        fn way(&self) -> &dyn Confinement {
+            &self.0
+        }
+        fn applied(&self) -> usize {
+            self.0.applied()
+        }
+        fn level(&self) -> Option<u8> {
+            self.0.level()
+        }
+    }
+
+    #[test]
+    fn k10_a_system_that_confines_is_conformant() {
+        assert_eq!(
+            check_confinement(&Fixture(FakeConfinement::at(Some(3)))),
+            Vec::<&str>::new()
+        );
+    }
+
+    #[test]
+    fn k10_a_system_that_cannot_confine_says_so() {
+        assert_eq!(
+            check_confinement(&Fixture(FakeConfinement::at(None))),
+            Vec::<&str>::new()
+        );
+    }
+
+    #[test]
+    fn k10_a_way_that_claims_rules_it_does_not_hold_is_caught() {
+        let broken = check_confinement(&Fixture(FakeConfinement::lying()));
+        assert!(
+            broken
+                .iter()
+                .any(|r| r.contains("never a rule it does not hold")),
+            "{broken:?}"
+        );
+    }
+}
