@@ -255,3 +255,7 @@ schedule.off | Stop the schedule | planned | Not reading the catalog sources by 
 drawing | Drawings | stable | Vector drawings: shapes, paths and text (fs-module-drawing)
 # translation (0.8.x, appended): the topic of the module translation (fs-module-translation): the one store of shown texts, each text with all its languages inside; its command keys are the shared record words and are not on this list yet.
 translation | Translations | planned | Shown texts: one named text with every language it exists in, where each came from and which version of the source it was made from (fs-module-translation)
+# movie and movies, translations (0.8.x, appended): the module topic movie (fs-module-movie), the program topics movies (fs-movies) and translations (fs-translations), pairs like table and tables.
+movie | Movies | planned | Movies with their credits: a movie is a creative work, a credit is a person (a reference) in a role (fs-module-movie)
+movies | Movies program | planned | Your movies and who made them: the list and one movie with its credits (fs-movies)
+translations | Translations program | planned | The words of your programs in every language: the texts by name and one text with its languages (fs-translations)
