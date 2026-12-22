@@ -29,7 +29,7 @@ capnp-rpc = { version = "0.27", optional = true }
 fs-kernel-storage = { path = "../fs-storage", version = "0.8.6", registry = "freesynergy" }
 # Art `time` is read as the shared type `DateTime` (strict RFC 3339); ONE fs-kernel-types in the lock (the floor of fs-kernel-interfaces, 0.1.7, wins).
 # Zone names (rule 22, `time-zone`): the same fs-jscalendar pin as fs-kernel-events; no zone parser of our own.
-fs-jscalendar = { version = "0.2", registry = "freesynergy", optional = true }
+fs-jscalendar = { version = "0.2.1", registry = "freesynergy", optional = true }
 # 0.1.5 is the first with `value_kind` (`ValueKindName`, `ValueKinds`).
 fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 

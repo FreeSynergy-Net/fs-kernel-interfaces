@@ -624,13 +624,13 @@ dependencies = [
 
 [[package]]
 name = "fs-jscalendar"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "cd6002dd4286e2e1a22793dee93374052e71f6cfb0dac9a9bc7acf187347cef3"
+checksum = "4a2239a6d883a1a0328f7abc344d14b77f45b58e4a17fc73331d53a12ddf8242"
 dependencies = [
  "calcard-next",
  "chrono",
- "fs-types",
+ "fs-kernel-types",
  "jiff",
  "jiff-tzdb",
  "serde",
@@ -980,15 +980,6 @@ dependencies = [
  "io-lifetimes",
  "rustix 1.1.6",
  "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "fs-types"
-version = "0.2.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "22b7e625b94ecdef9e07a2774d0027cdcba698ea21a814ce6b44c299bcbbfa62"
-dependencies = [
- "fs-kernel-types",
 ]
 
 [[package]]
