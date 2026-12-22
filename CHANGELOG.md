@@ -1,5 +1,7 @@
 # Changelog
 
+**Frozen at 0.8.6 (move 5c).** This file is the history of the lockstep line up to 0.8.6. From the next release every publishable crate has its own version, its own `CHANGELOG.md` in `crates/<crate>/` and its own tag `<crate>-vX.Y.Z`; the pointer crates are frozen at 0.8.6 (`publish = false`) and go at the close of move 6.
+
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
 ## 0.8.6
