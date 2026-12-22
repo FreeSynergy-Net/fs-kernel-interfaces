@@ -206,7 +206,7 @@ impl FormEntry {
     ///
     /// # Errors
     /// [`FormEntryProblem`]: an empty or bad name, a version that is not `x.y.z`, an empty `type`, a bad field name, a field word that
-    /// is no basic word, or a map whose `items`, `label` or column is bad.
+    /// is no basic word, a field name twice, or a map whose `items`, `label` or column is bad or names no field of the entry.
     pub fn parse(raw: &RawFormEntry) -> Result<Self, FormEntryProblem> {
         let name = FormWord::parse(&raw.name)
             .map_err(|_| FormEntryProblem::new("form-entry-bad-name", &raw.name))?;
@@ -220,9 +220,24 @@ impl FormEntry {
                 .map_err(|_| FormEntryProblem::new("form-entry-bad-field-name", field))?;
             let basic = FieldBasic::from_word(word)
                 .ok_or_else(|| FormEntryProblem::new("form-entry-unknown-field-word", word))?;
+            if fields.iter().any(|(seen, _)| *seen == field_name) {
+                return Err(FormEntryProblem::new("form-entry-duplicate-field", field));
+            }
             fields.push((field_name, basic));
         }
         let map = raw.map.as_ref().map(parse_map).transpose()?;
+        if let Some(map) = &map {
+            let known = |word: &FormWord| fields.iter().any(|(name, _)| name == word);
+            if let Some(unknown) = std::iter::once(&map.label)
+                .chain(&map.columns)
+                .find(|word| !known(word))
+            {
+                return Err(FormEntryProblem::new(
+                    "form-entry-map-field-unknown",
+                    &unknown.to_string(),
+                ));
+            }
+        }
         Ok(Self {
             name,
             version,

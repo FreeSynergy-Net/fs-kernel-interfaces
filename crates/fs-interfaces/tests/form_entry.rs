@@ -78,3 +78,28 @@ fn parse_refuses_what_is_no_entry() {
         "form-entry-bad-map"
     );
 }
+
+#[test]
+fn parse_refuses_a_field_name_twice() {
+    assert_eq!(
+        problem(|raw| raw.fields.push(("name".into(), "text".into()))),
+        "form-entry-duplicate-field"
+    );
+}
+
+#[test]
+fn parse_refuses_a_map_that_names_no_field_of_the_entry() {
+    assert_eq!(
+        problem(|raw| raw.map.as_mut().expect("map").label = "missing".into()),
+        "form-entry-map-field-unknown"
+    );
+    assert_eq!(
+        problem(|raw| raw
+            .map
+            .as_mut()
+            .expect("map")
+            .columns
+            .push("nowhere".into())),
+        "form-entry-map-field-unknown"
+    );
+}
