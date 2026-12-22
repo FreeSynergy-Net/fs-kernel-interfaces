@@ -141,3 +141,26 @@ impl Openness {
         !matches!(self, Self::Closed)
     }
 }
+
+/// Pattern: Value Object (parse, don't validate) - the name of a feature INSIDE a file format that a reader must support to
+/// read the file right: a required extension of glTF (`KHR_draco_mesh_compression`), a flag of a container. Case counts
+/// (the formats that name them are case-sensitive).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct FeatureName(String);
+
+impl FeatureName {
+    /// Reads a name; `None` when it is empty, longer than 128 characters, or has a character other than letters, digits
+    /// and `. - _ : /`.
+    #[must_use]
+    pub fn new(text: &str) -> Option<Self> {
+        let plain = |c: char| c.is_ascii_alphanumeric() || ".-_:/".contains(c);
+        let ok = !text.is_empty() && text.len() <= 128 && text.chars().all(plain);
+        ok.then(|| Self(text.to_owned()))
+    }
+
+    /// The name as written.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}

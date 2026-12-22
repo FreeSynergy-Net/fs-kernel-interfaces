@@ -1,7 +1,7 @@
 //! Pattern: Value Object (the declaration of a package) + Specification ([`Declared`]: "do you handle what was found?").
 //! One declaration per format or service, written by the package and carried unchanged by the catalog.
 
-use crate::{Ending, Finding, KindKey, MediaType, Openness};
+use crate::{Ending, FeatureName, Finding, KindKey, MediaType, Openness};
 
 /// One format a package handles, as the package declares it.
 ///
@@ -34,6 +34,10 @@ pub struct FormatSpec {
     /// What the format cannot carry of our model (or the package of the format), one line each - said BEFORE an import
     /// or export, not found out after.
     pub loses: Vec<String>,
+    /// The features inside the format this package can read beside the plain format (for glTF: the extensions it may find in
+    /// `extensionsRequired`). A file that REQUIRES a feature not listed here is not this package's to read; the catalog picks
+    /// the package that lists all of them, and none matching means the file is refused, never read wrong.
+    pub reads_features: Vec<FeatureName>,
 }
 
 impl FormatSpec {
@@ -51,7 +55,14 @@ impl FormatSpec {
             open: Openness::Closed,
             open_reason: String::new(),
             loses: Vec::new(),
+            reads_features: Vec::new(),
         }
+    }
+
+    /// Whether every feature in `needed` is one this package reads (the plain format needs none).
+    #[must_use]
+    pub fn covers_features(&self, needed: &[FeatureName]) -> bool {
+        needed.iter().all(|one| self.reads_features.contains(one))
     }
 
     /// What is wrong with the declaration itself; empty = it can be carried.

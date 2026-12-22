@@ -155,7 +155,7 @@ fn failures(flaw: Flaw) -> Vec<String> {
 fn an_honest_format_keeps_every_rule() {
     let report = run_format(&Lines::new(Flaw::None), SAMPLE, GARBAGE, &notes());
     assert!(report.failures().is_empty(), "{:?}", report.failures());
-    assert_eq!(report.checked(), 10);
+    assert_eq!(report.checked(), 11);
 }
 
 #[test]
@@ -218,5 +218,41 @@ fn each_other_broken_rule_turns_the_suite_red() {
     assert_eq!(
         run_format(&odd, SAMPLE, GARBAGE, &notes()).failures(),
         ["the declaration has no fault"]
+    );
+}
+
+/// Pattern: Specification - `convert_content` is additive: a format written before it does not offer it, and the guard keeps
+/// the rule about features.
+#[test]
+fn convert_content_is_not_offered_by_default_and_the_guard_keeps_the_feature_rule() {
+    use fs_kernel_formats::FeatureName;
+    use fs_kernel_interfaces::object::{MeasuredFacts, convert_checked};
+
+    let notes = Lines::new(Flaw::None);
+    let wide = ReadLimits::new(u64::MAX, usize::MAX);
+    let mut out = Vec::new();
+    assert_eq!(
+        notes.convert_content(&mut &b"#notes\n"[..], &mut out, wide),
+        Err(FormatProblem::NotOffered),
+        "the default is NotOffered"
+    );
+    let feature = FeatureName::new("KHR_draco_mesh_compression").expect("a name");
+    assert_eq!(
+        convert_checked(&notes, &[feature], &mut &b"#notes\n"[..], &mut out, wide),
+        Err(FormatProblem::NotOffered),
+        "a feature the spec does not list is refused"
+    );
+    assert!(out.is_empty());
+    assert_eq!(MeasuredFacts::new(1, 2, Vec::new()).bytes_out, 2);
+    assert!(FeatureName::new("").is_none() && FeatureName::new("a b").is_none());
+    let mut spec = fs_kernel_formats::FormatSpec::new(
+        fs_kernel_formats::MediaType::new("text/x-notes").expect("a type"),
+    );
+    spec.reads_features = vec![FeatureName::new("X_A").expect("a name")];
+    assert!(spec.covers_features(&[FeatureName::new("X_A").expect("a name")]));
+    assert!(!spec.covers_features(&[FeatureName::new("X_B").expect("a name")]));
+    assert!(
+        spec.covers_features(&[]),
+        "the plain format needs no feature"
     );
 }
