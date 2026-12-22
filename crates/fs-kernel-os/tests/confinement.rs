@@ -80,6 +80,9 @@ fn a_device_must_lie_below_dev_and_never_be_dev_itself() {
         "/dev/sda",
         "/dev/dri/../mem",
         "/dev/random",
+        "/dev/nullb0",
+        "/dev/nvidiafoo",
+        "/dev/driver",
     ] {
         let mut plan = plan();
         plan.devices.push(PathBuf::from(bad));
