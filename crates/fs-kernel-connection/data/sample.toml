@@ -1,0 +1,173 @@
+# Recorded answers of the fake fetch: invented hosts (example domains), invented bodies. No network is ever used.
+# Read once into objects by `fake::FakeFetch::from_toml`.
+
+attribution = "attribution.sample-source"
+
+# What the "resolver" answers per host. A host that is not listed resolves to nothing.
+[dns]
+"data.example.org" = ["93.184.216.34"]
+"evil.example.net" = ["93.184.216.35"]
+"internal.example.org" = ["10.0.0.5"]
+"multi.example.org" = ["93.184.216.36", "127.0.0.1"]
+"linklocal.example.org" = ["93.184.216.37", "fe80::1"]
+
+# The entries: name, allow-list, the start address, the limits of the sheet.
+[[entry]]
+name = "sample.ok"
+hosts = ["data.example.org"]
+start = "https://data.example.org/ok"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.redirect-off-list"
+hosts = ["data.example.org"]
+start = "https://data.example.org/to-evil"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.redirect-http"
+hosts = ["data.example.org"]
+start = "https://data.example.org/to-http"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.private"
+hosts = ["internal.example.org"]
+start = "https://internal.example.org/x"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.mixed"
+hosts = ["multi.example.org"]
+start = "https://multi.example.org/x"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.link-local"
+hosts = ["linklocal.example.org"]
+start = "https://linklocal.example.org/x"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.http-endpoint"
+hosts = ["data.example.org"]
+start = "http://data.example.org/ok"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.oversize"
+hosts = ["data.example.org"]
+start = "https://data.example.org/big"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.slow"
+hosts = ["data.example.org"]
+start = "https://data.example.org/slow"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.expiring"
+hosts = ["data.example.org"]
+start = "https://data.example.org/expiring"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.credentialed"
+hosts = ["data.example.org"]
+start = "https://data.example.org/ok"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+credential = "vault.some-key"
+
+# The recorded pages, by address.
+[[page]]
+url = "https://data.example.org/ok"
+body = "hello"
+media = "text/plain"
+expires_secs = 3600
+etag = "\"v1\""
+
+[[page]]
+url = "https://data.example.org/to-evil"
+redirect = "https://evil.example.net/x"
+
+[[page]]
+url = "https://evil.example.net/x"
+body = "evil"
+media = "text/plain"
+expires_secs = 3600
+
+[[page]]
+url = "https://data.example.org/to-http"
+redirect = "http://data.example.org/plain"
+
+[[page]]
+url = "http://data.example.org/plain"
+body = "plain"
+media = "text/plain"
+expires_secs = 3600
+
+[[page]]
+url = "http://data.example.org/ok"
+body = "plain"
+media = "text/plain"
+expires_secs = 3600
+
+[[page]]
+url = "https://internal.example.org/x"
+body = "inside"
+media = "text/plain"
+expires_secs = 3600
+
+[[page]]
+url = "https://multi.example.org/x"
+body = "inside"
+media = "text/plain"
+expires_secs = 3600
+
+[[page]]
+url = "https://linklocal.example.org/x"
+body = "inside"
+media = "text/plain"
+expires_secs = 3600
+
+[[page]]
+url = "https://data.example.org/big"
+body_len = 4096
+media = "application/octet-stream"
+expires_secs = 3600
+
+[[page]]
+url = "https://data.example.org/slow"
+body = "late"
+media = "text/plain"
+expires_secs = 3600
+took_ms = 20000
+
+[[page]]
+url = "https://data.example.org/expiring"
+body = "short lived"
+media = "text/plain"
+expires_secs = 600
