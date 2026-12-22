@@ -5,8 +5,8 @@
 //! Deviation: only the channels `items`, `label` and `columns` of `map` are carried (the ones a sheet module can derive); another
 //! channel of a hand-written `forms.json` stays in the file.
 
-use fs_types::TypeProblem;
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::TypeProblem;
+use fs_kernel_types::contract_name::CheckedName;
 use semver::Version;
 
 use super::TargetType;
