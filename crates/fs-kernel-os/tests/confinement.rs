@@ -1,4 +1,5 @@
 //! Pattern: Conformance suite (value object) - the floors of a confinement plan hold whatever a profile writes into the data.
+#![cfg(unix)] // The plan holds POSIX paths (/usr, /dev, /proc); a Windows adapter brings its own plan and tests.
 
 use std::path::{Path, PathBuf};
 
