@@ -47,6 +47,14 @@ pub fn read_commands(
 ) -> Result<Vec<DeclaredCommand>, CommandsJsonError> {
     let root: Value =
         serde_json::from_str(text).map_err(|e| CommandsJsonError::Json(e.to_string()))?;
+    commands_in(&root, kind_of)
+}
+
+/// The commands of an already parsed document (`commands.json` as JSON, or a `commands.toml` turned into the same tree): the ONE reader of a command, shared by [`read_commands`] and [`crate::read_sheet`].
+pub(crate) fn commands_in(
+    root: &Value,
+    kind_of: impl Fn(&str) -> CommandKind,
+) -> Result<Vec<DeclaredCommand>, CommandsJsonError> {
     let list = root
         .get("commands")
         .and_then(Value::as_array)

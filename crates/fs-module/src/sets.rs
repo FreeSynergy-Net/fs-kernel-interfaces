@@ -131,7 +131,12 @@ impl DeclaredKind {
 pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
     let root: Value =
         serde_json::from_str(text).map_err(|e| CommandsJsonError::Json(e.to_string()))?;
-    let list = list_at(&root, "kinds", "commands.json")?;
+    kinds_in(&root)
+}
+
+/// The kinds of an already parsed document, the ONE reader of a kind, shared by [`read_kinds`] and [`crate::read_sheet`].
+pub(crate) fn kinds_in(root: &Value) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
+    let list = list_at(root, "kinds", "commands.json")?;
     let shape = |what: &str| CommandsJsonError::Shape(what.to_owned());
     let text_of = |v: &Value, key: &str| v.get(key).and_then(Value::as_str).map(str::to_owned);
     list.iter()

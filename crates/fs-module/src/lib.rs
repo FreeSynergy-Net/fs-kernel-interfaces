@@ -3,7 +3,7 @@
 //!
 //! Pattern: Facade - a product half and a test half, split by cargo features that are OFF by default.
 //!
-//! - Always built (what a module needs at run time): [`read_commands`], [`declaration`], the declared values, [`read_kinds`],
+//! - Always built (what a module needs at run time): [`read_sheet`] (the `commands.toml`), [`read_commands`], [`declaration`], the declared values, [`read_kinds`],
 //!   [`check_sets`], [`check_param_fields`], [`check_kind_names`], [`check_kind_objects`] and [`ParamSource`].
 //! - Feature `conformance` (test equipment): `FormSourceFixture` (what a service under test tells the suite), the module
 //!   `conformance` (the 22 rules, run against any fixture; level 2 adds the rules L2-2 to L2-11, level 3 the filter rows W0-W10
@@ -69,6 +69,7 @@ mod param_source;
 mod people_only_case;
 mod rules_json;
 mod sets;
+mod sheet;
 #[cfg(feature = "conformance")]
 mod tree_case;
 
@@ -102,5 +103,9 @@ pub use param_source::ParamSource;
 pub use people_only_case::PeopleOnlyCase;
 pub use rules_json::{DeclaredRule, read_rights};
 pub use sets::{Absent, DeclaredKind, JoinedSet, SetFault, check_sets, read_kinds};
+pub use sheet::{
+    ModuleNeed, OldKey, ParentPin, ResolvedKind, Sheet, SheetKind, SheetProblem, read_sheet,
+    read_sheet_with,
+};
 #[cfg(feature = "conformance")]
 pub use tree_case::TreeCase;

@@ -1,0 +1,185 @@
+//! The kit rows of `read_sheet`: a sheet reads into the typed `Sheet`, a broken one is refused with a code, and (when a corpus is given) every shipped sheet agrees with the `commands.json` generated from it.
+
+use fs_kernel_module::{read_commands, read_kinds, read_sheet};
+use std::path::Path;
+
+const KINDS: &str = include_str!("sheets/kinds.toml");
+
+fn refused(text: &str) -> &'static str {
+    read_sheet(text)
+        .expect_err("the sheet must be refused")
+        .code
+}
+
+#[test]
+fn a_sheet_reads_into_its_typed_parts() {
+    let sheet = read_sheet(KINDS).expect("reads");
+    assert_eq!(sheet.module, "shelf");
+    assert_eq!(sheet.commands.len(), 1);
+    assert_eq!(sheet.requires.len(), 2);
+    assert!(sheet.requires[0].required);
+    assert_eq!(sheet.requires[1].at_least, None);
+    assert_eq!(sheet.form_source_level, Some(1));
+    assert_eq!(sheet.rights.as_deref(), Some("owner-only"));
+    assert!(sheet.owner_optional);
+    assert_eq!(sheet.host.as_deref(), Some(">= 0.2"));
+    assert_eq!(sheet.runs_with.len(), 1);
+    assert_eq!(sheet.parents[0].module, "person");
+    let book = &sheet.kinds[0];
+    assert_eq!(book.declared.kind.to_string(), "book");
+    assert_eq!(book.declared.owned.len(), 1);
+    assert_eq!(book.declared.rules.len(), 1);
+    assert_eq!(book.old_keys[0].key.to_string(), "shelf.add");
+    let resolved = book.resolved.as_ref().expect("says extends");
+    assert_eq!(resolved.standard, "https://schema.org/Book");
+    assert!(resolved.fields.iter().any(|f| f.name.as_str() == "title"));
+}
+
+#[test]
+fn a_kind_without_extends_and_field_is_not_resolved() {
+    let text = KINDS
+        .replace("extends = [\"Object\"]\n", "")
+        .replace("field = [", "x = [");
+    // the unknown `x` is refused first; a plain kind row is read as it stands
+    assert_eq!(refused(&text), "sheet-unknown-field");
+    let plain = "module = \"m\"\ncontract = \"m\"\ncontract_version = \"0.1.0\"\ncommands = []\n[[kinds]]\nkind = \"k\"\n";
+    let sheet = read_sheet(plain).expect("reads");
+    assert!(sheet.kinds[0].resolved.is_none());
+}
+
+#[test]
+fn a_broken_sheet_is_refused_with_a_code() {
+    assert_eq!(refused("module = ["), "sheet-toml");
+    assert_eq!(
+        refused(&KINDS.replace("rights = ", "righs = ")),
+        "sheet-unknown-field"
+    );
+    assert_eq!(
+        refused(&KINDS.replace("contract_version = \"0.1.0\"", "contract_version = \"1\"")),
+        "sheet-wrong-form"
+    );
+    assert_eq!(
+        refused(&KINDS.replace("module = \"shelf\"\n", "")),
+        "sheet-missing-field"
+    );
+    assert_eq!(
+        refused(&KINDS.replace(
+            "basic = \"reference\", target = \"Page\", multiple",
+            "basic = \"text\", multiple"
+        )),
+        "sheet-owned-not-reference"
+    );
+    assert_eq!(
+        refused(&KINDS.replace(
+            "runs_with = [\"api-key\"]",
+            "runs_with = [\"api-key\", \"api-key\"]"
+        )),
+        "sheet-vault"
+    );
+    assert_eq!(
+        refused(&KINDS.replace(
+            "basic = \"measure\", dimension",
+            "basic = \"text\", dimension"
+        )),
+        "sheet-kind"
+    );
+    assert_eq!(
+        refused(&KINDS.replace("form_source_level = 1", "form_source_level = 0")),
+        "sheet-form-source-level"
+    );
+    assert_eq!(
+        refused(&KINDS.replace("at_least = \"0.7.0\"", "at_least = \"0.7\"")),
+        "sheet-requires"
+    );
+}
+
+#[test]
+fn two_flags_that_exclude_each_other_are_refused() {
+    let text = KINDS.replace(
+        "access = \"read\"\n",
+        "access = \"read\"\nhuman_only = true\nseat_only = true\n",
+    );
+    assert_eq!(refused(&text), "sheet-flags-exclude");
+}
+
+#[test]
+fn a_command_and_an_old_key_stand_once() {
+    let twice = format!(
+        "{KINDS}\n[[commands]]\ncapability = \"book.scale\"\nobject = \"Book\"\nactivity = \"Read\"\n"
+    );
+    assert_eq!(refused(&twice), "sheet-duplicate");
+    let key = KINDS.replace("old_keys = [{ word = \"create\", key = \"shelf.add\" }]", "old_keys = [{ word = \"create\", key = \"shelf.add\" }, { word = \"update\", key = \"shelf.add\" }]");
+    assert_eq!(refused(&key), "sheet-duplicate");
+}
+
+/// Every `commands.toml` below `FS_SHEET_CORPUS` (`<dir>/<module>/commands.toml`, with the generated `catalog/commands.json` beside it) reads, and the typed sheet agrees with what the JSON readers say of the generated file (the parity row, until the JSON readers are retired).
+#[test]
+fn the_corpus_reads_and_agrees_with_the_generated_json() {
+    let Some(dir) = std::env::var_os("FS_SHEET_CORPUS") else {
+        return;
+    };
+    let mut seen = 0;
+    for entry in std::fs::read_dir(Path::new(&dir))
+        .expect("corpus folder")
+        .flatten()
+    {
+        let folder = entry.path();
+        let Ok(source) = std::fs::read_to_string(folder.join("commands.toml")) else {
+            continue;
+        };
+        let name = folder.display().to_string();
+        let sheet = read_sheet(&source).unwrap_or_else(|p| panic!("{name}: {p}"));
+        let json =
+            std::fs::read_to_string(folder.join("catalog/commands.json")).expect("generated json");
+        let commands = read_commands(&json, |_| fs_kernel_module::CommandKind::default())
+            .expect("json commands");
+        assert_eq!(
+            format!("{:?}", sheet.commands),
+            format!("{commands:?}"),
+            "{name}: commands"
+        );
+        let kinds = read_kinds(&json).expect("json kinds");
+        assert_eq!(
+            format!("{:?}", sheet.declared_kinds()),
+            format!("{kinds:?}"),
+            "{name}: kinds"
+        );
+        assert_eq!(
+            fs_kernel_module::read_rights(&json).expect("rights"),
+            sheet.rights,
+            "{name}: rights"
+        );
+        let tree: serde_json::Value = serde_json::from_str(&json).expect("json");
+        for (kind, entry) in sheet
+            .kinds
+            .iter()
+            .zip(tree["kinds"].as_array().into_iter().flatten())
+        {
+            let Some(done) = &kind.resolved else { continue };
+            assert_eq!(
+                entry["standard"],
+                done.standard.as_str(),
+                "{name}: standard"
+            );
+            assert_eq!(entry["label"], done.label.as_str(), "{name}: label");
+            let fields: Vec<&str> = entry["fields"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|f| f["name"].as_str())
+                .collect();
+            let own: Vec<&str> = done.fields.iter().map(|f| f.name.as_str()).collect();
+            assert_eq!(fields, own, "{name}: resolved fields");
+            let basics: Vec<&str> = entry["fields"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|f| f["basic"].as_str())
+                .collect();
+            let own: Vec<&str> = done.fields.iter().map(|f| f.basic.word()).collect();
+            assert_eq!(basics, own, "{name}: resolved basic words");
+        }
+        seen += 1;
+    }
+    assert!(seen > 0, "the corpus folder holds no sheet");
+}

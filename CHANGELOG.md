@@ -14,6 +14,7 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c16, carried by c6): the capability topics `movie`, `movies` and `translations` (status planned) in `data/capabilities.txt` (append-only data lines).
 - Added (additive; AI-written, Claude Sonnet 5.5, worker for c5): `Stamped::with_args(&self, Vec<Value>) -> Stamped`: the same stamp (`who`, `at`) and command with only the arguments replaced; the caller cannot pass `who` or `at`; all proofs of the command are dropped (a re-argued command asks anew).
+- Added (additive; AI-written, Claude Sonnet 5.5, c1; cut CUT-read-sheet S1): `fs_kernel_module::read_sheet` / `read_sheet_with` and the typed `Sheet` (`SheetKind`, `ResolvedKind`, `OldKey`, `ModuleNeed`, `ParentPin`, `SheetProblem` with codes only). One reader of a module's `commands.toml`, for a module folder WITHOUT a `service`: the word tables (top, command, param, kind, field, rule, old key, word facts, set, absent), the checks of the kinds, the vault table and the resolving of kinds through fs-types move here from fs-blueprint (the old copy there is deleted in S2). The commands and kinds are read by the same readers as `commands.json`. New dependency `toml` 1 (parse only, pure Rust). `read_commands`, `read_kinds`, `read_rights` stay as they are. Kit rows: `tests/read_sheet.rs` (typed parts, refusal codes, parity with the generated `commands.json` for a corpus given by `FS_SHEET_CORPUS`).
 
 ## 0.8.3
 

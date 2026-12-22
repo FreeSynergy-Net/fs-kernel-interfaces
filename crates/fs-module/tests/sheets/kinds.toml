@@ -1,0 +1,46 @@
+module = "shelf"
+contract = "shelf"
+contract_version = "0.1.0"
+form_source_level = 1
+requires = [{ module = "person", required = true, at_least = "0.7.0" }, { module = "planning", required = false }]
+rights = "owner-only"
+owner = "optional"
+host = ">= 0.2"
+
+[vault]
+runs_with = ["api-key"]
+
+[[commands]]
+capability = "book.scale"
+object = "Book"
+activity = "Read"
+access = "read"
+one_of = [["id", "record"]]
+label = "book.cmd.scale"
+
+[[commands.params]]
+path = "servings"
+type = "number"
+required = true
+min = 1
+
+[[kinds]]
+kind = "book"
+object = "Book"
+names = "title"
+extends = ["Object"]
+standard = "https://schema.org/Book"
+sets = [{ set = "records", version = 1 }]
+absent = [{ function = "search", reason = "book.absent.search" }]
+old_keys = [{ word = "create", key = "shelf.add" }]
+rules = [{ word = "delete", says = "book.rule.delete", spec = { "kind" = "field-equals", "arg.field" = "status", "arg.value" = "closed" } }]
+field = [
+  { name = "title", basic = "text", required = true, label = "book.title" },
+  { name = "pages", basic = "reference", target = "Page", multiple = true, owned = true, label = "book.pages" },
+  { name = "weight", basic = "measure", dimension = "mass", label = "book.weight" },
+]
+
+[[parents]]
+module = "person"
+version = "0.7.0"
+digest = "sha256-abc"

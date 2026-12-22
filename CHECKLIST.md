@@ -696,3 +696,12 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. (quoted: "Actor-kind rules to refusals: AK-7 (home module joins codes into the refusal; register KindRefused); `change(from,to)` in the cut must be corrected · open"): open, belongs here now.
 - [ ] 21.12. (quoted: "Library steps AK-2 and AK-3b (KindDirectory implementation, KindRulings use); push only after AK-3a landed; one review for both · open (started)"): check against `crates/fs-actor-kinds` first (`KindDirectory` and `KindRulings::change` exist there); what is not in the crate is done here, branch `unreviewed/ak-3b-directory` of the old repo is the source.
 - [ ] 21.12. (quoted: "Released contract 0.6.3 work on branch ak-063 (060355f0) ... not landed and not tagged"): compare the old repo's branches `unreviewed/ak-063`, `unreviewed/ak4-core`, `unreviewed/ak-3b-directory` with `crates/fs-actor-kinds`; port what is missing as a card commit, then the old repo can be deleted (Strategy asks the user).
+
+## read_sheet (cut `.scratch/ideas/CUT-read-sheet.md`, 23.12.2026)
+- [x] 23.12. S1 (fs-module): `read_sheet` + typed `Sheet`, word tables and kind resolving moved from fs-blueprint, parity row against the generated `commands.json` (env `FS_SHEET_CORPUS`)
+- [ ] 23.12. S1 second step: the set-dependent checks (old key joined by the kind and equal to no primary key or `[[commands]]` capability; offer-or-declare-away over joined-set words) are in; open: the names of rights and text objects (card (e)) need a catalog given to the reader, decision of the advisors
+- [ ] 23.12. S1: run the parity row in CI against the shipped sheets of the module repos (a corpus folder is not committed here: it holds generated files); until S4 the module repos run the row themselves
+- [ ] 23.12. S1: `Sheet` lacks the digest over the CANONICAL serialisation of the resolved kinds (`[[parents]]`, cut 6a.3) and the pinned-kinds reader (`PinnedKinds` of fs-blueprint); both move in S2 together with the pinned-parent check
+- [ ] 23.12. S5: deprecate `read_commands`, `read_kinds`, `read_rights` (patch release, `#[deprecated]`), remove at the next breaking release; the parity row goes with them
+- [ ] 23.12. (fs-tool-release, S2, card there): delete the duplicated word tables and the second resolver call of fs-blueprint (`module_commands_fields.rs`, `module_kinds*.rs`, `module_word_facts.rs`, the vault table reading of `module_vault.rs`) once the tool reads `read_sheet`
+
