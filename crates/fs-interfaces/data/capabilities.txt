@@ -253,3 +253,5 @@ schedule.set | Read sources on a schedule | planned | Reading the catalog source
 schedule.off | Stop the schedule | planned | Not reading the catalog sources by itself. Only a person may do this
 # drawing (0.7.9, appended): the topic of the module drawing (fs-module-drawing) and the capability of the Draw program; its command keys `drawing.*` are not on this list yet.
 drawing | Drawings | stable | Vector drawings: shapes, paths and text (fs-module-drawing)
+# translation (0.8.x, appended): the topic of the module translation (fs-module-translation): the one store of shown texts, each text with all its languages inside; its command keys are the shared record words and are not on this list yet.
+translation | Translations | planned | Shown texts: one named text with every language it exists in, where each came from and which version of the source it was made from (fs-module-translation)
