@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c4; advisor card 22.12.): `VaultReason::TooManyInputs` (word `too-many-inputs`, `VaultReason` is `#[non_exhaustive]`): the typing door has too many typed secrets waiting; only that door hears it.
+
 ## 0.8.0
 
 - Changed: the public dependency `fs-types` (and `fs-kernel-types`, `fs-kernel-types-conformance`, `fs-conformance`) moves from 0.1 to 0.2; `fs-jscalendar` 0.1 -> 0.2 (fs-events, fs-module). Every crate that names an interface type from here must use fs-types 0.2 in the same go; the registry's 0.7.x still pulls 0.1.

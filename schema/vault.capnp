@@ -145,7 +145,7 @@ struct VaultAccessSpec {
 }
 
 # Pattern: Capability + Proxy - what ONE introduced connection may ask. Every method is decided by the vault rules first; a refusal
-# is a `problem` whose code comes from a closed set (`no-access`, `not-yet`, `lease-used`, `mismatch`, `bad-input`, `locked`):
+# is a `problem` whose code comes from a closed set (`no-access`, `not-yet`, `lease-used`, `mismatch`, `bad-input`, `locked`, `too-many-inputs`):
 # no label, no kind, no id, no engine text. Check `problem` FIRST (as at `lease`).
 interface VaultAccess {
   lease        @0 (id :SecretId, purpose :Text) -> (lease :Lease, problem :C.Problem);

@@ -22,17 +22,21 @@ pub enum VaultReason {
     BadInput,
     /// The vault is locked.
     Locked,
+    /// The typing door has too many typed secrets waiting for their modules: only the typing door hears it (it knows its own waiting
+    /// entries anyway), so the dialog can say so instead of "not allowed".
+    TooManyInputs,
 }
 
 impl VaultReason {
     /// Every reason.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::NoAccess,
         Self::NotYet,
         Self::LeaseUsed,
         Self::Mismatch,
         Self::BadInput,
         Self::Locked,
+        Self::TooManyInputs,
     ];
 
     /// The stable code of the reason.
@@ -45,6 +49,7 @@ impl VaultReason {
             Self::Mismatch => "mismatch",
             Self::BadInput => "bad-input",
             Self::Locked => "locked",
+            Self::TooManyInputs => "too-many-inputs",
         }
     }
 }
@@ -88,14 +93,7 @@ impl Why for VaultDenied {
     }
 
     fn code(&self) -> ReasonCode {
-        ReasonCode::fixed(match self.reason {
-            VaultReason::NoAccess => "no-access",
-            VaultReason::NotYet => "not-yet",
-            VaultReason::LeaseUsed => "lease-used",
-            VaultReason::Mismatch => "mismatch",
-            VaultReason::BadInput => "bad-input",
-            VaultReason::Locked => "locked",
-        })
+        ReasonCode::fixed(self.reason.word())
     }
 }
 
