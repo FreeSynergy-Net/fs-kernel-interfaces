@@ -43,12 +43,21 @@ struct Sink {
     format: PixelFormat,
 }
 
+/// The most buffers of one stream and the most pixels of one picture the fake allocates.
+const MOST_BUFFERS: usize = 16;
+const MOST_PIXELS: u64 = 64 * 1024 * 1024;
+
 impl ByteExport for MemoryBytes {
     fn allocate(
         &self,
         spec: &FrameSpec,
         buffers: usize,
     ) -> Result<(Vec<BufferTicket>, Box<dyn ByteSink>), ByteRefusal> {
+        // A request for more than a stream ever needs is refused BEFORE anything is allocated (the kit asks for far too much).
+        let area = u64::from(spec.size.width) * u64::from(spec.size.height);
+        if buffers == 0 || buffers > MOST_BUFFERS || area > MOST_PIXELS {
+            return Err(ByteRefusal::TooLarge);
+        }
         let mut all = self.slots.lock().unwrap_or_else(PoisonError::into_inner);
         let slot = u64::try_from(all.len()).map_err(|_| ByteRefusal::TooLarge)?;
         all.insert(slot, vec![None; buffers]);

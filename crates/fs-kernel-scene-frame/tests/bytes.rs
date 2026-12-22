@@ -3,7 +3,7 @@
 use fs_kernel_scene_frame::bytes::fake::{self, MemoryBytes};
 use fs_kernel_scene_frame::bytes::kit::{check_byte_transport, kit_spec};
 use fs_kernel_scene_frame::{
-    ByteExport, ByteImport, ByteRefusal, FrameTransport, NullBytes, SwapSet,
+    ByteExport, ByteImport, ByteRefusal, FrameTransport, NullBytes, SwapSet, TransportId,
 };
 
 #[test]
@@ -14,7 +14,7 @@ fn the_fake_keeps_every_rule_of_the_kit() {
 
 #[test]
 fn the_null_transport_offers_nothing_and_refuses_both_halves() {
-    let null = NullBytes::standing_in_for("cpu-shared");
+    let null = NullBytes::standing_in(TransportId::new("cpu-shared"));
     assert!(null.offer().is_none());
     assert_eq!(
         null.allocate(&kit_spec(), 2).err(),

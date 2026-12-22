@@ -11,4 +11,13 @@ publish = ["freesynergy"]
 
 # Only the registry leaf (`Keyed`, `Registry`: the ONE registry type, std only). Neither wgpu nor Bevy nor Blinc may appear in this contract.
 [dependencies]
+<<<<<<< HEAD
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.5", registry = "freesynergy" }
+=======
+fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.4", registry = "freesynergy" }
+
+# The in-memory fake and the conformance kit of the byte transports. On by default; a crate that only implements a transport in production may turn it off.
+[features]
+default = ["kit"]
+kit = []
+>>>>>>> 0623fa77 (scene-frame bytes: feature kit, NullBytes::standing_in(TransportId), kit row for huge streams)
