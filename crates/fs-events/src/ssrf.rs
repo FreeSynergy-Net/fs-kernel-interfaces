@@ -14,6 +14,11 @@ use crate::draft::{BasicValue, Reference};
 const PUBLIC: IpAddr = IpAddr::V4(std::net::Ipv4Addr::new(93, 184, 216, 34));
 
 /// `None` when the address may be fetched, else the code of the problem (never the address itself).
+///
+/// Fake only: a name the table does not know counts as public. Real fetches use `fs_kernel_connection::AddressRule`.
+#[deprecated(
+    note = "fake only: unknown names count as public; use fs-kernel-connection's AddressRule"
+)]
 #[must_use]
 pub fn refusal<S: std::hash::BuildHasher>(
     url: &Reference,

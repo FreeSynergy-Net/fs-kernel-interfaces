@@ -52,6 +52,7 @@ fn failed(old: &FetchState, now: Utc) -> FetchState {
 }
 
 impl FakeAppointments {
+    #[allow(deprecated)] // the in-crate fake resolver: unknown names count as public; moves to AddressRule with the feed code
     pub(crate) fn subscribe_calendar_impl(
         &self,
         name: &str,
@@ -89,6 +90,7 @@ impl FakeAppointments {
         Ok(s.calendar_view(&info))
     }
 
+    #[allow(deprecated)] // the in-crate fake resolver: unknown names count as public; moves to AddressRule with the feed code
     pub(crate) fn refresh_calendar_impl(&self, id: ObjectId) -> Result<Refreshed> {
         let mut s = self.lock();
         let cal = s.calendar(id)?.clone();
