@@ -59,10 +59,20 @@ pub trait ByteSource: Send {
 pub struct NullBytes(TransportId);
 
 impl NullBytes {
+    /// A Null transport that stands in for the transport `id`.
+    #[must_use]
+    pub fn standing_in(id: TransportId) -> Self {
+        Self(id)
+    }
+
     /// A Null transport that stands in for the transport called `name`.
+    #[deprecated(
+        since = "0.8.5",
+        note = "use `NullBytes::standing_in(TransportId)`: a name is no identity"
+    )]
     #[must_use]
     pub fn standing_in_for(name: &str) -> Self {
-        Self(TransportId::new(name))
+        Self::standing_in(TransportId::new(name))
     }
 }
 

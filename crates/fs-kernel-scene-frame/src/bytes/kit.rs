@@ -39,7 +39,8 @@ pub fn check_byte_transport(
     round_trip(export, import, transport)?;
     refuses_a_wrong_picture(export)?;
     refuses_an_unknown_buffer(export)?;
-    refuses_a_broken_ticket(export, import, transport)
+    refuses_a_broken_ticket(export, import, transport)?;
+    refuses_a_huge_stream(export)
 }
 
 /// Both open halves of one stream.
@@ -157,4 +158,23 @@ fn refuses_a_broken_ticket(
         Err(_) => Ok(()),
         Ok(_) => Err("a ticket with no fields and no handle was accepted".into()),
     }
+}
+
+/// A request for far more than a stream ever needs is refused, not carried out (no abort, no allocation of the asked size).
+fn refuses_a_huge_stream(export: &dyn ByteExport) -> Result<(), String> {
+    let spec = kit_spec();
+    if export.allocate(&spec, 1 << 40).is_ok() {
+        return Err("2^40 buffers were accepted".into());
+    }
+    let huge = FrameSpec {
+        size: FrameSize {
+            width: u32::MAX,
+            height: u32::MAX,
+        },
+        ..spec
+    };
+    if export.allocate(&huge, 2).is_ok() {
+        return Err("a picture of u32::MAX x u32::MAX pixels was accepted".into());
+    }
+    Ok(())
 }

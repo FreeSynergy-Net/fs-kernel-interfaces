@@ -4,6 +4,9 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c8; advisors 23.12., carried by c6): `fs-kernel-scene-frame` feature `kit` (default on: the in-memory fake and the conformance kit of the byte transports; a crate that only implements a transport may turn it off), `NullBytes::standing_in(TransportId)`, and the kit row `refuses_a_huge_stream` (2^40 buffers and a u32::MAX x u32::MAX picture are refused, never carried out; the fake refuses above 16 buffers or 64 Mpx).
+- Deprecated: `NullBytes::standing_in_for(&str)` (use `standing_in(TransportId)`; removed at the next breaking release).
+
 ## 0.8.4
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c16, carried by c6): the capability topics `movie`, `movies` and `translations` (status planned) in `data/capabilities.txt` (append-only data lines).

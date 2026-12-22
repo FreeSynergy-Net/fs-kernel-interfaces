@@ -1,6 +1,8 @@
 //! The byte-transport family of the contract `scene-frame`: transports that move a finished picture as bytes.
 
+#[cfg(feature = "kit")]
 pub mod fake;
+#[cfg(feature = "kit")]
 pub mod kit;
 mod picture;
 mod refusal;
