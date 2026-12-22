@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-scene-frame"
 description = "The contract `scene-frame` of FreeSynergy: how the picture of a 3D engine reaches the host that owns the window (frame source, frame sink, transports as objects), without any toolkit or GPU type"
-version.workspace = true
+version = "0.8.6"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true

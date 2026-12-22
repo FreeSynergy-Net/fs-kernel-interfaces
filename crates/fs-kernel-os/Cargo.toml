@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-os"
 description = "The contract `os` of FreeSynergy: the ONE operating-system object as a family template (privilege, places, processes, activity, package systems; each part is here or declared away, fail closed), the picking of the most derived family for a host, distro profiles as data, and the conformance kit. Traits, value objects, fakes and the kit only; no family code"
-version.workspace = true
+version = "0.8.6"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true

@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-actor-kinds"
 description = "The contract of actor kinds in FreeSynergy: a kind is an object that extends other kinds and declares only its difference (abilities, home, rules). Traits and value objects only - no kinds, no storage, no resolution"
-version.workspace = true
+version = "0.8.6"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true

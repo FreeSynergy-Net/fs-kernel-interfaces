@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-license"
 description = "The license standard of FreeSynergy: what a license lets someone do. A license answers for itself (objects in, one ruling out, a yes carries the duties that come with it), an expression of several licenses is answered by its recorded choice, and an export licence is accepted only if it is never looser than its sources"
-version.workspace = true
+version = "0.8.6"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true

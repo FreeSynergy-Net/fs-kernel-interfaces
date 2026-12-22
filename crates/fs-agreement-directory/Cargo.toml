@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-agreement-directory"
 description = "The contract of FreeSynergy agreements (DRAFT 0.1): the port agreements_v1 (positions, states, rights, the desk trait), built on proposals_v1 and pricing_types of fs-kernel-proposal-directory"
-version.workspace = true
+version = "0.8.6"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true

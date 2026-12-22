@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-proposal-directory"
 description = "The contract of FreeSynergy proposals and agreements (DRAFT 0.1): the traits proposals_v1 (offers and requests of the market, Valueflows), the shape of FEP-0837, the fake and the conformance rules"
-version.workspace = true
+version = "0.8.6"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true

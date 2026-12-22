@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-scene-stage"
 description = "The contract `scene-stage` of FreeSynergy: how module objects become a 3D scene (the renderer `scene3d` over the object tree, the scene vocabulary after glTF 2.0, the engine port `Stage`, signals that become commands), without any engine type"
-version.workspace = true
+version = "0.8.6"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true

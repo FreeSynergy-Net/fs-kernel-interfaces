@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-risk"
 description = "The runtime risk vocabulary of FreeSynergy: `RiskClass` (read, add, change, destructive, acts-in-name, excluded, unknown; what a person can release) and the `Mark` that carries it. A std-only leaf, so contract crates can use it without the MCP generator"
-version.workspace = true
+version = "0.8.6"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
