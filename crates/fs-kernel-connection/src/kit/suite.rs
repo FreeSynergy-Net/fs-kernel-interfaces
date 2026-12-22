@@ -8,11 +8,12 @@ use super::Fixture;
 use super::answer_rows::{Answer, NoCredentialSent};
 use super::cache_rows::{Expires, OfflineAged};
 use super::refusal_rows::{
-    AnyLinkLocal, AnyLoopback, CredentialEntry, HttpsOnly, Limited, PrivateAddress, RedirectHttp,
-    RedirectOffList, SizeCap, TimeCap,
+    AnyLinkLocal, AnyLoopback, Backslash, CredentialEntry, HttpsOnly, IdnaHost, Limited,
+    PercentHost, PrivateAddress, RedirectHttp, RedirectOffList, SizeCap, TimeCap, TrailingDot,
+    Unresolved,
 };
 
-/// The rows K1 to K14, for every implementation of `Fetch`.
+/// The rows K1 to K19, for every implementation of `Fetch`.
 #[derive(Clone, Copy, Debug)]
 pub struct FetchSuite;
 
@@ -32,6 +33,11 @@ impl<F: Fixture> Suite<F> for FetchSuite {
             Box::new(HttpsOnly),
             Box::new(SizeCap),
             Box::new(TimeCap),
+            Box::new(Backslash),
+            Box::new(PercentHost),
+            Box::new(IdnaHost),
+            Box::new(TrailingDot),
+            Box::new(Unresolved),
             Box::new(Expires),
             Box::new(NoCredentialSent),
             Box::new(CredentialEntry),

@@ -32,6 +32,11 @@ pub fn scenarios() -> Scenarios {
         slow: entry("sample.slow"),
         expiring: entry("sample.expiring"),
         credentialed: entry("sample.credentialed"),
+        backslash: entry("sample.backslash"),
+        percent_host: entry("sample.percent-host"),
+        idna_host: entry("sample.idna-host"),
+        trailing_dot: entry("sample.trailing-dot"),
+        unresolved: entry("sample.unresolved"),
     }
 }
 

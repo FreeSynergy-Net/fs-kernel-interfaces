@@ -52,10 +52,21 @@ fn a_feed_takes_https_and_webcal_and_refuses_the_rest_as_before() {
 }
 
 #[test]
-fn a_feed_name_that_is_not_resolved_is_taken_as_public() {
+fn no_rule_connects_without_a_checked_address() {
+    let feed = AddressRule::feed().check("https://a.example.org/", |_| vec![]);
+    assert_eq!(feed.unwrap_err(), AddressRefusal::Unresolved);
+    assert_eq!(
+        AddressRule::feed().check_addresses(&[]),
+        Err(AddressRefusal::Unresolved)
+    );
+    assert_eq!(
+        source().check_addresses(&[]),
+        Err(AddressRefusal::Unresolved)
+    );
+    // An IP literal is its own address.
     assert!(
         AddressRule::feed()
-            .check("https://a.example.org/", |_| vec![])
+            .check("https://93.184.216.34/", |_| vec![])
             .is_ok()
     );
 }
@@ -177,4 +188,72 @@ fn a_host_list_holds_plain_names_only() {
     let ok = HostList::new(["Data.Example.ORG"]).expect("a list");
     assert_eq!(ok.names(), ["data.example.org"]);
     assert!(ok.contains("DATA.example.org"));
+}
+
+#[test]
+fn the_checked_host_is_the_host_the_carried_url_reports() {
+    let rule = source();
+    let same = [
+        "https://data.example.org/x",
+        "https://DATA.Example.ORG/x",
+        "https://data%2eexample.org/x",
+        "https://data.example.org:443/x",
+    ];
+    for text in same {
+        let checked = rule
+            .check_url(text)
+            .unwrap_or_else(|e| panic!("{text}: {e:?}"));
+        assert_eq!(Some(checked.host()), checked.url().host_str(), "{text}");
+        assert_eq!(checked.host(), "data.example.org");
+    }
+}
+
+#[test]
+fn smuggling_forms_are_refused_or_read_as_the_client_reads_them() {
+    let rule = source();
+    let code = |t: &str| rule.check_url(t).unwrap_err();
+    assert_eq!(
+        code("https://data.example.org\\@evil.example.net/x"),
+        AddressRefusal::Host
+    );
+    assert_eq!(
+        code("https://evil.example.net\\.data.example.org/x"),
+        AddressRefusal::Host
+    );
+    assert_eq!(
+        code("https://evil%2eexample.net/x"),
+        AddressRefusal::OffList
+    );
+    assert_eq!(
+        code("https://d\u{e4}ta.example.org/x"),
+        AddressRefusal::Host
+    );
+    assert_eq!(code("https://data.example.org./x"), AddressRefusal::Host);
+    assert_eq!(code("https:data.example.org/x"), AddressRefusal::Host);
+    assert_eq!(code("https://0x7f.1/x"), AddressRefusal::OffList);
+    // The feed rule: a literal in any spelling is read as the client reads it.
+    let feed = AddressRule::feed();
+    assert_eq!(
+        feed.check_url("https://0x7f.1/x").unwrap_err().code(),
+        "url.private"
+    );
+    assert_eq!(
+        feed.check_url("https://2130706433/x").unwrap_err().code(),
+        "url.private"
+    );
+    // A backslash ends the authority, as in every client: the carried host is the one the client uses.
+    let back = feed
+        .check_url("https://a.example.org\\@b.example.org/")
+        .unwrap();
+    assert_eq!(back.host(), "a.example.org");
+}
+
+#[test]
+fn site_local_and_discard_ipv6_are_not_global() {
+    assert!(!fs_kernel_connection::is_global(ip("100::1")));
+    assert!(!fs_kernel_connection::is_global(ip("100:0:0:0:ffff::1")));
+    assert!(!fs_kernel_connection::is_global(ip("fec0::1")));
+    assert!(!fs_kernel_connection::is_global(ip("feff::1")));
+    assert!(fs_kernel_connection::is_global(ip("2606:4700::1111")));
+    assert!(fs_kernel_connection::is_global(ip("100:0:0:1::1")));
 }

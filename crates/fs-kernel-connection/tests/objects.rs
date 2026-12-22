@@ -54,7 +54,7 @@ fn names_tags_and_headers_are_checked_once() {
 #[test]
 fn the_refusal_words_are_stable_and_every_code_has_a_key() {
     assert_eq!(FetchRefusal::NotYetExpired.code(), "not-yet-expired");
-    assert_eq!(FetchRefusal::ALL.len(), 11);
+    assert_eq!(FetchRefusal::ALL.len(), 12);
     for code in FetchRefusal::ALL {
         assert_eq!(
             fs_kernel_types::coded::message_key(*code),

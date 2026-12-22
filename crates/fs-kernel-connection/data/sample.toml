@@ -101,6 +101,46 @@ time_cap_ms = 10000
 expires_min_secs = 60
 credential = "vault.some-key"
 
+[[entry]]
+name = "sample.backslash"
+hosts = ["data.example.org"]
+start = "https://data.example.org\\@evil.example.net/ok"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.percent-host"
+hosts = ["data.example.org"]
+start = "https://evil%2eexample.net/x"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.idna-host"
+hosts = ["data.example.org"]
+start = "https://dätä.example.org/x"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.trailing-dot"
+hosts = ["data.example.org"]
+start = "https://data.example.org./ok"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
+[[entry]]
+name = "sample.unresolved"
+hosts = ["nowhere.example.org"]
+start = "https://nowhere.example.org/x"
+size_cap = 1024
+time_cap_ms = 10000
+expires_min_secs = 60
+
 # The recorded pages, by address.
 [[page]]
 url = "https://data.example.org/ok"

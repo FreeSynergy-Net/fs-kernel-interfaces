@@ -3,9 +3,12 @@
 //!
 //! Pattern: Specification - one pure check (no sockets, no DNS inside: the answer of the resolver is passed in), so the crate
 //! compiles for every platform. A real implementation resolves once, checks EVERY address, connects to exactly that checked
-//! address and checks every redirect again.
+//! address and checks every redirect again. The address is parsed once (WHATWG, the `url` crate) and the parsed value travels
+//! with the answer.
 
 use std::net::IpAddr;
+
+use url::{Host, Url};
 
 use crate::global_address::is_global;
 use crate::{AddressRefusal, HostList};
@@ -25,17 +28,26 @@ pub struct AddressRule {
     any_port: bool,
 }
 
-/// An address whose text passed the rule; the host still has to be resolved and its addresses checked.
+/// An address that passed the rule. It CARRIES the parsed [`Url`]: a client builds its request from this value and never parses
+/// the text again, so the checker and the client cannot read one text two ways.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckedUrl {
+    url: Url,
     host: String,
+    literal: Option<IpAddr>,
 }
 
 impl CheckedUrl {
-    /// The host of the address, lower case, without brackets and port: the name to resolve.
+    /// The host of the address as the carried [`Url`] reports it, lower case, without brackets: the name to resolve.
     #[must_use]
     pub fn host(&self) -> &str {
         &self.host
+    }
+
+    /// The checked, parsed address (WHATWG): the one value a client connects with.
+    #[must_use]
+    pub fn url(&self) -> &Url {
+        &self.url
     }
 }
 
@@ -61,61 +73,81 @@ impl AddressRule {
         }
     }
 
-    /// The text of `url` against the rule (scheme, user, port, host, list, private names and literals).
+    /// The text of `url`, parsed once (WHATWG), against the rule: scheme, user, port, host, list, private names and literals.
+    /// A source address must also be ASCII as typed, hold no backslash, and its host must not end in a dot.
     ///
     /// # Errors
     /// [`AddressRefusal`]: the word of the first rule broken; never the address.
     pub fn check_url(&self, url: &str) -> Result<CheckedUrl, AddressRefusal> {
         let (scheme, rest) = url.split_once(':').ok_or(AddressRefusal::Scheme)?;
-        if !self.schemes.contains(&scheme.to_ascii_lowercase().as_str()) {
+        let scheme = scheme.to_ascii_lowercase();
+        if !self.schemes.contains(&scheme.as_str()) {
             return Err(AddressRefusal::Scheme);
         }
         let rest = rest.strip_prefix("//").ok_or(AddressRefusal::Host)?;
-        let auth = rest.split(['/', '?', '#']).next().unwrap_or_default();
-        if auth.contains('@') {
-            return Err(AddressRefusal::Credentials);
-        }
-        let (host, after) = match auth.strip_prefix('[') {
-            Some(v6) => v6.split_once(']').unwrap_or((v6, "")),
-            None => auth.split_once(':').map_or((auth, ""), |(h, p)| (h, p)),
-        };
-        let named_port = !after.is_empty() || (!auth.starts_with('[') && auth.contains(':'));
-        if named_port && !self.any_port {
-            return Err(AddressRefusal::Port);
-        }
-        if host.is_empty() {
+        // A parser reads `/` and `\` alike in the authority; text that starts with an empty authority is no address.
+        if rest.starts_with(['/', '\\']) || (self.hosts.is_some() && url.contains('\\')) {
             return Err(AddressRefusal::Host);
         }
-        let lower = host.to_ascii_lowercase();
-        if self.hosts.as_ref().is_some_and(|h| !h.contains(&lower)) {
+        if self.hosts.is_some() && !url.is_ascii() {
+            return Err(AddressRefusal::Host);
+        }
+        // `webcal` is https: the carried address is the https one.
+        let scheme = if scheme == "webcal" {
+            "https"
+        } else {
+            scheme.as_str()
+        };
+        let parsed = Url::parse(&format!("{scheme}://{rest}")).map_err(|_| AddressRefusal::Host)?;
+        if !parsed.username().is_empty() || parsed.password().is_some() {
+            return Err(AddressRefusal::Credentials);
+        }
+        if parsed.port().is_some() && !self.any_port {
+            return Err(AddressRefusal::Port);
+        }
+        let (host, literal) = match parsed.host() {
+            Some(Host::Domain(d)) => (d.to_owned(), None),
+            Some(Host::Ipv4(a)) => (a.to_string(), Some(IpAddr::V4(a))),
+            Some(Host::Ipv6(a)) => (a.to_string(), Some(IpAddr::V6(a))),
+            None => return Err(AddressRefusal::Host),
+        };
+        if host.is_empty() || (self.hosts.is_some() && host.ends_with('.')) {
+            return Err(AddressRefusal::Host);
+        }
+        if self.hosts.as_ref().is_some_and(|h| !h.contains(&host)) {
             return Err(AddressRefusal::OffList);
         }
-        let named = lower == "localhost"
+        let named = host == "localhost"
             || [".localhost", ".local", ".internal", ".lan"]
                 .iter()
-                .any(|s| lower.ends_with(s));
-        let literal_private = lower.parse::<IpAddr>().is_ok_and(|ip| !is_global(ip));
-        if named || literal_private {
+                .any(|s| host.ends_with(s));
+        if named || literal.is_some_and(|ip| !is_global(ip)) {
             return Err(AddressRefusal::Private);
         }
-        Ok(CheckedUrl { host: lower })
+        Ok(CheckedUrl {
+            url: parsed,
+            host,
+            literal,
+        })
     }
 
-    /// EVERY address the host resolved to: one private, loopback or link-local address among them refuses the host (M-c).
+    /// EVERY address the host resolved to: one private, loopback or link-local address among them refuses the host (M-c), and
+    /// NO address at all refuses it too: a fetch never connects without a checked address, under any rule.
     ///
     /// # Errors
-    /// [`AddressRefusal::Private`], or [`AddressRefusal::Unresolved`] for a source host with no address at all.
+    /// [`AddressRefusal::Private`], or [`AddressRefusal::Unresolved`] for an empty resolution.
     pub fn check_addresses(&self, addresses: &[IpAddr]) -> Result<(), AddressRefusal> {
         if addresses.iter().any(|ip| !is_global(*ip)) {
             return Err(AddressRefusal::Private);
         }
-        if addresses.is_empty() && self.hosts.is_some() {
+        if addresses.is_empty() {
             return Err(AddressRefusal::Unresolved);
         }
         Ok(())
     }
 
-    /// The text and then the addresses `lookup` gives for the host: the whole check of one hop (the first address and every redirect).
+    /// The text, then the addresses of the host (an IP literal is its own address; a name goes to `lookup`): the whole check of one
+    /// hop (the first address and every redirect).
     ///
     /// # Errors
     /// [`AddressRefusal`]: see [`AddressRule::check_url`] and [`AddressRule::check_addresses`].
@@ -124,7 +156,10 @@ impl AddressRule {
         L: FnOnce(&str) -> Vec<IpAddr>,
     {
         let checked = self.check_url(url)?;
-        self.check_addresses(&lookup(checked.host()))?;
+        let addresses = checked
+            .literal
+            .map_or_else(|| lookup(checked.host()), |ip| vec![ip]);
+        self.check_addresses(&addresses)?;
         Ok(checked)
     }
 }

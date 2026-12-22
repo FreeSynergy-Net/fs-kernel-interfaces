@@ -9,3 +9,7 @@
 ### Changed
 
 - `AddressRule` moved here from `fs-kernel-events` (`ssrf.rs`); `fs_kernel_events::ssrf::refusal` keeps its signature and its codes (`url.scheme`, `url.host`, `url.credentials`, `url.private`) and calls the moved rule.
+
+### Fix round 1
+
+- `AddressRule` parses once with the `url` crate and `CheckedUrl` carries the `Url`; source addresses with a backslash, non-ASCII host or trailing dot are refused. An empty resolution is refused under every rule (`AddressRefusal::Unresolved`, `FetchRefusal::Unresolved`). `is_global` also refuses `100::/64` and `fec0::/10`. Kit rows K15 to K19.

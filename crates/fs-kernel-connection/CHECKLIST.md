@@ -6,6 +6,7 @@
 - [ ] The `Limiter` port (Rev 5 says every call is admitted by it): today `Ctl` carries only the limiter's answer (`LimiterHint`).
 - [ ] Parameter members beyond cell, tile and date window (a new member is a new line in `ParamMember`, nothing else changes).
 - [ ] The entry records (`ServiceAccount` with way `public`, `provides`, endpoint template, `format`, `licence`): this crate has `SourceSheet` (hosts and limits) only.
+- [ ] The `fs_kernel_events::ssrf::refusal` adapter gets `#[deprecated]` when the feed code of fs-events moves onto `AddressRule` directly.
 - [ ] Decide whether the old `fs_kernel_events::ssrf::refusal` is deprecated now (the checklist line of the interfaces repo says "deprecated re-export for one release") or stays as the feed adapter.
 - [ ] The kit rows for DNS rebinding (resolve once, connect to the checked address) need a real implementation to run against; the fake only records the resolved addresses.
 - [ ] Platform check: `wasm32-unknown-unknown` compiles; `wasm32-wasip2` is not yet checked on the build machine (target not installed).

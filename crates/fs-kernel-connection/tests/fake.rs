@@ -90,6 +90,11 @@ fn it_refuses_with_the_named_word() {
         word("sample.credentialed"),
         FetchRefusal::NoCredentialAllowed
     );
+    assert_eq!(word("sample.backslash"), FetchRefusal::Unknown);
+    assert_eq!(word("sample.percent-host"), FetchRefusal::OffList);
+    assert_eq!(word("sample.idna-host"), FetchRefusal::Unknown);
+    assert_eq!(word("sample.trailing-dot"), FetchRefusal::Unknown);
+    assert_eq!(word("sample.unresolved"), FetchRefusal::Unresolved);
     assert_eq!(word("sample.nobody"), FetchRefusal::Unknown);
 }
 

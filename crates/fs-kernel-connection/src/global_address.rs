@@ -47,6 +47,10 @@ fn global6(a: Ipv6Addr) -> bool {
     if s[0] & 0xfe00 == 0xfc00 || s[0] & 0xffc0 == 0xfe80 || s[0] & 0xff00 == 0xff00 {
         return false;
     }
+    // 100::/64 (discard-only) and fec0::/10 (deprecated site-local) never lead to a public host.
+    if (s[0] == 0x0100 && s[1..4].iter().all(|x| *x == 0)) || s[0] & 0xffc0 == 0xfec0 {
+        return false;
+    }
     if s[0] == 0x2001 && (s[1] == 0 || s[1] == 0x0db8) {
         return false;
     }

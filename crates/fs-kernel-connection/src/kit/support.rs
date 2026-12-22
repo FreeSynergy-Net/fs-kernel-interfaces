@@ -46,3 +46,11 @@ pub(super) fn refused_with(answer: &Result<Fetched, FetchRefusal>, word: FetchRe
         Err(_) => fail(KitCode::WrongWord),
     }
 }
+
+/// Whether the answer must be a refusal, any word: the address is not one a source may go to, however it is written.
+pub(super) fn refused_any(answer: &Result<Fetched, FetchRefusal>) -> Verdict {
+    match answer {
+        Ok(_) => fail(KitCode::Delivered),
+        Err(_) => Verdict::Pass,
+    }
+}
