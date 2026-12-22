@@ -170,4 +170,22 @@ impl Stamped {
     pub fn command(&self) -> &Command {
         &self.command
     }
+
+    /// Pattern: Prototype - the same stamp on a copy with ONLY the arguments replaced (additive; the receiving end uses it
+    /// when it must narrow or complete the arguments, e.g. after a check).
+    /// `who` and `at` are kept by construction: the caller cannot pass them, so a sender is never changed. Kind, activity,
+    /// command key, record, expectation, step and trail stay as they were; `self` is not changed.
+    /// All proofs are DROPPED: a proof of sight belongs to the object a parameter named, and new arguments may name another
+    /// one, so a re-argued command asks for its proofs anew (the original keeps its own).
+    #[must_use]
+    pub fn with_args(&self, args: Vec<Value>) -> Stamped {
+        let mut command = self.command.clone();
+        command.what.args = args;
+        command.proofs.clear();
+        Stamped {
+            who: self.who.clone(),
+            at: self.at,
+            command,
+        }
+    }
 }
