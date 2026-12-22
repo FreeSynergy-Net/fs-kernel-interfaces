@@ -2,8 +2,6 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
-## Unreleased
-
 ## 0.8.6
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c11/c6): the capability topic `clock` (status planned) in `data/capabilities.txt` (append-only data line; the catalog line of the clock module needs it).
