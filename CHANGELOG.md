@@ -4,6 +4,10 @@
 
 Up to 0.8.6: version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carried the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Added (additive; AI-written, Claude Sonnet 5.5, c6; advisor must M1): the MCP tool `types.describe` (`fs-mcp`, generated `tasks_mcp.rs` / `tasks_cli.rs`) may now report the basic types `line` and `prose` (fs-kernel-types 0.2.5 adds them); its output schema gains these two enum values.
+
 ## 0.8.6
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c11/c6): the capability topic `clock` (status planned) in `data/capabilities.txt` (append-only data line; the catalog line of the clock module needs it).
