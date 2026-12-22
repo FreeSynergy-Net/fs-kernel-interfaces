@@ -12,7 +12,7 @@ publish = ["freesynergy"]
 [dependencies]
 async-trait = "0.1"
 # The seat hook every fixture extends.
-fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.4", registry = "freesynergy" }
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.5", registry = "freesynergy" }
 # Basic types (Reference, PersonRef, Revision, Utc, Page) and, from T1a/T1b, Measure, UnitRef, TimeSpan: ONE fs-types in the lock.
 fs-types = { version = "0.2.0", registry = "freesynergy" }
 
