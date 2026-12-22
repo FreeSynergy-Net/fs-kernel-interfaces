@@ -70,6 +70,16 @@ fn a_device_must_lie_below_dev_and_never_be_dev_itself() {
         "/dev/shm/x",
         "/dev/mqueue",
         "/dev/hugepages/a",
+        "/dev/mem",
+        "/dev/kmem",
+        "/dev/port",
+        "/dev/uinput",
+        "/dev/input/event0",
+        "/dev/tty0",
+        "/dev/pts/0",
+        "/dev/sda",
+        "/dev/dri/../mem",
+        "/dev/random",
     ] {
         let mut plan = plan();
         plan.devices.push(PathBuf::from(bad));
@@ -140,5 +150,21 @@ mod kit_k10 {
                 .any(|r| r.contains("never a rule it does not hold")),
             "{broken:?}"
         );
+    }
+}
+
+#[test]
+fn the_graphics_nodes_are_accepted() {
+    for good in [
+        "/dev/dri/renderD128",
+        "/dev/dri",
+        "/dev/nvidia0",
+        "/dev/nvidiactl",
+        "/dev/nvidia-uvm",
+        "/dev/null",
+    ] {
+        let mut plan = plan();
+        plan.devices = vec![PathBuf::from(good)];
+        assert_eq!(plan.check(), Ok(()), "{good}");
     }
 }

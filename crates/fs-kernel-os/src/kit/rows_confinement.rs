@@ -30,8 +30,15 @@ pub fn check_confinement(fixture: &dyn ConfinementFixture) -> Vec<&'static str> 
     floor.read.push(PathBuf::from("/home"));
     let mut memory = good.clone();
     memory.memory = 0;
-    let mut file_folder = good.clone();
-    file_folder.devices.push(PathBuf::from("/dev/shm"));
+    let bad_devices: Vec<ConfinementPlan> =
+        ["/dev/shm", "/dev/mem", "/dev/uinput", "/dev/input/event0"]
+            .iter()
+            .map(|path| {
+                let mut plan = good.clone();
+                plan.devices.push(PathBuf::from(path));
+                plan
+            })
+            .collect();
     let mut minimum = good.clone();
     minimum.minimum = Some(fixture.level().map_or(1, |l| l.saturating_add(1)));
     if !matches!(
@@ -40,11 +47,13 @@ pub fn check_confinement(fixture: &dyn ConfinementFixture) -> Vec<&'static str> 
     ) {
         broken.push("K10 a plan that breaks a floor is refused");
     }
-    if !matches!(
-        fixture.way().confine(&file_folder),
-        Err(ConfinementRefused::Floor(_))
-    ) {
-        broken.push("K10 a device that is a folder of files (/dev/shm) is refused");
+    if bad_devices.iter().any(|plan| {
+        !matches!(
+            fixture.way().confine(plan),
+            Err(ConfinementRefused::Floor(_))
+        )
+    }) {
+        broken.push("K10 a device off the allow-list or on the deny floor (/dev/shm, /dev/mem, /dev/uinput, /dev/input) is refused");
     }
     if !matches!(
         fixture.way().confine(&memory),

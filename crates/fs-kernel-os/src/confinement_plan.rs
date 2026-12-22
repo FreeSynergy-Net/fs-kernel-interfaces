@@ -1,7 +1,7 @@
 //! Pattern: Value Object - what a confinement is asked to allow. Data, with floors in code: a plan that breaks a floor is refused.
 
 use std::fmt;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 /// Why a confinement was not made.
 #[derive(Debug, PartialEq, Eq)]
@@ -71,17 +71,41 @@ fn forbidden(path: &Path) -> bool {
     !path.is_absolute() || path == Path::new("/") || private || proc
 }
 
-/// Floor: folders below `/dev` that hold FILES (tmpfs), not devices; a plan never lists one as a device, whatever a profile says.
-const FILE_FOLDERS_IN_DEV: [&str; 3] = ["/dev/shm", "/dev/mqueue", "/dev/hugepages"];
+/// Floor (deny, no profile lifts it): below `/dev`, these are never a device of a plan - memory and port access, input injection,
+/// terminals, and the folders that hold FILES (tmpfs). A name that STARTS with one of the prefixes counts (`tty0`, `ttyS1`).
+const DENIED_IN_DEV: [&str; 11] = [
+    "mem",
+    "kmem",
+    "port",
+    "uinput",
+    "input",
+    "tty",
+    "pts",
+    "ptmx",
+    "shm",
+    "mqueue",
+    "hugepages",
+];
 
-/// Whether `path` is a device path a plan may list: below `/dev`, not `/dev` itself, not a folder that holds files.
+/// Floor (allow-list): the only first names below `/dev` a plan may list, as prefixes: the graphics render nodes, the NVIDIA nodes
+/// (`nvidia0`, `nvidiactl`, `nvidia-uvm`) and `null`. A profile may list fewer, never other ones.
+const ALLOWED_IN_DEV: [&str; 3] = ["dri", "nvidia", "null"];
+
+/// Whether `path` is a device path a plan may list: a clean absolute path below `/dev` (no `.` or `..`), whose first name is on the
+/// allow-list and not on the deny floor. (The adapter checks again after canonicalize that it is a char device.)
 fn device_ok(path: &Path) -> bool {
+    let Ok(below) = path.strip_prefix("/dev") else {
+        return false;
+    };
+    let mut names = below.components();
+    let Some(Component::Normal(first)) = names.next() else {
+        return false;
+    };
+    let first = first.to_string_lossy();
     path.is_absolute()
-        && path.starts_with("/dev")
-        && path != Path::new("/dev")
-        && !FILE_FOLDERS_IN_DEV
-            .iter()
-            .any(|folder| path.starts_with(folder))
+        && names.all(|part| matches!(part, Component::Normal(_)))
+        && !DENIED_IN_DEV.iter().any(|bad| first.starts_with(bad))
+        && ALLOWED_IN_DEV.iter().any(|ok| first.starts_with(ok))
 }
 
 /// Bytes in a gibibyte.
@@ -142,7 +166,7 @@ impl ConfinementPlan {
     }
 
     /// The floors: no path is relative, `/` and the private roots (`/home`, `/root`, `/run/user`, `/var/home`, `/tmp`, `/var/tmp`,
-    /// and every folder above them) are never read, `/proc` only as `/proc/self`, a device is below `/dev` and never in `/dev/shm`, `/dev/mqueue` or `/dev/hugepages` (those hold files).
+    /// and every folder above them) are never read, `/proc` only as `/proc/self`, a device is on the allow-list below `/dev` (`dri`, `nvidia*`, `null`) and never on the deny floor (`mem`, `kmem`, `port`, `uinput`, `input`, `tty*`, `pts`, `ptmx`, `shm`, `mqueue`, `hugepages`).
     ///
     /// # Errors
     /// [`ConfinementRefused::Floor`] naming the first path that breaks one.
