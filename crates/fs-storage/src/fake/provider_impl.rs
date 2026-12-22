@@ -5,6 +5,7 @@
 use super::access::Actor;
 use super::read::MemBlob;
 use super::state::{FakeStorage, Fault};
+use crate::blob_life::BlobLifecycle;
 use crate::ctl::{Blob, ByteSource, Ctl};
 use crate::entry::{
     ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, Root, StorageCaps, Token, WriteOpts,
@@ -174,3 +175,6 @@ impl StorageProvider for FakeStorage {
         self.run(|w, a| w.changes_since(a, since))
     }
 }
+
+/// The sample world serves several people in one root, so it does not drop blobs: the default answer (`Unsupported`) stays.
+impl BlobLifecycle for FakeStorage {}

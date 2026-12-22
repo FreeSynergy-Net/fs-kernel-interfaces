@@ -3,6 +3,8 @@
 //! Pattern: Fake (a real, small implementation of the trait; faults are switchable for the mutant tests).
 
 mod access;
+mod blobs;
+mod blobs_impl;
 mod facts;
 mod faults;
 mod local;
@@ -17,6 +19,7 @@ mod state;
 mod trash;
 mod write;
 
+pub use blobs::{BlobFault, FakeBlobs, blob_rules_for};
 pub use faults::{ALL_FAULTS, rules_for};
 pub use local::FakeLocal;
 pub use sample::{GROUP_NAME, Sample, sample};

@@ -10,6 +10,7 @@
 //! Reused instead of written here: `cap-std` (path confinement) and `infer` / `mime_guess` (file type) are for the
 //! providers in `fs-modules-file`, not for this contract (it has no disk access).
 
+pub mod blob_life;
 pub mod blob_store;
 #[cfg(feature = "fake")]
 pub mod conformance;
@@ -25,6 +26,7 @@ pub mod ids;
 pub mod place;
 pub mod provider;
 
+pub use blob_life::{BlobDrop, BlobLifecycle};
 pub use blob_store::{BlobOpts, ImageSize};
 pub use ctl::{Blob, ByteSource, Ctl, MAX_READ, MemSource};
 pub use entry::{
@@ -35,7 +37,10 @@ pub use entry_name::EntryName;
 pub use error::{Error, NameProblem, Result};
 pub use facts::{ByteCount, StorageFacts};
 #[cfg(feature = "fake")]
-pub use fake::{ALL_FAULTS, FakeLocal, FakeStorage, Fault, Sample, rules_for, sample};
+pub use fake::{
+    ALL_FAULTS, BlobFault, FakeBlobs, FakeLocal, FakeStorage, Fault, Sample, blob_rules_for,
+    rules_for, sample,
+};
 pub use fs_types::{FileRef, MediaType, PersonArt, PersonRef};
 pub use generator_name::GeneratorName;
 pub use ids::{EntryId, split_path, validate_name};

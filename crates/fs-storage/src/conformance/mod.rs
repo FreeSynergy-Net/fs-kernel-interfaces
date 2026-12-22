@@ -14,6 +14,8 @@
 mod admin;
 mod big;
 mod blob;
+mod blob_life;
+mod blob_range;
 mod by_ref;
 mod changes;
 mod fixture;
@@ -28,6 +30,7 @@ mod run;
 mod scope;
 mod write;
 
+pub use blob_life::{BlobFixture, run_blob_lifecycle};
 pub use fixture::Fixture;
 pub use fs_kernel_fixture_kit::Report;
 pub use generator::generator_rule;
