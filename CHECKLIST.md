@@ -685,3 +685,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. fs-object-host (C5, after the rpc half): `declare.rs::audience_of` = `facts.not_for_ai()` per kind ceiling `ai_access` instead of `for_people_only()`; host test.
 - [ ] 21.12. Host side of `narrowToAi` (C1; the wire half is on branch `unreviewed/c1-narrow-to-ai`: schema ordinal 11, kit rows NA1-NA5): `fs-rpc` serves the method over `Ports::narrow_to_ai` / `Guarded::connect_seat` (branch `unreviewed/c1-attested-ai`), a bridge calls it and drops the wide client, then a released fixture declares `narrowing()` so NA1-NA5 run there
 - [x] 21.12. `record.is-anchor(field=...)`: optional reference field, fact `anchor_ref_fact`, Open when unresolved (host items E); the host must still build the fact `about.stored.ref.<field>.anchor` when it asks (card at the host)
+
+## Kernel crates depend on no lib (22.12.2026, advisor ruling)
+- [ ] fs-events (`draft/appointments/parts.rs`, `time.rs`) and fs-module (`conformance/value_checks.rs`) import `RecurrenceRule`, `Alert`, `Dur`, `Origin` and `Zone` from `fs_types` and drop the `fs-jscalendar` dependency; before the next fs-types major (0.3). Depends on C1's fs-kernel-types card (the values move down, additive patch).
