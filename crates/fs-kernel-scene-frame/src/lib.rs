@@ -14,6 +14,7 @@
 //!
 //! Not in here: the scene itself (what is drawn comes from the tree contract of the object model), game rules, menus (the host's GUI).
 
+pub mod bytes;
 pub mod conformance;
 mod error;
 pub mod fake;
@@ -26,6 +27,9 @@ mod spec;
 mod ticket;
 mod transport;
 
+pub use bytes::{
+    ByteExport, ByteImport, ByteRefusal, ByteSink, ByteSource, FramePicture, NullBytes,
+};
 pub use error::FrameError;
 pub use input::{SceneInput, Tick};
 pub use negotiate::pick_transport;
