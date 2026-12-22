@@ -17,6 +17,7 @@
 
 mod allowed;
 mod audience;
+mod blob_decl;
 mod candidate;
 mod change;
 mod claimed;
@@ -57,6 +58,7 @@ pub use self::audience::{
     AI_NOT_ALLOWED_CODE, Admitted, AiAccess, Audience, AudienceFlags, HasAudience, NotForThisActor,
     SeatOnly,
 };
+pub use self::blob_decl::{BlobDecl, DoorBlobLimits};
 pub use self::candidate::{AbsentReason, Candidate, CandidatePage, Rest};
 pub use self::change::{ChangeKind, ChangePage, ChangeRef, ChangesQuery, Conflict, FieldClash};
 pub use self::claimed::Claimed;

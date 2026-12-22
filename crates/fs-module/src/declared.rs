@@ -4,6 +4,7 @@
 use crate::expect::Expect;
 use crate::param_source::ParamSource;
 use fs_kernel_interfaces::forms::Art;
+use fs_kernel_interfaces::module::BlobDecl;
 use fs_kernel_interfaces::object::CommandKey;
 
 /// On what a command works.
@@ -159,6 +160,8 @@ pub struct DeclaredCommand {
     pub import: bool,
     /// Whether the caller must send the revision it saw (`"expect"`: `none`, `required`); [`Expect::None`] when not declared. Only a record command may say `required` ([`crate::declaration`] refuses it on a set command); the revision comes with the record (`RecordView.revision`) and goes back as `Invocation.expect`.
     pub expect: Expect,
+    /// The ceiling of the bytes served WITH the command (`"blob"`: `{ "max_bytes", "deadline" }`, the deadline in whole seconds); `None` when not declared = the door-wide limits.
+    pub blob: Option<BlobDecl>,
 }
 
 impl DeclaredCommand {
@@ -181,6 +184,7 @@ impl DeclaredCommand {
             reads: None,
             import: false,
             expect: Expect::None,
+            blob: None,
         }
     }
 }

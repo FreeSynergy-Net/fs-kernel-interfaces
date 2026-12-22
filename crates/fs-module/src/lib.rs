@@ -78,7 +78,7 @@ pub use commands_json::{CommandsJsonError, read_commands};
 pub use condition_kit::check_leaf_maker;
 #[cfg(feature = "conformance")]
 pub use conformance::value_checks::ValueCheck;
-pub use declaration::declaration;
+pub use declaration::{declaration, declaration_within};
 pub use declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 pub use expect::Expect;
 #[cfg(feature = "fake")]

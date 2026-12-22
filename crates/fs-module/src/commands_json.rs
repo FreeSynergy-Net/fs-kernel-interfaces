@@ -12,7 +12,9 @@
 use crate::declared::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 use crate::expect::Expect;
 use crate::param_source::ParamSource;
+use fs_kernel_interfaces::module::BlobDecl;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey};
+use fs_kernel_storage::ByteCount;
 use serde_json::Value;
 
 /// Why a `commands.json` could not be read.
@@ -89,6 +91,7 @@ pub(crate) fn commands_in(
                 import: flag_at(c, "import", key)?,
                 expect: text_at(c, "expect", key)?
                     .map_or(Expect::None, |word| Expect::from_word(&word)),
+                blob: read_blob(c, key)?,
             })
         })
         .collect()
@@ -125,6 +128,31 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         source: read_source(p),
         sees: read_sees(command, name, p)?,
         field,
+    })
+}
+
+/// `blob`: missing = none (the door-wide limits hold); `{ "max_bytes", "deadline" }` (whole numbers, the deadline in seconds) = the ceiling of
+/// the command. Anything else (a flag, a missing or non-number part, zero) REFUSES the file: read as missing it would fall back to
+/// the door-wide limit that the author meant to lower.
+fn read_blob(c: &Value, command: &str) -> Result<Option<BlobDecl>, CommandsJsonError> {
+    let Some(blob) = c.get("blob") else {
+        return Ok(None);
+    };
+    let number = |word: &str| {
+        blob.get(word)
+            .and_then(Value::as_u64)
+            .ok_or_else(|| wrong(command, &format!("blob.{word}"), "whole number"))
+    };
+    let (bytes, seconds) = (number("max_bytes")?, number("deadline")?);
+    BlobDecl::new(
+        ByteCount::new(bytes),
+        std::time::Duration::from_secs(seconds),
+    )
+    .map(Some)
+    .map_err(|_| {
+        CommandsJsonError::Shape(format!(
+            "{command}: `blob` declares zero bytes or a zero deadline"
+        ))
     })
 }
 

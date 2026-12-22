@@ -4,7 +4,7 @@
 //! [`Declaration`] here, once, at the start; it never fills a [`CommandFacts`] by hand, so the file stays the one source.
 
 use fs_kernel_interfaces::module::kinds;
-use fs_kernel_interfaces::module::{CommandFacts, Declaration, Refusal};
+use fs_kernel_interfaces::module::{CommandFacts, Declaration, DoorBlobLimits, Refusal};
 use fs_kernel_interfaces::object::{CheckedName, KindName};
 
 use crate::declared::{CommandKind, DeclaredCommand};
@@ -49,6 +49,9 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
                     ),
                 ));
             }
+            if let Some(blob) = c.blob {
+                facts = facts.with_blob(blob);
+            }
             for param in &c.params {
                 if let Some(kind_in) = &param.sees {
                     if !c.params.iter().any(|p| p.name == *kind_in) {
@@ -67,6 +70,19 @@ pub fn declaration(commands: &[DeclaredCommand]) -> Result<Declaration, Refusal>
         })
         .collect::<Result<Vec<_>, Refusal>>()?;
     Declaration::of(facts)
+}
+
+/// The declaration of `commands` for a door with the door-wide `door` limits: as [`declaration`], and a command that declares a `blob`
+/// above them is refused at sheet read (never clamped; a declaration below them wins, a command without `blob` keeps the door-wide limits).
+///
+/// # Errors
+/// Everything [`declaration`] refuses, and `bad-arguments`: a `blob` above the door-wide ceiling.
+#[allow(clippy::result_large_err)]
+pub fn declaration_within(
+    commands: &[DeclaredCommand],
+    door: &DoorBlobLimits,
+) -> Result<Declaration, Refusal> {
+    declaration(commands)?.within(door)
 }
 
 /// The word a command must declare, or the refusal that names what is missing.

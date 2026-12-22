@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use fs_kernel_decision::{Decide, Ruling, Why};
 
-use super::{AiAccess, Context, HasAudience, PageAudiences, Refusal, Sees};
+use super::{AiAccess, BlobDecl, Context, HasAudience, PageAudiences, Refusal, Sees};
 use crate::function_sets::FunctionSets;
 use crate::object::{CheckedName, CommandKey, KindName, PROOFS_MAX};
 
@@ -54,6 +54,8 @@ pub struct CommandFacts {
     /// A file that is imported may ask for this command (`import = true`): its word is an import word of the kind
     /// ([`Reading::checked`](crate::object::Reading::checked)). `false` = never from a file.
     pub import: bool,
+    /// The ceiling of the bytes served WITH this command (`blob`); `None` = the door-wide limits, as before.
+    pub blob: Option<BlobDecl>,
 }
 
 impl CommandFacts {
@@ -70,6 +72,7 @@ impl CommandFacts {
             reads: None,
             sees: Vec::new(),
             import: false,
+            blob: None,
         }
     }
 
@@ -144,7 +147,7 @@ impl CommandFacts {
 /// The empty declaration (`Default`) declares nothing: every command is `unknown-command`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Declaration {
-    commands: BTreeMap<CommandKey, CommandFacts>,
+    pub(super) commands: BTreeMap<CommandKey, CommandFacts>,
     pub(super) pages: PageAudiences,
 }
 
@@ -274,7 +277,7 @@ impl Declaration {
 }
 
 /// A declaration that cannot stand; `key` is the module's own text, so it is shown as written.
-fn incomplete(key: &str, why: &str) -> Refusal {
+pub(super) fn incomplete(key: &str, why: &str) -> Refusal {
     Refusal::saying(&kinds::BAD_ARGUMENTS, &format!("command `{key}` {why}"))
 }
 
