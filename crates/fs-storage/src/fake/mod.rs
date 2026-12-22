@@ -8,6 +8,7 @@ mod faults;
 mod local;
 mod moving;
 mod naive;
+mod place;
 mod provider_impl;
 mod read;
 mod sample;

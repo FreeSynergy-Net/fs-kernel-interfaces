@@ -4,6 +4,8 @@ Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenera
 
 ## Unreleased
 
+- Added (additive; AI-written, Claude Sonnet 5.5, c6; advisors 22.12.): `StorageProvider::parent_of(&EntryId) -> Parent` and `place_of(&EntryId) -> Place` (defaults `Unsupported`, never a guessed value; an entry the asker may not see answers like a missing one), new `Parent` (`Of`/`Root`) and `Place` (`Live`/`Trash`), both `#[non_exhaustive]`; the fake implements them; kit rows `place.flips`, `parent.follows-move`, `parent.root-top`, `place.unseen-like-missing`.
+
 ## 0.8.1
 
 - Added (additive; AI-written, Claude Sonnet 5.5, c8, carried by c6; advisors 22.12.): `Format::convert_content(&self, src: &mut dyn Read, out: &mut dyn Write, limits: ReadLimits) -> Result<MeasuredFacts, FormatProblem>` (default `NotOffered`; the caller stores the output through `store_blob`), `MeasuredFacts`, `FeatureName`, `FormatSpec::reads_features` and `covers_features`, the guard `convert_checked` (a package that does not list every needed feature is refused as `NotOffered` before anything is read or written); kit row in `run_format` (10 -> 11 rows).

@@ -14,6 +14,7 @@ use crate::error::{Error, Result};
 use crate::facts::StorageFacts;
 use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
+use crate::place::{Parent, Place};
 use crate::provider::StorageProvider;
 use async_trait::async_trait;
 use fs_types::{FileRef, Page};
@@ -64,6 +65,12 @@ impl StorageProvider for FakeStorage {
     }
     async fn stat(&self, id: &EntryId) -> Result<Entry> {
         self.run(|w, a| w.stat_of(a, id))
+    }
+    async fn parent_of(&self, id: &EntryId) -> Result<Parent> {
+        self.run(|w, a| w.parent_of_node(a, id))
+    }
+    async fn place_of(&self, id: &EntryId) -> Result<Place> {
+        self.run(|w, a| w.place_of_node(a, id))
     }
     async fn stat_by_ref(&self, file: &FileRef) -> Result<StorageFacts> {
         self.run(|w, a| w.facts_of_ref(a, file, self.ref_mode))

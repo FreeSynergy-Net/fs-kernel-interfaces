@@ -3,7 +3,9 @@
 //! Pattern: Template method.
 
 use super::fixture::{Fixture, record};
-use super::{admin, blob, by_ref, generator, names, operator_log, read, rights, scope, write};
+use super::{
+    admin, blob, by_ref, generator, names, operator_log, place, read, rights, scope, write,
+};
 use fs_kernel_fixture_kit::Report;
 
 /// Run all rules. `make` builds a fresh fixture (a fresh sample world) for every rule, so no rule sees the changes of
@@ -103,6 +105,7 @@ pub async fn run(make: &dyn Fn() -> Fixture) -> Report {
         "operator.log",
         operator_log::operator_log(&make()).await,
     );
+    place::run_rows(&mut r, make).await;
     super::matrix::run_rows(&mut r, make, &super::matrix::rows()).await;
     r
 }

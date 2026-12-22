@@ -22,6 +22,7 @@ pub mod facts;
 pub mod fake;
 pub mod generator_name;
 pub mod ids;
+pub mod place;
 pub mod provider;
 
 pub use blob_store::{BlobOpts, ImageSize};
@@ -38,4 +39,5 @@ pub use fake::{ALL_FAULTS, FakeLocal, FakeStorage, Fault, Sample, rules_for, sam
 pub use fs_types::{FileRef, MediaType, PersonArt, PersonRef};
 pub use generator_name::GeneratorName;
 pub use ids::{EntryId, split_path, validate_name};
+pub use place::{Parent, Place};
 pub use provider::{Listener, StorageProvider, Subscription, resolve_by_list};

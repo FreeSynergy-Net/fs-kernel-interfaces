@@ -20,6 +20,15 @@ pub const ADDED_METHODS: &[(&str, &[&str])] = &[
     ("stat_by_ref", &["stat.by-ref", "stat.by-ref.own-first"]),
     ("open_by_ref", &["open.by-ref"]),
     ("store_blob", &["store.blob"]),
+    (
+        "parent_of",
+        &[
+            "parent.follows-move",
+            "parent.root-top",
+            "place.unseen-like-missing",
+        ],
+    ),
+    ("place_of", &["place.flips", "place.unseen-like-missing"]),
 ];
 
 /// Methods that are not in the table because a named rule covers them (each must be a rule of `run`, see the meta test).

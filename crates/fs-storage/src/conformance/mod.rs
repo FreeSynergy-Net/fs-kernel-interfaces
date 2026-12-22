@@ -21,6 +21,7 @@ mod generator;
 pub mod matrix;
 mod names;
 mod operator_log;
+mod place;
 mod read;
 mod rights;
 mod run;

@@ -13,6 +13,7 @@ use crate::error::{Error, Result};
 use crate::facts::StorageFacts;
 use crate::generator_name::GeneratorName;
 use crate::ids::{EntryId, split_path};
+use crate::place::{Parent, Place};
 use async_trait::async_trait;
 use fs_types::{FileRef, Page};
 use std::sync::Arc;
@@ -102,6 +103,14 @@ pub trait StorageProvider: Send + Sync {
     /// Move below another folder.
     async fn move_to(&self, _id: &EntryId, _to: &EntryId, _on: OnConflict) -> Result<Entry> {
         not_possible("storage.move")
+    }
+    /// What `id` hangs below (a folder, or the root it tops); an entry the asker may not see answers like a missing one.
+    async fn parent_of(&self, _id: &EntryId) -> Result<Parent> {
+        not_possible("storage.parent-of")
+    }
+    /// Whether `id` is live or in the trash; an entry the asker may not see answers like a missing one.
+    async fn place_of(&self, _id: &EntryId) -> Result<Place> {
+        not_possible("storage.place-of")
     }
     /// Copy (a link is copied as a link, a folder with its content).
     async fn copy_to(
