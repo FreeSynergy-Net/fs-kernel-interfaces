@@ -123,6 +123,10 @@ mod kit_k10 {
         fn level(&self) -> Option<u8> {
             self.0.level()
         }
+        fn link(&self, at: &std::path::Path, to: &std::path::Path) -> bool {
+            self.0.link(at, to);
+            true
+        }
     }
 
     #[test]
@@ -166,5 +170,42 @@ fn the_graphics_nodes_are_accepted() {
         let mut plan = plan();
         plan.devices = vec![PathBuf::from(good)];
         assert_eq!(plan.check(), Ok(()), "{good}");
+    }
+}
+
+#[test]
+fn a_resolved_plan_is_checked_again_on_the_real_paths() {
+    let mut plan = plan();
+    plan.read.push(PathBuf::from("/opt/fs/runner/lib"));
+    let up = |p: &Path| {
+        Some(if p.starts_with("/opt/fs/runner/lib") {
+            PathBuf::from("/home/x")
+        } else {
+            p.to_path_buf()
+        })
+    };
+    assert_eq!(
+        plan.resolved_with(&up),
+        Err(ConfinementRefused::Floor("/home/x".into()))
+    );
+    let gone = plan
+        .resolved_with(&|p: &Path| (!p.starts_with("/opt/fs/runner/lib")).then(|| p.to_path_buf()));
+    assert_eq!(
+        gone.unwrap().left_out,
+        vec![PathBuf::from("/opt/fs/runner/lib")]
+    );
+}
+
+#[test]
+fn a_device_never_gets_more_than_read_write_ioctl() {
+    for wider in ["make", "remove", "truncate", "refer"] {
+        let mut plan = plan();
+        match wider {
+            "make" => plan.device_rights.make = true,
+            "remove" => plan.device_rights.remove = true,
+            "truncate" => plan.device_rights.truncate = true,
+            _ => plan.device_rights.refer = true,
+        }
+        assert_eq!(plan.check(), Err(ConfinementRefused::Rights(wider)));
     }
 }

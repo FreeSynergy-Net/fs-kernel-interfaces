@@ -28,6 +28,8 @@ mod anchor;
 mod confinement;
 mod confinement_plan;
 mod confinement_report;
+mod confinement_resolve;
+mod confinement_rights;
 mod family;
 mod fit;
 #[cfg(feature = "kit")]
@@ -50,6 +52,7 @@ pub use anchor::{Anchor, PersonAnchors, SystemAnchors};
 pub use confinement::Confinement;
 pub use confinement_plan::{ConfinementPlan, ConfinementRefused};
 pub use confinement_report::ConfinementReport;
+pub use confinement_rights::DeviceRights;
 pub use family::OsFamily;
 pub use fit::Fit;
 pub use names::{DistroWord, FamilyName, PackageSystemName, ProfileName};

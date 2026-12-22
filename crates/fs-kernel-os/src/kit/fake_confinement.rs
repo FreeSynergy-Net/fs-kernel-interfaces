@@ -2,6 +2,8 @@
 //!
 //! Pattern: Test double - a [`Confinement`] that counts what it really applied; one mode lies, so the row that catches a liar is tested.
 
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::{Confinement, ConfinementPlan, ConfinementRefused, ConfinementReport};
@@ -11,6 +13,7 @@ pub struct FakeConfinement {
     level: Option<u8>,
     liar: bool,
     applied: AtomicUsize,
+    links: Mutex<Vec<(PathBuf, PathBuf)>>,
 }
 
 impl FakeConfinement {
@@ -21,6 +24,7 @@ impl FakeConfinement {
             level,
             liar: false,
             applied: AtomicUsize::new(0),
+            links: Mutex::new(Vec::new()),
         }
     }
 
@@ -31,6 +35,26 @@ impl FakeConfinement {
             liar: true,
             ..Self::at(None)
         }
+    }
+
+    /// A link in the pretend file system: `at` really is `to`.
+    pub fn link(&self, at: &Path, to: &Path) {
+        if let Ok(mut links) = self.links.lock() {
+            links.push((at.to_path_buf(), to.to_path_buf()));
+        }
+    }
+
+    fn resolve(&self, path: &Path) -> PathBuf {
+        self.links
+            .lock()
+            .ok()
+            .and_then(|links| {
+                links
+                    .iter()
+                    .find(|(at, _)| path.starts_with(at))
+                    .map(|(at, to)| to.join(path.strip_prefix(at).unwrap_or(Path::new(""))))
+            })
+            .unwrap_or_else(|| path.to_path_buf())
     }
 
     /// How many confinements really took effect.
@@ -48,7 +72,7 @@ impl FakeConfinement {
 
 impl Confinement for FakeConfinement {
     fn confine(&self, plan: &ConfinementPlan) -> Result<ConfinementReport, ConfinementRefused> {
-        plan.check()?;
+        let plan = plan.resolved_with(&|path| Some(self.resolve(path)))?;
         plan.minimum_met(self.level)?;
         let Some(level) = self.level else {
             if self.liar {

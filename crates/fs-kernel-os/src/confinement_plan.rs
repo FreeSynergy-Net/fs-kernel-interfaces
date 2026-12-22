@@ -3,6 +3,8 @@
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
+use crate::DeviceRights;
+
 /// Why a confinement was not made.
 #[derive(Debug, PartialEq, Eq)]
 pub enum ConfinementRefused {
@@ -17,6 +19,8 @@ pub enum ConfinementRefused {
     },
     /// The memory the plan allows is nothing or more than the floor.
     Memory(u64),
+    /// The plan gives a device more than read, write and ioctl (the right named).
+    Rights(&'static str),
     /// The process has other threads than the calling one, which a confinement would leave out (thread count found).
     Threads(usize),
     /// The system refused the request.
@@ -38,6 +42,10 @@ impl fmt::Display for ConfinementRefused {
             Self::Memory(bytes) => write!(
                 to,
                 "the confinement plan allows {bytes} bytes of memory, which no plan may"
+            ),
+            Self::Rights(right) => write!(
+                to,
+                "the confinement plan gives a device the right to {right}, which no plan may"
             ),
             Self::Threads(n) => write!(
                 to,
@@ -131,6 +139,8 @@ pub struct ConfinementPlan {
     /// The most memory (bytes of data segment and private writable mappings) the process may hold, set before the engine starts.
     /// Not the whole address space: graphics drivers reserve large virtual ranges.
     pub memory: u64,
+    /// What the process may do with a device: only the least rights (read, write, ioctl); a wider right is refused by [`Self::check`].
+    pub device_rights: DeviceRights,
 }
 
 impl ConfinementPlan {
@@ -165,6 +175,7 @@ impl ConfinementPlan {
             minimum: None,
             left_out,
             memory: 6 * GIB,
+            device_rights: DeviceRights::least(),
         }
     }
 
@@ -179,6 +190,7 @@ impl ConfinementPlan {
                 return Err(ConfinementRefused::Floor(path.clone()));
             }
         }
+        self.device_rights.check()?;
         if self.memory == 0 || self.memory > MOST_MEMORY {
             return Err(ConfinementRefused::Memory(self.memory));
         }
