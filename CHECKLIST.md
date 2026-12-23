@@ -716,4 +716,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 23.12. Kit side of "settings declared or none": a module that declares settings the program reads must declare them, or declare none, checked by the kit (Strategy item (5)).
 - [ ] 23.12. Card (kit of storage blob rows): a provider without `store_blob` makes the `BlobLifecycle` rows return Ok early instead of being reported as skipped (`blob.delete.*`, `blob.by-ref.range`): report them as skipped with the reason.
 - [ ] 23.12. Card (BlobDecl): `DoorBlobLimits` is defined in this crate; the door must build it from its own data and call `declaration_within`; the refusal detail text of an above-door declaration is a bare English string: make it a text object. The flip "an undeclared command refuses bytes" is a behaviour change reserved for 0.9.0.
-- [x] 23.12. 23.12. Card (E3): `NullBytes::standing_in_for(&str)` is deleted at the 0.9.0 breaking release (no deprecation mark was added, §7a.13).
+- [x] 23.12. Card (E3): `NullBytes::standing_in_for(&str)` is deleted at the 0.9.0 breaking release (no deprecation mark was added, §7a.13).
