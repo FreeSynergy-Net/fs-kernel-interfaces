@@ -63,6 +63,29 @@ fn own_version(manifest: &str) -> Option<(u64, u64, u64)> {
         .and_then(triple)
 }
 
+/// The `name = "..."` of the `[package]` table (the registry name; the directory under `crates/` may differ).
+fn package_name(manifest: &str) -> Option<String> {
+    let package = manifest
+        .split("\n[")
+        .find(|t| t.starts_with("package]") || t.starts_with("[package]"))?;
+    package
+        .lines()
+        .find_map(|l| l.strip_prefix("name = "))
+        .map(|n| n.trim().trim_matches('"').to_owned())
+}
+
+/// `data/new-crates.txt`: (crate name, reason) of the crates exempt from the lockstep floor. Comment lines start with `#`.
+fn new_crates() -> Vec<(String, String)> {
+    let text = fs::read_to_string(root().join("data/new-crates.txt")).expect("data/new-crates.txt");
+    text.lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .map(|l| {
+            let (name, reason) = l.split_once(' ').unwrap_or((l, ""));
+            (name.to_owned(), reason.trim().to_owned())
+        })
+        .collect()
+}
+
 fn baseline() -> (u64, u64, u64) {
     triple(
         &fs::read_to_string(root().join("data/lockstep-baseline.txt"))
@@ -148,10 +171,69 @@ fn row_3_a_dependency_minimum_is_never_above_the_version_it_points_at() {
 fn row_4_every_crate_version_is_at_least_the_lockstep_baseline() {
     for (name, _, manifest) in crates() {
         let version = own_version(&manifest).unwrap_or_else(|| panic!("{name}: no own version"));
+        // A crate that was never part of the lockstep line is named in `data/new-crates.txt` (crate + reason) and starts at
+        // 0.1.0; every other crate carries on from the lockstep baseline. A CHANGELOG line alone never exempts a crate.
+        let package = package_name(&manifest);
+        if new_crates()
+            .iter()
+            .any(|(listed, _)| Some(listed) == package.as_ref())
+        {
+            continue;
+        }
         assert!(
             version >= baseline(),
             "{name}: {version:?} is below the baseline {:?}",
             baseline()
+        );
+    }
+}
+
+#[test]
+fn row_4a_every_listed_new_crate_exists_has_a_reason_and_says_so_in_its_changelog() {
+    let all = crates();
+    for (name, reason) in new_crates() {
+        assert!(
+            reason.split_whitespace().count() >= 3,
+            "{name}: the reason in data/new-crates.txt is shorter than three words"
+        );
+        let (_, dir, _) = all
+            .iter()
+            .find(|(_, _, m)| package_name(m).as_ref() == Some(&name))
+            .unwrap_or_else(|| panic!("{name}: listed in data/new-crates.txt but no such package"));
+        let changelog = fs::read_to_string(dir.join("CHANGELOG.md")).unwrap_or_default();
+        assert!(
+            changelog
+                .lines()
+                .any(|l| l.starts_with("Baseline: new crate")),
+            "{name}: listed as a new crate but its CHANGELOG.md has no `Baseline: new crate` line"
+        );
+    }
+}
+
+/// Row 4b: a listed crate has no published version. The registry index is a checkout of `FreeSynergy-Net/fs-crates`;
+/// its path is in the environment variable `FS_CRATES_INDEX`. A plain test must not use the network, so without that
+/// checkout this test SKIPS and says so on stderr (run with `--nocapture` to read it); it never passes silently.
+#[test]
+fn row_4b_a_listed_new_crate_has_no_published_version_in_the_registry() {
+    let Some(index) = std::env::var_os("FS_CRATES_INDEX").map(PathBuf::from) else {
+        eprintln!(
+            "row_4b SKIPPED: FS_CRATES_INDEX (path of a checkout of FreeSynergy-Net/fs-crates) is not set"
+        );
+        return;
+    };
+    assert!(
+        index.join("config.json").is_file(),
+        "FS_CRATES_INDEX={} is not a registry checkout (no config.json)",
+        index.display()
+    );
+    for (name, _) in new_crates() {
+        // Index layout of a name of four or more characters: `ab/cd/<name>`.
+        let file = index.join(&name[..2]).join(&name[2..4]).join(&name);
+        let published = fs::read_to_string(&file).unwrap_or_default();
+        assert!(
+            published.trim().is_empty(),
+            "{name}: has a published version ({}); delete its entry from data/new-crates.txt",
+            file.display()
         );
     }
 }
