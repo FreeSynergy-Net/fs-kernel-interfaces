@@ -5,7 +5,7 @@ use fs_kernel_formats::{
     Order,
 };
 use fs_kernel_signing::fake::FakeVerifier;
-use fs_kernel_signing::{Digest, Fingerprint, Verified};
+use fs_kernel_signing::{CheckedName, Digest, Fingerprint, Purpose, Verified};
 use fs_kernel_types::MediaType;
 
 struct Source {
@@ -23,15 +23,29 @@ fn node(key: &str, family: &str) -> FormatNode {
         .with_claims(&[Capability::Read])
 }
 
-fn source(formats: Vec<FormatNode>) -> Source {
+fn source_for(purpose: &str, formats: Vec<FormatNode>) -> Source {
     // Only a verifier makes the proof; the fake one stands in for the reader's real one.
     let verifier = FakeVerifier::new(&["key-a"], &[]);
     let digest = Digest::parse(&"ab".repeat(32)).unwrap();
     let fingerprint = Fingerprint::parse(&"cd".repeat(20)).unwrap();
     Source {
-        proof: Verified::by(&verifier, digest, fingerprint).expect("a kind of signature"),
+        proof: Verified::by(
+            &verifier,
+            &Purpose::parse(purpose).unwrap(),
+            digest,
+            fingerprint,
+        )
+        .expect("a kind of signature"),
         formats,
     }
+}
+
+fn source(formats: Vec<FormatNode>) -> Source {
+    source_for("catalog", formats)
+}
+
+fn catalog() -> Purpose {
+    Purpose::parse("catalog").unwrap()
 }
 
 impl DirectorySource for Source {
@@ -52,7 +66,7 @@ impl DirectorySource for Source {
 #[test]
 fn a_checked_directory_builds_the_graph_and_carries_its_order() {
     let src = source(vec![node("fs-format-md", "text")]);
-    let loaded = Merge::from_directory(&src, Limits::default()).unwrap();
+    let loaded = Merge::from_directory(&src, &catalog(), Limits::default()).unwrap();
     assert_eq!(loaded.graph.under(&fam("media"), Capability::Read).len(), 1);
     assert_eq!(loaded.order, src.order());
 }
@@ -63,6 +77,19 @@ fn a_format_under_no_family_of_the_directory_builds_nothing() {
         node("fs-format-md", "text"),
         node("fs-format-x", "linux-gnu"),
     ]);
-    let refused = Merge::from_directory(&src, Limits::default()).unwrap_err();
+    let refused = Merge::from_directory(&src, &catalog(), Limits::default()).unwrap_err();
     assert_eq!(refused, AttachRefused::NotAFamily("linux-gnu".to_owned()));
+}
+
+#[test]
+fn a_proof_for_another_purpose_builds_nothing() {
+    let src = source_for("package", vec![node("fs-format-md", "text")]);
+    let refused = Merge::from_directory(&src, &catalog(), Limits::default()).unwrap_err();
+    assert_eq!(
+        refused,
+        AttachRefused::WrongProof {
+            expected: "catalog".to_owned(),
+            found: "package".to_owned()
+        }
+    );
 }

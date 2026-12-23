@@ -59,24 +59,39 @@ impl<'a> VerifyRequest<'a> {
 /// asks for this value, so "install unchecked" does not type-check.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Verified {
+    purpose: Purpose,
     digest: Digest,
     kind: String,
     fingerprint: Fingerprint,
 }
 
 impl Verified {
-    /// For verifier objects only: call it after hash, signature AND purpose held. A reviewer says NO to any other caller.
+    /// For verifier objects only: call it after hash, signature AND purpose held, with the purpose of the request (the one the
+    /// caller EXPECTED and the signature was made for). A reviewer says NO to any other caller.
     ///
     /// Fails closed: `None` for the kind [`SignatureKind::NONE`]. "No signature" is not a kind of signature, so no
     /// object can vouch under that name and an unsigned artifact never becomes `Verified`.
     #[must_use]
-    pub fn by(verifier: &dyn Verifier, digest: Digest, fingerprint: Fingerprint) -> Option<Self> {
+    pub fn by(
+        verifier: &dyn Verifier,
+        purpose: &Purpose,
+        digest: Digest,
+        fingerprint: Fingerprint,
+    ) -> Option<Self> {
         let kind = verifier.key();
         (kind != SignatureKind::NONE).then(|| Self {
+            purpose: purpose.clone(),
             digest,
             kind: kind.to_owned(),
             fingerprint,
         })
+    }
+
+    /// The purpose that held: what the signature was made for and the caller expected (`package`, `catalog`...). A reader that acts
+    /// on the proof compares it with ITS purpose: a proof for a package is no proof for a catalog.
+    #[must_use]
+    pub fn purpose(&self) -> &Purpose {
+        &self.purpose
     }
 
     /// The hash that was measured and signed.

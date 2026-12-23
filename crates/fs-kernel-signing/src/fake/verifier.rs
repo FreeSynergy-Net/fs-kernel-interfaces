@@ -103,7 +103,12 @@ impl Verifier for FakeVerifier {
             });
         }
         Self::purpose_holds(&wire, request.purpose)?;
-        Verified::by(self, request.digest.clone(), wire::primary_of(key))
-            .ok_or(VerifyError::Invalid)
+        Verified::by(
+            self,
+            request.purpose,
+            request.digest.clone(),
+            wire::primary_of(key),
+        )
+        .ok_or(VerifyError::Invalid)
     }
 }

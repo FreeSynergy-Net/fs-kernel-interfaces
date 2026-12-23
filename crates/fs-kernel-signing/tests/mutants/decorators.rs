@@ -7,8 +7,8 @@ use std::sync::Arc;
 use fs_kernel_registry::Keyed;
 use fs_kernel_signing::fake::{FakeSigner, FakeVerifier, primary_fingerprint, subkey_fingerprint};
 use fs_kernel_signing::{
-    CheckedName, Digest, Fingerprint, KeyRef, PublicKey, SignError, SignRequest, Signature, Signer,
-    Stage, Staged, Verified, Verifier, VerifyError, VerifyRequest,
+    CheckedName, Digest, Fingerprint, KeyRef, PublicKey, Purpose, SignError, SignRequest,
+    Signature, Signer, Stage, Staged, Verified, Verifier, VerifyError, VerifyRequest,
 };
 
 use super::Fault;
@@ -82,8 +82,13 @@ impl Keyed for MVerifier {
 }
 
 impl MVerifier {
-    fn yes(&self, digest: &Digest, fingerprint: &Fingerprint) -> Result<Verified, VerifyError> {
-        Verified::by(self, digest.clone(), fingerprint.clone()).ok_or(VerifyError::Invalid)
+    fn yes(
+        &self,
+        purpose: &Purpose,
+        digest: &Digest,
+        fingerprint: &Fingerprint,
+    ) -> Result<Verified, VerifyError> {
+        Verified::by(self, purpose, digest.clone(), fingerprint.clone()).ok_or(VerifyError::Invalid)
     }
 }
 
@@ -127,45 +132,57 @@ impl Verifier for MVerifier {
             | (Fault::MissingPurposeAccepted, Err(VerifyError::WrongPurpose { found: None, .. }))
             | (Fault::AnySignatureAccepted, Err(VerifyError::Invalid))
             | (Fault::MissingSignatureAccepted, Err(VerifyError::Missing)) => {
-                self.yes(request.digest, fp)
+                self.yes(request.purpose, request.digest, fp)
             }
             (Fault::ReadsUnhashedArea, Err(VerifyError::WrongPurpose { expected, .. }))
                 if names("unhashed:", &expected) =>
             {
-                self.yes(request.digest, fp)
+                self.yes(request.purpose, request.digest, fp)
             }
             (
                 Fault::AnyPurposeNotationAccepted,
                 Err(VerifyError::SeveralPurposes { expected, .. }),
-            ) if names("hashed:", &expected) => self.yes(request.digest, fp),
+            ) if names("hashed:", &expected) => self.yes(request.purpose, request.digest, fp),
             (Fault::SubkeyNotMappedToPrimary, Ok(_)) => {
                 let issuer = request.signature.and_then(|s| {
                     let text = String::from_utf8_lossy(s).into_owned();
                     Fingerprint::parse(text.lines().next()?).ok()
                 });
                 self.yes(
+                    request.purpose,
                     request.digest,
                     &issuer.unwrap_or_else(|| subkey_fingerprint("release")),
                 )
             }
             (Fault::ExpiredAsInvalid, Err(VerifyError::Expired)) => Err(VerifyError::Invalid),
             (Fault::UnknownKeyAccepted, Err(VerifyError::UnknownKey(fp))) => {
-                self.yes(request.digest, &fp)
+                self.yes(request.purpose, request.digest, &fp)
             }
-            (Fault::ReadErrorAccepted, Err(VerifyError::Failed(_))) => self.yes(request.digest, fp),
+            (Fault::ReadErrorAccepted, Err(VerifyError::Failed(_))) => {
+                self.yes(request.purpose, request.digest, fp)
+            }
             (Fault::SignatureNotBoundToFile, Err(VerifyError::Invalid))
                 if request.signature.is_some_and(|s| {
                     s.starts_with(subkey_fingerprint("release").as_str().as_bytes())
                 }) =>
             {
-                self.yes(request.digest, fp)
+                self.yes(request.purpose, request.digest, fp)
             }
-            (Fault::ProofForOtherDigest, Ok(_)) => {
-                self.yes(&Digest::of(b"zzconf mutant: another file"), fp)
+            (Fault::ProofForOtherDigest, Ok(_)) => self.yes(
+                request.purpose,
+                &Digest::of(b"zzconf mutant: another file"),
+                fp,
+            ),
+            (Fault::ProofForOtherPurpose, Ok(_)) => {
+                let other =
+                    fs_kernel_signing::Purpose::parse("zzconf-mutant-other").expect("a purpose");
+                self.yes(&other, request.digest, fp)
             }
-            (Fault::ProofWithOtherFingerprint, Ok(_)) => {
-                self.yes(request.digest, &primary_fingerprint("other"))
-            }
+            (Fault::ProofWithOtherFingerprint, Ok(_)) => self.yes(
+                request.purpose,
+                request.digest,
+                &primary_fingerprint("other"),
+            ),
             (_, answer) => answer,
         }
     }

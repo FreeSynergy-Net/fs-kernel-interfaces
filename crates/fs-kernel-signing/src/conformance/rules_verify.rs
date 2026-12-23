@@ -30,6 +30,11 @@ fn good(cx: &mut Cx<'_>) {
                 || format!("{}", proof.digest()),
             );
             cx.expect(
+                proof.purpose() == &s.purpose,
+                "verify: the proof carries the purpose of the request",
+                || proof.purpose().to_string(),
+            );
+            cx.expect(
                 proof.kind() == verifier.key(),
                 "verify: the proof names the kind of its verifier",
                 || proof.kind().to_owned(),

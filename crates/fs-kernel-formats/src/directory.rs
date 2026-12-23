@@ -6,7 +6,7 @@
 //! those bytes and holds the proof next to them (a reviewer checks that in the reader). The purpose of the signature is checked by the
 //! verifier before it makes a `Verified`.
 
-use fs_kernel_signing::Verified;
+use fs_kernel_signing::{Purpose, Verified};
 
 use crate::{AttachRefused, FamilyKey, FormatGraph, FormatNode, Limits, Merge, Order};
 
@@ -32,14 +32,24 @@ pub struct Loaded {
 }
 
 impl Merge {
-    /// Build the graph of a checked directory: families first, then the formats under them.
+    /// Build the graph of a checked directory: families first, then the formats under them. The proof must be for the purpose the
+    /// caller `expected` (the catalog's); a proof for another purpose builds nothing.
     ///
     /// # Errors
-    /// [`AttachRefused`] for the first family or format the graph refuses; nothing is built.
+    /// [`AttachRefused::WrongProof`] when the proof is for another purpose; else [`AttachRefused`] for the first family or format the
+    /// graph refuses; nothing is built.
     pub fn from_directory(
         source: &dyn DirectorySource,
+        expected: &Purpose,
         limits: Limits,
     ) -> Result<Loaded, AttachRefused> {
+        let found = source.proof().purpose();
+        if found != expected {
+            return Err(AttachRefused::WrongProof {
+                expected: expected.to_string(),
+                found: found.to_string(),
+            });
+        }
         let mut merge = Self::begin(limits);
         for (family, above) in source.families() {
             merge.family(&family, &above)?;

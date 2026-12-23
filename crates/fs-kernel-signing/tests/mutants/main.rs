@@ -29,6 +29,7 @@ pub(crate) enum Fault {
     MissingSignatureAccepted,
     ReadErrorAccepted,
     ProofForOtherDigest,
+    ProofForOtherPurpose,
     ProofWithOtherFingerprint,
     SignatureNotBoundToFile,
     SignerSignsUnknownKey,
@@ -60,6 +61,7 @@ fn caught_by(fault: Fault) -> &'static str {
         Fault::MissingSignatureAccepted => "tamper: no signature delivered",
         Fault::ReadErrorAccepted => "malformed: a file that is not there",
         Fault::ProofForOtherDigest => "verify: the proof carries the hash",
+        Fault::ProofForOtherPurpose => "verify: the proof carries the purpose of the request",
         Fault::ProofWithOtherFingerprint => "verify: the proof's fingerprint",
         Fault::SignatureNotBoundToFile => "replay: the signature of one file on another file",
         Fault::SignerSignsUnknownKey => "sign: an unknown key is UnknownKey",
@@ -87,7 +89,7 @@ fn caught_by(fault: Fault) -> &'static str {
     }
 }
 
-const ALL: [Fault; 25] = [
+const ALL: [Fault; 26] = [
     Fault::VerifyIgnoresDigest,
     Fault::AnySignatureAccepted,
     Fault::UnknownKeyAccepted,
@@ -97,6 +99,7 @@ const ALL: [Fault; 25] = [
     Fault::MissingSignatureAccepted,
     Fault::ReadErrorAccepted,
     Fault::ProofForOtherDigest,
+    Fault::ProofForOtherPurpose,
     Fault::ProofWithOtherFingerprint,
     Fault::SignatureNotBoundToFile,
     Fault::SignerSignsUnknownKey,

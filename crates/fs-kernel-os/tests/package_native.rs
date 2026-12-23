@@ -38,6 +38,7 @@ impl Verifier for Signer {
     fn verify(&self, request: &VerifyRequest<'_>) -> Result<Verified, VerifyError> {
         Verified::by(
             self,
+            request.purpose,
             request.digest.clone(),
             Fingerprint::parse(&"0".repeat(40)).expect("a fingerprint"),
         )

@@ -32,7 +32,7 @@ fn fingerprint() -> Fingerprint {
 pub(super) fn rules(cx: &mut Cx<'_>) {
     let digest = Digest::of(b"zzconf proof: the proved bytes");
     cx.expect(
-        Verified::by(&Nobody, digest.clone(), fingerprint()).is_none(),
+        Verified::by(&Nobody, &Purpose::embedded(), digest.clone(), fingerprint()).is_none(),
         "proof: nothing is vouched for under the kind none",
         String::new,
     );

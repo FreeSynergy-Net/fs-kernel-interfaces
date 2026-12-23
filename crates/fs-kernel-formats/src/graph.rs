@@ -153,6 +153,14 @@ pub enum AttachRefused {
     NotAFamily(String),
     /// More media types than the bound of this graph: a format that claims everything.
     TooManyMediaTypes(String),
+    /// The proof of the directory is for another purpose than the one the caller expects (a proof for a package is no proof for a
+    /// catalog).
+    WrongProof {
+        /// What the caller expects.
+        expected: String,
+        /// What the proof was made for.
+        found: String,
+    },
 }
 
 impl AttachRefused {
@@ -164,6 +172,7 @@ impl AttachRefused {
             Self::NoFamily(_) => "format-no-family",
             Self::NotAFamily(_) => "format-not-a-family",
             Self::TooManyMediaTypes(_) => "format-too-many-media-types",
+            Self::WrongProof { .. } => "format-wrong-proof",
         }
     }
 }
@@ -174,6 +183,9 @@ impl fmt::Display for AttachRefused {
             Self::Graph(g) => g.fmt(f),
             Self::NoFamily(k) | Self::NotAFamily(k) | Self::TooManyMediaTypes(k) => {
                 write!(f, "{}: {k}", self.code())
+            }
+            Self::WrongProof { expected, found } => {
+                write!(f, "{}: expected {expected}, found {found}", self.code())
             }
         }
     }
