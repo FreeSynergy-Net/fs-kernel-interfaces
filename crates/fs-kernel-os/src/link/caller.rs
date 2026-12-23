@@ -97,6 +97,12 @@ impl Caller {
         self.peer_image.as_ref()
     }
 
+    /// Whether this is the caller of a module inside the program of its door ([`IN_PROCESS`]): no operating-system user.
+    #[must_use]
+    pub fn is_in_process(&self) -> bool {
+        self.id == IN_PROCESS
+    }
+
     /// The system's id of the user: the decimal user id (`1000`) on Unix, the SID (`S-1-5-21-...`) on Windows.
     #[must_use]
     pub fn id(&self) -> &str {

@@ -178,3 +178,10 @@ fn windows_reader_is_not_built_here() {
         assert!(!caller.id().starts_with("S-1-"));
     }
 }
+
+#[test]
+fn only_the_in_process_caller_is_in_process() {
+    assert!(Caller::in_process().is_in_process());
+    #[cfg(feature = "fake")]
+    assert!(!Caller::made_up("1000", None).is_in_process());
+}
