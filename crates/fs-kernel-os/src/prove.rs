@@ -178,6 +178,18 @@ pub fn declare_binary(
     Ok(crate::DeclaredBinary::new(path.to_path_buf(), identity))
 }
 
+/// The program to START for a binary an installed package declared: ONE proof, no second walk. Path and identity are those of
+/// [`declare_binary`], so the file the starter opens is compared with the file that was proved (device, inode) and there is no window
+/// between two proofs of the same path. Origin `Ours`; never a system tool.
+#[must_use]
+pub fn trust_declared(declared: &crate::DeclaredBinary) -> TrustedProgram {
+    TrustedProgram::new(
+        declared.path().to_path_buf(),
+        ProgramOrigin::Ours,
+        Some(declared.identity()),
+    )
+}
+
 /// Proves `path` to be a tool of the SYSTEM that may be elevated (never started as a person's program): ON the family's closed list
 /// of elevatable tools (`SystemAnchors::elevatable`, exact paths; a tool that is not listed is refused however harmless its name), not
 /// a shell, interpreter or launcher by name (even when listed), below a tools place of the family, every level owned by root.

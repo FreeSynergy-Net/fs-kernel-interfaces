@@ -296,6 +296,10 @@ fn a_declared_binary_keeps_the_identity_of_the_proved_file() {
         "another file is not the declared binary"
     );
     assert_eq!(declared.path(), Path::new("/usr/bin/true"));
+    let program = fs_kernel_os::trust_declared(&declared);
+    assert_eq!(program.path(), declared.path());
+    assert_eq!(program.identity(), Some(declared.identity()));
+    assert_eq!(program.origin(), fs_kernel_os::ProgramOrigin::Ours);
     // the same refusals as for a program: outside the floor
     assert_eq!(
         fs_kernel_os::declare_binary(&family, Path::new("/tmp/evil")).unwrap_err(),

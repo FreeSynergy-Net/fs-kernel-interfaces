@@ -99,7 +99,7 @@ pub use processes::{
     PackageFiles, ProcessHandle, ProcessId, Processes, Running, START_ENV, Started,
 };
 pub use profiles::{DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, ProfileTableError};
-pub use prove::{declare_binary, trust_program, trust_system_tool};
+pub use prove::{declare_binary, trust_declared, trust_program, trust_system_tool};
 pub use registry::{FamilyRegistry, NoFamily};
 pub use session_person::{SESSION_PERSON_MAX, SessionPerson};
 pub use trusted::{DeclaredBinary, FileIdentity, ProgramOrigin, TrustedProgram};
