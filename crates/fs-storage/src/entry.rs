@@ -4,6 +4,7 @@
 
 use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
+use crate::revision::Revision;
 use fs_kernel_types::{FileRef, MediaType, PageCursor, PersonRef, Utc};
 
 /// What an entry is. A `Link` is never followed; an `App` entry is a tree of another program (read-only, export form).
@@ -41,9 +42,10 @@ pub struct Entry {
     pub file_ref: Option<FileRef>,
     /// Whose it is: a person or a group (an AI never).
     pub owner: PersonRef,
-    /// State marker for `Changed`; for a file of a provider that offers `replace` it is the REVISION: a sha256 of the
-    /// content as lower-case hex, the `expect` of the next `replace`.
-    pub etag: Option<String>,
+    /// State marker for `Changed`; for a file of a provider that offers `replace` it is the REVISION: an opaque string of
+    /// the provider that changes with every change of the content, the `expect` of the next `replace`. Nothing may be
+    /// read into it (the local provider happens to use a sha256 as hex, another provider its own etag or a counter).
+    pub etag: Option<Revision>,
     /// The target of a `Link`.
     pub link_target: Option<EntryId>,
     /// What made it (AS2 `generator`), e.g. `capture`. A gallery is a `scope` over a generator, not a folder.
@@ -86,36 +88,6 @@ pub struct Root {
     pub owner: PersonRef,
     /// Size and count; `None` where the provider does not know.
     pub usage: Option<Usage>,
-}
-
-/// What a provider can do (ADR 0070 `StorageCaps`); the window shows the rest locked.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-#[allow(clippy::struct_excessive_bools)]
-pub struct StorageCaps {
-    /// `create`.
-    pub create: bool,
-    /// `write`.
-    pub write: bool,
-    /// `rename`.
-    pub rename: bool,
-    /// `move_to`.
-    pub move_to: bool,
-    /// `copy_to`.
-    pub copy: bool,
-    /// `delete` with `Trash`.
-    pub trash: bool,
-    /// `restore`.
-    pub restore: bool,
-    /// Range reads (always true for a conforming provider).
-    pub range: bool,
-    /// `watch` (push).
-    pub watch: bool,
-    /// `changes(since)` (delta).
-    pub delta_since: bool,
-    /// `scope` (everything of one generator).
-    pub scope: bool,
-    /// `replace` (the content of a file by its id, against an expected revision).
-    pub replace: bool,
 }
 
 /// State of the provider.

@@ -7,8 +7,9 @@ use super::digest::make_ref;
 use super::read::MemBlob;
 use crate::blob_life::{BlobDrop, BlobLifecycle};
 use crate::blob_store::BlobOpts;
+use crate::caps::StorageCaps;
 use crate::ctl::{Blob, ByteSource, Ctl};
-use crate::entry::{Entry, Kind, PageReq, Root, StorageCaps};
+use crate::entry::{Entry, Kind, PageReq, Root};
 use crate::error::{Error, Result};
 use crate::facts::{ByteCount, StorageFacts};
 use crate::ids::EntryId;
@@ -34,7 +35,7 @@ impl FakeBlobs {
 #[async_trait]
 impl StorageProvider for FakeBlobs {
     fn capabilities(&self) -> StorageCaps {
-        StorageCaps::default()
+        StorageCaps::none()
     }
     async fn roots(&self) -> Result<Vec<Root>> {
         Ok(Vec::new())

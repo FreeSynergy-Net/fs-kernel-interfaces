@@ -3,10 +3,11 @@
 //! Pattern: Repository (trait) with Null Object (not overridden methods answer `Unsupported`, as in ADR 0045).
 
 use crate::blob_store::BlobOpts;
+use crate::caps::StorageCaps;
 use crate::ctl::{Blob, ByteSource, Ctl};
 use crate::entry::{
-    Change, ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, ProviderState, Root, StorageCaps,
-    Token, WriteOpts,
+    Change, ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, ProviderState, Root, Token,
+    WriteOpts,
 };
 use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
@@ -14,6 +15,7 @@ use crate::facts::StorageFacts;
 use crate::generator_name::GeneratorName;
 use crate::ids::{EntryId, split_path};
 use crate::place::{Parent, Place};
+use crate::revision::Revision;
 use async_trait::async_trait;
 use fs_kernel_types::{FileRef, Page};
 use std::sync::Arc;
@@ -88,7 +90,7 @@ pub trait StorageProvider: Send + Sync {
     }
     /// Replace the content of the file `id` by what `src` delivers, only if its revision is still `expect` (ADR 0070, addendum 2026-12-23:
     /// an edit by id, not a name conflict; the name, the id and the place stay). `expect` is the revision the asker read: the `etag` of the
-    /// entry. Under one lock or compare-and-swap the provider compares the CURRENT revision with `expect`; two calls with the same
+    /// entry, an opaque provider string (typed `Revision`) that changes with every change of the content; the provider may use a hash, a counter or its own etag, and a caller reads no meaning into it. Under one lock or compare-and-swap the provider compares the CURRENT revision with `expect`; two calls with the same
     /// `expect` have exactly one winner, the other gets `RevisionConflict` with the revision that is current now. The new bytes are
     /// staged first and become visible in one step (a refused, failed or cancelled call changes nothing: bytes and revision stay). The
     /// answer is the entry with its new revision. Only a file is replaced: a link is refused with `LinkNotFollowed` (never followed), a folder with `Invalid`. Checks the right to write first, as `write` does. Not overridden = `Unsupported`, so existing providers stay
@@ -100,7 +102,7 @@ pub trait StorageProvider: Send + Sync {
     async fn replace(
         &self,
         _id: &EntryId,
-        _expect: &str,
+        _expect: &Revision,
         _src: &mut dyn ByteSource,
         _ctl: &Ctl,
     ) -> Result<Entry> {

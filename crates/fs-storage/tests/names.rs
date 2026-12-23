@@ -1,6 +1,6 @@
 //! The name guard on its own: traversal and control characters are refused before any provider sees them.
 
-use fs_kernel_storage::{Error, NameProblem, split_path, validate_name};
+use fs_kernel_storage::{Error, NameProblem, Revision, split_path, validate_name};
 
 fn why(name: &str) -> NameProblem {
     match validate_name(name) {
@@ -43,7 +43,7 @@ fn problems_carry_type_and_status() {
     assert!(e.problem_type().ends_with("/storage/forbidden"));
     assert_eq!(Error::NameConflict { name: "x".into() }.status(), 409);
     let r = Error::RevisionConflict {
-        current: "abc".into(),
+        current: Revision::new("abc").unwrap(),
     };
     assert_eq!(r.status(), 409);
     assert!(r.problem_type().ends_with("/storage/revision-conflict"));

@@ -6,10 +6,9 @@ use super::access::Actor;
 use super::read::MemBlob;
 use super::state::{FakeStorage, Fault};
 use crate::blob_life::BlobLifecycle;
+use crate::caps::StorageCaps;
 use crate::ctl::{Blob, ByteSource, Ctl};
-use crate::entry::{
-    ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, Root, StorageCaps, Token, WriteOpts,
-};
+use crate::entry::{ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, Root, Token, WriteOpts};
 use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
 use crate::facts::StorageFacts;
@@ -17,6 +16,7 @@ use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
 use crate::place::{Parent, Place};
 use crate::provider::StorageProvider;
+use crate::revision::Revision;
 use async_trait::async_trait;
 use fs_kernel_types::{FileRef, Page};
 
@@ -59,20 +59,19 @@ impl FakeStorage {
 #[async_trait]
 impl StorageProvider for FakeStorage {
     fn capabilities(&self) -> StorageCaps {
-        StorageCaps {
-            create: true,
-            write: true,
-            rename: true,
-            move_to: true,
-            copy: self.fault != Some(Fault::CapsLie),
-            trash: true,
-            restore: true,
-            range: true,
-            watch: false,
-            delta_since: true,
-            scope: true,
-            replace: true,
-        }
+        StorageCaps::none()
+            .with_create(true)
+            .with_write(true)
+            .with_rename(true)
+            .with_move_to(true)
+            .with_copy(self.fault != Some(Fault::CapsLie))
+            .with_trash(true)
+            .with_restore(true)
+            .with_range(true)
+            .with_watch(false)
+            .with_delta_since(true)
+            .with_scope(true)
+            .with_replace(true)
     }
     async fn roots(&self) -> Result<Vec<Root>> {
         self.run(|w, a| Ok(w.roots_of(a)))
@@ -138,7 +137,7 @@ impl StorageProvider for FakeStorage {
     async fn replace(
         &self,
         id: &EntryId,
-        expect: &str,
+        expect: &Revision,
         src: &mut dyn ByteSource,
         ctl: &Ctl,
     ) -> Result<Entry> {

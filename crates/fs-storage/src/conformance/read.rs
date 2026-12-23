@@ -206,9 +206,10 @@ pub(super) async fn caps_honest(fx: &Fixture) -> Check {
         )?;
     }
     if !c.replace {
+        let x = crate::revision::Revision::new("x").map_err(|e| e.to_string())?;
         refused(
             fx.anna
-                .replace(&file.id, "x", &mut MemSource::from(vec![1]), &Ctl::none())
+                .replace(&file.id, &x, &mut MemSource::from(vec![1]), &Ctl::none())
                 .await,
             "replace without the flag",
             unsupported,

@@ -11,11 +11,12 @@
 //! every example file that pretends to be real data. Three images are made by `capture` (`generator = "capture"`) and lie in three
 //! different places: that is the gallery, a `scope`, no folder. Trash: Alt.txt.
 
-use super::digest::{hex, make_ref};
+use super::digest::{make_ref, revision_of};
 use super::state::{Group, Node, World};
 use crate::entry::{Entry, Kind, Root, RootKind};
 use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
+use crate::revision::Revision;
 use fs_kernel_types::{BasicValue, MediaType, PersonArt, PersonRef, Reference, Utc};
 
 pub const GROUP_NAME: &str = "Helfa Ortsgruppe (Beispieldaten)";
@@ -91,7 +92,7 @@ impl World {
             media_type: None,
             file_ref: None,
             owner: owner.clone(),
-            etag: Some(self.seq.to_string()),
+            etag: Some(Revision::new(&self.seq.to_string()).expect("a counter is a revision")),
             link_target: None,
             generator: None,
         };
@@ -124,7 +125,7 @@ impl World {
             media_type: Some(MediaType(media.to_owned())),
             file_ref: Some(file_ref.clone()),
             owner: owner.clone(),
-            etag: Some(hex(&file_ref.sha256)),
+            etag: Some(revision_of(&file_ref.sha256)),
             link_target: None,
             generator: generator.cloned(),
         };

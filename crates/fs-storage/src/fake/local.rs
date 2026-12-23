@@ -7,8 +7,9 @@
 
 use super::read::MemBlob;
 use super::sample::sample;
+use crate::caps::StorageCaps;
 use crate::ctl::{Blob, Ctl};
-use crate::entry::{Entry, Kind, PageReq, Root, RootKind, StorageCaps};
+use crate::entry::{Entry, Kind, PageReq, Root, RootKind};
 use crate::entry_name::EntryName;
 use crate::error::{Error, Result};
 use crate::ids::EntryId;
@@ -73,11 +74,9 @@ impl FakeLocal {
 #[async_trait]
 impl StorageProvider for FakeLocal {
     fn capabilities(&self) -> StorageCaps {
-        StorageCaps {
-            range: true,
-            write: self.write_bug,
-            ..StorageCaps::default()
-        }
+        StorageCaps::none()
+            .with_range(true)
+            .with_write(self.write_bug)
     }
     async fn roots(&self) -> Result<Vec<Root>> {
         let owner = sample().anna;

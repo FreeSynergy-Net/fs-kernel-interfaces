@@ -1,15 +1,17 @@
 //! `replace` in the fake: the content of a file by its id against an expected revision (ADR 0070, addendum 2026-12-23).
-//! The revision is the sha256 of the content as lower-case hex (`Entry::etag`); compare and swap happen under the one lock.
+//! The fake's revision is the sha256 of the content as lower-case hex (its own choice, `Entry::etag`); compare and swap happen
+//! under the one lock.
 //!
 //! Pattern: Guard (rights, kind and revision are checked first, then one change; a refused call changes nothing).
 
 use super::access::{Actor, Mode};
-use super::digest::{hex, make_ref};
+use super::digest::{make_ref, revision_of};
 use super::state::{Fault, World};
 use super::write::bad;
 use crate::entry::{ChangeKind, Entry, Kind};
 use crate::error::{Error, Result};
 use crate::ids::EntryId;
+use crate::revision::Revision;
 use fs_kernel_types::BasicValue;
 
 impl World {
@@ -34,22 +36,20 @@ impl World {
         &mut self,
         a: &Actor,
         id: &EntryId,
-        expect: &str,
+        expect: &Revision,
         bytes: &[u8],
     ) -> Result<Entry> {
         self.check_replace(a, id)?;
-        let current = self.nodes[id.as_str()]
-            .entry
-            .etag
-            .clone()
-            .unwrap_or_default();
+        let Some(current) = self.nodes[id.as_str()].entry.etag.clone() else {
+            return Err(Error::BackendFailed("a file has no revision".to_owned()));
+        };
         if a.fault == Some(Fault::ReplaceWritesFirst) {
             self.put_bytes(id, bytes);
         }
-        if current != expect && a.fault != Some(Fault::ReplaceIgnoresRevision) {
+        if &current != expect && a.fault != Some(Fault::ReplaceIgnoresRevision) {
             return Err(Error::RevisionConflict {
                 current: if a.fault == Some(Fault::ReplaceWrongCurrent) {
-                    expect.to_owned()
+                    expect.clone()
                 } else {
                     current
                 },
@@ -70,7 +70,7 @@ impl World {
         self.blobs.insert(file_ref.iri.canonical(), bytes.to_vec());
         let t = self.now();
         let e = &mut self.nodes.get_mut(id.as_str()).expect("checked").entry;
-        e.etag = Some(hex(&file_ref.sha256));
+        e.etag = Some(revision_of(&file_ref.sha256));
         e.size = Some(bytes.len() as u64);
         e.file_ref = Some(file_ref);
         e.modified = Some(t);

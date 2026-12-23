@@ -12,6 +12,7 @@
 
 pub mod blob_life;
 pub mod blob_store;
+pub mod caps;
 #[cfg(feature = "fake")]
 pub mod conformance;
 pub mod ctl;
@@ -25,16 +26,18 @@ pub mod generator_name;
 pub mod ids;
 pub mod place;
 pub mod provider;
+pub mod revision;
 
 pub use blob_life::{BlobDrop, BlobLifecycle};
 pub use blob_store::{BlobOpts, ImageSize};
+pub use caps::StorageCaps;
 pub use ctl::{Blob, ByteSource, Ctl, MAX_READ, MemSource};
 pub use entry::{
     Change, ChangeKind, ChangeSet, Delete, Entry, Kind, OnConflict, PageReq, ProviderState, Root,
-    RootKind, Sort, StorageCaps, Token, Usage, WriteOpts,
+    RootKind, Sort, Token, Usage, WriteOpts,
 };
 pub use entry_name::EntryName;
-pub use error::{Error, NameProblem, Result};
+pub use error::{Error, NameProblem, Result, RevisionProblem};
 pub use facts::{ByteCount, StorageFacts};
 #[cfg(feature = "fake")]
 pub use fake::{
@@ -46,3 +49,4 @@ pub use generator_name::GeneratorName;
 pub use ids::{EntryId, split_path, validate_name};
 pub use place::{Parent, Place};
 pub use provider::{Listener, StorageProvider, Subscription, resolve_by_list};
+pub use revision::{MAX_REVISION_BYTES, Revision};

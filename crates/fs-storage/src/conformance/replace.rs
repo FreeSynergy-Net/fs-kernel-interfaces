@@ -2,13 +2,14 @@
 //! whose capabilities offer `replace`; one that does not must answer `Unsupported` (`caps.honest`).
 //!
 //! Pattern: Rule set. Row 1: of two replaces with the same `expect` exactly one wins and the other gets `RevisionConflict` with the
-//! revision that is current now. Row 2: a wrong revision writes nothing (bytes and etag stay). Row 3: a link or a folder is refused.
+//! revision that is current now. Row 2: a stale or unknown revision writes nothing (bytes and etag stay). The rows need only two things of a revision: it changes when the bytes change, and a stale one is refused. They never assume a hash, nor that the same bytes written again keep the revision. Row 3: a link or a folder is refused.
 
 use super::fixture::{Check, Fixture, all, at, read_all, record, refused, s, walk, want};
 use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Kind, RootKind};
 use crate::error::Error;
 use crate::provider::StorageProvider;
+use crate::revision::Revision;
 use fs_kernel_fixture_kit::Report;
 
 const NOTES: &str = "Dokumente/Notizen.md";
@@ -16,7 +17,7 @@ const NOTES: &str = "Dokumente/Notizen.md";
 async fn replace(
     p: &dyn StorageProvider,
     id: &crate::ids::EntryId,
-    expect: &str,
+    expect: &Revision,
     bytes: &[u8],
 ) -> crate::error::Result<crate::entry::Entry> {
     p.replace(
@@ -28,7 +29,7 @@ async fn replace(
     .await
 }
 
-fn revision(e: &crate::entry::Entry) -> std::result::Result<String, String> {
+fn revision(e: &crate::entry::Entry) -> std::result::Result<Revision, String> {
     e.etag
         .clone()
         .ok_or_else(|| "a file has no revision (etag)".to_owned())
@@ -72,8 +73,16 @@ pub(super) async fn revision_race(fx: &Fixture) -> Check {
 pub(super) async fn wrong_revision(fx: &Fixture) -> Check {
     let p = &*fx.anna;
     let file = at(p, RootKind::Mine, NOTES).await?;
-    let bytes = read_all(p, &file).await?;
-    for wrong in ["not-a-revision", ""] {
+    let stale = revision(&file)?;
+    // A revision that was current once and is stale after a change of the bytes, and one that never was a revision.
+    let moved = s(replace(p, &file.id, &stale, b"the content moved on").await)?;
+    let current = revision(&moved)?;
+    want(
+        current != stale,
+        "the revision did not change with the bytes",
+    )?;
+    let never = Revision::new("not-a-revision").map_err(|e| e.to_string())?;
+    for wrong in [&stale, &never] {
         refused(
             replace(p, &file.id, wrong, b"must not land").await,
             "wrong revision",
@@ -81,11 +90,11 @@ pub(super) async fn wrong_revision(fx: &Fixture) -> Check {
         )?;
         let after = s(p.stat(&file.id).await)?;
         want(
-            after.etag == file.etag,
+            after.etag == moved.etag,
             "a refused replace changed the revision",
         )?;
         want(
-            read_all(p, &after).await? == bytes,
+            read_all(p, &after).await? == b"the content moved on",
             "a refused replace changed the bytes",
         )?;
     }
@@ -102,13 +111,14 @@ pub(super) async fn only_files(fx: &Fixture) -> Check {
         .ok_or("the sample has no link")?;
     let dir = at(p, RootKind::Mine, "Dokumente").await?;
     let before = all(p, &dir.id).await?;
+    let any = Revision::new("any").map_err(|e| e.to_string())?;
     refused(
-        replace(p, &link.id, &link.etag.clone().unwrap_or_default(), b"x").await,
+        replace(p, &link.id, link.etag.as_ref().unwrap_or(&any), b"x").await,
         "replace of a link",
         |e| matches!(e, Error::LinkNotFollowed(_)),
     )?;
     refused(
-        replace(p, &dir.id, &dir.etag.clone().unwrap_or_default(), b"x").await,
+        replace(p, &dir.id, dir.etag.as_ref().unwrap_or(&any), b"x").await,
         "replace of a folder",
         |e| matches!(e, Error::Invalid(_)),
     )?;

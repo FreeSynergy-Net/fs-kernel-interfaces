@@ -3,6 +3,7 @@
 //! Pattern: Error enum (typed cause plus fields); `Display` is for developers, a person sees translations by key.
 
 use crate::ids::EntryId;
+use crate::revision::Revision;
 use fs_kernel_types::Problem;
 use std::fmt;
 
@@ -26,6 +27,15 @@ pub enum NameProblem {
     /// A name Windows cannot hold: a device name (`CON`, `NUL`, `COM1` ..., also with an extension), a trailing dot
     /// or space, or one of `:*?"<>|`.
     Windows,
+}
+
+/// Why a revision was refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RevisionProblem {
+    /// Empty.
+    Empty,
+    /// More than `MAX_REVISION_BYTES` bytes.
+    TooLong,
 }
 
 /// Errors of a storage provider.
@@ -60,11 +70,14 @@ pub enum Error {
     NeedsLogin,
     /// The quota is used up (507).
     QuotaExceeded,
+    /// A revision text is not acceptable (422).
+    InvalidRevision { reason: RevisionProblem },
     /// The state changed under the call, the etag does not fit (412).
     Changed,
     /// `replace` met another revision than the one expected (409): the file changed since the asker read it. Nothing was
-    /// changed; `current` is the revision now, so the asker can read again and decide. It is an edit conflict, not a name conflict.
-    RevisionConflict { current: String },
+    /// changed; `current` is the revision now (the opaque string of the provider), so the asker can read again and decide.
+    /// It is an edit conflict, not a name conflict.
+    RevisionConflict { current: Revision },
     /// Too large for the provider.
     TooLarge,
     /// The backend failed (disk, network).
@@ -96,6 +109,9 @@ impl Error {
             Self::Offline => "https://freesynergy.net/problems/storage/offline",
             Self::NeedsLogin => "https://freesynergy.net/problems/storage/needs-login",
             Self::QuotaExceeded => "https://freesynergy.net/problems/storage/quota-exceeded",
+            Self::InvalidRevision { .. } => {
+                "https://freesynergy.net/problems/storage/invalid-revision"
+            }
             Self::Changed => "https://freesynergy.net/problems/storage/changed",
             Self::RevisionConflict { .. } => {
                 "https://freesynergy.net/problems/storage/revision-conflict"
@@ -115,6 +131,7 @@ impl Error {
             Self::NameConflict { .. } | Self::RevisionConflict { .. } => 409,
             Self::InvalidName { .. }
             | Self::Invalid(_)
+            | Self::InvalidRevision { .. }
             | Self::NotAFolder(_)
             | Self::LinkNotFollowed(_) => 422,
             Self::Cycle(_) => 508,
