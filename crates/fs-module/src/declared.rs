@@ -138,7 +138,7 @@ pub struct DeclaredCommand {
     pub kind: CommandKind,
     /// Its parameters.
     pub params: Vec<Param>,
-    /// What the command does to the data (`"access"` in `commands.json`); `None` when not declared. [`Access::Delete`] is the destructive one for the host.
+    /// What the command does to the data (`"access"` in `commands.json`); `None` when not declared. The word has two readers: fs-module's own function-set conformance (`sets.rs`: `set-function-access` and `set-word-other-access` compare it with the access column of `function-sets.txt`) and `CommandRisk::destroys` of fs-forms-run, which reads `access == Delete` (the host asks first and never runs it at once).
     pub access: Option<Access>,
     /// The key of the command that takes this one back (`"revert"`, e.g. `task.restore`); `None` = it cannot be taken back, so the host asks before it fires; with a key the host fires and offers "undo".
     pub revert: Option<CommandKey>,

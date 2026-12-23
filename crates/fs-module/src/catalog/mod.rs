@@ -12,6 +12,7 @@ mod command;
 mod declare;
 mod document;
 mod field;
+mod grant_fields;
 mod grants;
 mod help;
 mod kind;

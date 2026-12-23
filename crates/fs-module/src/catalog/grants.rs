@@ -89,7 +89,8 @@ impl FieldFact<'_> {
 ///
 /// # Errors
 /// `catalog-grant-unknown-field`: the kind is not in the document or has no such field. `catalog-grant-not-person-field`: the field is no
-/// reference to a person.
+/// reference to a person. `catalog-grant-unknown-gain`: a `gains` key is no command of the same document whose `object` is the kind of the
+/// granting command (a grant opens commands on its own record only, never another module's command or another kind's).
 pub(crate) fn check_grants<'a>(
     commands: &[CatalogCommand],
     fields_of: impl Fn(&str) -> Option<Vec<FieldFact<'a>>>,
@@ -114,6 +115,20 @@ pub(crate) fn check_grants<'a>(
                     return Err(CatalogProblem::new("catalog-grant-not-person-field", path));
                 }
                 Some(_) => {}
+            }
+            for (k, gain) in grant.gains.iter().enumerate() {
+                if !commands
+                    .iter()
+                    .any(|c| c.capability == *gain && c.object == command.object)
+                {
+                    return Err(CatalogProblem::new(
+                        "catalog-grant-unknown-gain",
+                        format!(
+                            "{}.gains[{k}]",
+                            at_index(&at_index("", "commands", i), "grants", j)
+                        ),
+                    ));
+                }
             }
         }
     }
