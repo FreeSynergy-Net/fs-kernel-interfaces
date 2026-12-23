@@ -32,7 +32,8 @@ struct Binding {
   source @9 :UInt32; hasSource @10 :Bool;          # appended (L2a, format 4; Pattern: Value object, a source reference like `Block.source`), kind `grouping` only: the group heads come from source n (numbering of `Block.source`)
 }   # `hasSource` = false: no source given, the heads come from the block source (index 0 is a valid source, so a flag, like `hasSchemes`). Appended only: an old writer leaves both 0/false, an old reader ignores them.
 struct Block { elem @0 :Text; place @1 :Text; block @2 :Text; source @3 :UInt32; titleKey @4 :Text; textKey @5 :Text; binds @6 :List(Binding);
-               set @7 :List(Attr); }   # appended 0.2.0 (A5 I1): attributes of the block; Attr, Frame, PlaceNode are at the end of the description part
+               set @7 :List(Attr);   # appended 0.2.0 (A5 I1): attributes of the block; Attr, Frame, PlaceNode are at the end of the description part
+               name @8 :Text; }      # appended 0.9.0: the name of the block as a child of its frame (= store `forms_node.child_name`); "" = not given. An old reader ignores it, an old writer leaves it empty
 struct Page { elem @0 :Text; page @1 :Text; frame @2 :Text; navigation @3 :Text;
               blocks @4 :List(Block);    # since 0.2.0 neither written nor read (the tree `places @5` replaces it; slot stays, never reused)
               places @5 :List(PlaceNode); }   # appended 0.2.0 (A5 I1): root children of the page; the root frame is `frame @2`
@@ -58,7 +59,8 @@ struct LayoutDoc {
 }
 
 # ---- overlays (16.8) ----
-struct Value { union { none @0 :Void; text @1 :Text; int @2 :Int64; bool @3 :Bool; } }
+struct Value { union { none @0 :Void; text @1 :Text; int @2 :Int64; bool @3 :Bool;
+                       setting @4 :Text; } }   # appended 0.9.0: the structured reference `active = { setting = "program.x.y" }` (= store `forms_attr.value_kind` setting); the text is the setting key. NOT a `text`: a reader of the older schema reads `which` as not-in-schema(4) and must refuse, never default
 struct Op {
   seq @0 :UInt32; op @1 :Text; targetKind @2 :Text; targetElem @3 :Text; field @4 :Text; value @5 :Value; expect @6 :Value;
   anchorElem @7 :Text; position @8 :Text; newElem @9 :Text; author @10 :Text; actor @11 :Text; at @12 :Common.Timestamp;
@@ -157,7 +159,8 @@ interface LayoutAdmin {
 struct Attr { elem @0 :Text; name @1 :Text; value @2 :Value; }
 # A frame inside a place (app-window, workbench, split, tabs ...): `place` = the place in the parent, `frame` = the frame name,
 # `set` = its parameters (axis, sizes, active ...), `children` = the nodes on its places (several on one place are the list; their order is the file's).
-struct Frame { elem @0 :Text; place @1 :Text; frame @2 :Text; set @3 :List(Attr); children @4 :List(PlaceNode); }
+struct Frame { elem @0 :Text; place @1 :Text; frame @2 :Text; set @3 :List(Attr); children @4 :List(PlaceNode);
+               name @5 :Text; titleKey @6 :Text; }   # appended 0.9.0: `name` = the name of this frame as a child of its parent (= store `forms_node.child_name`), `titleKey` = its title text key; "" = not given. An old reader ignores both, an old writer leaves them empty
 # Pattern: Composite - a place tree node is a block (leaf) or a frame (composite holding PlaceNodes); a value object, no behaviour.
 # Exactly one of the two. A later node kind (S6-3 `frontend`) is appended to the union, never renumbered.
 struct PlaceNode { union { block @0 :Block; frame @1 :Frame; } }
