@@ -20,6 +20,7 @@ impl Lying {
             programs: tmp(),
             share: tmp(),
             tools: vec![tmp()],
+            elevatable: vec![],
         })
     }
 }
@@ -72,6 +73,7 @@ fn a_path_outside_the_anchors_of_the_family_is_outside() {
         programs: usr.clone(),
         share: usr,
         tools: vec![],
+        elevatable: vec![],
     });
     assert_eq!(
         trust_program(&family, Path::new("/usr/bin/true")),
@@ -92,6 +94,7 @@ fn a_family_that_names_the_root_or_the_home_proves_nothing_outside_the_floor() {
         programs: anchor("/"),
         share: anchor("/"),
         tools: vec![anchor("/")],
+        elevatable: vec![],
     });
     // not a real file needed: the floor is checked before anything is read
     assert_eq!(
@@ -138,6 +141,7 @@ fn a_lying_person_anchor_is_ignored() {
         programs: anchor("/home"),
         share: anchor("/home"),
         tools: vec![],
+        elevatable: vec![],
     });
     assert_eq!(
         trust_program(&family, Path::new("/home/anna/Downloads/x")),
@@ -154,6 +158,12 @@ fn a_real_tool_of_the_system_is_proved_end_to_end() {
         programs: bin(),
         share: bin(),
         tools: vec![bin()],
+        elevatable: vec![
+            "/usr/bin/true".into(),
+            "/usr/bin/sh".into(),
+            "/usr/bin/env".into(),
+            "/usr/bin/python3".into(),
+        ],
     });
     let tool = trust_system_tool(&family, Path::new("/usr/bin/true"))
         .expect("a root-owned tool of /usr/bin");
@@ -162,4 +172,63 @@ fn a_real_tool_of_the_system_is_proved_end_to_end() {
     let ours =
         trust_program(&family, Path::new("/usr/bin/true")).expect("root-owned, below the floor");
     assert_eq!(ours.origin(), fs_kernel_os::ProgramOrigin::Ours);
+}
+
+#[test]
+fn only_a_listed_tool_that_is_no_launcher_is_elevatable() {
+    let bin = || Anchor::new("/usr/bin").expect("absolute");
+    let family = Lying(SystemAnchors {
+        starter: bin(),
+        modules: bin(),
+        programs: bin(),
+        share: bin(),
+        tools: vec![bin()],
+        // somebody lists the shell, env and python: the name floor still refuses them; `ls` is harmless but NOT listed
+        elevatable: vec![
+            "/usr/bin/true".into(),
+            "/usr/bin/sh".into(),
+            "/usr/bin/env".into(),
+            "/usr/bin/python3".into(),
+        ],
+    });
+    assert!(
+        trust_system_tool(&family, Path::new("/usr/bin/true")).is_ok(),
+        "a listed tool passes"
+    );
+    for launcher in ["/usr/bin/sh", "/usr/bin/env", "/usr/bin/python3"] {
+        assert_eq!(
+            trust_system_tool(&family, Path::new(launcher)),
+            Err(PlaceRefusal::Launcher),
+            "{launcher} is never elevated, even listed"
+        );
+    }
+    // a root-owned tool with a harmless name that the family did not list is refused too
+    assert_eq!(
+        trust_system_tool(&family, Path::new("/usr/bin/ls")),
+        Err(PlaceRefusal::NotListed)
+    );
+    assert_eq!(
+        trust_system_tool(&family, Path::new("/usr/bin/harmless-tool")),
+        Err(PlaceRefusal::NotListed)
+    );
+}
+
+#[test]
+fn a_hard_link_to_a_shell_is_a_launcher_by_identity_whatever_its_name() {
+    // Needs a root-owned hard link to sh, which only root can make: the identity rule is proved on the walk's own facts instead.
+    // `/usr/bin/sh` and `/bin/sh` are the same file on a usr-merged system: both are refused (name floor), and the identity floor
+    // refuses any path that is that file under ANOTHER name (the unit row in prove.rs builds the identity of `sh`).
+    let bin = || Anchor::new("/usr/bin").expect("absolute");
+    let family = Lying(SystemAnchors {
+        starter: bin(),
+        modules: bin(),
+        programs: bin(),
+        share: bin(),
+        tools: vec![bin()],
+        elevatable: vec!["/usr/bin/sh".into()],
+    });
+    assert_eq!(
+        trust_system_tool(&family, Path::new("/usr/bin/sh")),
+        Err(PlaceRefusal::Launcher)
+    );
 }

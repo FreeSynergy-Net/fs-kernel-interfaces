@@ -61,6 +61,21 @@ fn person_programs_root() -> Option<std::path::PathBuf> {
     None
 }
 
+/// Names that are NEVER run elevated, whatever a family lists (a backstop of the code, not the control: the control is the family's
+/// closed list): shells, interpreters and launchers that turn one prompt into any command.
+const LAUNCHERS: &[&str] = &[
+    "sh", "bash", "dash", "zsh", "ksh", "csh", "tcsh", "fish", "ash", "env", "perl", "ruby",
+    "node", "lua", "busybox", "sudo", "su", "doas", "pkexec", "nice", "nohup", "timeout", "xargs",
+    "setsid", "chroot", "unshare", "nsenter", "flock", "awk", "gawk", "find",
+];
+
+/// Whether the file name is a shell, an interpreter or a launcher (`python3.12` is one: every name that starts with `python`).
+fn is_launcher(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_none_or(|name| name.starts_with("python") || LAUNCHERS.contains(&name))
+}
+
 /// Which owners a level of the walk may have.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Owners {
@@ -85,14 +100,15 @@ pub fn trust_program(places: &dyn Places, path: &Path) -> Result<TrustedProgram,
         path,
         &anchors,
         &floor,
+        None,
         Owners::RootOrThisUser,
         ProgramOrigin::Ours,
     )
 }
 
-/// Proves `path` to be a tool of the SYSTEM that may be elevated (never started as a person's program): below a tools place of the
-/// family, every level owned by root. The path is a constant of the package kind that asks, never a value from argv, a config, a
-/// catalog or the network.
+/// Proves `path` to be a tool of the SYSTEM that may be elevated (never started as a person's program): ON the family's closed list
+/// of elevatable tools (`SystemAnchors::elevatable`, exact paths; a tool that is not listed is refused however harmless its name), not
+/// a shell, interpreter or launcher by name (even when listed), below a tools place of the family, every level owned by root.
 ///
 /// # Errors
 /// The first rule that does not hold, as a [`PlaceRefusal`].
@@ -106,6 +122,7 @@ pub fn trust_system_tool(places: &dyn Places, path: &Path) -> Result<TrustedProg
         path,
         &anchors,
         &floor,
+        Some(places.system().elevatable.as_slice()),
         Owners::RootOnly,
         ProgramOrigin::SystemTool,
     )
@@ -128,6 +145,7 @@ fn prove(
     path: &Path,
     anchors: &[&crate::Anchor],
     floor: &Floor<'_>,
+    listed: Option<&[std::path::PathBuf]>,
     owners: Owners,
     origin: ProgramOrigin,
 ) -> Result<TrustedProgram, PlaceRefusal> {
@@ -147,7 +165,19 @@ fn prove(
     if !floor.holds(path) || !anchors.iter().any(|anchor| anchor.holds(path)) {
         return Err(PlaceRefusal::Outside);
     }
+    // Elevation: the CONTROL is the family's closed list of exact paths; the name floor and the identity floor are the backstop behind it.
+    if let Some(list) = listed {
+        if is_launcher(path) {
+            return Err(PlaceRefusal::Launcher);
+        }
+        if !list.iter().any(|entry| entry == path) {
+            return Err(PlaceRefusal::NotListed);
+        }
+    }
     let identity = walk::check(path, owners == Owners::RootOnly, Path::new("/"))?;
+    if listed.is_some() && walk::is_launcher_file(identity) {
+        return Err(PlaceRefusal::Launcher);
+    }
     Ok(TrustedProgram::new(
         path.to_path_buf(),
         origin,
@@ -205,6 +235,22 @@ mod walk {
             inode: meta.ino(),
         })
     }
+
+    /// Whether the checked file IS one of the well-known launchers by identity (device and inode): a renamed one or a hard link to
+    /// `sh`, `env`, `python3` ... is the same file under another name. The launchers are looked up by name in the standard folders.
+    pub(super) fn is_launcher_file(identity: FileIdentity) -> bool {
+        const FOLDERS: &[&str] = &["/usr/bin", "/bin", "/usr/sbin", "/sbin", "/usr/local/bin"];
+        super::LAUNCHERS
+            .iter()
+            .chain(&["python3", "python"])
+            .any(|name| {
+                FOLDERS.iter().any(|folder| {
+                    fs::metadata(std::path::Path::new(folder).join(name)).is_ok_and(|meta| {
+                        meta.dev() == identity.device && meta.ino() == identity.inode
+                    })
+                })
+            })
+    }
 }
 
 /// Where this system has no reader of the facts yet, nothing is trusted (fail closed). The Windows reader is a card.
@@ -216,6 +262,36 @@ mod walk {
 
     pub(super) fn check(_: &Path, _: bool, _: &Path) -> Result<FileIdentity, PlaceRefusal> {
         Err(PlaceRefusal::Unreadable)
+    }
+
+    pub(super) fn is_launcher_file(_: FileIdentity) -> bool {
+        true
+    }
+}
+
+#[cfg(all(test, unix))]
+mod identity_tests {
+    use std::os::unix::fs::MetadataExt as _;
+
+    use crate::FileIdentity;
+
+    #[test]
+    fn a_file_with_the_identity_of_sh_is_a_launcher_under_any_name() {
+        let sh = std::fs::metadata("/usr/bin/sh").expect("a shell");
+        let same = FileIdentity {
+            device: sh.dev(),
+            inode: sh.ino(),
+        };
+        assert!(super::walk::is_launcher_file(same));
+        let true_ = std::fs::metadata("/usr/bin/true").expect("true");
+        let other = FileIdentity {
+            device: true_.dev(),
+            inode: true_.ino(),
+        };
+        assert!(
+            !super::walk::is_launcher_file(other),
+            "an ordinary tool is no launcher"
+        );
     }
 }
 

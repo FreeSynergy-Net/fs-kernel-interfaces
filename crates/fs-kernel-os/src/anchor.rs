@@ -57,6 +57,10 @@ pub struct SystemAnchors {
     /// Where the SYSTEM's own tools live (on Linux `/usr/bin`, `/usr/sbin`, `/bin`, `/sbin`): the floor of `Places::system_tool`, which
     /// only a package system's own tool (`apt-get`, `dnf`, `rpm`) may be proved under. Never run as a person's program.
     pub tools: Vec<Anchor>,
+    /// THE CONTROL of elevation: the CLOSED list of exact absolute paths of the tools this family may run elevated (`/usr/bin/dnf`,
+    /// `/usr/bin/rpm`, ...), as data of the family. `trust_system_tool` refuses every path that is not on it, however harmless its name;
+    /// a name floor in the kernel (shells, interpreters, launchers) refuses `sh`, `env`, `python*` ... even when somebody lists them.
+    pub elevatable: Vec<std::path::PathBuf>,
 }
 
 impl SystemAnchors {

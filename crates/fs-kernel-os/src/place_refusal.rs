@@ -20,6 +20,10 @@ pub enum PlaceRefusal {
     NotOwnedByRoot,
     /// A program of ours has a level that is owned by somebody who is neither root nor this user.
     NotOwnedByUs,
+    /// A tool that is not on the family's closed list of elevatable tools: never run elevated, however harmless its name.
+    NotListed,
+    /// A shell, an interpreter or a launcher (`sh`, `env`, `python*`, `perl`, `sudo` ...): never run elevated, even when a family lists it.
+    Launcher,
     /// The facts of the path could not be read: never trusted.
     Unreadable,
 }
@@ -33,6 +37,8 @@ impl fmt::Display for PlaceRefusal {
             Self::WritableByOthers => "place-writable-by-others",
             Self::NotOwnedByRoot => "place-not-owned-by-root",
             Self::NotOwnedByUs => "place-not-owned-by-us",
+            Self::NotListed => "place-not-on-the-elevatable-list",
+            Self::Launcher => "place-launcher-never-elevated",
             Self::Unreadable => "place-unreadable",
         })
     }

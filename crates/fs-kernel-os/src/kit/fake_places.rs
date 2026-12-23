@@ -76,6 +76,7 @@ impl FakePlaces {
                 programs: anchor(under(SYSTEM_ROOT, &["programs"])),
                 share: anchor(under(SYSTEM_ROOT, &["share"])),
                 tools: vec![anchor(PathBuf::from(TOOLS_ROOT))],
+                elevatable: vec![Self::tool_path("good")],
             },
             persons: [("alice", home("alice")), ("bob", home("bob"))]
                 .into_iter()

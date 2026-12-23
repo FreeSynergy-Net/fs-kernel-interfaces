@@ -38,7 +38,7 @@ pub struct FileIdentity {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProgramOrigin {
     /// One of our own programs, below the starter, the modules or the programs anchor (`trust_program`). May be started as the
-    /// person and may be elevated.
+    /// person. It is never elevated by this proof: only a listed system tool is (`trust_system_tool`).
     Ours,
     /// A tool of the system itself (`apt-get`, `dnf`), below a tools anchor and owned by root (`trust_system_tool`). May be
     /// elevated, and is REFUSED by `Processes::start`: it is never a person's program.
