@@ -1,6 +1,6 @@
 # fs-files contract — DRAFT 0.2 (2026-11-06)
 #
-# REPLACED (23.11.2026, ADR 0070 addendum): the one contract is `storage`, the Rust crate `crates/fs-storage` (trait
+# REPLACED (23.11.2026, ADR 0070 addendum): the one contract is `storage`, the Rust crate `crates/fs-kernel-storage` (trait
 # `StorageProvider`, owner = PersonRef, file_ref = FileRef sha256). This file had 0 consumers and is kept only until the
 # `storage.capnp` wire form exists; do not build on it. Not deleted on purpose.
 #

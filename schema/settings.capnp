@@ -10,7 +10,7 @@
 # (fs-rpc `Problem::with_ext`; codes = fs-settings `SettingCode`). Times are UTC milliseconds (`Common.Timestamp`).
 # Caller identity: the service sets time and OS user, never the caller.
 # Evolution (Cap'n Proto): only append, never renumber or remove.
-# Compiled with common.capnp by capnp-compiler (see crates/regenerate).
+# Compiled with common.capnp by capnp-compiler (see crates/fs-kernel-interfaces-regenerate).
 
 @0x962084020d866277;
 

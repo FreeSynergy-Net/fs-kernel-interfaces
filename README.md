@@ -43,7 +43,7 @@ Interfaces is the common language of the programs. FreeSynergy is a family of pr
 ## Reference
 
 The public interface contracts of [FreeSynergy](https://freesynergy.github.io/fs-documentation/): Cap'n Proto schemas
-(`schema/`) plus the Rust code generated from them (`crates/fs-interfaces`). Anyone can implement a topic without our programs.
+(`schema/`) plus the Rust code generated from them (`crates/fs-kernel-interfaces`). Anyone can implement a topic without our programs.
 
 Decisions: ADR 0045 (every topic one interface, interfaces are targets), ADR 0050 (one standard, one owning program, one
 interface), ADR 0040 (pure-Rust Cap'n Proto compiler, generated code committed). Catalogue:
@@ -89,7 +89,7 @@ interface), ADR 0040 (pure-Rust Cap'n Proto compiler, generated code committed).
 | `layouts.capnp` | Frontend descriptions, overlays, conflicts, locks, exchange files (draft 0.1, since 0.0.28) | fs-forms | draft |
 | `bind.capnp` | Host side of binding a frontend description to a program: plan, place, choose, check (draft, since 0.0.28; reached from `Layouts.bind`) | fs-forms | draft |
 | `instance.capnp` | Single instance of a program window: `Instance.open(words)` (draft, since 0.0.30) | fs-starter | draft |
-| `formsource.capnp` | Form source: every module service serves it; the host checks it, fs-forms draws by the form (draft, since 0.0.31; the form catalog is `crates/fs-interfaces/data/forms.txt`, read by `fs_kernel_interfaces::forms`) | fs-forms | draft |
+| `formsource.capnp` | Form source: every module service serves it; the host checks it, fs-forms draws by the form (draft, since 0.0.31; the form catalog is `crates/fs-kernel-interfaces/data/forms.txt`, read by `fs_kernel_interfaces::forms`) | fs-forms | draft |
 
 Each schema file starts with a header naming status, owner and consumers.
 
@@ -118,7 +118,7 @@ trait Messages {
 
 ### Regenerate
 
-The generated `crates/fs-interfaces/src/*_capnp.rs` are committed, so a normal build needs no schema compiler. After a
+The generated `crates/fs-kernel-interfaces/src/*_capnp.rs` are committed, so a normal build needs no schema compiler. After a
 schema change, from the repository root (no C++ toolchain needed):
 
 ```text

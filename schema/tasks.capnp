@@ -12,7 +12,7 @@
 # (the standards are JSON; ADR 0014, 0050), next to the AS2 envelope.
 #
 # Evolution rules (Cap'n Proto): never renumber or remove fields/methods; only append.
-# Compiled with common.capnp by capnp-compiler (see crates/fs-interfaces/crates/regenerate).
+# Compiled with common.capnp by capnp-compiler (see crates/fs-kernel-interfaces-regenerate).
 
 @0xc04d258971543476;
 
