@@ -128,43 +128,38 @@ pub(crate) fn stamped_value(stamped: &[(PartName, StampSource)]) -> Option<Value
     })
 }
 
-/// Every stamped field must be a field of the kind (own or inherited from a parent of the same document) that only the host writes
-/// (`read_only`). A field of a published base kind is not seen here: a stamp on it is refused as unknown.
+/// Every stamped field must be a field of the kind (own or inherited from a parent of the same document); the host itself refuses a
+/// caller value for a stamped field, so `read_only` is not required. A field of a published base kind is not seen here: a stamp on it is refused as unknown.
 ///
 /// # Errors
 /// `catalog-stamp-unknown-field` (path `<kind path>.stamped.<field>`): the kind has no such field.
-/// `catalog-stamp-not-host-field`: the field is not `read_only`.
 fn check_stamped(kinds: &[CatalogKind], index: usize, path: &str) -> Result<(), CatalogProblem> {
     for (name, _) in &kinds[index].stamped {
         let at = format!("{path}.stamped.{}", name.as_str());
-        match find_field(kinds, index, name, &mut Vec::new()) {
-            None => return Err(CatalogProblem::new("catalog-stamp-unknown-field", at)),
-            Some(false) => return Err(CatalogProblem::new("catalog-stamp-not-host-field", at)),
-            Some(true) => {}
+        if !has_field(kinds, index, name, &mut Vec::new()) {
+            return Err(CatalogProblem::new("catalog-stamp-unknown-field", at));
         }
     }
     Ok(())
 }
 
-/// `Some(read_only)` of the field `name` in kind `index` or its parents of the same document.
-fn find_field(
+/// Whether kind `index` or a parent of the same document has the field `name`.
+fn has_field(
     kinds: &[CatalogKind],
     index: usize,
     name: &PartName,
     walked: &mut Vec<usize>,
-) -> Option<bool> {
+) -> bool {
     if walked.contains(&index) {
-        return None;
+        return false;
     }
     walked.push(index);
-    if let Some(f) = kinds[index].fields.iter().find(|f| f.name == *name) {
-        return Some(f.read_only);
-    }
-    kinds[index]
-        .extends
-        .iter()
-        .filter_map(|e| kinds.iter().position(|k| k.object.as_ref() == Some(e)))
-        .find_map(|p| find_field(kinds, p, name, walked))
+    kinds[index].fields.iter().any(|f| f.name == *name)
+        || kinds[index]
+            .extends
+            .iter()
+            .filter_map(|e| kinds.iter().position(|k| k.object.as_ref() == Some(e)))
+            .any(|p| has_field(kinds, p, name, walked))
 }
 
 /// Gives every kind the stamps and the append-only mark of its parents in the same document (`extends` names the parent's `object`).

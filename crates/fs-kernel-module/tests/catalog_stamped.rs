@@ -112,7 +112,7 @@ fn a_typo_of_either_key_is_still_an_unknown_key() {
 }
 
 #[test]
-fn a_stamp_on_an_unknown_or_module_written_field_is_refused() {
+fn a_stamp_on_an_unknown_field_is_refused() {
     let got = refused(|v| v["kinds"][0]["stamped"] = json!({ "nope": "now" }));
     assert_eq!(
         got,
@@ -121,15 +121,10 @@ fn a_stamp_on_an_unknown_or_module_written_field_is_refused() {
             "kinds[0].stamped.nope".to_owned()
         )
     );
-    // `title` exists but the host does not write it alone
-    let got = refused(|v| v["kinds"][0]["stamped"] = json!({ "title": "now" }));
-    assert_eq!(
-        got,
-        (
-            "catalog-stamp-not-host-field",
-            "kinds[0].stamped.title".to_owned()
-        )
-    );
+    // a field that is not `read_only` may be stamped: the host refuses a caller value for it
+    let mut ok = sample();
+    ok["kinds"][0]["stamped"] = json!({ "title": "now" });
+    assert!(ModuleCatalog::parse(&ok.to_string()).is_ok());
 }
 
 #[test]
