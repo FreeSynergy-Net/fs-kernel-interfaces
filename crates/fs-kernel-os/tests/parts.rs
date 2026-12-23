@@ -1,4 +1,4 @@
-//! Pattern: Conformance suite (consumer) - rows K4 to K9 over the fakes, and the mutants they must catch.
+//! Pattern: Conformance suite (consumer) - rows K4 to K9 and K11 over the fakes, and the mutants they must catch.
 
 mod common;
 
@@ -7,10 +7,10 @@ use fs_kernel_catalogs::software::PackageName;
 use fs_kernel_interfaces::Unsupported;
 use fs_kernel_os::kit::{
     FakeActivity, FakePackageSystem, FakePlaces, FakePrivilege, FakeProcesses, ProcessesCase,
-    check_activity, check_package_system, check_places, check_privilege, check_processes,
-    check_trusted,
+    check_activity, check_package_system, check_package_work, check_places, check_privilege,
+    check_processes, check_trusted,
 };
-use fs_kernel_os::{Activity, PackageSystemName, Places};
+use fs_kernel_os::{Activity, PackageSystemName, PackageWork, Places};
 use fs_kernel_types::contract_name::CheckedName;
 
 #[test]
@@ -123,6 +123,60 @@ fn k8_cannot_ask_is_never_absent() {
         &pk("fs-none"),
         (&pk("fs-demo"), "1.2.3"),
         &liar
+    )));
+}
+
+fn work(w: PackageWork) -> FakePackageSystem {
+    FakePackageSystem::new(system("rpm"), &[]).with_work(w)
+}
+
+#[test]
+fn k11_a_package_manager_at_work_is_read_never_guessed() {
+    let idle = work(PackageWork::Idle);
+    let busy = work(PackageWork::Busy);
+    let unreadable = work(PackageWork::Unknown);
+    let silent = FakePackageSystem::new(system("rpm"), &[]);
+    assert_eq!(
+        check_package_work(&idle, &busy, &unreadable, &silent),
+        Vec::<&str>::new()
+    );
+}
+
+#[test]
+fn k11_only_idle_settles() {
+    assert!(PackageWork::Idle.settled());
+    assert!(!PackageWork::Busy.settled());
+    assert!(!PackageWork::Unknown.settled());
+}
+
+#[test]
+fn k11_a_lock_that_cannot_be_read_and_reads_as_idle_is_caught() {
+    let idle = work(PackageWork::Idle);
+    let busy = work(PackageWork::Busy);
+    // The MUTANT: a lock that cannot be read is answered `Idle`; so is a system that says nothing.
+    let liar = work(PackageWork::Unknown).guessing_idle();
+    let silent_liar = FakePackageSystem::new(system("rpm"), &[]).guessing_idle();
+    let silent = FakePackageSystem::new(system("rpm"), &[]);
+    assert!(red(check_package_work(&idle, &busy, &liar, &silent)));
+    assert!(red(check_package_work(
+        &idle,
+        &busy,
+        &work(PackageWork::Unknown),
+        &silent_liar
+    )));
+}
+
+#[test]
+fn k11_a_busy_lock_that_reads_as_idle_is_caught() {
+    let idle = work(PackageWork::Idle);
+    let unreadable = work(PackageWork::Unknown);
+    let silent = FakePackageSystem::new(system("rpm"), &[]);
+    // Not a lie by guessing but a wrong answer: the "busy" system says idle.
+    assert!(red(check_package_work(
+        &idle,
+        &work(PackageWork::Idle),
+        &unreadable,
+        &silent
     )));
 }
 

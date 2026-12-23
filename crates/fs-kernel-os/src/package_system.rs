@@ -10,7 +10,7 @@ use fs_kernel_catalogs::software::{PackageName, Version};
 use fs_kernel_interfaces::module::Refusal;
 use fs_kernel_interfaces::object::Presence;
 
-use crate::PackageSystemName;
+use crate::{PackageSystemName, PackageWork};
 
 /// Pattern: Strategy - one system's packages.
 pub trait PackageSystem: Send + Sync {
@@ -38,6 +38,13 @@ pub trait PackageSystem: Send + Sync {
     /// # Errors
     /// The package manager did not do it.
     fn remove(&self, name: &PackageName) -> Result<(), Refusal>;
+
+    /// Whether a package manager of this system is at work now (its lock held, its transaction open). A host that replaces or restarts what a
+    /// package manager is replacing waits for [`PackageWork::settled`]. Fail closed: the default is [`PackageWork::Unknown`], which counts as at work, so a
+    /// system that has not said how it is read never reads as free. Never blocks: it looks, it does not wait.
+    fn at_work(&self) -> PackageWork {
+        PackageWork::Unknown
+    }
 
     /// How this system installs several files in ONE run; `None`: it cannot.
     fn together(&self) -> Option<&dyn Together> {

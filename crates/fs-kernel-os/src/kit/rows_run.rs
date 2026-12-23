@@ -6,8 +6,8 @@ use fs_kernel_catalogs::software::PackageName;
 use fs_kernel_interfaces::object::Presence;
 
 use crate::{
-    Activity, ActivitySource, ElevatedRun, PackageFiles, PackageSystem, Privilege, Processes,
-    SessionPerson, TrustedProgram,
+    Activity, ActivitySource, ElevatedRun, PackageFiles, PackageSystem, PackageWork, Privilege,
+    Processes, SessionPerson, TrustedProgram,
 };
 
 /// Pattern: Test fixture (Template Method hooks) - what K4 is asked: a privilege that records, and one fixture run.
@@ -93,6 +93,31 @@ pub fn check_package_system(
     }
     if unaskable.state(absent) == Ok(Presence::Absent) {
         broken.push("K8 a system that cannot be asked is never absent");
+    }
+    broken
+}
+
+/// K11: whether a package manager is at work is read, never guessed: a lock that is held says `Busy`, one that is free says `Idle`, one that cannot be read (and a system that
+/// does not say how to read it) says `Unknown`, and only `Idle` settles.
+#[must_use]
+pub fn check_package_work(
+    idle: &dyn PackageSystem,
+    busy: &dyn PackageSystem,
+    unreadable: &dyn PackageSystem,
+    says_nothing: &dyn PackageSystem,
+) -> Vec<&'static str> {
+    let mut broken = Vec::new();
+    if idle.at_work() != PackageWork::Idle || !idle.at_work().settled() {
+        broken.push("K11 a free lock reads as idle and settles");
+    }
+    if busy.at_work() != PackageWork::Busy || busy.at_work().settled() {
+        broken.push("K11 a held lock reads as busy and does not settle");
+    }
+    if unreadable.at_work() != PackageWork::Unknown || unreadable.at_work().settled() {
+        broken.push("K11 a lock that cannot be read reads as unknown and does not settle");
+    }
+    if says_nothing.at_work().settled() {
+        broken.push("K11 a system that does not say how it is read never settles");
     }
     broken
 }

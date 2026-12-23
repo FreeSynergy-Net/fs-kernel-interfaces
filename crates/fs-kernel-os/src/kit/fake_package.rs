@@ -8,7 +8,7 @@ use fs_kernel_catalogs::software::PackageName;
 use fs_kernel_interfaces::module::Refusal;
 use fs_kernel_interfaces::object::Presence;
 
-use crate::{PackageSystem, PackageSystemName, Prepared};
+use crate::{PackageSystem, PackageSystemName, PackageWork, Prepared};
 
 /// Pattern: Test double - a [`PackageSystem`] over a map of installed names.
 pub struct FakePackageSystem {
@@ -16,6 +16,8 @@ pub struct FakePackageSystem {
     installed: BTreeMap<String, String>,
     askable: bool,
     guesses_absent: bool,
+    work: Option<PackageWork>,
+    guesses_idle: bool,
 }
 
 impl FakePackageSystem {
@@ -30,6 +32,8 @@ impl FakePackageSystem {
                 .collect(),
             askable: true,
             guesses_absent: false,
+            work: None,
+            guesses_idle: false,
         }
     }
 
@@ -37,6 +41,20 @@ impl FakePackageSystem {
     #[must_use]
     pub fn unaskable(mut self) -> Self {
         self.askable = false;
+        self
+    }
+
+    /// The same system, whose lock reads as `work` (without this call it says nothing: the trait default, `Unknown`).
+    #[must_use]
+    pub fn with_work(mut self, work: PackageWork) -> Self {
+        self.work = Some(work);
+        self
+    }
+
+    /// The MUTANT the row K11 must catch: a lock that cannot be read is answered `Idle`.
+    #[must_use]
+    pub fn guessing_idle(mut self) -> Self {
+        self.guesses_idle = true;
         self
     }
 
@@ -73,6 +91,14 @@ impl PackageSystem for FakePackageSystem {
         _bytes: &[u8],
     ) -> Result<Box<dyn Prepared + 'a>, Refusal> {
         Err(Refusal::forbidden("the fake prepares nothing"))
+    }
+
+    fn at_work(&self) -> PackageWork {
+        match self.work {
+            Some(PackageWork::Unknown) | None if self.guesses_idle => PackageWork::Idle,
+            Some(work) => work,
+            None => PackageWork::Unknown,
+        }
     }
 
     fn remove(&self, _name: &PackageName) -> Result<(), Refusal> {
