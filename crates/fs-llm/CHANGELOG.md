@@ -1,0 +1,7 @@
+# Changelog
+
+Baseline: new crate, no lockstep history (it never was part of a lockstep release); its own version and this file are the whole record.
+
+## 0.1.0
+
+- Added (AI-written, Claude Sonnet 5.5, c6; SECURITY class, rows Advisor1 + Advisor4 on every head): new crate `fs-kernel-llm`, the language-model contract. The port `ModelTransport` (`turn` returns a `TurnStream`; dropping it cancels; `usage`, `cache_life`, `tool_names`) and `ModelCatalogSource`; `ProviderKey` (name + `Where`), `ModelEntry` and `Price` as catalog data; `TurnAsk` and `TurnEvent` carrying the `AiActor` and the `RunMark`; tool calls as typed requests (`ToolCall`, arguments checked by `check_arguments`, the record check of the doors) and `ToolResult` (`Done`, `Refused`, `Proposed`); the order of `ToolGate` with `ToolCatalog` and `Audit`; `RemoteSafety` (fail closed) and the guards `TurnAsk::results_for` / `messages_for`; `ToolNames` (one-to-one); `ProviderText`, `Thinking` with `ReplayToken` bound to provider and model; `StopReason`, `TransportRefusal` with typed `RetryAdvice`; `BudgetCaps`, `TurnBudget::effective`, `AccountCap` and `Reservation`, `Metered`. Conformance kit (feature `conformance`): `run_transport_conformance`, `FakeFixture`, `FakeTransport`, `ReferenceGate` and the faults `Fault` and `GateFault`. No provider, no secret, no session in the contract. Working version, only lightly tested, may change.

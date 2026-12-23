@@ -2,3 +2,4 @@
 # One entry per line: <crate name> <reason>. Row 4 trusts this list, not a CHANGELOG line; the CHANGELOG `Baseline: new crate` line stays as the human record and must agree.
 # An entry is only valid while the crate has NO published version in the registry (test row_4b); delete the entry with the first release.
 fs-kernel-notification new crate (Advisor1 23.12.): moved out of fs-kernel-components as fs-notification, split; no lockstep history
+fs-kernel-llm new crate (Advisor1 23.12., paper AI-1): the language-model contract of the AI desk and the coding program; no lockstep history
