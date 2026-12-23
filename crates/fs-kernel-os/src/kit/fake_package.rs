@@ -8,9 +8,11 @@ use crate::OsRefusal;
 use crate::PackageName;
 use crate::Presence;
 
-use crate::{PackageSystem, PackageSystemName, PackageWork, Prepared};
+use crate::{Launch, Origin, PackageSystem, PackageSystemName, PackageWork, Prepared};
 
 /// Pattern: Test double - a [`PackageSystem`] over a map of installed names.
+// each flag is one switch of a test double (a mutant the rows must catch), not a state
+#[allow(clippy::struct_excessive_bools)]
 pub struct FakePackageSystem {
     name: PackageSystemName,
     installed: BTreeMap<String, String>,
@@ -18,6 +20,9 @@ pub struct FakePackageSystem {
     guesses_absent: bool,
     work: Option<PackageWork>,
     guesses_idle: bool,
+    origins: BTreeMap<String, Origin>,
+    launches: BTreeMap<String, Launch>,
+    guesses_known: bool,
 }
 
 impl FakePackageSystem {
@@ -34,6 +39,9 @@ impl FakePackageSystem {
             guesses_absent: false,
             work: None,
             guesses_idle: false,
+            origins: BTreeMap::new(),
+            launches: BTreeMap::new(),
+            guesses_known: false,
         }
     }
 
@@ -48,6 +56,27 @@ impl FakePackageSystem {
     #[must_use]
     pub fn with_work(mut self, work: PackageWork) -> Self {
         self.work = Some(work);
+        self
+    }
+
+    /// The same system, whose database records `origin` for `name` (without this call it says nothing: the trait default).
+    #[must_use]
+    pub fn with_origin(mut self, name: &str, origin: Origin) -> Self {
+        self.origins.insert(name.to_owned(), origin);
+        self
+    }
+
+    /// The same system, which finds `launch` among the files of `name`.
+    #[must_use]
+    pub fn with_launch(mut self, name: &str, launch: Launch) -> Self {
+        self.launches.insert(name.to_owned(), launch);
+        self
+    }
+
+    /// The MUTANT the row K13 must catch: a name nothing is recorded for is answered with a signer (it reads as known).
+    #[must_use]
+    pub fn guessing_known(mut self) -> Self {
+        self.guesses_known = true;
         self
     }
 
@@ -103,5 +132,30 @@ impl PackageSystem for FakePackageSystem {
 
     fn remove(&self, _name: &PackageName) -> Result<(), OsRefusal> {
         Err(OsRefusal::forbidden("the fake removes nothing"))
+    }
+
+    fn origin(&self, name: &PackageName) -> Result<Origin, OsRefusal> {
+        if !self.askable {
+            return Err(OsRefusal::cannot_prove(
+                "the package system cannot be asked",
+            ));
+        }
+        match self.origins.get(name.as_str()) {
+            Some(origin) => Ok(origin.clone()),
+            None if self.guesses_known => Ok(Origin::Known {
+                signatures: Vec::new(),
+                repo: crate::RepoId::parse("guessed"),
+            }),
+            None => Ok(Origin::Unknown),
+        }
+    }
+
+    fn launchable(&self, name: &PackageName) -> Result<Option<Launch>, OsRefusal> {
+        if !self.askable {
+            return Err(OsRefusal::cannot_prove(
+                "the package system cannot be asked",
+            ));
+        }
+        Ok(self.launches.get(name.as_str()).cloned())
     }
 }

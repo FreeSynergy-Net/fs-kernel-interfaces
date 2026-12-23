@@ -7,8 +7,8 @@ use fs_kernel_os::OsRefusal;
 use fs_kernel_os::PackageName;
 use fs_kernel_os::kit::{
     FakeActivity, FakePackageSystem, FakePlaces, FakePrivilege, FakeProcesses, ProcessesCase,
-    check_activity, check_elevation_stages, check_package_system, check_package_work, check_places,
-    check_privilege, check_processes, check_trusted,
+    check_activity, check_elevation_stages, check_package_origin, check_package_system,
+    check_package_work, check_places, check_privilege, check_processes, check_trusted,
 };
 use fs_kernel_os::{Activity, PackageSystemName, PackageWork, Places};
 use fs_kernel_types::contract_name::CheckedName;
@@ -252,5 +252,32 @@ fn k9_unavailable_is_an_answer() {
         &active,
         &idle,
         &FakeActivity::answering(Activity::Active)
+    )));
+}
+
+#[test]
+fn k13_origin_is_the_systems_own_record_never_a_guess() {
+    use fs_kernel_os::{KeyId, Origin, SignatureClaim};
+    let recorded = Origin::Known {
+        signatures: vec![SignatureClaim::KeyId(
+            KeyId::parse("89abcdef01234567").unwrap(),
+        )],
+        repo: None,
+    };
+    let ok = FakePackageSystem::new(system("rpm"), &[("fs-demo", "1.2.3")])
+        .with_origin("fs-demo", recorded.clone());
+    let blind = FakePackageSystem::new(system("rpm"), &[]).unaskable();
+    assert_eq!(
+        check_package_origin(&ok, (&pk("fs-demo"), &recorded), &pk("fs-none"), &blind),
+        Vec::<&str>::new()
+    );
+    let liar = FakePackageSystem::new(system("rpm"), &[("fs-demo", "1.2.3")])
+        .with_origin("fs-demo", recorded.clone())
+        .guessing_known();
+    assert!(red(check_package_origin(
+        &liar,
+        (&pk("fs-demo"), &recorded),
+        &pk("fs-none"),
+        &blind
     )));
 }

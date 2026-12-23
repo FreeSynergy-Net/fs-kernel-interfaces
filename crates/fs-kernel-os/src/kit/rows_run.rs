@@ -73,11 +73,11 @@ pub fn check_elevation_stages(fixture: &dyn PrivilegeFixture) -> Vec<&'static st
     ];
     if granted.is_err() || seen != in_order {
         broken.push(
-            "K12 a granted run reports Asking, Running, Ended(Succeeded), each once, in this order",
+            "K13 a granted run reports Asking, Running, Ended(Succeeded), each once, in this order",
         );
     }
     if ran_at_asking != Some(before) {
-        broken.push("K12 Asking is reported before the run starts");
+        broken.push("K13 Asking is reported before the run starts");
     }
     let (ran, mut seen) = (fixture.ran(), Vec::new());
     fixture.refuse_next_prompt();
@@ -90,10 +90,10 @@ pub fn check_elevation_stages(fixture: &dyn PrivilegeFixture) -> Vec<&'static st
     ];
     if refused.is_ok() || seen != cancelled {
         broken
-            .push("K12 a refused dialog reports Asking then Ended(Cancelled), never a failed run");
+            .push("K13 a refused dialog reports Asking then Ended(Cancelled), never a failed run");
     }
     if fixture.ran() != ran {
-        broken.push("K12 a refused dialog never starts the run");
+        broken.push("K13 a refused dialog never starts the run");
     }
     let (ran, mut seen) = (fixture.ran(), Vec::new());
     fixture.unaskable_next();
@@ -101,7 +101,7 @@ pub fn check_elevation_stages(fixture: &dyn PrivilegeFixture) -> Vec<&'static st
         .privilege()
         .ask_observed(&run, &mut |stage| seen.push(stage));
     if unasked.is_ok() || seen != [ElevationStage::Ended(ElevationEnd::NotAsked)] {
-        broken.push("K12 no dialog possible reports exactly Ended(NotAsked), never Cancelled");
+        broken.push("K13 no dialog possible reports exactly Ended(NotAsked), never Cancelled");
     }
     let (after_unasked, mut seen) = (fixture.ran(), Vec::new());
     fixture.block_next();
@@ -109,10 +109,10 @@ pub fn check_elevation_stages(fixture: &dyn PrivilegeFixture) -> Vec<&'static st
         .privilege()
         .ask_observed(&run, &mut |stage| seen.push(stage));
     if blocked.is_ok() || seen != [ElevationStage::Ended(ElevationEnd::Blocked)] {
-        broken.push("K12 a refusal that is not the person reports exactly Ended(Blocked)");
+        broken.push("K13 a refusal that is not the person reports exactly Ended(Blocked)");
     }
     if after_unasked != ran || fixture.ran() != ran {
-        broken.push("K12 NotAsked and Blocked never start the run");
+        broken.push("K13 NotAsked and Blocked never start the run");
     }
     let mut seen = Vec::new();
     fixture.fail_next_run();
@@ -120,7 +120,7 @@ pub fn check_elevation_stages(fixture: &dyn PrivilegeFixture) -> Vec<&'static st
         .privilege()
         .ask_observed(&run, &mut |stage| seen.push(stage));
     if seen.last() != Some(&ElevationStage::Ended(ElevationEnd::Ran(Ended::Failed))) {
-        broken.push("K12 a failed run ends as Ended(Failed)");
+        broken.push("K13 a failed run ends as Ended(Failed)");
     }
     broken
 }
@@ -200,6 +200,39 @@ pub fn check_package_work(
     }
     if says_nothing.at_work().settled() {
         broken.push("K11 a system that does not say how it is read never settles");
+    }
+    broken
+}
+
+/// K13: where a package came from is read from the system's own record, never guessed: a name nothing is recorded for is `Unknown`
+/// (it matches no signer), a system that cannot be asked is an error and no `Unknown`-as-yes, and the batch question answers the same
+/// as the singles, one entry per name, in order.
+#[must_use]
+pub fn check_package_origin(
+    system: &dyn PackageSystem,
+    recorded: (&PackageName, &crate::Origin),
+    unrecorded: &PackageName,
+    unaskable: &dyn PackageSystem,
+) -> Vec<&'static str> {
+    let mut broken = Vec::new();
+    if system.origin(recorded.0).as_ref() != Ok(recorded.1) {
+        broken.push("K13 a recorded origin is answered exactly as recorded");
+    }
+    if system.origin(unrecorded) != Ok(crate::Origin::Unknown) {
+        broken.push("K13 a name with no record has an unknown origin, never a signer");
+    }
+    if unaskable.origin(unrecorded).is_ok() {
+        broken.push("K13 a system that cannot be asked gives no origin at all");
+    }
+    let names = [recorded.0.clone(), unrecorded.clone()];
+    let batch = system.facts(&names);
+    let same = batch.len() == names.len()
+        && batch.iter().zip(&names).all(|((got, both), want)| {
+            got == want && both.as_ref().ok().map(|(_, o)| o) == system.origin(want).ok().as_ref()
+        });
+    if !same {
+        broken
+            .push("K13 the batch question answers one entry per name, in order, as the singles do");
     }
     broken
 }
