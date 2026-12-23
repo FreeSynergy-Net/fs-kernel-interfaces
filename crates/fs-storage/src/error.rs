@@ -36,6 +36,9 @@ pub enum RevisionProblem {
     Empty,
     /// More than `MAX_REVISION_BYTES` bytes.
     TooLong,
+    /// A character outside visible ASCII `0x21..=0x7E`, or a double quote (RFC 9110 entity-tag characters: a header can carry
+    /// the revision quoted).
+    NotPrintable,
 }
 
 /// Errors of a storage provider.

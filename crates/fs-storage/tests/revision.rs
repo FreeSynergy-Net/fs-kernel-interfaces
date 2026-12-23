@@ -27,8 +27,30 @@ fn over_the_cap_is_refused_and_the_cap_itself_is_kept() {
 }
 
 #[test]
+fn only_entity_tag_characters_are_kept() {
+    for bad in [
+        "a\rb",
+        "a\nb",
+        "a\0b",
+        "a b",
+        "a\"b",
+        "\"quoted\"",
+        "ünï",
+        "tab\t",
+        "\u{7f}",
+    ] {
+        assert_eq!(why(bad), RevisionProblem::NotPrintable, "{bad:?}");
+    }
+}
+
+#[test]
 fn round_trip_keeps_the_text_opaque() {
-    for text in ["42", "\"W/etag-1\"", "0123abcd", "ünï"] {
+    for text in [
+        "42",
+        "W/etag-1",
+        "0123abcd",
+        "a~b!#$%&'()*+,-./:;<=>?@[\\]^_`{|}",
+    ] {
         let r = Revision::new(text).expect("a revision");
         assert_eq!(r.as_str(), text);
         assert_eq!(r.to_string(), text);
