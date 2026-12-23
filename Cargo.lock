@@ -832,6 +832,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-notification"
+version = "0.1.0"
+dependencies = [
+ "fs-kernel-fixture-kit",
+ "fs-kernel-notification",
+ "fs-kernel-types",
+]
+
+[[package]]
 name = "fs-kernel-os"
 version = "0.9.0"
 dependencies = [

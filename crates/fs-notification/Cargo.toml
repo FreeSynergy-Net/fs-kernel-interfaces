@@ -1,0 +1,27 @@
+[package]
+name = "fs-kernel-notification"
+description = "The notification standard of FreeSynergy: the value objects of a message and a question (message, action, urgency, expiry, category, close reason, ids), the port Outlet that shows them, the events and the keys of the commands notification.tell, notification.ask and notification.close; no window, no operating system, no settings"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+# Checked values and the coded errors (`coded::ErrorCode`, `Coded`, `Param`), the `CommandKey` of the three commands.
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
+# Only with the feature `conformance`: the one `Report` of every conformance kit.
+fs-kernel-fixture-kit = { path = "../fs-fixture-kit", version = "0.8.6", registry = "freesynergy", optional = true }
+
+[features]
+# The kit (`conformance::run_outlet_conformance`) and the fake outlet that passes it. Test equipment: off by default.
+conformance = ["dep:fs-kernel-fixture-kit"]
+
+[dev-dependencies]
+fs-kernel-notification = { path = ".", features = ["conformance"] }
+
+[[test]]
+name = "outlet"
+required-features = ["conformance"]

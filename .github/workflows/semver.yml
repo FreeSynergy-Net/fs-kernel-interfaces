@@ -125,3 +125,10 @@ jobs:
         with:
           package: fs-kernel-weather-source
           version: "0.7.14"
+      # New crate, never published (notification standard, moved from fs-kernel-components fs-notification): green by design until
+      # the first registry version. `version` is the manifest's own (0.1.0: a new name, no lockstep history).
+      - name: semver fs-kernel-notification
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@4bc28fdafde77993ca1459ca33338671679757ab
+        with:
+          package: fs-kernel-notification
+          version: "0.1.0"
