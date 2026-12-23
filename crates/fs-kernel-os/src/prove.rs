@@ -161,6 +161,21 @@ pub fn trust_program(places: &dyn Places, path: &Path) -> Result<TrustedProgram,
     )
 }
 
+/// Proves `path` to be the binary an installed package DECLARED for one of its own programs (the install path calls this after it verified the
+/// signed package; the path comes from the package as installed, never from a peer or its argv). The walk is the one of [`trust_program`]; the
+/// result keeps the file's identity (device, inode), which the door compares with `/proc/<pid>/exe` of a peer that claims to be this program.
+///
+/// # Errors
+/// The first rule that does not hold, as a [`PlaceRefusal`].
+pub fn declare_binary(
+    places: &dyn Places,
+    path: &Path,
+) -> Result<crate::DeclaredBinary, PlaceRefusal> {
+    let program = trust_program(places, path)?;
+    let identity = program.identity().ok_or(PlaceRefusal::Unreadable)?;
+    Ok(crate::DeclaredBinary::new(path.to_path_buf(), identity))
+}
+
 /// Proves `path` to be a tool of the SYSTEM that may be elevated (never started as a person's program): ON the family's closed list
 /// of elevatable tools (`SystemAnchors::elevatable`, exact paths; a tool that is not listed is refused however harmless its name), not
 /// a shell, interpreter or launcher by name (even when listed), below a tools place of the family, every level owned by root.

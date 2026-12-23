@@ -84,3 +84,36 @@ impl TrustedProgram {
         &self.path
     }
 }
+
+/// Pattern: Value Object - the binary an installed package declared for one of its programs: its path and the identity of the file the
+/// proof read. ONE type for the door's proof of an own program (the peer's `/proc/<pid>/exe`) and for the takeover of an instance: no
+/// second, path-only form. Only [`declare_binary`](crate::declare_binary) makes one (the constructor is crate-private).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeclaredBinary {
+    path: PathBuf,
+    identity: FileIdentity,
+}
+
+impl DeclaredBinary {
+    pub(crate) fn new(path: PathBuf, identity: FileIdentity) -> Self {
+        Self { path, identity }
+    }
+
+    /// The path of the declared binary, as installed.
+    #[must_use]
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// The identity of the file that was proved.
+    #[must_use]
+    pub fn identity(&self) -> FileIdentity {
+        self.identity
+    }
+
+    /// Whether the file with this device and inode IS the declared binary (the peer's executable, looked at through its own handle).
+    #[must_use]
+    pub fn is_file(&self, device: u64, inode: u64) -> bool {
+        self.identity.device == device && self.identity.inode == inode
+    }
+}

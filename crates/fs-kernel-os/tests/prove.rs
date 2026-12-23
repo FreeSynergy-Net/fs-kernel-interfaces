@@ -274,3 +274,31 @@ fn versioned_interpreters_and_debuggers_are_launchers_by_prefix_or_name() {
         );
     }
 }
+
+#[test]
+fn a_declared_binary_keeps_the_identity_of_the_proved_file() {
+    use std::os::unix::fs::MetadataExt as _;
+    let bin = || Anchor::new("/usr/bin").expect("absolute");
+    let family = Lying(SystemAnchors {
+        starter: bin(),
+        modules: bin(),
+        programs: bin(),
+        share: bin(),
+        tools: vec![],
+        elevatable: vec![],
+    });
+    let declared =
+        fs_kernel_os::declare_binary(&family, Path::new("/usr/bin/true")).expect("a plain program");
+    let meta = std::fs::metadata("/usr/bin/true").expect("true");
+    assert!(declared.is_file(meta.dev(), meta.ino()));
+    assert!(
+        !declared.is_file(meta.dev(), meta.ino() + 1),
+        "another file is not the declared binary"
+    );
+    assert_eq!(declared.path(), Path::new("/usr/bin/true"));
+    // the same refusals as for a program: outside the floor
+    assert_eq!(
+        fs_kernel_os::declare_binary(&family, Path::new("/tmp/evil")).unwrap_err(),
+        PlaceRefusal::Outside
+    );
+}
