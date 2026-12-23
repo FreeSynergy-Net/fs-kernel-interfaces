@@ -65,12 +65,7 @@ impl<S: PackageSystem> Native<S> {
 
     /// The file of `order`, ready and proven to hold what the command names (M14).
     fn ready<'a>(&'a self, order: &Order<'_>) -> Result<Box<dyn Prepared + 'a>, OsRefusal> {
-        let file = self.system.prepare(order.name(), order.staged().bytes())?;
-        let (held, held_version) = file.holds()?;
-        if held != *order.name() || held_version != Some(order.version()) {
-            return Err(OsRefusal::not_asked("not-the-named-package"));
-        }
-        Ok(file)
+        crate::package_system::ready(&self.system, order)
     }
 
     /// Looks at the ordered file without changing anything: it holds what the command names.
@@ -78,7 +73,7 @@ impl<S: PackageSystem> Native<S> {
     /// # Errors
     /// It is not what was ordered, or cannot be read.
     pub fn look(&self, order: &Order<'_>) -> Result<(), OsRefusal> {
-        self.ready(order).map(drop)
+        self.system.look(order)
     }
 
     /// Switches to the ordered version AND keeps what it replaces as the fact of the way back. When the fact cannot be kept,
@@ -87,15 +82,11 @@ impl<S: PackageSystem> Native<S> {
     /// # Errors
     /// The refusal of the system; `cancelled` when the staged file was withdrawn.
     pub fn place(&self, order: &Order<'_>, privilege: &dyn Privilege) -> Result<(), OsRefusal> {
-        let file = self.ready(order)?;
-        if order.staged().withdrawn() {
-            return Err(OsRefusal::cancelled());
-        }
         // a system that cannot be asked is not changed: nothing would say what the way back may do
         let before = self.system.state(order.name())?;
         let earlier = self.replaced(order.name());
         self.keep(order.name(), Some(before.clone()));
-        match file.install(RootRun::new(privilege)) {
+        match self.system.apply(order, RootRun::new(privilege)) {
             Ok(()) => match self.system.state(order.name()) {
                 Ok(now) if is_at(&now, order) => Ok(()),
                 _ => Err(OsRefusal::failed("not-as-asked")),
@@ -112,6 +103,34 @@ impl<S: PackageSystem> Native<S> {
                 Err(refused)
             }
         }
+    }
+
+    /// The versions of `name` the system keeps beside the active one.
+    ///
+    /// # Errors
+    /// The record cannot be read.
+    pub fn kept(&self, name: &PackageName) -> Result<Vec<crate::Version>, OsRefusal> {
+        self.system.kept(name)
+    }
+
+    /// A DOWNGRADE to a kept older version, chosen by the person. It is never called by [`Native::commit`] or its put-back: a failed
+    /// run never ends on an older version. The version must be one the system says it keeps; the kind re-checks its proof.
+    ///
+    /// # Errors
+    /// `NotFound` when the version is not kept; the refusal of the system (`Unsupported` by default).
+    pub fn downgrade(
+        &self,
+        name: &PackageName,
+        to: &crate::Version,
+        privilege: &dyn Privilege,
+    ) -> Result<(), OsRefusal> {
+        if !self.system.kept(name)?.contains(to) {
+            return Err(OsRefusal::not_found("version-not-kept"));
+        }
+        let before = self.system.state(name)?;
+        self.keep(name, Some(before));
+        self.system.downgrade(name, to, RootRun::new(privilege))?;
+        self.system.settle(name, to)
     }
 
     /// Switches all `orders` in ONE run of the system, keeping the fact of each as [`Native::place`] does. `None`: the system

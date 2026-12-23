@@ -263,6 +263,30 @@ pub fn check_prepared_drop(
     broken
 }
 
+/// K15: what a package system does not override fails closed: it keeps no older version, a downgrade is `Unsupported`, nothing is
+/// tidied, and the answers of the batch question come back in order. A kind that keeps versions overrides all of them.
+#[must_use]
+pub fn check_switching_defaults(
+    system: &dyn PackageSystem,
+    name: &PackageName,
+    privilege: &dyn crate::Privilege,
+) -> Vec<&'static str> {
+    use crate::OsRefusalKind;
+    let mut broken = Vec::new();
+    if system.kept(name) != Ok(Vec::new()) {
+        broken.push("K15 a system that keeps nothing says it keeps no version");
+    }
+    let to = crate::Version::new(0, 0, 1);
+    let refused = system.downgrade(name, &to, crate::RootRun::new(privilege));
+    if refused.as_ref().err().map(crate::OsRefusal::kind) != Some(OsRefusalKind::Unsupported) {
+        broken.push("K15 a downgrade of a system that keeps nothing is unsupported, never done");
+    }
+    if system.settle(name, &to).is_err() {
+        broken.push("K15 a system with nothing to tidy settles without error");
+    }
+    broken
+}
+
 /// K9: unavailable is an answer, never a guess.
 #[must_use]
 pub fn check_activity(

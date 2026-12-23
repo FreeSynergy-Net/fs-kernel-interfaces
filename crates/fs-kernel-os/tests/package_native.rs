@@ -78,6 +78,9 @@ struct World {
     installs: usize,
     removes: usize,
     waiting: usize,
+    /// The older versions the pretended system keeps beside the active one.
+    kept: Vec<Version>,
+    downgrades: usize,
     /// The MUTANT: a prepared file stays after the drop.
     leaky: bool,
 }
@@ -192,6 +195,22 @@ impl PackageSystem for Pretend {
             return Err(OsRefusal::failed("boom"));
         }
         world.installed.remove(name.as_str());
+        Ok(())
+    }
+
+    fn kept(&self, _name: &PackageName) -> Result<Vec<Version>, OsRefusal> {
+        Ok(self.0.lock().unwrap().kept.clone())
+    }
+
+    fn downgrade(
+        &self,
+        name: &PackageName,
+        to: &Version,
+        _root: RootRun<'_>,
+    ) -> Result<(), OsRefusal> {
+        let mut world = self.0.lock().unwrap();
+        world.downgrades += 1;
+        world.installed.insert(name.as_str().to_owned(), *to);
         Ok(())
     }
 
@@ -388,4 +407,61 @@ fn k14_a_dropped_prepared_file_leaves_nothing_behind() {
     leaky.0.lock().unwrap().leaky = true;
     let kept = || leaky.0.lock().unwrap().waiting;
     assert!(!check_prepared_drop(&leaky, &kept, &name("tasks"), b"tasks|1.0.0").is_empty());
+}
+
+#[test]
+fn a_failed_run_never_ends_on_an_older_kept_version() {
+    let (native, world) = bench();
+    let tasks = name("tasks");
+    {
+        let mut w = world.0.lock().unwrap();
+        w.installed.insert("tasks".into(), TWO);
+        w.kept = vec![ONE];
+        w.fail = true;
+        w.half = Some(ONE);
+    }
+    let (a, b) = (staged("tasks|3.0.0"), staged("sample|1.0.0"));
+    let sample = name("sample");
+    let orders = [
+        Order::new(&tasks, Version::new(3, 0, 0), &a, ""),
+        Order::new(&sample, ONE, &b, ""),
+    ];
+    assert!(native.commit(&orders, &Agrees).is_err());
+    world.0.lock().unwrap().fail = true;
+    assert!(native.place(&orders[0], &Agrees).is_err());
+    assert_eq!(world.0.lock().unwrap().downgrades, 0);
+}
+
+#[test]
+fn a_downgrade_is_the_persons_word_and_only_to_a_kept_version() {
+    let (native, world) = bench();
+    let tasks = name("tasks");
+    world
+        .0
+        .lock()
+        .unwrap()
+        .installed
+        .insert("tasks".into(), TWO);
+    world.0.lock().unwrap().kept = vec![ONE];
+    let told = native
+        .downgrade(&tasks, &Version::new(0, 9, 0), &Agrees)
+        .unwrap_err();
+    assert_eq!(told.kind(), OsRefusalKind::NotFound);
+    assert_eq!(world.0.lock().unwrap().downgrades, 0);
+    native.downgrade(&tasks, &ONE, &Agrees).unwrap();
+    assert_eq!(world.0.lock().unwrap().installed.get("tasks"), Some(&ONE));
+}
+
+#[test]
+fn k15_a_system_that_overrides_nothing_fails_closed() {
+    use fs_kernel_os::kit::{FakePackageSystem, check_switching_defaults};
+    let quiet = FakePackageSystem::new(PackageSystemName::parse("rpm").unwrap(), &[]);
+    assert_eq!(
+        check_switching_defaults(&quiet, &name("tasks"), &Agrees),
+        Vec::<&str>::new()
+    );
+    // a kind that keeps versions answers differently, so the row is red for it (it must override the row's premise)
+    let (_, keeps) = bench();
+    keeps.0.lock().unwrap().kept = vec![ONE];
+    assert!(!check_switching_defaults(&keeps, &name("tasks"), &Agrees).is_empty());
 }

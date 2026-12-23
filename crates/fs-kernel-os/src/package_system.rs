@@ -9,12 +9,25 @@ use std::ffi::OsStr;
 
 use crate::OsRefusal;
 use crate::Presence;
-use crate::{Launch, Origin, PackageName, RootRun, Version};
+use crate::{Launch, Order, Origin, PackageName, RootRun, Version};
 
 use crate::{PackageSystemName, PackageWork};
 
 /// What the batch question answers for one name: its state and its origin, or why the system could not be asked.
 pub type Fact = Result<(Presence, Origin), OsRefusal>;
+
+/// The file of `order`, ready and proven to hold what the command names (M14): another package or version never reaches the system.
+pub(crate) fn ready<'a, S: PackageSystem + ?Sized>(
+    system: &'a S,
+    order: &Order<'_>,
+) -> Result<Box<dyn Prepared + 'a>, OsRefusal> {
+    let file = system.prepare(order.name(), order.staged().bytes())?;
+    let (held, held_version) = file.holds()?;
+    if held != *order.name() || held_version != Some(order.version()) {
+        return Err(OsRefusal::not_asked("not-the-named-package"));
+    }
+    Ok(file)
+}
 
 /// Pattern: Strategy - one system's packages.
 pub trait PackageSystem: Send + Sync {
@@ -48,6 +61,66 @@ pub trait PackageSystem: Send + Sync {
     /// system that has not said how it is read never reads as free. Never blocks: it looks, it does not wait.
     fn at_work(&self) -> PackageWork {
         PackageWork::Unknown
+    }
+
+    /// Looks at the ordered file without changing anything: it holds what the command names. The default is the manager path
+    /// (prepare, read what the file holds); a kind that does not hand a file to a manager overrides it.
+    ///
+    /// # Errors
+    /// It is not what was ordered, or cannot be read.
+    fn look(&self, order: &Order<'_>) -> Result<(), OsRefusal> {
+        ready(self, order).map(drop)
+    }
+
+    /// Switches to the ordered version: ONE step of the system. The default is the manager path: prepare the file, check it
+    /// holds what the command names, stop if the offer was withdrawn, install through the one elevated command of `root`. A kind
+    /// that keeps versions side by side (tar.gz) overrides it. The rules around it (the fact of the way back, "it must have
+    /// arrived") are `Native`'s.
+    ///
+    /// # Errors
+    /// The refusal of the system; `Cancelled` when the staged file was withdrawn.
+    fn apply(&self, order: &Order<'_>, root: RootRun<'_>) -> Result<(), OsRefusal> {
+        let file = ready(self, order)?;
+        if order.staged().withdrawn() {
+            return Err(OsRefusal::cancelled());
+        }
+        file.install(root)
+    }
+
+    /// The versions of `name` the system still keeps beside the active one, which a downgrade may choose. The default keeps none.
+    ///
+    /// # Errors
+    /// The record of what is kept cannot be read or is damaged: never guessed.
+    fn kept(&self, _name: &PackageName) -> Result<Vec<Version>, OsRefusal> {
+        Ok(Vec::new())
+    }
+
+    /// Makes a KEPT older version of `name` the active one. A DOWNGRADE: a separate word the person chooses explicitly, never
+    /// called by a failed run (`Native::commit` and its put-back never reach it). Before switching the kind re-checks that the kept
+    /// version's recorded proof still matches what is kept; a kept version whose proof fails is refused, never activated. Fail closed:
+    /// the default is `Unsupported`.
+    ///
+    /// # Errors
+    /// `Unsupported` (the default), or the refusal of the system.
+    fn downgrade(
+        &self,
+        _name: &PackageName,
+        _to: &Version,
+        _root: RootRun<'_>,
+    ) -> Result<(), OsRefusal> {
+        Err(OsRefusal::unsupported(
+            "package.downgrade",
+            "this package system keeps no older version",
+        ))
+    }
+
+    /// Tidies what a finished switch leaves beside the active version `version`. It removes only what the kind's own record names,
+    /// below the kind's own tree (no link followed, never the active version). The default has nothing to tidy.
+    ///
+    /// # Errors
+    /// The record is damaged: it refuses and never guesses.
+    fn settle(&self, _name: &PackageName, _version: &Version) -> Result<(), OsRefusal> {
+        Ok(())
     }
 
     /// Where the installed package `name` came from, as the package database the system itself checked records it (key id or

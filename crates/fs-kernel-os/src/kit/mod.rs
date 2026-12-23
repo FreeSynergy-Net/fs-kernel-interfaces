@@ -17,6 +17,7 @@
 //! | K11 | [`check_package_work`] | a held package-manager lock reads as busy, a free one as idle, one that cannot be read (or a system that says nothing) as unknown; only idle settles |
 //! | K13 | [`check_package_origin`] | where a package came from is the system's own record: a name with no record is unknown (never a signer), a system that cannot be asked gives no origin, the batch question answers as the singles do |
 //! | K14 | [`check_prepared_drop`] | a prepared file waits until it is dropped and leaves nothing behind afterwards |
+//! | K15 | [`check_switching_defaults`] | what a package system does not override fails closed: no kept version, a downgrade is unsupported, nothing to tidy |
 //! | K12 | [`check_elevation_stages`] | a granted elevation reports `Asking` (before the run starts), `Running`, `Ended(Succeeded)` once each in order; a refused dialog `Asking`, `Ended(Cancelled)` and no run; no dialog possible exactly `Ended(NotAsked)`, a policy refusal exactly `Ended(Blocked)`, no run; a failed run `Ended(Failed)` |
 //! | K10 | [`check_confinement`] | a plan that breaks a floor, asks no memory or more than the system gives is refused and changes nothing; a system that cannot confine says so and never claims a rule in force; a path a floor left out is said |
 //!
@@ -51,5 +52,5 @@ pub use rows_places::{PlacesFixture, check_places, check_trusted};
 pub use rows_run::{
     PrivilegeFixture, ProcessesFixture, check_activity, check_elevation_stages,
     check_package_origin, check_package_system, check_package_work, check_prepared_drop,
-    check_privilege, check_processes,
+    check_privilege, check_processes, check_switching_defaults,
 };
