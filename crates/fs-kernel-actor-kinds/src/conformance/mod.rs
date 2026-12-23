@@ -4,6 +4,8 @@
 //! It follows the ROWS, not semver: a new row is meant to break every fixture. An empty answer is green.
 
 mod change;
+mod consent;
+mod consent_lifetime;
 mod directory;
 mod entries;
 mod facts;
@@ -12,6 +14,7 @@ mod merge;
 mod rows;
 
 pub use change::check_change;
+pub use consent::check_consent;
 pub use directory::check_directory;
 pub use entries::{check_ability, check_kind, check_rule};
 pub use facts::check_facts;

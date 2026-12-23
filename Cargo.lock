@@ -648,6 +648,7 @@ dependencies = [
  "fs-kernel-registry",
  "fs-kernel-types",
  "semver",
+ "sha2",
 ]
 
 [[package]]

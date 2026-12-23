@@ -3,7 +3,8 @@
 use std::sync::Arc;
 
 use fs_kernel_actor_kinds::conformance::{
-    check_directory, check_facts, check_home_keys, check_kind, check_rule, check_try_step,
+    check_consent, check_directory, check_facts, check_home_keys, check_kind, check_rule,
+    check_try_step,
 };
 use fs_kernel_actor_kinds::{
     Ability, AbilityKey, ActorFacts, ActorKind, ActorKindKey, Consequence, KindDirectory,
@@ -90,6 +91,11 @@ fn an_actor_kind_key_is_package_and_name() {
 #[test]
 fn a_home_key_is_checked_and_the_kit_rows_hold() {
     assert_eq!(check_home_keys(), []);
+}
+
+#[test]
+fn the_consent_proof_kit_rows_hold() {
+    assert_eq!(check_consent(), []);
 }
 
 fn text(key: &str) -> TextKey {

@@ -20,6 +20,7 @@
 
 mod ability;
 mod change;
+pub mod consent;
 mod consequence;
 mod directory;
 mod facts;
