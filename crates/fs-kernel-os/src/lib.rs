@@ -6,20 +6,21 @@
 //! * The parts, each [`Offered`] as here or away: [`Privilege`] (asks the person every time), [`Places`] (the anchors and the
 //!   ONE check that makes a [`TrustedProgram`]), [`Processes`] (start as the person, `running` with `Unknown` counting as
 //!   yes), [`ActivitySource`] (active, idle or unavailable, never a guess), and 0..n [`PackageSystem`]s.
-//!   The way part is the module [`link`]: how a program is reached and who is on the other end (the Caller is sealed there).
+//!   [`OsFamily::link`] is a part too, asked like the others: the way a program is reached; the module [`link`] holds its traits and
+//!   who is on the other end (the Caller is sealed there).
 //! * [`FamilyRegistry`] picks the MOST DERIVED family that fits a host; a tie is no family. [`DistroProfiles`] are data that
 //!   name a code family by words of `os-release`.
 //! * The kit (feature `kit`): rows K1 to K9 and one fake per part.
 //!
-//! Deliberately not here: any family code (`fs-os`, `fs-os-unix`, `fs-os-linux`, `fs-os-windows`), the generic `OsBackend`
-//! door over a family (in `fs-os`, the door of `fs-kernel-interfaces` is unchanged), and `Native` of
+//! Deliberately not here: any family code (`fs-os-linux`, `fs-os-windows` and the other family crates), the generic `OsBackend`
+//! door over a family (the door of `fs-kernel-interfaces` is unchanged), and `Native` of
 //! `fs-lib-package-command`.
 //!
 //! A LEAF: no `fs-kernel-interfaces`, no `fs-kernel-catalogs`; the types it needs (`Host`, `Presence`, `PackageName`,
 //! its own typed refusal `OsRefusal`) are its own, and the module edge maps them (decision Q92, step K1).
 //!
 //! Pattern: Template (a family programs only its difference) + Composite (the parts are small objects) + Null Object (the
-//! root answers every part away). Deviation from the first cut: `CallerSource` is no part.
+//! root answers every part away). Deviation from the first cut: the reader `CallerSource` is no part (it lives in `link`).
 
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]

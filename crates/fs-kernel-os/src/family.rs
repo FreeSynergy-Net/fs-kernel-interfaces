@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use crate::Host;
 
+use crate::link::Way;
 use crate::offered::first_here;
 use crate::{
     ActivitySource, Confinement, FamilyName, Fit, Offered, PackageSystem, Places, Privilege,
@@ -15,7 +16,8 @@ use crate::{
 
 /// Pattern: Template - one operating-system family. Default methods ask the parents in declared order; the root answers
 /// every part `Away` (fail closed). A family overrides only what differs. The registry picks the MOST DERIVED fitting
-/// family. `CallerSource` is deliberately NOT a part: it lives once in `fs-rpc` (contract D3).
+/// family. The link (how a program is reached) is a part like the others: [`OsFamily::link`]. `CallerSource` is no part: it
+/// is the reader of the system on a stream and lives in `link` (sealed there, never built by a family).
 pub trait OsFamily: Send + Sync {
     /// The name of this family.
     fn name(&self) -> &FamilyName;
@@ -49,6 +51,12 @@ pub trait OsFamily: Send + Sync {
     /// Confining the running process (what it may reach once it parses untrusted files); away where the family has no way.
     fn confinement(&self) -> Offered<'_, dyn Confinement> {
         first_here("os.confinement", self.parents(), |p| p.confinement())
+    }
+
+    /// The way a program of this family is reached (the Unix socket, the Windows pipe): away where the family has none. The
+    /// identity of whoever is on it is read in `link` and nowhere else; a family hands over a stream, never a fact.
+    fn link(&self) -> Offered<'_, dyn Way> {
+        first_here("os.link", self.parents(), |p| p.link())
     }
 
     /// The package systems of THIS family only (none by default).

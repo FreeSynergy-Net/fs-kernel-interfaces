@@ -205,3 +205,18 @@ fn a_second_family_under_a_name_is_refused() {
     let mut reg = registry(&t, DistroProfiles::none());
     assert!(reg.register(t.linux.clone()).is_err());
 }
+
+#[test]
+fn the_link_is_a_part_and_the_root_answers_it_away() {
+    let root = FakeFamily::root(name("os"));
+    assert!(root.link().is_away());
+    let child = FakeFamily::new(
+        name("linux"),
+        vec![Arc::new(FakeFamily::root(name("os")))],
+        |_| Fit::No,
+    );
+    assert!(
+        child.link().is_away(),
+        "no family on the way up offers a link: fail closed"
+    );
+}
