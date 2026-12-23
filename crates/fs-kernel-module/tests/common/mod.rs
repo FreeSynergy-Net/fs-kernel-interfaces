@@ -60,7 +60,7 @@ pub async fn run_level(
 // Helpers of the `FakeCore` tests.
 
 pub fn cx(program: &str) -> Context {
-    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
+    let caller = Caller::Connection(fs_kernel_os::link::Caller::made_up("1000", None));
     Context::from_connection(
         caller,
         Actor::Person,

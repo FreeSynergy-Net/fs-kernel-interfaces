@@ -11,7 +11,7 @@ use fs_kernel_types::{CheckedName, TypeProblem, Utc};
 
 fn seat() -> Context {
     Context::from_connection(
-        Caller::Connection(fs_kernel_way::Caller::made_up("1000", None)),
+        Caller::Connection(fs_kernel_os::link::Caller::made_up("1000", None)),
         Actor::Person,
         person("urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01"),
     )

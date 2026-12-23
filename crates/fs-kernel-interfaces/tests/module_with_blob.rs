@@ -26,7 +26,7 @@ impl PulledBlob for NeverRead {
 
 #[test]
 fn the_default_refuses_unsupported_before_any_read() {
-    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
+    let caller = Caller::Connection(fs_kernel_os::link::Caller::made_up("1000", None));
     let cx = Context::from_connection(
         caller,
         Actor::Person,

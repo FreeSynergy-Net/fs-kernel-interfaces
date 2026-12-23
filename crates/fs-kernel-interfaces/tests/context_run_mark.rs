@@ -9,7 +9,7 @@ const A: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 const B: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e02";
 
 fn context() -> Context {
-    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
+    let caller = Caller::Connection(fs_kernel_os::link::Caller::made_up("1000", None));
     Context::from_connection(caller, Actor::Person, person(A))
 }
 

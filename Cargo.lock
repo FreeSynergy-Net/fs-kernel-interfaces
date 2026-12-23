@@ -762,10 +762,10 @@ dependencies = [
  "fs-kernel-decision",
  "fs-kernel-fixture-kit",
  "fs-kernel-formats",
+ "fs-kernel-os",
  "fs-kernel-registry",
  "fs-kernel-storage",
  "fs-kernel-types",
- "fs-kernel-way",
  "futures",
  "semver",
  "serde_json",
@@ -815,9 +815,9 @@ dependencies = [
  "capnp-rpc",
  "fs-kernel-fixture-kit",
  "fs-kernel-interfaces",
+ "fs-kernel-os",
  "fs-kernel-risk",
  "fs-kernel-types",
- "fs-kernel-way",
  "futures",
  "jsonschema",
  "serde",
@@ -836,10 +836,10 @@ dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-interfaces",
  "fs-kernel-module",
+ "fs-kernel-os",
  "fs-kernel-signing",
  "fs-kernel-storage",
  "fs-kernel-types",
- "fs-kernel-way",
  "serde_json",
  "tokio",
  "toml 1.2.3+spec-1.1.0",
@@ -980,19 +980,6 @@ checksum = "c4b255bd7ceb1c10b1965fa37eeee1d7517a76ecff4325579deb3b502d0a153a"
 dependencies = [
  "async-trait",
  "fs-kernel-types",
-]
-
-[[package]]
-name = "fs-kernel-way"
-version = "0.15.1"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "e743e394354094740bfc1a270f9e5272855ccc4c343808f01593fee67fe82836"
-dependencies = [
- "fs-kernel-trusted-path",
- "fs-kernel-types",
- "futures",
- "rustix 1.1.6",
- "tokio",
 ]
 
 [[package]]

@@ -30,7 +30,7 @@ fn a_new_view_has_no_revision() {
 #[test]
 fn the_fake_serves_a_revision_that_moves_with_each_write() {
     let module = OwnerOnlyModule::new();
-    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
+    let caller = Caller::Connection(fs_kernel_os::link::Caller::made_up("1000", None));
     let alice = Context::from_connection(
         caller,
         Actor::Person,

@@ -18,7 +18,7 @@ fn facts(key: &str) -> CommandFacts {
 }
 
 fn context(actor: Actor) -> Context {
-    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
+    let caller = Caller::Connection(fs_kernel_os::link::Caller::made_up("1000", None));
     Context::from_connection(
         caller,
         actor,

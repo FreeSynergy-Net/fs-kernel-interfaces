@@ -1,4 +1,4 @@
-//! The measured facts of a caller are sealed: `Caller::Connection` holds the ONE type `fs_kernel_way::Caller`, whose maker is not public, so nobody
+//! The measured facts of a caller are sealed: `Caller::Connection` holds the ONE type `fs_kernel_os::link::Caller`, whose maker is not public, so nobody
 //! outside the transport can make a person's uid up. The only way to make one is the feature `fake` of the way port, and a release tree has no `fake`.
 //!
 //! Pattern: Gate test (the dependency tree with its features is read by the same cargo that runs the tests). The `compile_fail` rows are the doctests
@@ -35,8 +35,8 @@ fn tree(features: &[&str]) -> String {
 
 fn way_line(tree: &str) -> &str {
     tree.lines()
-        .find(|l| l.starts_with("fs-kernel-way "))
-        .expect("the way port is in the tree")
+        .find(|l| l.starts_with("fs-kernel-os "))
+        .expect("the OS crate (link module) is in the tree")
 }
 
 #[test]
