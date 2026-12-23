@@ -9,8 +9,7 @@ use fs_kernel_os::kit::{
     FakeActivity, FakeFamily, FakePlaces, FakePrivilege, FakeProcesses, Stand,
 };
 use fs_kernel_os::{
-    Activity, DistroProfiles, ElevatedRun, FamilyName, FamilyRegistry, Fit, OsFamily, Places,
-    SessionPerson,
+    Activity, DistroProfiles, ElevatedRun, FamilyName, FamilyRegistry, Fit, OsFamily, SessionPerson,
 };
 use fs_kernel_types::contract_name::CheckedName;
 
@@ -40,7 +39,7 @@ fn triplet_has(host: &Host, part: &str) -> Fit {
 /// A proved program of the fake places.
 pub fn run() -> ElevatedRun {
     let program = FakePlaces::standard()
-        .trusted(&FakePlaces::program_path("good"))
+        .mint_ours(&FakePlaces::program_path("good"))
         .unwrap();
     ElevatedRun::new(program, Vec::new())
 }

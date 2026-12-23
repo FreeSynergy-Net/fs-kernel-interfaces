@@ -94,3 +94,34 @@ fn the_fake_constructor_is_behind_the_feature_fake_only() {
         "the gate `#[cfg(feature = \"fake\")]` must sit right on `made_up`"
     );
 }
+
+#[test]
+fn the_kit_mint_of_a_trusted_program_is_behind_the_feature_kit_only() {
+    let trusted = sources()
+        .into_iter()
+        .find(|(p, _)| p.ends_with("src/trusted.rs"))
+        .expect("trusted.rs")
+        .1;
+    let at = trusted
+        .find("pub fn made_up_for_kit(")
+        .expect("the kit mint exists for the tests of families");
+    let before = &trusted[..at];
+    let gate = before
+        .rfind("#[cfg(feature = \"kit\")]")
+        .expect("the kit mint is gated");
+    assert!(
+        before[gate..].lines().count() <= 4,
+        "the gate must sit right on `made_up_for_kit`"
+    );
+    // and no other file mints a TrustedProgram: the constructor is crate-private and called only by `prove.rs` and the kit mint
+    for (path, text) in sources() {
+        if path.ends_with("prove.rs") || path.ends_with("trusted.rs") {
+            continue;
+        }
+        assert!(
+            !text.contains("TrustedProgram::new("),
+            "{} calls the crate-private constructor",
+            path.display()
+        );
+    }
+}

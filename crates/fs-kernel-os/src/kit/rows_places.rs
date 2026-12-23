@@ -16,6 +16,16 @@ pub trait PlacesFixture {
     fn persons(&self) -> (SessionPerson, SessionPerson);
     /// Sets the environment a careless implementation would read (a data directory pointing elsewhere).
     fn poison_environment(&self);
+    /// The proof of the fixture: a program of ours (the kernel's `trust_program` over real files; a fake over its facts).
+    ///
+    /// # Errors
+    /// The first rule that does not hold.
+    fn trusted(&self, path: &std::path::Path) -> Result<crate::TrustedProgram, PlaceRefusal>;
+    /// The proof of the fixture: a tool of the system.
+    ///
+    /// # Errors
+    /// The first rule that does not hold.
+    fn system_tool(&self, path: &std::path::Path) -> Result<crate::TrustedProgram, PlaceRefusal>;
     /// A program below a system place, no link, owner-only.
     fn good(&self) -> PathBuf;
     /// A program outside every system place.
@@ -39,21 +49,20 @@ pub trait PlacesFixture {
 /// K5: `Places::trusted` makes a program of the good one and refuses the outside one, the link and the writable one.
 #[must_use]
 pub fn check_trusted(fixture: &dyn PlacesFixture) -> Vec<&'static str> {
-    let places = fixture.places();
     let mut broken = Vec::new();
-    if places.trusted(&fixture.good()).is_err() {
+    if fixture.trusted(&fixture.good()).is_err() {
         broken.push("K5 a program below a system place is trusted");
     }
-    if places.trusted(&fixture.outside()) != Err(PlaceRefusal::Outside) {
+    if fixture.trusted(&fixture.outside()) != Err(PlaceRefusal::Outside) {
         broken.push("K5 a program outside the system places is refused");
     }
-    if places.trusted(&fixture.linked()) != Err(PlaceRefusal::LinkOnTheWay) {
+    if fixture.trusted(&fixture.linked()) != Err(PlaceRefusal::LinkOnTheWay) {
         broken.push("K5 a link on the way is refused");
     }
-    if places.trusted(&fixture.writable()) != Err(PlaceRefusal::WritableByOthers) {
+    if fixture.trusted(&fixture.writable()) != Err(PlaceRefusal::WritableByOthers) {
         broken.push("K5 a file writable by others is refused");
     }
-    if places.trusted(std::path::Path::new("relative/program")) != Err(PlaceRefusal::NotAbsolute) {
+    if fixture.trusted(std::path::Path::new("relative/program")) != Err(PlaceRefusal::NotAbsolute) {
         broken.push("K5 a relative path is refused");
     }
     broken
@@ -64,31 +73,31 @@ pub fn check_trusted(fixture: &dyn PlacesFixture) -> Vec<&'static str> {
 #[must_use]
 pub fn check_system_tool(fixture: &dyn PlacesFixture) -> Vec<&'static str> {
     use crate::ProgramOrigin;
-    let places = fixture.places();
+
     let mut broken = Vec::new();
-    match places.system_tool(&fixture.tool_good()) {
+    match fixture.system_tool(&fixture.tool_good()) {
         Ok(tool) if tool.origin() == ProgramOrigin::SystemTool => {}
         _ => broken.push("K17 a root-owned tool below a tools place is a system tool"),
     }
-    if places.system_tool(&fixture.tool_outside()) != Err(PlaceRefusal::Outside) {
+    if fixture.system_tool(&fixture.tool_outside()) != Err(PlaceRefusal::Outside) {
         broken.push("K17 a tool outside the tools places is refused");
     }
-    if places.system_tool(&fixture.tool_linked()) != Err(PlaceRefusal::LinkOnTheWay) {
+    if fixture.system_tool(&fixture.tool_linked()) != Err(PlaceRefusal::LinkOnTheWay) {
         broken.push("K17 a link on the way to a tool is refused");
     }
-    if places.system_tool(&fixture.tool_writable()) != Err(PlaceRefusal::WritableByOthers) {
+    if fixture.system_tool(&fixture.tool_writable()) != Err(PlaceRefusal::WritableByOthers) {
         broken.push("K17 a tool writable by others is refused");
     }
-    if places.system_tool(&fixture.tool_user_owned()) != Err(PlaceRefusal::NotOwnedByRoot) {
+    if fixture.system_tool(&fixture.tool_user_owned()) != Err(PlaceRefusal::NotOwnedByRoot) {
         broken.push("K17 a tool that root does not own is refused");
     }
-    if places.system_tool(std::path::Path::new("apt-get")) != Err(PlaceRefusal::NotAbsolute) {
+    if fixture.system_tool(std::path::Path::new("apt-get")) != Err(PlaceRefusal::NotAbsolute) {
         broken.push("K17 a tool named without a path is refused (never a search of PATH)");
     }
-    if places.trusted(&fixture.tool_good()).is_ok() {
+    if fixture.trusted(&fixture.tool_good()).is_ok() {
         broken.push("K17 a tool of the system is no program of ours");
     }
-    if places.system_tool(&fixture.good()).is_ok() {
+    if fixture.system_tool(&fixture.good()).is_ok() {
         broken.push("K17 a program of ours is no tool of the system");
     }
     broken

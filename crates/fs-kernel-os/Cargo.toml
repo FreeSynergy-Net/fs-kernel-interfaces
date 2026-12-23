@@ -35,6 +35,7 @@ tokio = { version = "1", default-features = false, features = ["io-util", "net"]
 
 [target.'cfg(unix)'.dev-dependencies]
 tokio = { version = "1", features = ["rt"] }
+tempfile = "3"
 
 [features]
 # `Caller::made_up`: a caller by hand, for TESTS only. Never default, never in a release tree (a tree row checks it).

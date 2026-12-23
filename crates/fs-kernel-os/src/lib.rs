@@ -57,6 +57,7 @@ mod presence;
 mod privilege;
 mod processes;
 mod profiles;
+mod prove;
 mod registry;
 mod session_person;
 mod trusted;
@@ -82,7 +83,7 @@ pub use package_origin::{Fingerprint, KeyId, Origin, RepoId, SignatureClaim};
 pub use package_system::{Fact, PackageSystem, Prepared, Together};
 pub use package_work::PackageWork;
 pub use place_refusal::PlaceRefusal;
-pub use places::{Inspected, Links, Owner, Places, Writers};
+pub use places::Places;
 pub use plain_name::NAME_MAX;
 pub use presence::{PACKAGE_STATE, Presence, SystemVersion};
 pub use privilege::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Privilege, RootRun};
@@ -90,6 +91,7 @@ pub use processes::{
     PackageFiles, ProcessHandle, ProcessId, Processes, Running, START_ENV, Started,
 };
 pub use profiles::{DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, ProfileTableError};
+pub use prove::{trust_program, trust_system_tool};
 pub use registry::{FamilyRegistry, NoFamily};
 pub use session_person::{SESSION_PERSON_MAX, SessionPerson};
-pub use trusted::{ProgramOrigin, TrustedProgram};
+pub use trusted::{FileIdentity, ProgramOrigin, TrustedProgram};

@@ -10,9 +10,10 @@ use std::sync::Mutex;
 use fs_kernel_types::contract_name::CheckedName;
 
 use super::PlacesFixture;
+use super::facts::{Inspected, Links, Owner, Writers};
 use crate::{
-    Anchor, Inspected, Links, Owner, PersonAnchors, PlaceRefusal, Places, ProgramOrigin,
-    SessionPerson, SystemAnchors, TrustedProgram, Writers,
+    Anchor, PersonAnchors, PlaceRefusal, Places, ProgramOrigin, SessionPerson, SystemAnchors,
+    TrustedProgram,
 };
 
 const ENV_DATA: &str = "XDG_DATA_HOME";
@@ -218,7 +219,9 @@ impl Places for FakePlaces {
         }
         Ok(anchors)
     }
+}
 
+impl FakePlaces {
     fn inspect(&self, path: &Path) -> Result<Inspected, PlaceRefusal> {
         self.facts
             .get(path)
@@ -226,58 +229,67 @@ impl Places for FakePlaces {
             .ok_or(PlaceRefusal::Unreadable)
     }
 
-    fn trusted(&self, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
-        if !self.lax {
-            return default_trusted(self, path);
+    /// The program of ours a FAKE file system proves (the rule of the kernel's `trust_program` over the fake facts; the real rule is
+    /// proved over real files in the tests of this crate). `lax` is the mutant that skips the rules.
+    ///
+    /// # Errors
+    /// The first rule that does not hold.
+    pub fn mint_ours(&self, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
+        if !path.is_absolute() {
+            return Err(PlaceRefusal::NotAbsolute);
         }
         let facts = self.inspect(path)?;
-        if facts.is_below(self.system.runnable()) {
-            Ok(TrustedProgram::new(path.to_path_buf(), ProgramOrigin::Ours))
-        } else {
-            Err(PlaceRefusal::Outside)
+        if self.lax {
+            return if facts.is_below(self.system.runnable()) {
+                Ok(TrustedProgram::made_up_for_kit(
+                    path.to_path_buf(),
+                    ProgramOrigin::Ours,
+                ))
+            } else {
+                Err(PlaceRefusal::Outside)
+            };
         }
+        if facts.links() == Links::OnTheWay {
+            return Err(PlaceRefusal::LinkOnTheWay);
+        }
+        if !facts.is_below(self.system.runnable()) {
+            return Err(PlaceRefusal::Outside);
+        }
+        if facts.writers() == Writers::Others {
+            return Err(PlaceRefusal::WritableByOthers);
+        }
+        Ok(TrustedProgram::made_up_for_kit(
+            facts.real().to_path_buf(),
+            ProgramOrigin::Ours,
+        ))
     }
 
-    fn system_tool(&self, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
-        if !self.forgets_owner {
-            return default_system_tool(self, path);
+    /// The system tool a FAKE file system proves (as `mint_ours`; `forgets_owner` is the mutant that skips the owner rule).
+    ///
+    /// # Errors
+    /// The first rule that does not hold.
+    pub fn mint_tool(&self, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
+        if !path.is_absolute() {
+            return Err(PlaceRefusal::NotAbsolute);
         }
         let facts = self.inspect(path)?;
-        if facts.is_below_tools(&self.system.tools) {
-            Ok(TrustedProgram::new(
-                path.to_path_buf(),
-                ProgramOrigin::SystemTool,
-            ))
-        } else {
-            Err(PlaceRefusal::Outside)
+        if facts.links() == Links::OnTheWay {
+            return Err(PlaceRefusal::LinkOnTheWay);
         }
+        if !facts.is_below_tools(&self.system.tools) {
+            return Err(PlaceRefusal::Outside);
+        }
+        if facts.writers() == Writers::Others {
+            return Err(PlaceRefusal::WritableByOthers);
+        }
+        if facts.owner() != Owner::Root && !self.forgets_owner {
+            return Err(PlaceRefusal::NotOwnedByRoot);
+        }
+        Ok(TrustedProgram::made_up_for_kit(
+            facts.real().to_path_buf(),
+            ProgramOrigin::SystemTool,
+        ))
     }
-}
-
-/// The rule of the template for `system_tool`, called by name.
-fn default_system_tool(places: &FakePlaces, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
-    plain(places).system_tool(path)
-}
-
-/// The rule of the template, called by name: the trait default cannot be called from an override.
-fn default_trusted(places: &FakePlaces, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
-    plain(places).trusted(path)
-}
-
-fn plain(places: &FakePlaces) -> impl Places + '_ {
-    struct Plain<'a>(&'a FakePlaces);
-    impl Places for Plain<'_> {
-        fn system(&self) -> &SystemAnchors {
-            self.0.system()
-        }
-        fn person(&self, who: &SessionPerson) -> Result<PersonAnchors, PlaceRefusal> {
-            self.0.person(who)
-        }
-        fn inspect(&self, path: &Path) -> Result<Inspected, PlaceRefusal> {
-            self.0.inspect(path)
-        }
-    }
-    Plain(places)
 }
 
 impl PlacesFixture for FakePlaces {
@@ -291,6 +303,14 @@ impl PlacesFixture for FakePlaces {
 
     fn persons(&self) -> (SessionPerson, SessionPerson) {
         (person("alice"), person("bob"))
+    }
+
+    fn trusted(&self, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
+        self.mint_ours(path)
+    }
+
+    fn system_tool(&self, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
+        self.mint_tool(path)
     }
 
     fn poison_environment(&self) {

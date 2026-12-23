@@ -11,7 +11,7 @@ use fs_kernel_os::kit::{
     check_package_work, check_places, check_privilege, check_process_handle, check_processes,
     check_system_tool, check_system_tool_never_started, check_trusted,
 };
-use fs_kernel_os::{Activity, PackageSystemName, PackageWork, Places};
+use fs_kernel_os::{Activity, PackageSystemName, PackageWork};
 use fs_kernel_types::contract_name::CheckedName;
 
 #[test]
@@ -98,7 +98,7 @@ fn k5_a_places_that_forgets_who_may_write_is_caught() {
 #[test]
 fn a_climbing_path_is_never_below_a_place() {
     let places = FakePlaces::standard();
-    assert!(places.trusted(&FakePlaces::climbing_path()).is_err());
+    assert!(places.mint_ours(&FakePlaces::climbing_path()).is_err());
 }
 
 #[test]
@@ -122,7 +122,7 @@ fn k6_two_persons_sharing_an_anchor_is_caught() {
 
 fn processes(good: FakeProcesses, blind: FakeProcesses) -> ProcessesCase {
     let program = FakePlaces::standard()
-        .trusted(&FakePlaces::program_path("good"))
+        .mint_ours(&FakePlaces::program_path("good"))
         .unwrap();
     ProcessesCase {
         good,
@@ -130,7 +130,7 @@ fn processes(good: FakeProcesses, blind: FakeProcesses) -> ProcessesCase {
         program,
         person: person("alice"),
         system_tool: FakePlaces::standard()
-            .system_tool(&FakePlaces::tool_path("good"))
+            .mint_tool(&FakePlaces::tool_path("good"))
             .unwrap(),
     }
 }

@@ -31,6 +31,7 @@
 //! door for every system of a family. Pattern: Template Method (a fixed list of rows) with one Strategy function per row.
 //! Test equipment: feature `kit`.
 
+mod facts;
 mod fake_activity;
 mod fake_confinement;
 mod fake_family;
