@@ -6,9 +6,9 @@
 
 use std::ffi::OsStr;
 
-use fs_kernel_catalogs::software::{PackageName, Version};
-use fs_kernel_interfaces::module::Refusal;
-use fs_kernel_interfaces::object::Presence;
+use crate::OsRefusal;
+use crate::Presence;
+use crate::{PackageName, Version};
 
 use crate::{PackageSystemName, PackageWork};
 
@@ -21,7 +21,7 @@ pub trait PackageSystem: Send + Sync {
     ///
     /// # Errors
     /// The system cannot be asked: never answered as `Absent`.
-    fn state(&self, name: &PackageName) -> Result<Presence, Refusal>;
+    fn state(&self, name: &PackageName) -> Result<Presence, OsRefusal>;
 
     /// Makes `bytes` ready to be installed. Nothing of the system changes.
     ///
@@ -31,13 +31,13 @@ pub trait PackageSystem: Send + Sync {
         &'a self,
         name: &PackageName,
         bytes: &[u8],
-    ) -> Result<Box<dyn Prepared + 'a>, Refusal>;
+    ) -> Result<Box<dyn Prepared + 'a>, OsRefusal>;
 
     /// Takes the installed package `name` away.
     ///
     /// # Errors
     /// The package manager did not do it.
-    fn remove(&self, name: &PackageName) -> Result<(), Refusal>;
+    fn remove(&self, name: &PackageName) -> Result<(), OsRefusal>;
 
     /// Whether a package manager of this system is at work now (its lock held, its transaction open). A host that replaces or restarts what a
     /// package manager is replacing waits for [`PackageWork::settled`]. Fail closed: the default is [`PackageWork::Unknown`], which counts as at work, so a
@@ -58,7 +58,7 @@ pub trait Together {
     ///
     /// # Errors
     /// The package manager did not do it.
-    fn install(&self, files: &[&OsStr]) -> Result<(), Refusal>;
+    fn install(&self, files: &[&OsStr]) -> Result<(), OsRefusal>;
 }
 
 /// Pattern: RAII guard - a file that waits; dropping the value removes it.
@@ -67,13 +67,13 @@ pub trait Prepared {
     ///
     /// # Errors
     /// The file cannot be read.
-    fn holds(&self) -> Result<(PackageName, Option<Version>), Refusal>;
+    fn holds(&self) -> Result<(PackageName, Option<Version>), OsRefusal>;
 
     /// Installs the file.
     ///
     /// # Errors
     /// The package manager did not do it.
-    fn install(&self) -> Result<(), Refusal>;
+    fn install(&self) -> Result<(), OsRefusal>;
 
     /// What the package manager is given for this file in a run of [`Together`].
     fn operand(&self) -> Option<&OsStr> {

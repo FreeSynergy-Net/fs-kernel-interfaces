@@ -5,8 +5,8 @@ mod common;
 use std::sync::Arc;
 
 use common::{name, red, registry, tree};
-use fs_kernel_interfaces::module::Value;
-use fs_kernel_interfaces::object::Host;
+use fs_kernel_os::Host;
+use fs_kernel_os::HostFact;
 use fs_kernel_os::kit::{
     FakeFamily, SecurityRow, check_one_family_per_host, check_root, check_security_table,
 };
@@ -148,7 +148,7 @@ fn a_tie_of_unrelated_families_is_no_family() {
     reg.register(distro_twin(&t)).unwrap();
     let host = Host::new(
         "x86_64-unknown-linux-gnu",
-        vec![Value::new("os-release.id", "fedora")],
+        vec![HostFact::new("os-release.id", "fedora")],
     );
     match reg.pick(&host) {
         Err(NoFamily::Tie(names)) => assert_eq!(names.len(), 2),
@@ -175,7 +175,7 @@ fn a_profile_adds_no_code_but_names_a_family() {
     assert_eq!(table.rows(), &[alma]);
     let host = Host::new(
         "x86_64-unknown-linux-gnu",
-        vec![Value::new("os-release.id", "alma")],
+        vec![HostFact::new("os-release.id", "alma")],
     );
     let reg = registry(&t, table);
     assert_eq!(reg.pick(&host).unwrap().name(), &name("linux-fedora"));
@@ -190,7 +190,7 @@ fn a_profile_that_names_an_unknown_family_fits_nothing() {
     .unwrap();
     let host = Host::new(
         "x86_64-unknown-linux-gnu",
-        vec![Value::new("os-release.id", "alma")],
+        vec![HostFact::new("os-release.id", "alma")],
     );
     // `linux` and `unix` fit by the triplet; the most derived of them is `linux`, not a guess about the distro.
     assert_eq!(

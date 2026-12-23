@@ -3,8 +3,8 @@
 mod common;
 
 use common::{person, red, run};
-use fs_kernel_catalogs::software::PackageName;
-use fs_kernel_interfaces::Unsupported;
+use fs_kernel_os::PackageName;
+use fs_kernel_os::Unsupported;
 use fs_kernel_os::kit::{
     FakeActivity, FakePackageSystem, FakePlaces, FakePrivilege, FakeProcesses, ProcessesCase,
     check_activity, check_elevation_stages, check_package_system, check_package_work, check_places,
@@ -62,14 +62,11 @@ fn k12_the_default_reports_running_then_ended_and_blocked_on_error() {
     use fs_kernel_os::{ElevationEnd, ElevationStage, Ended, Privilege};
     struct Plain(bool);
     impl Privilege for Plain {
-        fn ask(
-            &self,
-            _: &fs_kernel_os::ElevatedRun,
-        ) -> Result<Ended, fs_kernel_interfaces::module::Refusal> {
+        fn ask(&self, _: &fs_kernel_os::ElevatedRun) -> Result<Ended, fs_kernel_os::OsRefusal> {
             if self.0 {
                 Ok(Ended::Failed)
             } else {
-                Err(fs_kernel_interfaces::module::Refusal::forbidden("no"))
+                Err(fs_kernel_os::OsRefusal::forbidden("no"))
             }
         }
     }

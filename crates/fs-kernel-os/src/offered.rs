@@ -6,7 +6,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use fs_kernel_interfaces::Unsupported;
+use crate::Unsupported;
 
 use crate::OsFamily;
 

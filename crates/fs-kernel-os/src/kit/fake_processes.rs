@@ -4,7 +4,7 @@
 
 use std::sync::Mutex;
 
-use fs_kernel_interfaces::module::Refusal;
+use crate::OsRefusal;
 use fs_kernel_types::contract_name::CheckedName;
 
 use super::ProcessesFixture;
@@ -70,7 +70,7 @@ impl FakeProcesses {
 }
 
 impl Processes for FakeProcesses {
-    fn start(&self, _program: &TrustedProgram, who: &SessionPerson) -> Result<Started, Refusal> {
+    fn start(&self, _program: &TrustedProgram, who: &SessionPerson) -> Result<Started, OsRefusal> {
         let identity = if self.as_root {
             SessionPerson::parse("root").expect("root is a valid name")
         } else {
@@ -91,7 +91,7 @@ impl Processes for FakeProcesses {
         }
     }
 
-    fn stop(&self, _started: &Started) -> Result<Ended, Refusal> {
+    fn stop(&self, _started: &Started) -> Result<Ended, OsRefusal> {
         Ok(Ended::Succeeded)
     }
 }

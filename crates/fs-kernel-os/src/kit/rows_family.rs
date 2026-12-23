@@ -2,7 +2,7 @@
 //!
 //! Pattern: Conformance suite - one function per row; the broken rows come back as words, empty means conformant.
 
-use fs_kernel_interfaces::Unsupported;
+use crate::Unsupported;
 
 use crate::{FamilyName, FamilyRegistry, OsFamily, ProfileName};
 

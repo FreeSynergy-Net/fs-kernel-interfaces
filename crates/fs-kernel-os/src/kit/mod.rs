@@ -8,7 +8,7 @@
 //! | K1 | [`check_root`] | the root answers every part away with a reason, has no package system, and fits no host |
 //! | K2 | [`check_security_table`] | which family answers `privilege`, `processes` and `places` equals the golden table; any change is red until the table changes in a reviewed commit |
 //! | K3 | [`check_one_family_per_host`] | over the host samples at most ONE most derived family fits; a tie is none; a profile naming an unknown family adds nothing, so the host gets what it fits without it (generic `linux`), or none |
-//! | K4 | [`check_privilege`] | two asks are two prompts; a refused prompt is a `Refusal` and nothing ran |
+//! | K4 | [`check_privilege`] | two asks are two prompts; a refused prompt is a `OsRefusal` and nothing ran |
 //! | K5 | [`check_trusted`] | `Places::trusted` refuses a path outside the system places, a link on the way, a file writable by others (and `TrustedProgram` has no public constructor: compile-fail doc test) |
 //! | K6 | [`check_places`] | every system anchor lies under the family's floors; the anchors of two persons never overlap; an environment variable is ignored |
 //! | K7 | [`check_processes`] | `start` runs as the session person; `running` is `Unknown` when the list cannot be read, and that counts as yes |

@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use fs_kernel_interfaces::object::Host;
+use crate::Host;
 use fs_kernel_registry::{Keyed, Refused, Registry};
 use fs_kernel_types::contract_name::CheckedName;
 

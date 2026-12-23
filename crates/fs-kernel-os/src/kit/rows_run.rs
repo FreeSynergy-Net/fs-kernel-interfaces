@@ -2,8 +2,8 @@
 //!
 //! Pattern: Conformance suite - one function per row.
 
-use fs_kernel_catalogs::software::PackageName;
-use fs_kernel_interfaces::object::Presence;
+use crate::PackageName;
+use crate::Presence;
 
 use crate::{
     Activity, ActivitySource, ElevatedRun, ElevationEnd, ElevationStage, Ended, PackageFiles,
@@ -30,7 +30,7 @@ pub trait PrivilegeFixture {
     fn ran(&self) -> usize;
 }
 
-/// K4: two asks are two prompts; a refused prompt is a `Refusal` and nothing ran.
+/// K4: two asks are two prompts; a refused prompt is a `OsRefusal` and nothing ran.
 #[must_use]
 pub fn check_privilege(fixture: &dyn PrivilegeFixture) -> Vec<&'static str> {
     let mut broken = Vec::new();

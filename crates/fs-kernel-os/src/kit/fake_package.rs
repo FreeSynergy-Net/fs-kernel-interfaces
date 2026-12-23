@@ -4,9 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use fs_kernel_catalogs::software::PackageName;
-use fs_kernel_interfaces::module::Refusal;
-use fs_kernel_interfaces::object::Presence;
+use crate::OsRefusal;
+use crate::PackageName;
+use crate::Presence;
 
 use crate::{PackageSystem, PackageSystemName, PackageWork, Prepared};
 
@@ -71,12 +71,12 @@ impl PackageSystem for FakePackageSystem {
         &self.name
     }
 
-    fn state(&self, name: &PackageName) -> Result<Presence, Refusal> {
+    fn state(&self, name: &PackageName) -> Result<Presence, OsRefusal> {
         if !self.askable {
             return if self.guesses_absent {
                 Ok(Presence::Absent)
             } else {
-                Err(Refusal::forbidden("the package system cannot be asked"))
+                Err(OsRefusal::forbidden("the package system cannot be asked"))
             };
         }
         Ok(self
@@ -89,8 +89,8 @@ impl PackageSystem for FakePackageSystem {
         &'a self,
         _name: &PackageName,
         _bytes: &[u8],
-    ) -> Result<Box<dyn Prepared + 'a>, Refusal> {
-        Err(Refusal::forbidden("the fake prepares nothing"))
+    ) -> Result<Box<dyn Prepared + 'a>, OsRefusal> {
+        Err(OsRefusal::forbidden("the fake prepares nothing"))
     }
 
     fn at_work(&self) -> PackageWork {
@@ -101,7 +101,7 @@ impl PackageSystem for FakePackageSystem {
         }
     }
 
-    fn remove(&self, _name: &PackageName) -> Result<(), Refusal> {
-        Err(Refusal::forbidden("the fake removes nothing"))
+    fn remove(&self, _name: &PackageName) -> Result<(), OsRefusal> {
+        Err(OsRefusal::forbidden("the fake removes nothing"))
     }
 }
