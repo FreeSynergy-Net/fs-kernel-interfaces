@@ -77,7 +77,7 @@ pub use host::{Host, HostFact};
 pub use names::{DistroWord, FamilyName, PackageSystemName, ProfileName};
 pub use offered::Offered;
 pub use os_refusal::{OsRefusal, OsRefusalKind};
-pub use package_ids::{PackageName, Pre, Stage, Version};
+pub use package_ids::{PackageName, PackageNameRefusal, Pre, Stage, Version};
 pub use package_launch::Launch;
 pub use package_native::Native;
 pub use package_order::Order;

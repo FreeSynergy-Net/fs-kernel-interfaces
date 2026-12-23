@@ -6,17 +6,47 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PackageName(String);
 
+/// Why a text is no package name (typed, for rows and for the people who typed it).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum PackageNameRefusal {
+    /// Empty, longer than 128 bytes, or a character outside `A-Z a-z 0-9 . _ -` (this covers a path: `/` is none of them).
+    NotPlain,
+    /// Starts with `-` (an option for the package tool) or `.`.
+    LeadingDashOrDot,
+    /// Ends like a package FILE (`.rpm`, `.deb`, `.tar.gz`, `.tgz`, `.tar.zst`): `dnf` and `apt` read such a text as a LOCAL FILE, not as a
+    /// name from the repositories, so it is never a name.
+    LooksLikeAFile,
+}
+
+/// Endings that make `dnf`, `apt` and their kin read a name as a local file.
+const FILE_ENDINGS: &[&str] = &[".rpm", ".deb", ".tar.gz", ".tgz", ".tar.zst"];
+
 impl PackageName {
-    /// Creates a name; `None` when it is not a plain name.
+    /// Creates a name; `None` when it is not a plain name (the reason is [`PackageName::parse`]).
     #[must_use]
     pub fn new(name: &str) -> Option<Self> {
+        Self::parse(name).ok()
+    }
+
+    /// Creates a name or says why not.
+    ///
+    /// # Errors
+    /// The text is no plain package name.
+    pub fn parse(name: &str) -> Result<Self, PackageNameRefusal> {
         let name = name.trim();
         let plain = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-');
-        let ok = !name.is_empty()
-            && name.len() <= 128
-            && name.chars().all(plain)
-            && !name.starts_with(['.', '-']);
-        ok.then(|| Self(name.to_owned()))
+        if name.is_empty() || name.len() > 128 || !name.chars().all(plain) {
+            return Err(PackageNameRefusal::NotPlain);
+        }
+        if name.starts_with(['.', '-']) {
+            return Err(PackageNameRefusal::LeadingDashOrDot);
+        }
+        let lower = name.to_ascii_lowercase();
+        if FILE_ENDINGS.iter().any(|ending| lower.ends_with(ending)) {
+            return Err(PackageNameRefusal::LooksLikeAFile);
+        }
+        Ok(Self(name.to_owned()))
     }
 
     /// The name as text.
