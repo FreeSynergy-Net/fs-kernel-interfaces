@@ -7,10 +7,11 @@ use std::task::{Context as Waking, Poll, Waker};
 
 use fs_kernel_interfaces::module::{Actor, Applied, Caller, Context, Refusal, kinds};
 use fs_kernel_interfaces::object::{
-    CheckedName, Command, CommandKey, Host, Keyed, KindName, OsBackend, PACKAGE_STATE, Presence,
-    Reply, Stamped, StateCase, check_package_state, check_state_unaskable,
+    CheckedName, Command, CommandKey, Keyed, KindName, OsBackend, Reply, Stamped, StateCase,
+    check_package_state, check_state_unaskable,
 };
 use fs_kernel_interfaces::owner::fake::sample;
+use fs_kernel_os::{Host, PACKAGE_STATE, Presence};
 use fs_kernel_types::Utc;
 
 /// `true`: keeps the rules. `false`: calls everything absent and takes arguments.
@@ -89,7 +90,7 @@ fn only_the_exact_words_are_read() {
     let read = |text: &str| {
         let mut reply = Applied::default();
         reply.text = text.into();
-        Presence::answered(&reply)
+        Presence::from_text(&reply.text)
     };
     assert_eq!(read("absent"), Presence::Absent);
     assert_eq!(read("present 2.4"), Presence::present("2.4"));

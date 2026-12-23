@@ -2,7 +2,7 @@
 
 use crate::object::{OsBackend, Stamped};
 
-use super::os_presence::{PACKAGE_STATE, Presence};
+use fs_kernel_os::{PACKAGE_STATE, Presence};
 
 /// What the backend under test is asked. Each command is `package.state` for one record.
 #[derive(Debug)]
@@ -46,11 +46,11 @@ pub async fn check_package_state(
         broken.push("PS1 the backend says it serves package.state");
     }
     let absent = backend.run(case.absent).await;
-    if absent.ok().map(|a| Presence::answered(&a)) != Some(Presence::Absent) {
+    if absent.ok().map(|a| Presence::from_text(&a.text)) != Some(Presence::Absent) {
         broken.push("PS2 a name the system has nothing under is absent");
     }
     let there = backend.run(case.installed).await;
-    if there.ok().map(|a| Presence::answered(&a)) != Some(Presence::present(case.version)) {
+    if there.ok().map(|a| Presence::from_text(&a.text)) != Some(Presence::present(case.version)) {
         broken.push("PS3 an installed name is present with exactly its version");
     }
     if backend.run(case.argued).await.is_ok() {
@@ -62,7 +62,7 @@ pub async fn check_package_state(
 /// For a system that cannot be asked (its program fails): the one row PS5.
 pub async fn check_state_unaskable(backend: &dyn OsBackend, about: &Stamped) -> Vec<&'static str> {
     match backend.run(about).await {
-        Ok(reply) if Presence::answered(&reply) != Presence::Unknown => {
+        Ok(reply) if Presence::from_text(&reply.text) != Presence::Unknown => {
             vec!["PS5 a system that cannot be asked is never absent or present"]
         }
         _ => Vec::new(),

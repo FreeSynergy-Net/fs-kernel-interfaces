@@ -59,7 +59,7 @@
 //! replace that.
 //!
 //! "What is there?" is ONE question too: `package.state` (record = the package name, no argument; changes nothing),
-//! answered in the text of the reply by [`Presence`](super::Presence): `absent`, `present <version>` or `unknown`. A
+//! answered in the text of the reply by `fs_kernel_os::Presence`: `absent`, `present <version>` or `unknown`. A
 //! module sends it before a first install, which only `absent` allows, and before an update, which only a `present`
 //! version older than the new one allows; it asks again under the lock of the package right before the change. A
 //! backend that does not serve the key counts as `unknown`.
@@ -74,7 +74,7 @@
 //! Name and version in a command are the ones of the vouched description that named this hash; the module that sends
 //! the command takes all three from the same description (the proof binds the bytes, not the name).
 
-use crate::module::{Applied, Value};
+use crate::module::Applied;
 
 use super::{Keyed, Reply, Stamped};
 
@@ -94,35 +94,11 @@ pub const ARG_SOURCE: &str = "source";
 /// under instead of being applied at once; `package.commit` with that name as its record applies them together.
 pub const ARG_TRANSACTION: &str = "transaction";
 
-/// Pattern: Value Object - what the machine is; read once at start.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-#[non_exhaustive]
-pub struct Host {
-    /// The platform triplet (`x86_64-unknown-linux-gnu`).
-    pub triplet: String,
-    /// More facts by name (`os-release.id`, `os-release.id-like`, `package-manager`), as text. `os-release.id` is the
-    /// `ID` of the os-release file and nothing else; `os-release.id-like` holds the words of `ID_LIKE`, separated by
-    /// spaces. A backend that asks for a family (`debian`, `fedora`) reads both, so it also fits the systems derived
-    /// from it.
-    pub facts: Vec<Value>,
-}
-
-impl Host {
-    /// The host `triplet` with `facts`.
-    #[must_use]
-    pub fn new(triplet: &str, facts: Vec<Value>) -> Self {
-        Self {
-            triplet: triplet.into(),
-            facts,
-        }
-    }
-}
-
 /// Pattern: Strategy - ONE way to reach the operating system ([`Keyed::key`] = the format or platform).
 /// The package formats themselves come from the catalog; this is only the door.
 pub trait OsBackend: Keyed {
     /// Whether this backend works on `host`.
-    fn fits(&self, host: &Host) -> bool;
+    fn fits(&self, host: &fs_kernel_os::Host) -> bool;
 
     /// Whether it serves the command `key` (`package.install`).
     fn serves(&self, key: &str) -> bool;

@@ -38,7 +38,6 @@ mod offers_fake;
 mod offers_rules;
 mod offers_source;
 mod os;
-mod os_presence;
 #[cfg(feature = "conformance")]
 mod os_state_rules;
 mod parent;
@@ -91,9 +90,8 @@ pub use self::offers_fake::FakeOffers;
 pub use self::offers_rules::{check_offers, check_offers_hidden, check_offers_value};
 pub use self::offers_source::{OffersScope, OffersSource};
 pub use self::os::{
-    ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, Host, OsBackend, PACKAGE_RESTORE,
+    ARG_DIGEST, ARG_SOURCE, ARG_TRANSACTION, ARG_VERSION, OsBackend, PACKAGE_RESTORE,
 };
-pub use self::os_presence::{PACKAGE_STATE, Presence, SystemVersion};
 #[cfg(feature = "conformance")]
 pub use self::os_state_rules::{StateCase, check_package_state, check_state_unaskable};
 pub use self::parent::{Object, ObjectRef};
