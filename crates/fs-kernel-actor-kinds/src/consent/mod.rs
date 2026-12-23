@@ -6,6 +6,7 @@
 //! marks it spent in one transaction (a second check is `Spent`, an unknown id is `Missing`). This crate holds only the record,
 //! the pure comparison [`ConsentRecord::matches`], the digest and the codes; it has no consuming `check(self)` and no sealed
 //! trait, because neither could stop another crate from minting or copying a value.
+//! A record is trusted only when it is read from the door's own store; a record that travelled proves nothing.
 //!
 //! Pattern: Value Object + Specification - the record and the digest are values, [`ConsentRecord::matches`] is a pure rule
 //! over them; the store, the standing of the consenter and the spending belong to the door (Repository there).

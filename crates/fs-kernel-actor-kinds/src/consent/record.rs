@@ -6,7 +6,7 @@
 use fs_kernel_types::contract_name::CommandKey;
 use fs_kernel_types::{PersonRef, Utc};
 
-use super::{ArgsDigest, RunName, StepName};
+use super::{ArgsDigest, ConsentLifetime, RunName, StepName};
 
 /// Why a proof id was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,6 +97,7 @@ impl std::error::Error for ConsentRefusal {}
 
 /// Pattern: Value Object - what the checker presents at the call of a command that needs consent.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct ConsentAsk {
     /// The word called.
     pub word: CommandKey,
@@ -112,32 +113,129 @@ pub struct ConsentAsk {
     pub revision: u64,
 }
 
+impl ConsentAsk {
+    /// What the checker presents for one call.
+    #[must_use]
+    pub fn new(
+        word: CommandKey,
+        version: semver::Version,
+        args: ArgsDigest,
+        run: RunName,
+        step: StepName,
+        revision: u64,
+    ) -> Self {
+        Self {
+            word,
+            version,
+            args,
+            run,
+            step,
+            revision,
+        }
+    }
+}
+
 /// Pattern: Value Object - the data the door stores for one proof id. Authenticity and single use are the door's state.
 #[derive(Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct ConsentRecord {
-    /// The random id the door handed out.
-    pub id: ProofId,
-    /// The word the person saw.
-    pub word: CommandKey,
-    /// The version of the package of the word.
-    pub version: semver::Version,
-    /// The digest of the exact arguments the person saw.
-    pub args: ArgsDigest,
-    /// The run.
-    pub run: RunName,
-    /// The step of the run.
-    pub step: StepName,
-    /// The revision of the run at issue.
-    pub revision: u64,
-    /// The person who agreed, in person.
-    pub consenter: PersonRef,
-    /// When the door issued the proof (its clock).
-    pub issued: Utc,
-    /// When the proof ends.
-    pub expires: Utc,
+    id: ProofId,
+    word: CommandKey,
+    version: semver::Version,
+    args: ArgsDigest,
+    run: RunName,
+    step: StepName,
+    revision: u64,
+    consenter: PersonRef,
+    issued: Utc,
+    expires: Utc,
 }
 
 impl ConsentRecord {
+    /// The one way to make a record, for the door: `expires` is computed from `issued` and the lifetime (never longer than
+    /// the run, never above the cap), so no caller can pass it.
+    #[must_use]
+    #[allow(clippy::too_many_arguments)]
+    pub fn issue(
+        id: ProofId,
+        word: CommandKey,
+        version: semver::Version,
+        args: ArgsDigest,
+        run: RunName,
+        step: StepName,
+        revision: u64,
+        consenter: PersonRef,
+        issued: Utc,
+        lifetime: &ConsentLifetime,
+    ) -> Self {
+        Self {
+            id,
+            word,
+            version,
+            args,
+            run,
+            step,
+            revision,
+            consenter,
+            issued,
+            expires: lifetime.expires_from(issued),
+        }
+    }
+
+    /// The id the door handed out.
+    #[must_use]
+    pub fn id(&self) -> ProofId {
+        self.id
+    }
+
+    /// The word the person saw.
+    #[must_use]
+    pub fn word(&self) -> &CommandKey {
+        &self.word
+    }
+
+    /// The version of the package of the word.
+    #[must_use]
+    pub fn version(&self) -> &semver::Version {
+        &self.version
+    }
+
+    /// The digest of the exact arguments the person saw.
+    #[must_use]
+    pub fn args(&self) -> &ArgsDigest {
+        &self.args
+    }
+
+    /// The run.
+    #[must_use]
+    pub fn run(&self) -> &RunName {
+        &self.run
+    }
+
+    /// The step of the run.
+    #[must_use]
+    pub fn step(&self) -> &StepName {
+        &self.step
+    }
+
+    /// The revision of the run at issue.
+    #[must_use]
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
+    /// When the door issued the proof.
+    #[must_use]
+    pub fn issued(&self) -> Utc {
+        self.issued
+    }
+
+    /// When the proof ends.
+    #[must_use]
+    pub fn expires(&self) -> Utc {
+        self.expires
+    }
+
     /// The person who agreed; the door compares this person with the run's root initiator and checks their CURRENT rights
     /// (`Standing`).
     #[must_use]

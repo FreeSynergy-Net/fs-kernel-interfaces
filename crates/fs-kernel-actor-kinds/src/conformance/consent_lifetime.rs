@@ -7,8 +7,28 @@ use fs_kernel_types::Utc;
 use super::Rows;
 use crate::consent::{CONSENT_LIFETIME_CAP_MINUTES, ConsentLifetime, ProofId};
 
-/// Rows of the lifetime and the id: `lifetime-default`, `lifetime-run`, `lifetime-cap`, `lifetime-profile`, `proof-id-zero`.
+/// Rows of the lifetime and the id: `lifetime-default`, `lifetime-run`, `lifetime-cap`, `lifetime-profile`, `proof-id-zero`, `record-lifetime-cap`.
 pub(super) fn lifetime_rows(rows: &mut Rows) {
+    let issued = 1_000;
+    let run_end = Utc::from_millis(issued + 3 * 60_000);
+    for (lifetime, limit) in [
+        (
+            ConsentLifetime::new(Some(10_000), None),
+            issued + 24 * 3_600_000,
+        ),
+        (
+            ConsentLifetime::new(Some(10_000), Some(run_end)),
+            run_end.millis(),
+        ),
+    ] {
+        rows.check(
+            super::consent::fixture(&lifetime)
+                .is_some_and(|(long, _)| long.expires().millis() == limit),
+            "record-lifetime-cap",
+            &"a long profile outlived the cap or the run",
+        );
+    }
+
     let issued = Utc::from_millis(1_000_000);
     let minute = 60_000;
     rows.check(

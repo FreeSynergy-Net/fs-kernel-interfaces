@@ -2,6 +2,7 @@
 //!
 //! Pattern: Value Object + Pure Function - one canonical form, written once, called by the door, the checker and the kit.
 
+use fs_kernel_types::SecretId;
 use fs_kernel_types::contract_name::{CheckedName, CommandKey};
 use sha2::{Digest, Sha256};
 
@@ -41,6 +42,7 @@ pub struct ArgPart<'a> {
     name: &'a str,
     type_tag: &'a str,
     canonical: &'a str,
+    secret: Option<SecretId>,
 }
 
 impl<'a> ArgPart<'a> {
@@ -56,16 +58,18 @@ impl<'a> ArgPart<'a> {
             name,
             type_tag,
             canonical,
+            secret: None,
         })
     }
 
-    /// An argument of a secret kind, bound by the text of its vault reference, never by its value.
+    /// An argument of a secret kind, bound by the canonical text of its vault reference, never by its value.
     #[must_use]
-    pub fn secret(name: &'a str, vault_reference: &'a str) -> Self {
+    pub fn secret(name: &'a str, reference: &SecretId) -> Self {
         Self {
             name,
             type_tag: SECRET_TAG,
-            canonical: vault_reference,
+            canonical: "",
+            secret: Some(*reference),
         }
     }
 }
@@ -105,7 +109,10 @@ impl ArgsDigest {
         for part in sorted {
             prefixed(&mut hasher, part.name)?;
             prefixed(&mut hasher, part.type_tag)?;
-            prefixed(&mut hasher, part.canonical)?;
+            match part.secret {
+                Some(reference) => prefixed(&mut hasher, &reference.to_string())?,
+                None => prefixed(&mut hasher, part.canonical)?,
+            }
         }
         Ok(Self(hasher.finalize().into()))
     }

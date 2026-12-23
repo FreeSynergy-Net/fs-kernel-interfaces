@@ -3,12 +3,12 @@
 //! Pattern: Template Method (a fixed list of rows) - the types have no implementor, so the rows run against them.
 
 use fs_kernel_types::contract_name::{CheckedName, CommandKey};
-use fs_kernel_types::{BasicValue, PersonArt, PersonRef, Reference, Utc};
+use fs_kernel_types::{BasicValue, ObjectId, PersonArt, PersonRef, Reference, SecretId, Utc};
 
 use super::{Fault, Rows};
 use crate::consent::{
-    ArgPart, ArgsDigest, ConsentAsk, ConsentRecord, ConsentRefusal, DigestError, ProofId, RunName,
-    StepName,
+    ArgPart, ArgsDigest, ConsentAsk, ConsentLifetime, ConsentRecord, ConsentRefusal, DigestError,
+    ProofId, RunName, StepName,
 };
 
 const SECRET_VALUE: &str = "hunter2-secret-value";
@@ -21,30 +21,38 @@ fn digest(w: &str, v: &str, args: &[ArgPart<'_>]) -> Option<ArgsDigest> {
     ArgsDigest::of(&word(w)?, &semver::Version::parse(v).ok()?, args).ok()
 }
 
+fn secret(n: u8) -> SecretId {
+    SecretId::new(ObjectId([n; 16]))
+}
+
 fn part<'a>(name: &'a str, tag: &'a str, value: &'a str) -> Option<ArgPart<'a>> {
     ArgPart::new(name, tag, value).ok()
 }
 
 fn record_and_ask() -> Option<(ConsentRecord, ConsentAsk)> {
+    fixture(&ConsentLifetime::new(None, None))
+}
+
+pub(super) fn fixture(lifetime: &ConsentLifetime) -> Option<(ConsentRecord, ConsentAsk)> {
     let args = [part("target", "string", "prod")?];
     let version = semver::Version::parse("1.2.3").ok()?;
     let args_digest = digest("build.run", "1.2.3", &args)?;
-    let record = ConsentRecord {
-        id: ProofId::from_bytes([7; 16]).ok()?,
-        word: word("build.run")?,
-        version: version.clone(),
-        args: args_digest,
-        run: RunName::parse("run-1").ok()?,
-        step: StepName::parse("step-1").ok()?,
-        revision: 4,
-        consenter: PersonRef {
+    let record = ConsentRecord::issue(
+        ProofId::from_bytes([7; 16]).ok()?,
+        word("build.run")?,
+        version.clone(),
+        args_digest,
+        RunName::parse("run-1").ok()?,
+        StepName::parse("step-1").ok()?,
+        4,
+        PersonRef {
             id: Reference::parse("urn:uuid:00000000-0000-4000-8000-000000000001").ok()?,
             art: PersonArt::Person,
             abzug: None,
         },
-        issued: Utc::from_millis(1_000),
-        expires: Utc::from_millis(601_000),
-    };
+        Utc::from_millis(1_000),
+        lifetime,
+    );
     let ask = ConsentAsk {
         word: word("build.run")?,
         version,
@@ -99,23 +107,11 @@ fn digest_rows(rows: &mut Rows) {
         "digest-duplicate",
         &"a duplicate name was taken",
     );
-    let one = digest(
-        "build.run",
-        "1.0.0",
-        &[ArgPart::secret("key", "vault:entry-1")],
-    );
-    let same_ref = digest(
-        "build.run",
-        "1.0.0",
-        &[ArgPart::secret("key", "vault:entry-1")],
-    );
-    let other_ref = digest(
-        "build.run",
-        "1.0.0",
-        &[ArgPart::secret("key", "vault:entry-2")],
-    );
-    let as_plain =
-        part("key", "string", "vault:entry-1").and_then(|p| digest("build.run", "1.0.0", &[p]));
+    let one = digest("build.run", "1.0.0", &[ArgPart::secret("key", &secret(1))]);
+    let same_ref = digest("build.run", "1.0.0", &[ArgPart::secret("key", &secret(1))]);
+    let other_ref = digest("build.run", "1.0.0", &[ArgPart::secret("key", &secret(2))]);
+    let as_plain = part("key", "string", "00000000-0000-0000-0000-000000000001")
+        .and_then(|p| digest("build.run", "1.0.0", &[p]));
     rows.check(
         one.is_some() && one == same_ref && one != other_ref && one != as_plain,
         "digest-secret",
@@ -148,7 +144,7 @@ fn digest_rows(rows: &mut Rows) {
 }
 
 /// Rows of `matches`: `matches-ok`, `matches-revision`, `matches-word`, `matches-version`, `matches-step`, `matches-run`,
-/// `matches-args`, `matches-expired`, `matches-expiry-edge`, `matches-print`.
+/// `matches-args`, `matches-expired`, `matches-expiry-edge`, `matches-print`, `record-lifetime-cap`.
 fn matches_rows(rows: &mut Rows) {
     let Some((record, ask)) = record_and_ask() else {
         rows.check(false, "matches-ok", &"fixture");
@@ -219,14 +215,14 @@ fn matches_rows(rows: &mut Rows) {
         &"a late ask was taken",
     );
     rows.check(
-        record.matches(&ask, record.expires) == Err(ConsentRefusal::Expired)
+        record.matches(&ask, record.expires()) == Err(ConsentRefusal::Expired)
             && record
-                .matches(&ask, Utc::from_millis(record.expires.millis() - 1))
+                .matches(&ask, Utc::from_millis(record.expires().millis() - 1))
                 .is_ok(),
         "matches-expiry-edge",
         &"the expiry instant is not exclusive",
     );
-    let shown = format!("{record:?} {record} {} {:?}", record.id, record.id);
+    let shown = format!("{record:?} {record} {} {:?}", record.id(), record.id());
     rows.check(
         !shown.contains("prod") && !shown.contains("0707070707070707"),
         "matches-print",
