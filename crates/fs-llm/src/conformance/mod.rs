@@ -16,6 +16,8 @@ mod fixture;
 mod kit_data;
 mod rules_budget;
 mod rules_guard;
+mod rules_money;
+mod rules_nested;
 mod rules_stream;
 mod rules_tools;
 mod runner;

@@ -39,6 +39,14 @@ impl Price {
         self
     }
 
+    /// The same price with a cache READ rate only (a half-priced cache: the cache write is not priced, so a reservation cannot
+    /// be told and answers `PriceMissing`).
+    #[must_use]
+    pub fn with_cache_read(mut self, read: Measure) -> Self {
+        self.cache_read = Some(read);
+        self
+    }
+
     /// One input token.
     #[must_use]
     pub fn input_token(&self) -> &Measure {

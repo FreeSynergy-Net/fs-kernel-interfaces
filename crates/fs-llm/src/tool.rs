@@ -68,16 +68,39 @@ impl std::fmt::Debug for ToolCall {
 pub struct ToolValue {
     kind: KindName,
     text: Text,
+    parts: Vec<ToolValue>,
 }
 
 impl ToolValue {
     /// A value of data of `kind`.
     #[must_use]
     pub fn new(kind: KindName, text: Text) -> Self {
-        Self { kind, text }
+        Self {
+            kind,
+            text,
+            parts: Vec::new(),
+        }
     }
 
-    /// The kind of the data.
+    /// The same value with a part inside it (a nested record, a member of a list, a reference that carries a kind). The kind of
+    /// EVERY part counts for the not-for-remote rule.
+    #[must_use]
+    pub fn with_part(mut self, part: ToolValue) -> Self {
+        self.parts.push(part);
+        self
+    }
+
+    /// The kind of this value and of every part inside it, at any depth (walked without recursion, so no depth overflows).
+    pub fn kinds(&self) -> impl Iterator<Item = &KindName> {
+        let mut pending = vec![self];
+        std::iter::from_fn(move || {
+            let next = pending.pop()?;
+            pending.extend(next.parts.iter());
+            Some(&next.kind)
+        })
+    }
+
+    /// The kind of the data (the top one; see [`ToolValue::kinds`] for all).
     #[must_use]
     pub fn kind(&self) -> &KindName {
         &self.kind

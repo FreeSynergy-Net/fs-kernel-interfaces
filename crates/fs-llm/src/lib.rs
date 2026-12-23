@@ -10,6 +10,12 @@
 //! * Data leaving the machine: [`RemoteSafety`] (fail closed). No secret in any type: a provider key is a vault reference resolved
 //!   inside the adapter. Provider text is [`ProviderText`] (bounded, sanitized, never a reason code).
 //! * Budget: [`TurnBudget::effective`] (the minimum of three optional caps), [`AccountCap`] and [`Reservation`], [`Metered`].
+//!   A PRICED model with no money cap from any source (account, settings, permit profile, shared account cap) stops with
+//!   `Stop(Budget(Money))` before anything is sent; an unpriced (local) model needs none. A price with a cache-read rate but no
+//!   cache-write rate cannot be reserved (`PriceMissing`, same stop). Wall time is checked only at poll boundaries (before each
+//!   `next`), so the HOST'S timeout is the hard bound.
+//! * Results to a remote provider: [`TurnAsk::results_for`] asks the not-for-remote rule for EVERY kind inside a [`ToolValue`]
+//!   (top kind and all nested parts); one "no" or one unknown kind refuses the whole result.
 //! * Feature `conformance`: the rows every transport must pass, a fake transport, the reference gate and the faults.
 //!
 //! Deliberately not here: sessions, handoff, the chat window, any provider adapter, the real gate, key storage.
@@ -28,6 +34,7 @@ mod codes;
 mod collector;
 mod event;
 mod gate;
+mod message;
 mod meter;
 mod model;
 mod names;
@@ -49,12 +56,13 @@ pub mod conformance;
 
 pub use actor::AiActor;
 pub use args::check_arguments;
-pub use ask::{Role, TurnAsk, TurnMessage};
+pub use ask::TurnAsk;
 pub use budget::{BudgetCaps, TurnBudget};
 pub use codes::{LlmCode, ToolRefusal, keys};
 pub use collector::{Round, TurnCollector};
 pub use event::{EventBody, TurnEvent};
 pub use gate::{Audit, AuditEntry, AuditLine, CallScope, ToolCatalog, ToolGate};
+pub use message::{Role, TurnMessage};
 pub use meter::{Metered, reservation_amount, settled_cost};
 pub use model::{ModelCatalogSource, ModelEntry, Price};
 pub use names::{

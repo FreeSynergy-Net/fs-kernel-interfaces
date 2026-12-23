@@ -2,7 +2,9 @@
 //!
 //! Pattern: Decorator (around a raw `TurnStream`) + Reservation. Before the request: the reservation (the input estimate at the
 //! DEAREST rate plus the max output tokens, in `Measure`) must fit the turn's money cap and the shared account cap, else the only
-//! event is `Stop(Budget(Money))` and nothing is sent. While streaming: tool calls, output tokens and wall time are counted from what
+//! event is `Stop(Budget(Money))` and nothing is sent. A PRICED model with NO money cap from any source (account, settings, permit
+//! profile, shared account cap) is refused the same way (a paid model never runs without a bound); an UNPRICED (local) model needs
+//! none. Wall time is checked only at poll boundaries (before each `next`), so the host's timeout is the hard bound. While streaming: tool calls, output tokens and wall time are counted from what
 //! ARRIVED. After: settled with the final reported usage; with no final usage, an unclear cache count or a missing price it settles
 //! AT THE RESERVATION (over-counts, never under). Dropping the stream cancels the request and settles the same way.
 
@@ -43,7 +45,14 @@ fn sum(
 }
 
 /// The dearest of the rates that can apply to an input token (input, cache write, cache read).
+///
+/// A price that names a cache READ rate but no cache WRITE rate is half-priced: a provider that caches may bill the write above
+/// every rate named, so a reservation could under-reserve. That is `PriceMissing` (the turn stops before sending, fail closed).
+/// A price with no cache rate at all says the model bills no cache separately.
 fn dearest(price: &Price) -> Result<&Measure, BudgetRefusal> {
+    if price.cache_read_token().is_some() != price.cache_write_token().is_some() {
+        return Err(BudgetRefusal::PriceMissing);
+    }
     let mut best = price.input_token();
     for rate in [price.cache_write_token(), price.cache_read_token()]
         .into_iter()
@@ -152,7 +161,12 @@ impl Metered {
             Box::new(Refused(Some(TurnEvent::of(ask, stop))))
         };
         let (mut reserved, mut reservation) = (None, None);
-        if ask.budget().money().is_some() || ask.account_cap().is_some() {
+        let capped = ask.budget().money().is_some() || ask.account_cap().is_some();
+        if !capped && ask.model().price().is_some() {
+            // A PRICED model with no money cap named by any source would spend without bound: stop before sending.
+            return refused();
+        }
+        if capped {
             let Ok(amount) = reservation_amount(ask) else {
                 return refused();
             };

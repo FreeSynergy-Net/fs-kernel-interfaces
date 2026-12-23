@@ -77,6 +77,16 @@ pub fn budget() -> TurnBudget {
     TurnBudget::effective(&caps, &BudgetCaps::none(), &BudgetCaps::none()).expect("budget")
 }
 
+/// A budget like [`budget`] whose sources name NO money cap.
+#[must_use]
+pub fn budget_without_money() -> TurnBudget {
+    let caps = BudgetCaps::none()
+        .with_output_tokens(200)
+        .with_tool_calls(2)
+        .with_wall(Duration::from_secs(60));
+    TurnBudget::effective(&caps, &BudgetCaps::none(), &BudgetCaps::none()).expect("budget")
+}
+
 /// An ask of `model` under `budget`.
 #[must_use]
 pub fn ask(model: ModelEntry, budget: TurnBudget) -> TurnAsk {

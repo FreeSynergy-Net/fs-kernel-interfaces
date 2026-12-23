@@ -31,6 +31,19 @@ fn provider_text_is_bounded_and_stripped() {
         ProviderText::new("a\u{202E}b\u{2066}c\u{200F}d").as_str(),
         "abcd"
     );
+    for (name, c) in [
+        ("zero width space", '\u{200B}'),
+        ("zero width non-joiner", '\u{200C}'),
+        ("zero width joiner", '\u{200D}'),
+        ("word joiner", '\u{2060}'),
+        ("byte order mark", '\u{FEFF}'),
+    ] {
+        assert_eq!(
+            ProviderText::new(&format!("a{c}b{c}")).as_str(),
+            "ab",
+            "{name} must be stripped"
+        );
+    }
     let multibyte = "é".repeat(PROVIDER_TEXT_MAX);
     assert!(ProviderText::new(&multibyte).as_str().len() <= PROVIDER_TEXT_MAX);
     assert_eq!(

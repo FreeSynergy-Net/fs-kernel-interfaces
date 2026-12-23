@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object + Specification (meet: a cap only narrows). The caps come from DATA (account data of `fs-group-ai`,
 //! settings, the permit profile of the run), never from a constant. A cap that is absent does not raise the others; a dimension that
-//! NO cap names is zero (fail closed: nothing allowed). The money cap is a `Measure` (exact decimal, ISO 4217 unit): no floats, no
+//! NO cap names is zero (fail closed: nothing allowed); the same for money when the model has a price (no source names a cap: the turn stops before sending). Wall time is checked only at poll boundaries, so the host's timeout is the hard bound. The money cap is a `Measure` (exact decimal, ISO 4217 unit): no floats, no
 //! micro-units, checked comparison, a different currency is REFUSED and never converted.
 
 use std::time::Duration;
@@ -130,7 +130,8 @@ impl TurnBudget {
         self.max_wall
     }
 
-    /// The money cap of the turn; `None` = no money cap named by any source.
+    /// The money cap of the turn; `None` = no money cap named by any source. For a PRICED model that means the turn does not run
+    /// (`Metered::open` stops it with `Budget(Money)` before anything is sent); an unpriced (local) model needs no money cap.
     #[must_use]
     pub fn money(&self) -> Option<&Measure> {
         self.money.as_ref()

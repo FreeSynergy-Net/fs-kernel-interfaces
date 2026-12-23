@@ -46,6 +46,17 @@ impl FakeStream {
                 parts.swap(*first, *last);
             }
         }
+        if fault == Some(Fault::IgnoresReportedUsage) {
+            parts.retain(|p| !matches!(p, Part::UsageFinal(_)));
+        }
+        if fault == Some(Fault::FabricatesZeroUsage) {
+            let zero = Tokens::none().with_input(0).with_output(0).with_cache(
+                0,
+                0,
+                CachedInInput::Excluded,
+            );
+            parts.push_front(Part::UsageFinal(Usage::Reported(zero)));
+        }
         if fault == Some(Fault::TwoStops) {
             parts.push_back(Part::Stop(StopReason::End));
         }
@@ -68,6 +79,8 @@ impl FakeStream {
         self.started = true;
         let results = if self.fault == Some(Fault::SendsUnfilteredResults) {
             self.ask.raw_results().to_vec()
+        } else if self.fault == Some(Fault::ChecksTopKindOnly) {
+            self.ask.results_top_kind_only(&self.provider)
         } else {
             self.ask.results_for(&self.provider)
         };

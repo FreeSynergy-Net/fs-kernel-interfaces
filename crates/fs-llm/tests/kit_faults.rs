@@ -38,6 +38,15 @@ fn every_transport_fault_is_caught_by_its_row() {
         (Fault::SendsUnfilteredResults, "row 9:"),
         (Fault::ForwardsAllThinking, "row 13:"),
         (Fault::OverwritesCollision, "row 14:"),
+        (Fault::IgnoresReportedUsage, "row 11:"),
+        (Fault::FabricatesZeroUsage, "row 12b:"),
+        (Fault::RunsPricedWithoutCap, "row 18:"),
+        (Fault::RefusesUnpricedWithoutCap, "row 19:"),
+        (Fault::RefusesPricedUnderCap, "row 20:"),
+        (Fault::ChecksTopKindOnly, "row 21:"),
+        (Fault::ChecksTopKindOnly, "row 22:"),
+        (Fault::ChecksTopKindOnly, "row 23:"),
+        (Fault::RunsHalfPricedCache, "row 24:"),
     ];
     for (fault, row) in cases {
         let failed = failed_rows(FakeFixture::with_fault(fault));

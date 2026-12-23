@@ -11,10 +11,20 @@ use super::fake_stream::{FakeStream, Seen};
 use super::faults::Fault;
 use super::fixture::{Observation, Script, ScriptedTransport};
 use crate::{
-    CacheLife, LlmCode, Metered, ModelTransport, ProviderKey, ProviderText, RequestId, Tokens,
-    ToolNames, TransportKind, TransportRefusal, TurnAsk, TurnEvent, TurnId, TurnStream, Usage,
-    default_wire_rule,
+    BudgetKind, CacheLife, EventBody, LlmCode, Metered, ModelTransport, ProviderKey, ProviderText,
+    RequestId, StopReason, Tokens, ToolNames, TransportKind, TransportRefusal, TurnAsk, TurnEvent,
+    TurnId, TurnStream, Usage, default_wire_rule,
 };
+
+/// The one event of a turn the fake refuses by mistake (a fault).
+struct Denied(Option<TurnEvent>);
+
+#[async_trait::async_trait]
+impl TurnStream for Denied {
+    async fn next(&mut self) -> Option<Result<TurnEvent, TransportRefusal>> {
+        self.0.take().map(Ok)
+    }
+}
 
 /// A transport that plays a [`Script`], with at most one [`Fault`].
 pub struct FakeTransport {
@@ -35,11 +45,31 @@ impl FakeTransport {
     }
 
     /// Faults that act on the raw stream are only visible when the stream is NOT put under the budget.
-    fn meters(&self) -> bool {
-        !matches!(
-            self.fault,
-            Some(Fault::SkipsMeter | Fault::TwoStops | Fault::SilentClose | Fault::WrongMark)
-        )
+    fn meters(&self, ask: &TurnAsk) -> bool {
+        let uncapped = ask.budget().money().is_none() && ask.account_cap().is_none();
+        let price = ask.model().price();
+        let unbounded =
+            self.fault == Some(Fault::RunsPricedWithoutCap) && uncapped && price.is_some();
+        let half_priced = self.fault == Some(Fault::RunsHalfPricedCache)
+            && price
+                .is_some_and(|p| p.cache_read_token().is_some() && p.cache_write_token().is_none());
+        !unbounded
+            && !half_priced
+            && !matches!(
+                self.fault,
+                Some(Fault::SkipsMeter | Fault::TwoStops | Fault::SilentClose | Fault::WrongMark)
+            )
+    }
+
+    /// The faults that refuse a turn the rules say must run.
+    fn wrongly_refuses(&self, ask: &TurnAsk) -> bool {
+        let uncapped = ask.budget().money().is_none() && ask.account_cap().is_none();
+        let priced = ask.model().price().is_some();
+        match self.fault {
+            Some(Fault::RefusesUnpricedWithoutCap) => uncapped && !priced,
+            Some(Fault::RefusesPricedUnderCap) => !uncapped && priced,
+            _ => false,
+        }
     }
 }
 
@@ -49,6 +79,10 @@ impl ModelTransport for FakeTransport {
     }
 
     fn turn(&self, ask: &TurnAsk) -> Box<dyn TurnStream> {
+        if self.wrongly_refuses(ask) {
+            let stop = EventBody::Stop(StopReason::Budget(BudgetKind::Money));
+            return Box::new(Denied(Some(TurnEvent::of(ask, stop))));
+        }
         let raw = FakeStream::new(
             ask,
             &self.script.provider,
@@ -56,7 +90,7 @@ impl ModelTransport for FakeTransport {
             self.fault,
             Arc::clone(&self.seen),
         );
-        if self.meters() {
+        if self.meters(ask) {
             Metered::open(Box::new(raw), ask, self.script.clock.clone())
         } else {
             Box::new(raw)

@@ -37,6 +37,20 @@ pub enum Fault {
     SendsUnfilteredResults,
     /// Row 13: thinking blocks go to any provider and model.
     ForwardsAllThinking,
+    /// Row 11: the reported final usage is ignored, so the turn settles at the reservation instead of the real cost.
+    IgnoresReportedUsage,
+    /// Row 12b: a usage the provider never sent (zero) is made up, so a cancelled stream settles below the reservation.
+    FabricatesZeroUsage,
+    /// Row 18: a priced model with no money cap runs and spends.
+    RunsPricedWithoutCap,
+    /// Row 19: an unpriced (local) model with no money cap is refused.
+    RefusesUnpricedWithoutCap,
+    /// Row 20: a priced model under a money cap is refused although its reservation fits.
+    RefusesPricedUnderCap,
+    /// Rows 21 to 23: only the TOP kind of a result is asked of the not-for-remote rule, not every kind inside it.
+    ChecksTopKindOnly,
+    /// Row 24: a price with a cache-read rate but no cache-write rate is reserved as if cache writes cost the input rate.
+    RunsHalfPricedCache,
     /// Row 14: a name collision is silently resolved by dropping one key.
     OverwritesCollision,
 }

@@ -12,87 +12,15 @@ use fs_kernel_types::CommandKey;
 use crate::actor::AiActor;
 use crate::budget::TurnBudget;
 use crate::codes::ToolRefusal;
+use crate::message::TurnMessage;
 use crate::model::ModelEntry;
 use crate::names::TurnId;
 use crate::pool::AccountCap;
 use crate::provider::ProviderKey;
 use crate::provider_text::ProviderText;
 use crate::remote::{RemoteSafety, may_hand_over};
-use crate::text::Text;
-use crate::thinking::Thinking;
-use crate::tool::{ToolCall, ToolOutcome, ToolResult};
+use crate::tool::{ToolOutcome, ToolResult, ToolValue};
 use crate::tool_names::ToolNames;
-
-/// Who spoke a message.
-#[non_exhaustive]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Role {
-    /// The person (or a workflow acting for them).
-    User,
-    /// The model.
-    Assistant,
-}
-
-/// Pattern: Value Object - one message of the conversation. An assistant message keeps its thinking blocks and tool calls, so the
-/// provider can match results and replay what it needs.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct TurnMessage {
-    role: Role,
-    text: Text,
-    thinking: Vec<Thinking>,
-    calls: Vec<ToolCall>,
-}
-
-impl TurnMessage {
-    /// A message of `role` with `text`.
-    #[must_use]
-    pub fn new(role: Role, text: Text) -> Self {
-        Self {
-            role,
-            text,
-            thinking: Vec::new(),
-            calls: Vec::new(),
-        }
-    }
-
-    /// The same message with the thinking blocks of the turn it records.
-    #[must_use]
-    pub fn with_thinking(mut self, thinking: Vec<Thinking>) -> Self {
-        self.thinking = thinking;
-        self
-    }
-
-    /// The same message with the tool calls of the turn it records.
-    #[must_use]
-    pub fn with_calls(mut self, calls: Vec<ToolCall>) -> Self {
-        self.calls = calls;
-        self
-    }
-
-    /// Who spoke.
-    #[must_use]
-    pub fn role(&self) -> Role {
-        self.role
-    }
-
-    /// The text.
-    #[must_use]
-    pub fn text(&self) -> &Text {
-        &self.text
-    }
-
-    /// The thinking blocks that may go back (see `TurnAsk::messages_for`).
-    #[must_use]
-    pub fn thinking(&self) -> &[Thinking] {
-        &self.thinking
-    }
-
-    /// The tool calls of this message.
-    #[must_use]
-    pub fn calls(&self) -> &[ToolCall] {
-        &self.calls
-    }
-}
 
 /// Pattern: Value Object - everything one turn needs: who asks (actor + run), which model (catalog data), the conversation, the
 /// tools offered, the results of the previous turn as ONE group, and the budget.
@@ -244,28 +172,43 @@ impl TurnAsk {
             .iter()
             .map(|m| {
                 let mut kept = m.clone();
-                kept.thinking
-                    .retain(|t| t.replay_for(provider, self.model.name()).is_some());
+                kept.keep_thinking_for(provider, self.model.name());
                 kept
             })
             .collect()
     }
 
-    /// The results of the previous turn as they may go to `provider`: a `Done` result of a kind that is not remote-safe is replaced
-    /// by a refusal when the provider is remote. The ONLY accessor of the results.
+    /// The results of the previous turn as they may go to `provider`: a `Done` result is replaced by a refusal when the provider is
+    /// remote and ANY kind inside the value (the top kind and every nested part, lists and references included) is not
+    /// remote-safe or unknown to the rule: one "no" refuses the WHOLE result. The ONLY accessor of the results.
     #[must_use]
     pub fn results_for(&self, provider: &ProviderKey) -> Vec<ToolResult> {
+        self.filtered(provider, false)
+    }
+
+    /// The fault of the fake (`conformance` feature): asks the rule about the TOP kind only.
+    #[cfg(feature = "conformance")]
+    pub(crate) fn results_top_kind_only(&self, provider: &ProviderKey) -> Vec<ToolResult> {
+        self.filtered(provider, true)
+    }
+
+    fn filtered(&self, provider: &ProviderKey, top_only: bool) -> Vec<ToolResult> {
         let rule = self.remote_rule.as_deref();
+        let may_leave = |v: &ToolValue| {
+            if top_only {
+                may_hand_over(provider, v.kind(), rule)
+            } else {
+                v.kinds().all(|kind| may_hand_over(provider, kind, rule))
+            }
+        };
         self.results
             .iter()
             .map(|r| match r.outcome() {
-                ToolOutcome::Done(v) if !may_hand_over(provider, v.kind(), rule) => {
-                    ToolResult::refused(
-                        r.call().clone(),
-                        ToolRefusal::NotForRemote,
-                        ProviderText::new("The result may not leave this machine."),
-                    )
-                }
+                ToolOutcome::Done(v) if !may_leave(v) => ToolResult::refused(
+                    r.call().clone(),
+                    ToolRefusal::NotForRemote,
+                    ProviderText::new("The result may not leave this machine."),
+                ),
                 _ => r.clone(),
             })
             .collect()
