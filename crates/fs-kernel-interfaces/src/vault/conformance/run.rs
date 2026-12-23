@@ -7,8 +7,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 use fs_kernel_decision::{Decide, Needed, Pending, Ruling};
-use fs_kernel_types::Utc;
 use fs_kernel_types::contract_name::ProviderName;
+use fs_kernel_types::{FixedClock, Utc};
 
 use fs_kernel_types::CheckedName;
 
@@ -17,18 +17,8 @@ use super::world::standard_world;
 use super::{rows_host, rows_input, rows_service, rows_values};
 use crate::object::ProfileRef;
 use crate::vault::{
-    AccessKinds, Granted, HostParts, RunAsk, RunPermits, StampClock, VaultAccess, VaultDenied,
-    VaultSettings,
+    AccessKinds, Granted, HostParts, RunAsk, RunPermits, VaultAccess, VaultDenied, VaultSettings,
 };
-
-/// Pattern: Strategy - a clock that stands still, so the age of a stamp is exact.
-pub(super) struct FixedClock(pub Utc);
-
-impl StampClock for FixedClock {
-    fn now(&self) -> Utc {
-        self.0
-    }
-}
 
 /// Pattern: Specification - a permit profile with one line (or none); `unreadable` is a store that cannot read its profile.
 pub(super) struct Permit {
@@ -123,7 +113,7 @@ impl<'a> Env<'a> {
             runner: ProviderName::parse(runner).expect("a provider"),
             permits,
             window: VaultSettings::standard().window(),
-            clock: Rc::new(FixedClock(now())),
+            clock: Rc::new(FixedClock::at(now())),
         };
         self.fixture.host(inner, parts)
     }

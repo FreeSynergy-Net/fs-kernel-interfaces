@@ -45,7 +45,7 @@ pub use action::VaultAction;
 pub use ask::{EntryFacts, VAULT_CONSENT, VaultAsk, VaultRules, consent_needed};
 pub use catalog::{CatalogProblem, CatalogReader, StandardCatalogReader};
 pub use denied::{Granted, VaultDenied, VaultReason};
-pub use host::{HostParts, HostVaultAccess, RunAsk, RunPermits, StampClock, SystemClock};
+pub use host::{HostParts, HostVaultAccess, RunAsk, RunPermits};
 pub use lease::{FieldSink, Lease, LeaseSource, PendingInput, PendingSink, SecretField};
 pub use names::{EntryKind, EntryLabel, FieldName, LABEL_MAX};
 pub use no_access::NoVaultAccess;

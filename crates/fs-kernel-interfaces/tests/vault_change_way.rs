@@ -7,14 +7,14 @@ use std::rc::Rc;
 use async_trait::async_trait;
 use fs_kernel_decision::{Decide, Ruling};
 use fs_kernel_interfaces::object::Stamped;
+use fs_kernel_interfaces::vault::Granted;
 use fs_kernel_interfaces::vault::conformance::{Sender, sender_stamp};
 use fs_kernel_interfaces::vault::{
     AccessKinds, HostParts, HostVaultAccess, NoVaultAccess, RunAsk, VaultAccess, VaultAction,
     VaultDenied, VaultSettings,
 };
 use fs_kernel_interfaces::vault::{AccessName, EntryMeta, Lease, NewEntry, Purpose, SecretField};
-use fs_kernel_interfaces::vault::{Granted, StampClock};
-use fs_kernel_types::{CheckedName as _, ProviderName, Secret, SecretId, Utc};
+use fs_kernel_types::{CheckedName as _, Clock, ProviderName, Secret, SecretId, Utc};
 
 fn may(kind: &str, package: &str, part: &str) -> bool {
     AccessKinds::standard(VaultSettings::standard())
@@ -131,7 +131,7 @@ impl Decide<RunAsk<'_>> for NoRuns {
 
 struct Noon;
 
-impl StampClock for Noon {
+impl Clock for Noon {
     fn now(&self) -> Utc {
         Utc::from_millis(1_800_000_000_000)
     }

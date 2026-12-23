@@ -2,6 +2,11 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## Unreleased
+
+- Changed (BREAKING, rides the next breaking release, the release commit bumps the crate to 0.10.0; move 8 rows 5 and 6; AI-written, Claude Sonnet 5.5, c5): the vault has no clock of its own. `vault::StampClock` and `vault::SystemClock` are deleted; `HostParts::clock` is `Rc<dyn fs_kernel_types::Clock>` and the conformance run uses `fs_kernel_types::FixedClock`. Move: `impl StampClock for X` becomes `impl fs_kernel_types::Clock for X`, `SystemClock` is `fs_kernel_types::SystemClock`. No adapter.
+- Changed (housekeeping, no API change; AI-written, Claude Sonnet 5.5, c5): the crate directories carry the package names (`crates/fs-interfaces` -> `crates/fs-kernel-interfaces`, likewise actor-kinds, events, fixture-kit, group-directory, llm, mcp, module, notification, person-directory, storage; `crates/regenerate` -> `crates/fs-kernel-interfaces-regenerate`). Package names, versions and the public surface are unchanged. Path dependencies, `#[path]` and `include_str!` lines, the six pointer manifests and the comments of three schema files (and so the generated files that carry them) follow the new directories.
+
 ## 0.9.0
 
 - Changed (AI-written, Claude Sonnet 5.5, c6): `data/new-crates.txt` is a PERMANENT list of crates with their own version line outside the old lockstep line (`fs-kernel-notification`, `fs-kernel-llm`); an entry stays after the first release and is never deleted (this replaces the earlier rule that the entry is deleted in the first release commit). Test `per_crate_versions` keeps rows 4 and 4a; the registry row 4b (`FS_CRATES_INDEX`) is removed, because the guard "a listed crate's registry versions never exceed its manifest version" lives in the fs-release tag step. No public API change.

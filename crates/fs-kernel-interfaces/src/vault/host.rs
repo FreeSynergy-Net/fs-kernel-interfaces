@@ -6,12 +6,11 @@
 //! window (review R3: a kept stamp is no pass). Honest limit: it binds honest modules; the host is believed as far as `introduce`.
 
 use std::rc::Rc;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use async_trait::async_trait;
 use fs_kernel_decision::Decide;
 use fs_kernel_types::contract_name::ProviderName;
-use fs_kernel_types::{Secret, SecretId, Utc};
+use fs_kernel_types::{Clock, Secret, SecretId};
 
 use super::{
     AccessName, EntryMeta, Granted, Lease, NewEntry, Purpose, SecretField, StampWindow,
@@ -44,25 +43,6 @@ pub trait RunPermits: for<'a> Decide<RunAsk<'a>, Yes = Granted, No = VaultDenied
 
 impl<R> RunPermits for R where R: for<'a> Decide<RunAsk<'a>, Yes = Granted, No = VaultDenied> {}
 
-/// Pattern: Strategy - the time "now" of the host, so a stamp's age can be judged (and tested).
-pub trait StampClock {
-    /// The instant now.
-    fn now(&self) -> Utc;
-}
-
-/// Pattern: Strategy - the system clock.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct SystemClock;
-
-impl StampClock for SystemClock {
-    fn now(&self) -> Utc {
-        let since = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |d| d.as_millis());
-        Utc::from_millis(i64::try_from(since).unwrap_or(i64::MAX))
-    }
-}
-
 /// Pattern: Parameter Object - what the host decorator needs besides the access: whose access it is, the permit profile, the window, the clock.
 #[derive(Clone)]
 pub struct HostParts {
@@ -73,7 +53,7 @@ pub struct HostParts {
     /// How old a stamp may be.
     pub window: StampWindow,
     /// The host's clock.
-    pub clock: Rc<dyn StampClock>,
+    pub clock: Rc<dyn Clock>,
 }
 
 /// Pattern: Decorator - answers from the [`Stamped`] first, then asks the access it wraps.
