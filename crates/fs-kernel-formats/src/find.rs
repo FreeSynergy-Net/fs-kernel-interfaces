@@ -4,7 +4,7 @@
 
 use fs_kernel_registry::Keyed;
 
-use crate::MediaType;
+use fs_kernel_types::MediaType;
 
 /// How many bytes of a thing a sniffer ever sees: the head. A [`Sample`] cannot hold more.
 pub const HEAD_LIMIT: usize = 64 * 1024;

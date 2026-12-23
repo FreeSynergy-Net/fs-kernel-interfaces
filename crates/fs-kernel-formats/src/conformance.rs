@@ -5,7 +5,8 @@
 //!
 //! It follows the ROWS, not semver: a new row is meant to break every fixture.
 
-use crate::{Evidence, HEAD_LIMIT, MediaType, Sample, Sniffer};
+use crate::{Evidence, HEAD_LIMIT, Sample, Sniffer};
+use fs_kernel_types::MediaType;
 
 /// A thing the sniffer under test must recognise from its bytes.
 #[derive(Debug, Clone)]

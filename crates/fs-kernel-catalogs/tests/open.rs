@@ -7,9 +7,9 @@ use fs_kernel_catalogs::open::{Answer, Asked, Here, RawKind, Reason, Sources, Wa
 use fs_kernel_catalogs::software::{Offer, PackageName};
 use fs_kernel_formats::CheckedName;
 use fs_kernel_formats::{
-    Candidate, Evidence, Finding, FormatSpec, HostPattern, KindKey, MediaType, Openness,
-    ServiceSpec,
+    Candidate, Evidence, Finding, FormatSpec, HostPattern, KindKey, Openness, ServiceSpec,
 };
+use fs_kernel_types::MediaType;
 
 fn media(text: &str) -> MediaType {
     MediaType::new(text).unwrap()

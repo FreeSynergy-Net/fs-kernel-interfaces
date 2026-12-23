@@ -2,6 +2,10 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## Unreleased
+
+- Changed (BREAKING, rides the next breaking release; move 8 row 14; AI-written, Claude Sonnet 5.5, c5): `MediaType` is deleted here; the one type is `fs_kernel_types::MediaType` (same `new`, `of_scheme`, `as_str`, `kind`, `subtype`, same derives and RFC 6838 checks; its text field is public, the old one was private). `Declared`, `FormatSpec`, `Candidate` and `Finding` now hold the fs-kernel-types type. Move: `use fs_kernel_formats::MediaType` becomes `use fs_kernel_types::MediaType`. No re-export, no adapter.
+
 ## 0.8.7
 
 - Changed (AI-written, Claude Sonnet 5.5, c6): depends on fs-kernel-types instead of the retired package fs-types (no API change).

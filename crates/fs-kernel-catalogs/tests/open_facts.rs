@@ -4,7 +4,8 @@ use fs_kernel_catalogs::open::{FACT_READS, FACT_WRITES, RawKind};
 use fs_kernel_catalogs::software::{Offer, PackageName};
 use fs_kernel_catalogs::{Entry, Line};
 use fs_kernel_formats::CheckedName;
-use fs_kernel_formats::{FormatSpec, KindKey, MediaType, Openness};
+use fs_kernel_formats::{FormatSpec, KindKey, Openness};
+use fs_kernel_types::MediaType;
 
 const MD: &str = "text/markdown";
 const DOCX: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";

@@ -1,63 +1,6 @@
 //! Pattern: Value Object (checked newtypes) – the small words of a declaration. Each is made through ONE door that
 //! refuses what is not plain; nobody compares raw texts.
 
-use std::fmt;
-
-/// A media type without parameters, lower case: `text/markdown`, `application/vnd.oasis.opendocument.text`,
-/// `x-scheme-handler/webcal`. The names follow RFC 6838 section 4.2 (restricted names, at most 127 characters each).
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct MediaType(String);
-
-impl MediaType {
-    /// Reads `type/subtype`; upper case is folded, anything after a `;` (parameters) is left out. `None` when one of
-    /// the two names is empty, too long or has a character RFC 6838 does not allow.
-    #[must_use]
-    pub fn new(text: &str) -> Option<Self> {
-        let bare = text.split(';').next()?.trim().to_ascii_lowercase();
-        let (kind, subtype) = bare.split_once('/')?;
-        (restricted(kind) && restricted(subtype)).then_some(Self(bare))
-    }
-
-    /// The type an address scheme is looked up under (`webcal` gives `x-scheme-handler/webcal`), as the freedesktop
-    /// specifications name it: a scheme is looked up like a media type, there is no second key.
-    #[must_use]
-    pub fn of_scheme(scheme: &str) -> Option<Self> {
-        Self::new(&format!("x-scheme-handler/{scheme}"))
-    }
-
-    /// The whole name.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-
-    /// The part before the `/` (`text`).
-    #[must_use]
-    pub fn kind(&self) -> &str {
-        self.0.split_once('/').map_or("", |(kind, _)| kind)
-    }
-
-    /// The part after the `/` (`markdown`).
-    #[must_use]
-    pub fn subtype(&self) -> &str {
-        self.0.split_once('/').map_or("", |(_, subtype)| subtype)
-    }
-}
-
-impl fmt::Display for MediaType {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
-    }
-}
-
-/// RFC 6838, 4.2: a letter or digit first, then letters, digits and `! # $ & - ^ _ . +`; 1 to 127 characters.
-fn restricted(name: &str) -> bool {
-    let mut chars = name.chars();
-    chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
-        && name.len() <= 127
-        && chars.all(|c| c.is_ascii_alphanumeric() || "!#$&-^_.+".contains(c))
-}
-
 /// The ending of a file name, lower case, without the leading dot: `md`, `tar.gz`.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Ending(String);

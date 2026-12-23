@@ -5,7 +5,7 @@
 //! refuses a source that answers more than it declared. A source that fails part-way leaves nothing behind (the module removes its
 //! staging). Nothing is used before the last chunk has been verified.
 
-use fs_kernel_formats::MediaType;
+use fs_kernel_types::MediaType;
 
 use super::Refusal;
 

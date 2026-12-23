@@ -4,8 +4,9 @@
 //! Pattern: Specification (one case per promise of a signature).
 
 use fs_kernel_interfaces::object::Keyed as _;
+use fs_kernel_types::MediaType;
 
-use fs_kernel_formats::{FormatSpec, MediaType};
+use fs_kernel_formats::FormatSpec;
 use fs_kernel_interfaces::module::{
     Actor, Caller, CommandFacts, Context, Declaration, KEY_SHOWN_MAX,
 };

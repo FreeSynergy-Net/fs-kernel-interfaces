@@ -1,7 +1,8 @@
 //! Pattern: Value Object (the declaration of a package) + Specification ([`Declared`]: "do you handle what was found?").
 //! One declaration per format or service, written by the package and carried unchanged by the catalog.
 
-use crate::{Ending, FeatureName, Finding, KindKey, MediaType, Openness};
+use crate::{Ending, FeatureName, Finding, KindKey, Openness};
+use fs_kernel_types::MediaType;
 
 /// One format a package handles, as the package declares it.
 ///

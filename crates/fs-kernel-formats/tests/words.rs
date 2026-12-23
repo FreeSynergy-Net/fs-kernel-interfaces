@@ -5,9 +5,10 @@ mod common;
 use common::media;
 use fs_kernel_formats::CheckedName;
 use fs_kernel_formats::{
-    Address, Declared, Ending, Finding, FormatSpec, HEAD_LIMIT, HostPattern, KindKey, MediaType,
-    Openness, Sample, ServiceSpec, SpecFault,
+    Address, Declared, Ending, Finding, FormatSpec, HEAD_LIMIT, HostPattern, KindKey, Openness,
+    Sample, ServiceSpec, SpecFault,
 };
+use fs_kernel_types::MediaType;
 
 #[test]
 fn a_media_type_is_folded_checked_and_loses_its_parameters() {

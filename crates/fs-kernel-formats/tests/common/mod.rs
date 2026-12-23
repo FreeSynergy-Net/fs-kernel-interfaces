@@ -2,7 +2,8 @@
 #![allow(dead_code)]
 
 use fs_kernel_formats::registry::Keyed;
-use fs_kernel_formats::{Candidate, Ending, Evidence, MediaType, Sample, Sniffer};
+use fs_kernel_formats::{Candidate, Ending, Evidence, Sample, Sniffer};
+use fs_kernel_types::MediaType;
 
 pub fn media(text: &str) -> MediaType {
     MediaType::new(text).expect("a media type")

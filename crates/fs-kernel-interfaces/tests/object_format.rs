@@ -4,9 +4,10 @@
 
 use fs_kernel_interfaces::object::CommandKey;
 use fs_kernel_interfaces::object::{CheckedName, KindName};
+use fs_kernel_types::MediaType;
 use std::io::{Read, Write};
 
-use fs_kernel_formats::{FormatSpec, KindKey, MediaType, Openness};
+use fs_kernel_formats::{FormatSpec, KindKey, Openness};
 use fs_kernel_interfaces::module::{CommandFacts, Declaration};
 use fs_kernel_interfaces::object::{
     Format, FormatProblem, Keyed, LeftOut, Made, Node, ReadLimits, Reading, Written, run_format,
@@ -245,9 +246,8 @@ fn convert_content_is_not_offered_by_default_and_the_guard_keeps_the_feature_rul
     assert_eq!(out, Vec::<u8>::new());
     assert_eq!(MeasuredFacts::new(1, 2, Vec::new()).bytes_out, 2);
     assert!(FeatureName::new("").is_none() && FeatureName::new("a b").is_none());
-    let mut spec = fs_kernel_formats::FormatSpec::new(
-        fs_kernel_formats::MediaType::new("text/x-notes").expect("a type"),
-    );
+    let mut spec =
+        fs_kernel_formats::FormatSpec::new(MediaType::new("text/x-notes").expect("a type"));
     spec.reads_features = vec![FeatureName::new("X_A").expect("a name")];
     assert!(spec.covers_features(&[FeatureName::new("X_A").expect("a name")]));
     assert!(!spec.covers_features(&[FeatureName::new("X_B").expect("a name")]));

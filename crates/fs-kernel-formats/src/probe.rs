@@ -8,8 +8,9 @@
 //! handed in, and a probe that needs it says nothing.
 
 use fs_kernel_registry::Keyed;
+use fs_kernel_types::MediaType;
 
-use crate::{Candidate, MediaType};
+use crate::Candidate;
 
 /// An address, already parsed by the caller with a real URL parser. This crate parses no addresses.
 ///
