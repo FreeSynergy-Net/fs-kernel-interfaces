@@ -4,6 +4,7 @@
 
 use super::{
     CatalogCommand, CatalogKind, CatalogVersion, MarkerLine, OwnerNeed, Projections, ScopeWord,
+    SeesLimits,
 };
 use crate::sheet::{ContractName, HostNeed, ModuleName, ModuleNeed, ParentPin, RightsName};
 use fs_kernel_catalogs::software::Version;
@@ -44,6 +45,8 @@ pub struct ModuleCatalog {
     pub parents: Vec<ParentPin>,
     /// The named shapes a native word may read.
     pub projections: Option<Projections>,
+    /// The bounds of a `sees` decision (`hops`, `scan`).
+    pub sees_limits: Option<SeesLimits>,
     /// The commands; `[]` is valid (a sheet-only module).
     pub commands: Vec<CatalogCommand>,
     /// The kinds.
@@ -71,6 +74,7 @@ impl ModuleCatalog {
             vault: Vec::new(),
             parents: Vec::new(),
             projections: None,
+            sees_limits: None,
             commands: Vec::new(),
             kinds: Vec::new(),
         }

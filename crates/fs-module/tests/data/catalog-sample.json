@@ -158,7 +158,8 @@
           "basic": "text",
           "label": "task.title",
           "name": "title",
-          "required": true
+          "required": true,
+          "secret": true
         },
         {
           "basic": "multilineText",
@@ -232,7 +233,8 @@
           "multiple": true,
           "name": "steps",
           "read_only": true,
-          "target": "TaskStep"
+          "target": "TaskStep",
+          "max_parts": 50
         },
         {
           "basic": "reference",
@@ -364,5 +366,9 @@
         }
       ]
     }
-  ]
+  ],
+  "sees_limits": {
+    "hops": 3,
+    "scan": 500
+  }
 }

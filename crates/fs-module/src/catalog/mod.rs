@@ -15,6 +15,7 @@ mod field;
 mod help;
 mod kind;
 mod kind_rows;
+mod limits;
 mod module_catalog;
 mod param;
 mod parse;
@@ -31,6 +32,7 @@ pub use field::CatalogField;
 pub use help::HelpRef;
 pub use kind::CatalogKind;
 pub use kind_rows::{AiAccess, CatalogAbsent, CatalogRule, CatalogSet, CatalogWordFact, FormRef};
+pub use limits::SeesLimits;
 pub use param::{CatalogChoice, CatalogParam, DefaultValue};
 pub use problem::CatalogProblem;
 pub use projections::{Projection, ProjectionKind, Projections};
@@ -38,8 +40,8 @@ pub use sees::{SeesDecl, SeesKind, SeesSource};
 pub use top_rows::OwnerNeed;
 pub use version::CatalogVersion;
 pub use words::{
-    ActivityWord, CallText, ChoiceWord, MarkerLine, NotAWord, ParamPath, ScopeWord, SetName,
-    TextName,
+    ActivityWord, CallText, ChoiceWord, LimitCount, MarkerLine, NotAWord, ParamPath, ScopeWord,
+    SecretMark, SetName, TextName,
 };
 
 pub use module_catalog::ModuleCatalog;

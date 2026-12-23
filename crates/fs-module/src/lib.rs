@@ -77,8 +77,9 @@ pub use catalog::{
     ActivityWord, AiAccess, CallText, CallerLimit, CatalogAbsent, CatalogBlob, CatalogChoice,
     CatalogCommand, CatalogField, CatalogKind, CatalogParam, CatalogProblem, CatalogRule,
     CatalogSet, CatalogVersion, CatalogWordFact, ChoiceWord, DefaultValue, FormRef, HelpRef,
-    MarkerLine, ModuleCatalog, NotAWord, OwnerNeed, ParamPath, Projection, ProjectionKind,
-    Projections, ScopeWord, SeesDecl, SeesKind, SeesSource, SetName, TextName,
+    LimitCount, MarkerLine, ModuleCatalog, NotAWord, OwnerNeed, ParamPath, Projection,
+    ProjectionKind, Projections, ScopeWord, SecretMark, SeesDecl, SeesKind, SeesLimits, SeesSource,
+    SetName, TextName,
 };
 #[cfg(feature = "conformance")]
 pub use condition_kit::check_leaf_maker;

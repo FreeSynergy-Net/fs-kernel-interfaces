@@ -47,6 +47,7 @@ fn an_unknown_key_is_refused_at_every_level() {
         ("/requires/0", "requires[0].future"),
         ("/parents/0", "parents[0].future"),
         ("/vault", "vault.future"),
+        ("/sees_limits", "sees_limits.future"),
         ("/kinds/0/sees", "kinds[0].sees.future"),
         ("/projections/agenda", "projections.agenda.future"),
         (

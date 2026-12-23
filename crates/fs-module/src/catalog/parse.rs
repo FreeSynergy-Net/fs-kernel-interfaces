@@ -100,6 +100,23 @@ impl<'a> Obj<'a> {
         }
     }
 
+    /// A count (a whole number from 1) that may be missing.
+    pub(crate) fn count(
+        &mut self,
+        key: &'static str,
+    ) -> Result<Option<super::words::LimitCount>, CatalogProblem> {
+        match self.take(key) {
+            None => Ok(None),
+            Some(Value::Number(n)) => n
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .and_then(super::words::LimitCount::new)
+                .map(Some)
+                .ok_or_else(|| self.bad(key)),
+            Some(_) => Err(self.wrong(key)),
+        }
+    }
+
     /// A list that is empty when missing; another type refuses.
     pub(crate) fn list(&mut self, key: &'static str) -> Result<&'a [Value], CatalogProblem> {
         match self.take(key) {

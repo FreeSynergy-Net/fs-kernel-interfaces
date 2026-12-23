@@ -5,6 +5,7 @@
 use super::ModuleCatalog;
 use super::command::CatalogCommand;
 use super::kind::CatalogKind;
+use super::limits::SeesLimits;
 use super::parse::{Obj, put, put_list, put_text};
 use super::problem::CatalogProblem;
 use super::projections::Projections;
@@ -65,6 +66,9 @@ impl ModuleCatalog {
         c.parents = o.rows("parents", read_parent)?;
         if let Some(p) = o.take("projections") {
             c.projections = Some(Projections::read(p, &o.at("projections"))?);
+        }
+        if let Some(l) = o.take("sees_limits") {
+            c.sees_limits = Some(SeesLimits::read(l, &o.at("sees_limits"))?);
         }
         o.need("commands")?;
         c.commands = o.rows("commands", CatalogCommand::read)?;
@@ -130,6 +134,9 @@ impl ModuleCatalog {
         );
         if let Some(p) = &self.projections {
             put(&mut m, "projections", p.to_value());
+        }
+        if let Some(l) = self.sees_limits {
+            put(&mut m, "sees_limits", l.to_value());
         }
         put(
             &mut m,

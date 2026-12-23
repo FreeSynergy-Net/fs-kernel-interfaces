@@ -7,7 +7,7 @@
 
 use super::parse::{Obj, put, put_if, put_text};
 use super::problem::CatalogProblem;
-use super::words::{ChoiceWord, TextName};
+use super::words::{ChoiceWord, LimitCount, SecretMark, TextName};
 use fs_kernel_interfaces::object::{CheckedName, KindName};
 use fs_kernel_types::{BasicType, DimensionName, PartName};
 use serde_json::{Map, Value};
@@ -33,6 +33,10 @@ pub struct CatalogField {
     pub read_only: bool,
     /// For a `measure`: the dimension its unit belongs to.
     pub dimension: Option<DimensionName>,
+    /// The ceiling of an owned part list (`max_parts`); the host holds a floor no catalog lifts.
+    pub max_parts: Option<LimitCount>,
+    /// The field is secret (`"secret": true`): a floor, never indexed or listed by the host.
+    pub secret: Option<SecretMark>,
 }
 
 impl CatalogField {
@@ -49,6 +53,8 @@ impl CatalogField {
             choices: Vec::new(),
             read_only: false,
             dimension: None,
+            max_parts: None,
+            secret: None,
         }
     }
 
@@ -68,6 +74,8 @@ impl CatalogField {
             choices: o.words("choices", |t| ChoiceWord::parse(t).ok())?,
             read_only: o.flag("read_only")?,
             dimension: o.word("dimension", |t| DimensionName::parse(t).ok())?,
+            max_parts: o.count("max_parts")?,
+            secret: o.flag("secret")?.then_some(SecretMark),
         };
         if field.dimension.is_some() && basic != BasicType::Measure {
             return Err(o.bad("dimension"));
@@ -104,6 +112,10 @@ impl CatalogField {
             "dimension",
             self.dimension.as_ref().map(CheckedName::as_str),
         );
+        if let Some(n) = self.max_parts {
+            put(&mut m, "max_parts", n.get());
+        }
+        put_if(&mut m, "secret", self.secret.is_some());
         Value::Object(m)
     }
 }

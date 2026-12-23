@@ -95,6 +95,11 @@ fn the_sample_sets_every_optional_key_of_every_level() {
         ".kinds.fields.choices",
         ".kinds.fields.read_only",
         ".kinds.fields.dimension",
+        ".kinds.fields.max_parts",
+        ".kinds.fields.secret",
+        ".sees_limits",
+        ".sees_limits.hops",
+        ".sees_limits.scan",
     ] {
         assert!(found.contains(key), "the sample leaves `{key}` unset");
     }

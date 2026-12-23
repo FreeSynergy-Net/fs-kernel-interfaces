@@ -142,3 +142,25 @@ impl CallText {
         &self.0
     }
 }
+
+/// A checked count of a ceiling (`max_parts`, `sees_limits.hops`, `sees_limits.scan`): a whole number from 1. The object host clamps it under its own floor; a catalog never says "no limit" with 0.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct LimitCount(u32);
+
+impl LimitCount {
+    /// `n` as a count; `None` for 0.
+    #[must_use]
+    pub fn new(n: u32) -> Option<Self> {
+        (n > 0).then_some(Self(n))
+    }
+
+    /// The count.
+    #[must_use]
+    pub fn get(self) -> u32 {
+        self.0
+    }
+}
+
+/// The mark of a field that is secret (`"secret": true`): written only when set; `false` is the same as no mark.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SecretMark;
