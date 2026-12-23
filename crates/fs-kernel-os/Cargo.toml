@@ -16,6 +16,9 @@ fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.6", regist
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 # The moment of an accept (`ConnectedAt`) and the program file of a peer (`ImagePath`) of the link.
 fs-kernel-trusted-path = { version = "0.14.5", registry = "freesynergy" }
+# `Staged` IS the proof (it exists only when the SHA-256 of its bytes equals the proof) and `Stage`: the rules around a package system read it.
+# A leaf (registry, types, sha2 with `measure` only); `cargo tree` of this crate stays free of interfaces and catalogs.
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.8.7", registry = "freesynergy" }
 futures = "0.3"
 # Only the two byte-stream traits: no `net`, no `signal`, so the link builds for wasm32.
 tokio = { version = "1", default-features = false, features = ["io-util"] }
@@ -41,3 +44,5 @@ kit = []
 
 [dev-dependencies]
 fs-kernel-os = { path = ".", features = ["kit", "fake"] }
+# `Staged::new` (measured) builds the stage the rules around a package system read; tests only.
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.8.7", registry = "freesynergy", features = ["measure"] }

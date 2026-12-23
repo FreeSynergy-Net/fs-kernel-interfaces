@@ -17,6 +17,15 @@ pub enum OsRefusalKind {
     Unsupported,
     /// The system could not be asked or its answer cannot be trusted: "unknown", never a guess.
     CannotProve,
+    /// A run happened and did not do what was asked, or its result could not be shown (the package manager failed, the package did
+    /// not arrive, a put-back is incomplete). The detail is for people.
+    Failed,
+    /// The offer was taken back (the person cancelled): nothing was changed.
+    Cancelled,
+    /// Nothing is there under the name asked for (a removal of a package that is not installed).
+    NotFound,
+    /// What was handed over is not what the command named (the file holds another package or version): it never reaches the system.
+    NotAsked,
 }
 
 impl OsRefusalKind {
@@ -27,6 +36,10 @@ impl OsRefusalKind {
             Self::Forbidden => "forbidden",
             Self::Unsupported => "unsupported",
             Self::CannotProve => "cannot-prove",
+            Self::Failed => "failed",
+            Self::Cancelled => "cancelled",
+            Self::NotFound => "not-found",
+            Self::NotAsked => "not-asked",
         }
     }
 }
@@ -60,6 +73,30 @@ impl OsRefusal {
     #[must_use]
     pub fn cannot_prove(detail: &str) -> Self {
         Self::of(OsRefusalKind::CannotProve, None, detail)
+    }
+
+    /// A run that failed or did not arrive, with `detail`.
+    #[must_use]
+    pub fn failed(detail: &str) -> Self {
+        Self::of(OsRefusalKind::Failed, None, detail)
+    }
+
+    /// The offer was withdrawn: nothing was changed.
+    #[must_use]
+    pub fn cancelled() -> Self {
+        Self::of(OsRefusalKind::Cancelled, None, "cancelled")
+    }
+
+    /// Nothing is installed under the name, with `detail`.
+    #[must_use]
+    pub fn not_found(detail: &str) -> Self {
+        Self::of(OsRefusalKind::NotFound, None, detail)
+    }
+
+    /// What was handed over is not what was named, with `detail`.
+    #[must_use]
+    pub fn not_asked(detail: &str) -> Self {
+        Self::of(OsRefusalKind::NotAsked, None, detail)
     }
 
     fn of(kind: OsRefusalKind, capability: Option<String>, detail: &str) -> Self {

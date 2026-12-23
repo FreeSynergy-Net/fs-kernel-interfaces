@@ -237,6 +237,32 @@ pub fn check_package_origin(
     broken
 }
 
+/// K14: a file that waits is removed when the value is dropped (the row behind INST-S26): between `prepare` and the end of the
+/// value something is on disk, afterwards nothing. `leftover` counts what the system keeps for waiting files (the fixture knows how).
+#[must_use]
+pub fn check_prepared_drop(
+    system: &dyn PackageSystem,
+    leftover: &dyn Fn() -> usize,
+    name: &PackageName,
+    bytes: &[u8],
+) -> Vec<&'static str> {
+    let mut broken = Vec::new();
+    let before = leftover();
+    match system.prepare(name, bytes) {
+        Ok(waiting) => {
+            if leftover() <= before {
+                broken.push("K14 a prepared file waits somewhere until it is dropped");
+            }
+            drop(waiting);
+        }
+        Err(_) => broken.push("K14 the fixture's system prepares a file"),
+    }
+    if leftover() != before {
+        broken.push("K14 a dropped prepared file leaves nothing behind");
+    }
+    broken
+}
+
 /// K9: unavailable is an answer, never a guess.
 #[must_use]
 pub fn check_activity(
