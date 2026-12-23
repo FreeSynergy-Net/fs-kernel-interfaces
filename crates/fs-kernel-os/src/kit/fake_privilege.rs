@@ -10,17 +10,27 @@ use fs_kernel_interfaces::module::Refusal;
 use super::PrivilegeFixture;
 use crate::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Privilege};
 
+/// Pattern: Value Object - the ONE deliberate bug a fake carries (or none); a mutant row must turn red.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mutant {
+    None,
+    CachedYes,
+    LateAsking,
+    CancelAsFailed,
+    NotAskedAsCancelled,
+}
+
 /// Pattern: Test double (recording) - a [`Privilege`] that records.
 pub struct FakePrivilege {
     run: ElevatedRun,
     prompts: AtomicUsize,
     ran: AtomicUsize,
     refuse_next: AtomicBool,
-    cached: bool,
+    mutant: Mutant,
     agreed_before: AtomicBool,
     fail_next: AtomicBool,
-    late_asking: bool,
-    cancel_as_failed: bool,
+    unaskable_next: AtomicBool,
+    block_next: AtomicBool,
 }
 
 impl FakePrivilege {
@@ -32,32 +42,39 @@ impl FakePrivilege {
             prompts: AtomicUsize::new(0),
             ran: AtomicUsize::new(0),
             refuse_next: AtomicBool::new(false),
-            cached: false,
+            mutant: Mutant::None,
             agreed_before: AtomicBool::new(false),
             fail_next: AtomicBool::new(false),
-            late_asking: false,
-            cancel_as_failed: false,
+            unaskable_next: AtomicBool::new(false),
+            block_next: AtomicBool::new(false),
         }
     }
 
     /// The MUTANT the row K4 must catch: it asks once and remembers the yes.
     #[must_use]
     pub fn with_cached_yes(mut self) -> Self {
-        self.cached = true;
+        self.mutant = Mutant::CachedYes;
         self
     }
 
     /// The MUTANT the row K12 must catch: `Asking` is reported only after the run started.
     #[must_use]
     pub fn with_late_asking(mut self) -> Self {
-        self.late_asking = true;
+        self.mutant = Mutant::LateAsking;
         self
     }
 
     /// The MUTANT the row K12 must catch: a refused dialog is reported as a failed run.
     #[must_use]
     pub fn with_cancel_as_failed(mut self) -> Self {
-        self.cancel_as_failed = true;
+        self.mutant = Mutant::CancelAsFailed;
+        self
+    }
+
+    /// The MUTANT the row K12 must catch: a dialog that could not be shown is reported as the person cancelling.
+    #[must_use]
+    pub fn with_not_asked_as_cancelled(mut self) -> Self {
+        self.mutant = Mutant::NotAskedAsCancelled;
         self
     }
 }
@@ -72,14 +89,28 @@ impl Privilege for FakePrivilege {
         _run: &ElevatedRun,
         observe: &mut dyn FnMut(ElevationStage),
     ) -> Result<Ended, Refusal> {
-        let remembered = self.cached && self.agreed_before.load(Ordering::SeqCst);
+        if self.unaskable_next.swap(false, Ordering::SeqCst) {
+            let end = if self.mutant == Mutant::NotAskedAsCancelled {
+                ElevationEnd::Cancelled
+            } else {
+                ElevationEnd::NotAsked
+            };
+            observe(ElevationStage::Ended(end));
+            return Err(Refusal::forbidden("no dialog could be shown"));
+        }
+        if self.block_next.swap(false, Ordering::SeqCst) {
+            observe(ElevationStage::Ended(ElevationEnd::Blocked));
+            return Err(Refusal::forbidden("refused by policy"));
+        }
+        let remembered =
+            self.mutant == Mutant::CachedYes && self.agreed_before.load(Ordering::SeqCst);
         if !remembered {
-            if !self.late_asking {
+            if self.mutant != Mutant::LateAsking {
                 observe(ElevationStage::Asking);
             }
             self.prompts.fetch_add(1, Ordering::SeqCst);
             if self.refuse_next.swap(false, Ordering::SeqCst) {
-                let end = if self.cancel_as_failed {
+                let end = if self.mutant == Mutant::CancelAsFailed {
                     ElevationEnd::Ran(Ended::Failed)
                 } else {
                     ElevationEnd::Cancelled
@@ -90,7 +121,7 @@ impl Privilege for FakePrivilege {
             self.agreed_before.store(true, Ordering::SeqCst);
         }
         self.ran.fetch_add(1, Ordering::SeqCst);
-        if !remembered && self.late_asking {
+        if !remembered && self.mutant == Mutant::LateAsking {
             observe(ElevationStage::Asking);
         }
         observe(ElevationStage::Running);
@@ -119,6 +150,14 @@ impl PrivilegeFixture for FakePrivilege {
 
     fn prompts(&self) -> usize {
         self.prompts.load(Ordering::SeqCst)
+    }
+
+    fn unaskable_next(&self) {
+        self.unaskable_next.store(true, Ordering::SeqCst);
+    }
+
+    fn block_next(&self) {
+        self.block_next.store(true, Ordering::SeqCst);
     }
 
     fn fail_next_run(&self) {

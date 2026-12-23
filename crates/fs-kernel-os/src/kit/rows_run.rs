@@ -18,6 +18,10 @@ pub trait PrivilegeFixture {
     fn run(&self) -> ElevatedRun;
     /// The person refuses the next prompt.
     fn refuse_next_prompt(&self);
+    /// The next ask finds no dialog possible (no agent, session or seat): nothing is shown, nothing runs.
+    fn unaskable_next(&self);
+    /// The next ask is refused by policy before any dialog (a reason that is not the person): nothing runs.
+    fn block_next(&self);
     /// The next granted run ends as failed.
     fn fail_next_run(&self);
     /// How many prompts the person saw.
@@ -47,6 +51,7 @@ pub fn check_privilege(fixture: &dyn PrivilegeFixture) -> Vec<&'static str> {
 
 /// K12: the stages of an elevation, seen through `ask_observed`: a granted run gives `Asking`, `Running`, `Ended(Ran(Succeeded))`
 /// in this order, `Asking` BEFORE the run starts; a refused dialog gives `Asking`, `Ended(Cancelled)` and the run never starts;
+/// no dialog possible gives exactly `Ended(NotAsked)` and a policy refusal exactly `Ended(Blocked)`, neither runs anything;
 /// a failed run ends `Ran(Failed)`; each stage once.
 #[must_use]
 pub fn check_elevation_stages(fixture: &dyn PrivilegeFixture) -> Vec<&'static str> {
@@ -89,6 +94,25 @@ pub fn check_elevation_stages(fixture: &dyn PrivilegeFixture) -> Vec<&'static st
     }
     if fixture.ran() != ran {
         broken.push("K12 a refused dialog never starts the run");
+    }
+    let (ran, mut seen) = (fixture.ran(), Vec::new());
+    fixture.unaskable_next();
+    let unasked = fixture
+        .privilege()
+        .ask_observed(&run, &mut |stage| seen.push(stage));
+    if unasked.is_ok() || seen != [ElevationStage::Ended(ElevationEnd::NotAsked)] {
+        broken.push("K12 no dialog possible reports exactly Ended(NotAsked), never Cancelled");
+    }
+    let (after_unasked, mut seen) = (fixture.ran(), Vec::new());
+    fixture.block_next();
+    let blocked = fixture
+        .privilege()
+        .ask_observed(&run, &mut |stage| seen.push(stage));
+    if blocked.is_ok() || seen != [ElevationStage::Ended(ElevationEnd::Blocked)] {
+        broken.push("K12 a refusal that is not the person reports exactly Ended(Blocked)");
+    }
+    if after_unasked != ran || fixture.ran() != ran {
+        broken.push("K12 NotAsked and Blocked never start the run");
     }
     let mut seen = Vec::new();
     fixture.fail_next_run();

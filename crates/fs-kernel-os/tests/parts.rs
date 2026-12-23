@@ -44,6 +44,13 @@ fn k12_asking_after_the_run_started_is_caught() {
 }
 
 #[test]
+fn k12_a_not_asked_reported_as_cancelled_is_caught() {
+    assert!(red(check_elevation_stages(
+        &FakePrivilege::new(run()).with_not_asked_as_cancelled()
+    )));
+}
+
+#[test]
 fn k12_a_cancel_reported_as_failed_is_caught() {
     assert!(red(check_elevation_stages(
         &FakePrivilege::new(run()).with_cancel_as_failed()
@@ -51,7 +58,7 @@ fn k12_a_cancel_reported_as_failed_is_caught() {
 }
 
 #[test]
-fn k12_the_default_reports_running_then_ended_and_cancel_on_refusal() {
+fn k12_the_default_reports_running_then_ended_and_blocked_on_error() {
     use fs_kernel_os::{ElevationEnd, ElevationStage, Ended, Privilege};
     struct Plain(bool);
     impl Privilege for Plain {
@@ -77,7 +84,7 @@ fn k12_the_default_reports_running_then_ended_and_cancel_on_refusal() {
     );
     let mut seen = Vec::new();
     let _ = Plain(false).ask_observed(&run(), &mut |s| seen.push(s));
-    assert_eq!(seen, [ElevationStage::Ended(ElevationEnd::Cancelled)]);
+    assert_eq!(seen, [ElevationStage::Ended(ElevationEnd::Blocked)]);
 }
 
 #[test]

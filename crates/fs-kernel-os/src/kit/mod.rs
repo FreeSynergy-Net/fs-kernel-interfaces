@@ -15,7 +15,7 @@
 //! | K8 | [`check_package_system`] | the state of a package system is absent, present with its version, or an error; "cannot ask" is never absent |
 //! | K9 | [`check_activity`] | unavailable is an answer, never a guess |
 //! | K11 | [`check_package_work`] | a held package-manager lock reads as busy, a free one as idle, one that cannot be read (or a system that says nothing) as unknown; only idle settles |
-//! | K12 | [`check_elevation_stages`] | a granted elevation reports `Asking` (before the run starts), `Running`, `Ended(Succeeded)` once each in order; a refused dialog `Asking`, `Ended(Cancelled)` and no run; a failed run `Ended(Failed)` |
+//! | K12 | [`check_elevation_stages`] | a granted elevation reports `Asking` (before the run starts), `Running`, `Ended(Succeeded)` once each in order; a refused dialog `Asking`, `Ended(Cancelled)` and no run; no dialog possible exactly `Ended(NotAsked)`, a policy refusal exactly `Ended(Blocked)`, no run; a failed run `Ended(Failed)` |
 //! | K10 | [`check_confinement`] | a plan that breaks a floor, asks no memory or more than the system gives is refused and changes nothing; a system that cannot confine says so and never claims a rule in force; a path a floor left out is said |
 //!
 //! K8 runs at the level of a package system; the state kit of the door (`check_package_state`) runs in `fs-os` over the generic

@@ -19,15 +19,19 @@ pub enum Ended {
     Failed,
 }
 
-/// Pattern: Value Object - how an elevation ended: the run ended, or the person never let it start. A cancelled dialog is
-/// never a failed run: nothing ran.
+/// Pattern: Value Object - how an elevation ended: the run ended, or it never started. Nothing that never started is a failed
+/// run. Each of `Cancelled`, `NotAsked` and `Blocked` gets its own text name by the host.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ElevationEnd {
     /// The person agreed and the run ended with this outcome.
     Ran(Ended),
-    /// The person refused or closed the dialog, or could not be asked: nothing ran.
+    /// The person said no (refused or closed the dialog): nothing ran.
     Cancelled,
+    /// No dialog could be shown (no agent, session or seat), so the person was never asked: nothing ran.
+    NotAsked,
+    /// Refused for a reason that is not the person (policy, internal failure): nothing ran.
+    Blocked,
 }
 
 /// Pattern: Value Object (state, observable) - what an elevation is waiting for right now. A closed set with ONE reader, the
@@ -35,7 +39,7 @@ pub enum ElevationEnd {
 ///
 /// Intended use (the host maps the stage to a text NAME; this crate holds no text): `Asking` is
 /// `installer-status-waiting-password`, `Running` is `installer-status-running`, `Ended(Cancelled)` is
-/// `installer-status-password-cancelled`. The stages arrive in order, each at most once: `Asking`, then (only if the person
+/// `installer-status-password-cancelled`; `NotAsked` and `Blocked` each get their own text name by the host. The stages arrive in order, each at most once: `Asking`, then (only if the person
 /// agreed) `Running`, then `Ended`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -90,10 +94,11 @@ pub trait Privilege: Send + Sync {
     ///
     /// # Guarantees
     /// An implementation that can see its dialog reports `Asking` before the dialog (before the run can start), `Running` once
-    /// the person agreed and `Ended` last, each at most once; a refused or closed dialog ends with `Ended(Cancelled)`, never
-    /// `Ran(Failed)`, and the run never starts. The default cannot see the dialog: it reports no `Asking`, and after `ask`
-    /// returns it reports `Running` then `Ended(Ran(..))`, or only `Ended(Cancelled)` on a refusal. A real implementation
-    /// overrides this.
+    /// the person agreed and `Ended` last, each at most once; a dialog the person refused or closed ends with
+    /// `Ended(Cancelled)`, never `Ran(Failed)`, and the run never starts; no dialog possible is only `Ended(NotAsked)`, a
+    /// refusal for another reason only `Ended(Blocked)`. The default cannot see the dialog or why `ask` failed: it reports no
+    /// `Asking`, and after `ask` returns it reports `Running` then `Ended(Ran(..))`, or only `Ended(Blocked)` on an `Err`; it
+    /// never claims `Cancelled`, because the person may never have said no. A real implementation overrides this.
     ///
     /// # Errors
     /// As [`ask`](Self::ask).
@@ -108,7 +113,7 @@ pub trait Privilege: Send + Sync {
                 observe(ElevationStage::Running);
                 observe(ElevationStage::Ended(ElevationEnd::Ran(*ended)));
             }
-            Err(_) => observe(ElevationStage::Ended(ElevationEnd::Cancelled)),
+            Err(_) => observe(ElevationStage::Ended(ElevationEnd::Blocked)),
         }
         answer
     }
