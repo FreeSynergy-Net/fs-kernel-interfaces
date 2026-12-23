@@ -3,8 +3,9 @@
 //! Pattern: Decorator (around a raw `TurnStream`) + Reservation. Before the request: the reservation (the input estimate at the
 //! DEAREST rate plus the max output tokens, in `Measure`) must fit the turn's money cap and the shared account cap, else the only
 //! event is `Stop(Budget(Money))` and nothing is sent. A PRICED model with NO money cap from any source (account, settings, permit
-//! profile, shared account cap) is refused the same way (a paid model never runs without a bound); an UNPRICED (local) model needs
-//! none. Wall time is checked only at poll boundaries (before each `next`), so the host's timeout is the hard bound. While streaming: tool calls, output tokens and wall time are counted from what
+//! profile, shared account cap) is refused the same way (a paid model never runs without a bound). An UNPRICED model is safe only
+//! where it is LOCAL: it costs zero and runs with or without a cap (a zero hold under a cap); an unpriced REMOTE model is refused
+//! always (`PriceMissing`: a remote price we lack is unknown, never free). Wall time is checked only at poll boundaries (before each `next`), so the host's timeout is the hard bound. While streaming: tool calls, output tokens and wall time are counted from what
 //! ARRIVED. After: settled with the final reported usage; with no final usage, an unclear cache count or a missing price it settles
 //! AT THE RESERVATION (over-counts, never under). Dropping the stream cancels the request and settles the same way.
 
@@ -12,117 +13,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use fs_kernel_types::{Decimal, Measure, Monotonic};
+use fs_kernel_types::{Decimal, Measure, Monotonic, UnitRef};
 
 use crate::ask::TurnAsk;
+use crate::cost::{reservation_amount, settled_cost};
 use crate::event::{EventBody, TurnEvent};
-use crate::model::Price;
-use crate::pool::{BudgetRefusal, Reservation};
+use crate::pool::Reservation;
+use crate::provider::Where;
 use crate::stop::{BudgetKind, StopReason, TransportKind, TransportRefusal};
 use crate::stream::TurnStream;
-use crate::usage::{CachedInInput, Usage};
-
-fn times(rate: &Measure, tokens: u64) -> Result<Measure, BudgetRefusal> {
-    let count = i64::try_from(tokens).map_err(|_| BudgetRefusal::Arithmetic)?;
-    rate.scaled(&Decimal::from_i64(count))
-        .map_err(|_| BudgetRefusal::Arithmetic)
-}
-
-fn sum(
-    parts: impl IntoIterator<Item = Result<Measure, BudgetRefusal>>,
-) -> Result<Measure, BudgetRefusal> {
-    let mut total: Option<Measure> = None;
-    for part in parts {
-        let part = part?;
-        total = Some(match total {
-            None => part,
-            Some(have) => have
-                .checked_add(&part)
-                .map_err(|_| BudgetRefusal::CurrencyMismatch)?,
-        });
-    }
-    total.ok_or(BudgetRefusal::PriceMissing)
-}
-
-/// The dearest of the rates that can apply to an input token (input, cache write, cache read).
-///
-/// A price that names a cache READ rate but no cache WRITE rate is half-priced: a provider that caches may bill the write above
-/// every rate named, so a reservation could under-reserve. That is `PriceMissing` (the turn stops before sending, fail closed).
-/// A price with no cache rate at all says the model bills no cache separately.
-fn dearest(price: &Price) -> Result<&Measure, BudgetRefusal> {
-    if price.cache_read_token().is_some() != price.cache_write_token().is_some() {
-        return Err(BudgetRefusal::PriceMissing);
-    }
-    let mut best = price.input_token();
-    for rate in [price.cache_write_token(), price.cache_read_token()]
-        .into_iter()
-        .flatten()
-    {
-        if best
-            .compare(rate)
-            .map_err(|_| BudgetRefusal::CurrencyMismatch)?
-            == std::cmp::Ordering::Less
-        {
-            best = rate;
-        }
-    }
-    if !best.is_money() {
-        return Err(BudgetRefusal::CurrencyMismatch);
-    }
-    Ok(best)
-}
-
-/// The money to hold before the turn: the input estimate (the model's context size when the session gave none) at the dearest rate,
-/// plus the largest output (the smaller of the budget and the model) at the output rate.
-///
-/// # Errors
-/// `PriceMissing`, `CurrencyMismatch`, `Arithmetic`.
-pub fn reservation_amount(ask: &TurnAsk) -> Result<Measure, BudgetRefusal> {
-    let price = ask.model().price().ok_or(BudgetRefusal::PriceMissing)?;
-    let input = ask.input_estimate().unwrap_or(ask.model().context_tokens());
-    let output = ask
-        .budget()
-        .max_output_tokens()
-        .min(ask.model().max_output_tokens());
-    sum([
-        times(dearest(price)?, input),
-        times(price.output_token(), output),
-    ])
-}
-
-/// The cost of a turn from its final usage; `None` = it cannot be told (a count missing, the cache count unclear, a rate missing):
-/// the caller settles at the reservation.
-#[must_use]
-pub fn settled_cost(price: &Price, usage: &Usage) -> Option<Measure> {
-    let t = usage.reported()?;
-    let (input, output) = (t.input()?, t.output()?);
-    let (read, write) = (t.cache_read()?, t.cache_write()?);
-    let billed_input = match t.cached_in_input() {
-        CachedInInput::Excluded => input,
-        CachedInInput::Included => input.checked_sub(read)?,
-        _ => return None,
-    };
-    let cached = |tokens: u64, rate: Option<&Measure>| match (tokens, rate) {
-        (0, _) => Some(Ok(None)),
-        (_, Some(rate)) => Some(times(rate, tokens).map(Some)),
-        (_, None) => None,
-    };
-    let mut parts = vec![
-        times(price.input_token(), billed_input),
-        times(price.output_token(), output),
-    ];
-    for extra in [
-        cached(read, price.cache_read_token())?,
-        cached(write, price.cache_write_token())?,
-    ] {
-        match extra {
-            Ok(Some(part)) => parts.push(Ok(part)),
-            Ok(None) => {}
-            Err(_) => return None,
-        }
-    }
-    sum(parts).ok()
-}
+use crate::usage::Usage;
 
 struct Refused(Option<TurnEvent>);
 
@@ -148,12 +48,16 @@ pub struct Metered {
 }
 
 impl Metered {
-    /// Put `inner` under the budget of `ask`. The reservation is made here; when it is refused the stream's only event is
-    /// `Stop(Budget(Money))` and `inner` is dropped unpolled (nothing is sent).
+    /// Put `inner` under the budget of `ask`, for a provider at `place`. The reservation is made here; when it is refused the
+    /// stream's only event is `Stop(Budget(Money))` and `inner` is dropped unpolled (nothing is sent).
+    ///
+    /// Unpriced is safe only where it is local: an unpriced model at a place that does not stay here is refused (`PriceMissing`,
+    /// with or without a cap); an unpriced local model costs zero (a zero reservation under a cap, none without one).
     #[must_use]
     pub fn open(
         inner: Box<dyn TurnStream>,
         ask: &TurnAsk,
+        place: Where,
         clock: Arc<dyn Monotonic>,
     ) -> Box<dyn TurnStream> {
         let refused = || -> Box<dyn TurnStream> {
@@ -162,11 +66,30 @@ impl Metered {
         };
         let (mut reserved, mut reservation) = (None, None);
         let capped = ask.budget().money().is_some() || ask.account_cap().is_some();
-        if !capped && ask.model().price().is_some() {
+        let priced = ask.model().price().is_some();
+        if !priced && !place.stays_here() {
+            // A price we lack for a remote model is unknown, never free.
+            return refused();
+        }
+        if !capped && priced {
             // A PRICED model with no money cap named by any source would spend without bound: stop before sending.
             return refused();
         }
-        if capped {
+        if capped && !priced {
+            // Unpriced and local: cost zero. A zero hold in the unit of each cap; the turn cap's unit counts the settlement.
+            let zero = |unit: &UnitRef| Measure::new(Decimal::from_i64(0), unit.clone());
+            if let Some(pool) = ask.account_cap() {
+                let Ok(held) = pool.reserve(&zero(&pool.unit())) else {
+                    return refused();
+                };
+                reservation = Some(held);
+            }
+            let unit = ask.budget().money().map_or_else(
+                || ask.account_cap().map(|pool| pool.unit()),
+                |cap| Some(cap.unit.clone()),
+            );
+            reserved = unit.as_ref().map(zero);
+        } else if capped {
             let Ok(amount) = reservation_amount(ask) else {
                 return refused();
             };

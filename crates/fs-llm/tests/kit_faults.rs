@@ -47,6 +47,9 @@ fn every_transport_fault_is_caught_by_its_row() {
         (Fault::ChecksTopKindOnly, "row 22:"),
         (Fault::ChecksTopKindOnly, "row 23:"),
         (Fault::RunsHalfPricedCache, "row 24:"),
+        (Fault::RefusesUnpricedLocalUnderCap, "row 25:"),
+        (Fault::RunsUnpricedRemoteWithoutCap, "row 26:"),
+        (Fault::RunsUnpricedRemoteUnderCap, "row 27:"),
     ];
     for (fault, row) in cases {
         let failed = failed_rows(FakeFixture::with_fault(fault));

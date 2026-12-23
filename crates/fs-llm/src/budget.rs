@@ -131,7 +131,7 @@ impl TurnBudget {
     }
 
     /// The money cap of the turn; `None` = no money cap named by any source. For a PRICED model that means the turn does not run
-    /// (`Metered::open` stops it with `Budget(Money)` before anything is sent); an unpriced (local) model needs no money cap.
+    /// (`Metered::open` stops it with `Budget(Money)` before anything is sent); an unpriced LOCAL model needs none (cost zero), an unpriced REMOTE model never runs.
     #[must_use]
     pub fn money(&self) -> Option<&Measure> {
         self.money.as_ref()

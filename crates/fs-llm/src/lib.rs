@@ -11,7 +11,8 @@
 //!   inside the adapter. Provider text is [`ProviderText`] (bounded, sanitized, never a reason code).
 //! * Budget: [`TurnBudget::effective`] (the minimum of three optional caps), [`AccountCap`] and [`Reservation`], [`Metered`].
 //!   A PRICED model with no money cap from any source (account, settings, permit profile, shared account cap) stops with
-//!   `Stop(Budget(Money))` before anything is sent; an unpriced (local) model needs none. A price with a cache-read rate but no
+//!   `Stop(Budget(Money))` before anything is sent; an unpriced model runs only when local (cost zero, with or without a cap), a
+//!   remote one never (`PriceMissing`). A price with a cache-read rate but no
 //!   cache-write rate cannot be reserved (`PriceMissing`, same stop). Wall time is checked only at poll boundaries (before each
 //!   `next`), so the HOST'S timeout is the hard bound.
 //! * Results to a remote provider: [`TurnAsk::results_for`] asks the not-for-remote rule for EVERY kind inside a [`ToolValue`]
@@ -32,6 +33,7 @@ mod ask;
 mod budget;
 mod codes;
 mod collector;
+mod cost;
 mod event;
 mod gate;
 mod message;
@@ -60,10 +62,11 @@ pub use ask::TurnAsk;
 pub use budget::{BudgetCaps, TurnBudget};
 pub use codes::{LlmCode, ToolRefusal, keys};
 pub use collector::{Round, TurnCollector};
+pub use cost::{reservation_amount, settled_cost};
 pub use event::{EventBody, TurnEvent};
 pub use gate::{Audit, AuditEntry, AuditLine, CallScope, ToolCatalog, ToolGate};
 pub use message::{Role, TurnMessage};
-pub use meter::{Metered, reservation_amount, settled_cost};
+pub use meter::Metered;
 pub use model::{ModelCatalogSource, ModelEntry, Price};
 pub use names::{
     AbilityName, CallId, ModelName, ProposalId, ProviderName, RequestId, TurnId, WireToolName,

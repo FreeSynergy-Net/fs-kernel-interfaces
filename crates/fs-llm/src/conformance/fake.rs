@@ -53,8 +53,16 @@ impl FakeTransport {
         let half_priced = self.fault == Some(Fault::RunsHalfPricedCache)
             && price
                 .is_some_and(|p| p.cache_read_token().is_some() && p.cache_write_token().is_none());
+        let remote_free = price.is_none() && !self.script.provider.place().stays_here();
+        let runs_remote = remote_free
+            && match self.fault {
+                Some(Fault::RunsUnpricedRemoteWithoutCap) => uncapped,
+                Some(Fault::RunsUnpricedRemoteUnderCap) => !uncapped,
+                _ => false,
+            };
         !unbounded
             && !half_priced
+            && !runs_remote
             && !matches!(
                 self.fault,
                 Some(Fault::SkipsMeter | Fault::TwoStops | Fault::SilentClose | Fault::WrongMark)
@@ -68,6 +76,9 @@ impl FakeTransport {
         match self.fault {
             Some(Fault::RefusesUnpricedWithoutCap) => uncapped && !priced,
             Some(Fault::RefusesPricedUnderCap) => !uncapped && priced,
+            Some(Fault::RefusesUnpricedLocalUnderCap) => {
+                !uncapped && !priced && self.script.provider.place().stays_here()
+            }
             _ => false,
         }
     }
@@ -91,7 +102,12 @@ impl ModelTransport for FakeTransport {
             Arc::clone(&self.seen),
         );
         if self.meters(ask) {
-            Metered::open(Box::new(raw), ask, self.script.clock.clone())
+            Metered::open(
+                Box::new(raw),
+                ask,
+                self.script.provider.place(),
+                self.script.clock.clone(),
+            )
         } else {
             Box::new(raw)
         }

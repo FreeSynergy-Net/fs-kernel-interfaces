@@ -51,6 +51,12 @@ pub enum Fault {
     ChecksTopKindOnly,
     /// Row 24: a price with a cache-read rate but no cache-write rate is reserved as if cache writes cost the input rate.
     RunsHalfPricedCache,
+    /// Row 25: an unpriced LOCAL model under a money cap is refused (it costs zero and must run).
+    RefusesUnpricedLocalUnderCap,
+    /// Row 26: an unpriced REMOTE model with no money cap runs (a price we lack is unknown, never free).
+    RunsUnpricedRemoteWithoutCap,
+    /// Row 27: an unpriced REMOTE model under a money cap runs although its cost cannot be bounded.
+    RunsUnpricedRemoteUnderCap,
     /// Row 14: a name collision is silently resolved by dropping one key.
     OverwritesCollision,
 }
