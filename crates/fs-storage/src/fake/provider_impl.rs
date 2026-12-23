@@ -53,6 +53,7 @@ impl StorageProvider for FakeStorage {
             watch: false,
             delta_since: true,
             scope: true,
+            replace: false,
         }
     }
     async fn roots(&self) -> Result<Vec<Root>> {

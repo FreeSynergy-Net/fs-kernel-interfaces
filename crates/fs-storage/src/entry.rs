@@ -41,7 +41,8 @@ pub struct Entry {
     pub file_ref: Option<FileRef>,
     /// Whose it is: a person or a group (an AI never).
     pub owner: PersonRef,
-    /// State marker for `Changed`.
+    /// State marker for `Changed`; for a file of a provider that offers `replace` it is the REVISION: a sha256 of the
+    /// content as lower-case hex, the `expect` of the next `replace`.
     pub etag: Option<String>,
     /// The target of a `Link`.
     pub link_target: Option<EntryId>,
@@ -113,6 +114,8 @@ pub struct StorageCaps {
     pub delta_since: bool,
     /// `scope` (everything of one generator).
     pub scope: bool,
+    /// `replace` (the content of a file by its id, against an expected revision).
+    pub replace: bool,
 }
 
 /// State of the provider.

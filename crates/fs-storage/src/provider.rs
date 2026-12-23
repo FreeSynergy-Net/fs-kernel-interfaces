@@ -86,6 +86,26 @@ pub trait StorageProvider: Send + Sync {
     ) -> Result<Entry> {
         not_possible("storage.write")
     }
+    /// Replace the content of the file `id` by what `src` delivers, only if its revision is still `expect` (ADR 0070, addendum 2026-12-23:
+    /// an edit by id, not a name conflict; the name, the id and the place stay). `expect` is the revision the asker read: the `etag` of the
+    /// entry. Under one lock or compare-and-swap the provider compares the CURRENT revision with `expect`; two calls with the same
+    /// `expect` have exactly one winner, the other gets `RevisionConflict` with the revision that is current now. The new bytes are
+    /// staged first and become visible in one step (a refused, failed or cancelled call changes nothing: bytes and revision stay). The
+    /// answer is the entry with its new revision. Only a file is replaced: a link is refused with `LinkNotFollowed` (never followed), a folder with `Invalid`. Checks the right to write first, as `write` does. Not overridden = `Unsupported`, so existing providers stay
+    /// as they are; `StorageCaps::replace` says whether it works.
+    ///
+    /// # Errors
+    /// `Unsupported`; `Forbidden`; `NotFound`; `RevisionConflict { current }` when the revision differs; `LinkNotFollowed` for a link; `Invalid` for a folder;
+    /// `TooLarge`; `Cancelled`; the source's own error.
+    async fn replace(
+        &self,
+        _id: &EntryId,
+        _expect: &str,
+        _src: &mut dyn ByteSource,
+        _ctl: &Ctl,
+    ) -> Result<Entry> {
+        not_possible("storage.replace")
+    }
     /// Create a folder below `at` (links come only from an import; there is no parameter for a link target).
     async fn create(
         &self,
