@@ -325,10 +325,10 @@ fn an_own_program_is_never_elevated() {
     let ours = FakePlaces::standard()
         .mint_ours(&FakePlaces::program_path("good"))
         .unwrap();
-    let refused = fs_kernel_os::ElevatedRun::new(ours, Vec::new()).unwrap_err();
+    let refused = fs_kernel_os::ElevatedRun::made_up_for_kit(ours, Vec::new()).unwrap_err();
     assert_eq!(refused.kind(), fs_kernel_os::OsRefusalKind::Forbidden);
     let tool = FakePlaces::standard()
         .mint_tool(&FakePlaces::tool_path("good"))
         .unwrap();
-    assert!(fs_kernel_os::ElevatedRun::new(tool, Vec::new()).is_ok());
+    assert!(fs_kernel_os::ElevatedRun::made_up_for_kit(tool, Vec::new()).is_ok());
 }

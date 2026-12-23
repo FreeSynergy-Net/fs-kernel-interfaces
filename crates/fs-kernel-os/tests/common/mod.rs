@@ -41,7 +41,7 @@ pub fn run() -> ElevatedRun {
     let program = FakePlaces::standard()
         .mint_tool(&FakePlaces::tool_path("good"))
         .unwrap();
-    ElevatedRun::new(program, Vec::new()).unwrap()
+    ElevatedRun::made_up_for_kit(program, Vec::new()).unwrap()
 }
 
 pub fn root() -> Arc<dyn OsFamily> {

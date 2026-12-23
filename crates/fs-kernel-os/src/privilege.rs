@@ -8,7 +8,7 @@ use std::ffi::OsString;
 
 use crate::OsRefusal;
 
-use crate::{ProgramOrigin, TrustedProgram};
+use crate::{Argument, ProgramOrigin, TrustedProgram};
 
 /// Pattern: Value Object - what one run of a program ended with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,27 +52,57 @@ pub enum ElevationStage {
     Ended(ElevationEnd),
 }
 
-/// Pattern: Value Object - ONE program to run with more rights: a [`TrustedProgram`] and its arguments. It can only be built
-/// from a program `Places` proved.
+/// Pattern: Value Object - ONE program to run with more rights: a [`TrustedProgram`] and its TYPED arguments. It can only be
+/// built from a program `Places` proved, and from arguments that are compiled-in words, package names or files of the private
+/// place; never from a string.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ElevatedRun {
     program: TrustedProgram,
-    arguments: Vec<OsString>,
+    typed: Vec<Argument>,
+    rendered: Vec<OsString>,
 }
 
 impl ElevatedRun {
     /// The run of `program` with `arguments`. Only a tool of the SYSTEM (`ProgramOrigin::SystemTool`, the root-only proof) is elevated:
-    /// one of our own programs may live where a person can write, and must never be run as root behind one prompt.
+    /// one of our own programs may live where a person can write, and must never be run as root behind one prompt. The tool must
+    /// carry the identity of the file that was checked (device and inode): a program without it was never read from a real file.
     ///
     /// # Errors
-    /// `Forbidden`: the program is of origin `Ours`; nothing is built.
-    pub fn new(program: TrustedProgram, arguments: Vec<OsString>) -> Result<Self, OsRefusal> {
+    /// `Forbidden`: the program is of origin `Ours`, or has no identity; nothing is built.
+    pub fn new(program: TrustedProgram, arguments: Vec<Argument>) -> Result<Self, OsRefusal> {
+        if program.identity().is_none() {
+            return Err(OsRefusal::forbidden(
+                "only a program whose file was checked is run elevated",
+            ));
+        }
+        Self::checked(program, arguments)
+    }
+
+    /// Like [`new`](Self::new), for the TESTS of a family (feature `kit`): a program made up for the kit has no identity, and is
+    /// accepted here. The origin rule still holds.
+    ///
+    /// # Errors
+    /// `Forbidden`: the program is of origin `Ours`.
+    #[cfg(feature = "kit")]
+    pub fn made_up_for_kit(
+        program: TrustedProgram,
+        arguments: Vec<Argument>,
+    ) -> Result<Self, OsRefusal> {
+        Self::checked(program, arguments)
+    }
+
+    fn checked(program: TrustedProgram, arguments: Vec<Argument>) -> Result<Self, OsRefusal> {
         if program.origin() != ProgramOrigin::SystemTool {
             return Err(OsRefusal::forbidden(
                 "only a tool of the system is run elevated",
             ));
         }
-        Ok(Self { program, arguments })
+        let rendered = arguments.iter().map(Argument::rendered).collect();
+        Ok(Self {
+            program,
+            typed: arguments,
+            rendered,
+        })
     }
 
     /// The program.
@@ -81,10 +111,16 @@ impl ElevatedRun {
         &self.program
     }
 
-    /// Its arguments.
+    /// Its arguments as the program receives them.
     #[must_use]
     pub fn arguments(&self) -> &[OsString] {
-        &self.arguments
+        &self.rendered
+    }
+
+    /// Its arguments as they were typed.
+    #[must_use]
+    pub fn typed_arguments(&self) -> &[Argument] {
+        &self.typed
     }
 }
 
