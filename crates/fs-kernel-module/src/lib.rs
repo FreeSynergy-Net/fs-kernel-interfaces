@@ -79,7 +79,7 @@ pub use catalog::{
     CatalogRule, CatalogSet, CatalogVersion, CatalogWordFact, ChoiceWord, DefaultValue, FormRef,
     HelpRef, LimitCount, MarkerLine, ModuleCatalog, NotAWord, OwnerNeed, ParamPath, Projection,
     ProjectionKind, Projections, ScopeWord, SecretMark, SeesDecl, SeesKind, SeesLimits, SeesSource,
-    SetName, TextName,
+    SetName, StampScope, StampSource, TextName,
 };
 #[cfg(feature = "conformance")]
 pub use condition_kit::check_leaf_maker;

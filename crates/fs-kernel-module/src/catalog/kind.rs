@@ -8,9 +8,10 @@ use super::kind_rows::{
     fact_value, old_key_value, read_absent, read_fact, read_old_key, read_rule, read_set,
     rule_value, set_value,
 };
-use super::parse::{Obj, put, put_list, put_text};
+use super::parse::{Obj, put, put_if, put_list, put_text};
 use super::problem::CatalogProblem;
 use super::sees::SeesDecl;
+use super::stamp::{StampSource, read_stamped, stamped_value};
 use crate::sheet::{KindLabel, OldKey};
 use fs_kernel_interfaces::object::{CheckedName, KindKey, KindName};
 use fs_kernel_types::{PartName, StandardName};
@@ -51,6 +52,10 @@ pub struct CatalogKind {
     pub sees: Option<SeesDecl>,
     /// The reference fields whose records go with their owner.
     pub owned: Vec<PartName>,
+    /// The fields the host fills (`stamped`), sorted by field name, the inherited ones included once the document is read; empty = none.
+    pub stamped: Vec<(PartName, StampSource)>,
+    /// The records are only added, never changed or removed (`append_only`); a child kind of an append-only parent is append-only too.
+    pub append_only: bool,
 }
 
 impl CatalogKind {
@@ -74,7 +79,20 @@ impl CatalogKind {
             forms: Vec::new(),
             sees: None,
             owned: Vec::new(),
+            stamped: Vec::new(),
+            append_only: false,
         }
+    }
+
+    /// The stamped fields with their sources, by field name.
+    pub fn stamped(&self) -> impl Iterator<Item = (&PartName, &StampSource)> {
+        self.stamped.iter().map(|(field, source)| (field, source))
+    }
+
+    /// Whether the records of the kind are append-only.
+    #[must_use]
+    pub fn append_only(&self) -> bool {
+        self.append_only
     }
 
     pub(crate) fn read(value: &Value, path: &str) -> Result<Self, CatalogProblem> {
@@ -99,6 +117,8 @@ impl CatalogKind {
             k.sees = Some(SeesDecl::read(sees, &o.at("sees"))?);
         }
         k.owned = o.words("owned", |t| PartName::parse(t).ok())?;
+        k.stamped = read_stamped(&mut o)?;
+        k.append_only = o.flag("append_only")?;
         o.finish()?;
         Ok(k)
     }
@@ -165,6 +185,10 @@ impl CatalogKind {
             "owned",
             self.owned.iter().map(|p| Value::from(p.as_str())).collect(),
         );
+        if let Some(stamped) = stamped_value(&self.stamped) {
+            put(&mut m, "stamped", stamped);
+        }
+        put_if(&mut m, "append_only", self.append_only);
         Value::Object(m)
     }
 }

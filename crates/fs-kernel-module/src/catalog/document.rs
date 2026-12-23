@@ -11,6 +11,7 @@ use super::limits::SeesLimits;
 use super::parse::{Obj, put, put_list, put_text};
 use super::problem::CatalogProblem;
 use super::projections::Projections;
+use super::stamp::inherit;
 use super::top_rows::{OwnerNeed, need_value, parent_value, read_need, read_parent};
 use super::version::CatalogVersion;
 use super::words::{MarkerLine, ScopeWord};
@@ -76,6 +77,8 @@ impl ModuleCatalog {
         c.commands = o.rows("commands", CatalogCommand::read)?;
         c.kinds = o.rows("kinds", CatalogKind::read)?;
         o.finish()?;
+        let raw = root.get("kinds").and_then(Value::as_array);
+        inherit(&mut c.kinds, raw.map_or(&[], Vec::as_slice))?;
         check_grants(&c.commands, |object| resolved_facts(&c.kinds, object))?;
         Ok(c)
     }

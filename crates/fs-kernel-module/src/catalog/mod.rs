@@ -25,6 +25,7 @@ mod problem;
 mod projections;
 mod rows;
 mod sees;
+mod stamp;
 mod top_rows;
 mod version;
 mod words;
@@ -40,6 +41,7 @@ pub use param::{CatalogChoice, CatalogParam, DefaultValue};
 pub use problem::CatalogProblem;
 pub use projections::{Projection, ProjectionKind, Projections};
 pub use sees::{SeesDecl, SeesKind, SeesSource};
+pub use stamp::{StampScope, StampSource};
 pub use top_rows::OwnerNeed;
 pub use version::CatalogVersion;
 pub use words::{
