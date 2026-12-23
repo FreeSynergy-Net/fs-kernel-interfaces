@@ -57,18 +57,6 @@ impl<Y, N> Ruling<Y, N> {
             Self::NotYet(pending) => Err(Ruling::NotYet(pending)),
         }
     }
-
-    pub(crate) fn is_yes(&self) -> bool {
-        matches!(self, Self::Yes(_))
-    }
-
-    pub(crate) fn is_no(&self) -> bool {
-        matches!(self, Self::No(_))
-    }
-
-    pub(crate) fn is_nothing(&self) -> bool {
-        matches!(self, Self::Nothing)
-    }
 }
 
 impl<Y, N> Ruling<Y, Reasons<N>> {

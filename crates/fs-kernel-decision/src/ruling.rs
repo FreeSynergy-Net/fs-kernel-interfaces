@@ -22,12 +22,57 @@ pub enum Ruling<Y, N> {
 }
 
 impl<Y, N> Ruling<Y, N> {
-    /// THE one way to a result: `Some` only for yes. Fail-closed: nothing, not-yet and no give `None`.
+    /// One of the two ways to a result (the other is [`into_result`](Self::into_result)): `Some` only for yes. Fail-closed: nothing, not-yet and no give `None`.
     #[must_use]
     pub fn granted(self) -> Option<Y> {
         match self {
             Self::Yes(result) => Some(result),
             Self::No(_) | Self::Nothing | Self::NotYet(_) => None,
+        }
+    }
+
+    /// Whether this is a yes, whatever the result.
+    #[must_use]
+    pub const fn is_yes(&self) -> bool {
+        matches!(self, Self::Yes(_))
+    }
+
+    /// Whether this is a no, whatever the reason. Never a permission: a caller that lets something through asks `is_yes()` or
+    /// uses [`into_result`](Self::into_result), because `!is_no()` also lets `Nothing` and `NotYet` through.
+    #[must_use]
+    pub const fn is_no(&self) -> bool {
+        matches!(self, Self::No(_))
+    }
+
+    /// Whether this rule had no say. Never a permission: allow only on `is_yes()` or through [`into_result`](Self::into_result).
+    #[must_use]
+    pub const fn is_nothing(&self) -> bool {
+        matches!(self, Self::Nothing)
+    }
+
+    /// Whether the decision is not made yet. Never a permission: allow only on `is_yes()` or through [`into_result`](Self::into_result).
+    #[must_use]
+    pub const fn is_not_yet(&self) -> bool {
+        matches!(self, Self::NotYet(_))
+    }
+
+    /// The ruling as a `Result`: the yes passes with its result, and each of the three other answers becomes the error its own
+    /// closure makes. THE place where a caller that must stop on anything but yes says what each stop is, so no caller matches
+    /// the four answers itself.
+    ///
+    /// # Errors
+    /// The error of `no`, `nothing` or `not_yet`, by the answer.
+    pub fn into_result<E>(
+        self,
+        no: impl FnOnce(N) -> E,
+        nothing: impl FnOnce() -> E,
+        not_yet: impl FnOnce(Pending) -> E,
+    ) -> Result<Y, E> {
+        match self {
+            Self::Yes(result) => Ok(result),
+            Self::No(reason) => Err(no(reason)),
+            Self::Nothing => Err(nothing()),
+            Self::NotYet(pending) => Err(not_yet(pending)),
         }
     }
 
