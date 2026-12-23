@@ -4,7 +4,7 @@
 
 use fs_kernel_formats::{Finding, KindKey};
 
-use crate::software::PackageName;
+use fs_kernel_os::PackageName;
 
 use super::RawKind;
 

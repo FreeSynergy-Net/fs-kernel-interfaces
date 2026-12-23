@@ -2,9 +2,9 @@
 //!
 //! Pattern: Value Object (parse, don't validate; no `Default`, there is no empty name).
 //!
-//! These are local checked names because fs-kernel-types has no module name or contract name yet (the digest is `Digest` of fs-kernel-signing, the version is `Version` of fs-kernel-catalogs, never a third of either); a card in CHECKLIST moves them to fs-kernel-types. `StandardName` of fs-kernel-types is used where it exists.
+//! These are local checked names because fs-kernel-types has no module name or contract name yet (the digest is `Digest` of fs-kernel-signing, the version is `Version` of fs-kernel-os, never a third of either); a card in CHECKLIST moves them to fs-kernel-types. `StandardName` of fs-kernel-types is used where it exists.
 
-use fs_kernel_catalogs::software::Version;
+use fs_kernel_os::Version;
 use std::fmt;
 
 /// Why a word is no such name; says the KIND of the mistake, never the text.

@@ -8,14 +8,15 @@ use fs_kernel_catalogs::conformance::{run_offer_codec, run_offer_link, run_offer
 use fs_kernel_catalogs::registry::Keyed;
 use fs_kernel_catalogs::software::{
     Artifact, ByLink, Cell, Compare, DestinationId, Mirror, MirrorState, NoCatalog, OFFER_KIND,
-    Offer, OfferId, OfferRef, OfferRefusal, Offered, Offers, OrderKey, PackageName, Provenance,
-    REFUSED_UNKNOWN, Release, Released, Requirement, SignatureRef, TargetId, TrustName,
+    Offer, OfferId, OfferRef, OfferRefusal, Offered, Offers, OrderKey, Provenance, REFUSED_UNKNOWN,
+    Release, Released, Requirement, SignatureRef, TargetId, TrustName,
 };
 use fs_kernel_catalogs::{Fetched, Line, Seen, SourceId, SourceTrust, TrustRefusal, Vouched};
 use fs_kernel_interfaces::module::{Applied, Page, PageQuery, Refusal};
 use fs_kernel_interfaces::object::{
     CheckedName, Command, Dispatch, KindName, Node, Reply, TreeAsk,
 };
+use fs_kernel_os::PackageName;
 use fs_kernel_signing::{Digest, SignatureKind};
 use fs_kernel_types::{BasicValue, Text};
 

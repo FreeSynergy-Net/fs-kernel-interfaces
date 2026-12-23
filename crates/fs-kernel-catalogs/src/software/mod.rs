@@ -13,7 +13,6 @@ mod catalog;
 mod cell;
 mod declaration;
 mod declared;
-mod ids;
 mod offer;
 #[cfg(feature = "link")]
 mod offer_read;
@@ -35,7 +34,6 @@ pub use catalog::{Published, SoftwareCatalog};
 pub use cell::Cell;
 pub use declaration::{Declaration, WorkId};
 pub use declared::{Declared, DeclaredKind, Uses};
-pub use ids::{PackageName, Pre, Stage, Version};
 pub use offer::{Offer, Released, Screenshot};
 pub use offer_words::{OfferField, OfferPart, TreeProblem};
 pub use offered::{OfferRef, Offered, OrderKey, Provenance, TrustName};

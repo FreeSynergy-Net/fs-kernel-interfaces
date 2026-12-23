@@ -11,7 +11,9 @@
 
 use std::cmp::Ordering;
 
-use super::{PackageName, Release, VersionOrder};
+use fs_kernel_os::PackageName;
+
+use super::{Release, VersionOrder};
 
 /// The six comparisons of the standard. Closed by the standard and read in ONE place ([`Compare::holds`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

@@ -1,6 +1,8 @@
 //! Pattern: Value object – one square of the table package × version × target; the unit the workflow builds and resumes by.
 
-use super::{Declaration, PackageName, Release, TargetId};
+use fs_kernel_os::PackageName;
+
+use super::{Declaration, Release, TargetId};
 
 /// One wanted artifact. A cell is done when the catalog has an [`Artifact`](super::Artifact) for it; a run that stops
 /// half way loses nothing, the next run sees the same missing cells.

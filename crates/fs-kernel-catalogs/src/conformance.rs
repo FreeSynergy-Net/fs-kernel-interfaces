@@ -171,7 +171,7 @@ pub fn run_proofs(proofs: &dyn Proofs, present: (&FileName, &[u8]), absent: &Fil
 #[must_use]
 pub fn run_order(
     order: &dyn crate::software::VersionOrder,
-    name: &crate::software::PackageName,
+    name: &fs_kernel_os::PackageName,
     low: &crate::software::Release,
     high: &crate::software::Release,
     unreadable: &[crate::software::Release],

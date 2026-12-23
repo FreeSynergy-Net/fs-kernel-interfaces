@@ -1,6 +1,8 @@
 //! Pattern: Value object – what a package wants built. Data in the catalog, never logic in the workflow.
 
-use super::{PackageName, Release, TargetId};
+use fs_kernel_os::PackageName;
+
+use super::{Release, TargetId};
 
 /// The kind of work a package needs, by name: `compile` (modules, libs, tools) or `package-only` (programs, which are
 /// descriptions without code). Equals the id of a work object in fs-release; a third kind is a new object there.

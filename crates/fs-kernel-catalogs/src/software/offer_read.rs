@@ -7,9 +7,11 @@ use fs_kernel_types::{BasicValue, Text};
 
 use super::{
     Artifact, Cell, Compare, DestinationId, Mirror, MirrorState, OFFER_DEPTH, OFFER_KIND, Offer,
-    OfferField as Field, OfferPart, Offered, OrderKey, PackageName, Provenance, Release, Released,
-    Requirement, SignatureRef, TargetId, TreeProblem, TrustName,
+    OfferField as Field, OfferPart, Offered, OrderKey, Provenance, Release, Released, Requirement,
+    SignatureRef, TargetId, TreeProblem, TrustName,
 };
+use fs_kernel_os::PackageName;
+
 use crate::{Line, Seen, SourceId};
 
 /// The checks that hold for every node, before anything is read out of it. Bounded: nothing deeper than the shape.

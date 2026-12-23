@@ -7,8 +7,8 @@ use super::{
     SeesLimits,
 };
 use crate::sheet::{ContractName, HostNeed, ModuleName, ModuleNeed, ParentPin, RightsName};
-use fs_kernel_catalogs::software::Version;
 use fs_kernel_interfaces::vault::EntryKind;
+use fs_kernel_os::Version;
 
 /// A whole `catalog/commands.json`, read and checked.
 #[derive(Clone, Debug, PartialEq)]

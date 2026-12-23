@@ -4,11 +4,13 @@
 use fs_kernel_interfaces::module::{Applied, Page, PageQuery, Refusal};
 use fs_kernel_interfaces::object::{Command, Dispatch, KindName, Node, Reply, TreeAsk};
 
+use fs_kernel_os::PackageName;
+
 use crate::SourceId;
 use crate::conformance::Report;
 use crate::software::{
-    ByLink, OfferId, OfferRef, OfferRefusal, Offered, Offers, PackageName, REFUSED_NOT_READ,
-    REFUSED_UNKNOWN, TreeProblem,
+    ByLink, OfferId, OfferRef, OfferRefusal, Offered, Offers, REFUSED_NOT_READ, REFUSED_UNKNOWN,
+    TreeProblem,
 };
 
 /// A link that answers every tree the same way.

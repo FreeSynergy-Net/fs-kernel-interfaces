@@ -7,9 +7,9 @@ use super::problem::CatalogProblem;
 use super::words::{SetName, TextName};
 use crate::expect::Expect;
 use crate::sheet::OldKey;
-use fs_kernel_catalogs::software::Version;
 use fs_kernel_interfaces::module::{FormWord, Value as Pair};
 use fs_kernel_interfaces::object::{CheckedName, CommandKey, ConditionSpec};
+use fs_kernel_os::Version;
 use fs_kernel_types::CommandWord;
 use serde_json::{Map, Value};
 

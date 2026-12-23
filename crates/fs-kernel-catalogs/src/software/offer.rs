@@ -6,7 +6,9 @@ use std::collections::BTreeMap;
 use fs_kernel_formats::{FormatSpec, ServiceSpec};
 use fs_kernel_signing::Digest;
 
-use super::{Artifact, Declared, PackageName, Release, Requirement, TargetId};
+use fs_kernel_os::PackageName;
+
+use super::{Artifact, Declared, Release, Requirement, TargetId};
 use fs_kernel_types::BasicValue;
 
 use crate::{Entry, EntryId, Line, Prose};

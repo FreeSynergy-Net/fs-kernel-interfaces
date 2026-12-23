@@ -1,10 +1,11 @@
 //! The many-valued facts of an offer (`Entry::holds`) and the rule of the raw view (`RawKind::of`).
 
 use fs_kernel_catalogs::open::{FACT_READS, FACT_WRITES, RawKind};
-use fs_kernel_catalogs::software::{Offer, PackageName};
+use fs_kernel_catalogs::software::Offer;
 use fs_kernel_catalogs::{Entry, Line};
 use fs_kernel_formats::CheckedName;
 use fs_kernel_formats::{FormatSpec, KindKey, Openness};
+use fs_kernel_os::PackageName;
 use fs_kernel_types::MediaType;
 
 const MD: &str = "text/markdown";

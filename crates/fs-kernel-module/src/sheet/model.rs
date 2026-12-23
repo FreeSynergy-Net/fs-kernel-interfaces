@@ -5,9 +5,9 @@
 use super::names::{ContractName, HostNeed, KindLabel, ModuleName, RightsName};
 use crate::declared::DeclaredCommand;
 use crate::sets::DeclaredKind;
-use fs_kernel_catalogs::software::Version;
 use fs_kernel_interfaces::object::{CommandKey, KindName};
 use fs_kernel_interfaces::vault::EntryKind;
+use fs_kernel_os::Version;
 use fs_kernel_signing::Digest;
 use fs_kernel_types::{CommandWord, FieldDescription, StandardName};
 

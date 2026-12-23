@@ -1,7 +1,9 @@
 //! Pattern: Value Object – what is asked of a catalog ([`OfferRef`]) and what it answers ([`Offered`]): the offer
 //! together with where it comes from. Deviation: none.
 
-use super::{Offer, PackageName, VersionOrder};
+use fs_kernel_os::PackageName;
+
+use super::{Offer, VersionOrder};
 use crate::{Seen, SourceId, Vouched};
 
 /// Which offer is asked: a package, from one source or from whichever the catalog chooses.

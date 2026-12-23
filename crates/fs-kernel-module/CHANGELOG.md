@@ -2,6 +2,10 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## Unreleased
+
+- Changed (BREAKING, rides the next breaking release; K2; AI-written, Claude Sonnet 5.5, c6): `Version` in the catalog and sheet types (`version`, `contract_version`, `at_least`, `CatalogVersion::version`, `ModuleCatalog::new`) is `fs_kernel_os::Version`, no longer `fs_kernel_catalogs::software::Version` (same code). Move: `use fs_kernel_catalogs::software::Version` becomes `use fs_kernel_os::Version`; add the dependency `fs-kernel-os`. The unused dependency on fs-kernel-catalogs is removed.
+
 ## 0.9.0
 
 - Changed (AI-written, Claude Sonnet 5.5, c6): dependency minimum of fs-kernel-storage raised to 0.9.0; only `ByteCount` is used, no API change of its own.

@@ -4,7 +4,7 @@
 //! catalog is a new `catalog_version`, released with the reader that knows it.
 
 use super::problem::CatalogProblem;
-use fs_kernel_catalogs::software::Version;
+use fs_kernel_os::Version;
 
 /// The shape versions this reader knows, newest last. Data, not a level enum: a new shape adds a word here and nowhere else.
 const KNOWN: &[&str] = &["1.0.0"];

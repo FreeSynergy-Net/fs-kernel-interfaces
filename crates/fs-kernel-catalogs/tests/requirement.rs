@@ -5,9 +5,8 @@ use std::cmp::Ordering;
 use fs_kernel_catalogs::Line;
 use fs_kernel_catalogs::conformance::run_order;
 use fs_kernel_catalogs::registry::Keyed;
-use fs_kernel_catalogs::software::{
-    Compare, Offer, PackageName, Release, Requirement, VersionOrder,
-};
+use fs_kernel_catalogs::software::{Compare, Offer, Release, Requirement, VersionOrder};
+use fs_kernel_os::PackageName;
 
 /// Orders strict versions; says honestly that it cannot place anything else.
 struct Strict;

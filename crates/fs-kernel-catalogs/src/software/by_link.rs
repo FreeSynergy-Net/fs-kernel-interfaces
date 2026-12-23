@@ -14,9 +14,9 @@ use fs_kernel_interfaces::object::{
     CheckedName, Disclosure, Dispatch, Keyed, KindName, ObjectRef, TreeAsk,
 };
 
-use super::{
-    OfferField, OfferRef, OfferRefusal, OfferReply, Offered, Offers, PackageName, TreeProblem,
-};
+use fs_kernel_os::PackageName;
+
+use super::{OfferField, OfferRef, OfferRefusal, OfferReply, Offered, Offers, TreeProblem};
 use crate::SourceId;
 
 /// The kind the catalog serves offers as (AS2 type `fs:SoftwareOffer`).

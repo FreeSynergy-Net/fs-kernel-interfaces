@@ -3,9 +3,10 @@
 
 use fs_kernel_catalogs::Line;
 use fs_kernel_catalogs::open::{Answer, Asked, Here, Sources, Want, answer};
-use fs_kernel_catalogs::software::{Offer, PackageName, Requirement};
+use fs_kernel_catalogs::software::{Offer, Requirement};
 use fs_kernel_formats::CheckedName;
 use fs_kernel_formats::{Candidate, Evidence, Finding, FormatSpec, KindKey, Openness};
+use fs_kernel_os::PackageName;
 use fs_kernel_types::MediaType;
 
 const MD: &str = "text/markdown";

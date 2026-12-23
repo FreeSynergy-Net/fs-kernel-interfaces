@@ -8,8 +8,8 @@
 
 use std::cmp::Ordering;
 
-use super::Version;
 use crate::registry::Keyed;
+use fs_kernel_os::Version;
 
 /// A version as text: 1 to 64 of `A-Z a-z 0-9 . _ ~ + -`, starting with a letter or digit, so it is safe in a file
 /// name. Equal means the same text. It has NO order of its own: which of two is newer is a rule of the standard the
