@@ -43,8 +43,8 @@ pub struct CatalogKind {
     pub old_keys: Vec<OldKey>,
     /// The tighten-only facts of its generated words.
     pub words: Vec<CatalogWordFact>,
-    /// What an AI actor may do with its objects.
-    pub ai_access: Option<AiAccess>,
+    /// What an AI actor may do with its objects; a missing key reads `No`, and the writer always says the word.
+    pub ai_access: AiAccess,
     /// The forms it delivers.
     pub forms: Vec<FormRef>,
     /// Who sees which record.
@@ -70,7 +70,7 @@ impl CatalogKind {
             rules: Vec::new(),
             old_keys: Vec::new(),
             words: Vec::new(),
-            ai_access: None,
+            ai_access: AiAccess::No,
             forms: Vec::new(),
             sees: None,
             owned: Vec::new(),
@@ -91,7 +91,9 @@ impl CatalogKind {
         k.rules = o.rows("rules", read_rule)?;
         k.old_keys = o.rows("old_keys", read_old_key)?;
         k.words = o.rows("words", read_fact)?;
-        k.ai_access = o.word("ai_access", AiAccess::from_word)?;
+        k.ai_access = o
+            .word("ai_access", AiAccess::from_word)?
+            .unwrap_or_default();
         k.forms = read_forms(&mut o)?;
         if let Some(sees) = o.take("sees") {
             k.sees = Some(SeesDecl::read(sees, &o.at("sees"))?);
@@ -146,7 +148,7 @@ impl CatalogKind {
             self.old_keys.iter().map(old_key_value).collect(),
         );
         put_list(&mut m, "words", self.words.iter().map(fact_value).collect());
-        put_text(&mut m, "ai_access", self.ai_access.map(AiAccess::word));
+        put(&mut m, "ai_access", self.ai_access.word());
         put_list(
             &mut m,
             "forms",

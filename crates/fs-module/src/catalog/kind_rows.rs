@@ -58,10 +58,11 @@ pub struct CatalogWordFact {
 }
 
 /// What an AI actor may do with the objects of a kind.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum AiAccess {
-    /// Sees none, writes none.
+    /// Sees none, writes none (a kind that does not say reads this: fail closed).
+    #[default]
     No,
     /// May read.
     Read,

@@ -60,3 +60,36 @@ fn the_floor_keys_are_checked_counts_and_flags() {
     ok["sees_limits"] = serde_json::json!({});
     assert!(ModuleCatalog::parse(&ok.to_string()).is_ok());
 }
+
+#[test]
+fn ai_access_defaults_to_no_and_the_writer_always_says_it() {
+    use fs_kernel_module::AiAccess;
+    let mut sample: Value = serde_json::from_str(SAMPLE).unwrap();
+    sample["kinds"][1]
+        .as_object_mut()
+        .unwrap()
+        .remove("ai_access");
+    let read = ModuleCatalog::parse(&sample.to_string()).unwrap();
+    assert_eq!(
+        read.kinds[1].ai_access,
+        AiAccess::No,
+        "a missing key reads No"
+    );
+    assert_eq!(
+        read.to_value()["kinds"][1]["ai_access"],
+        "no",
+        "the writer says it"
+    );
+    for (word, want) in [
+        ("no", AiAccess::No),
+        ("read", AiAccess::Read),
+        ("write", AiAccess::Write),
+    ] {
+        sample["kinds"][1]["ai_access"] = word.into();
+        let c = ModuleCatalog::parse(&sample.to_string()).unwrap();
+        assert_eq!(c.kinds[1].ai_access, want);
+        assert_eq!(c.to_value()["kinds"][1]["ai_access"], word);
+    }
+    let got = refused(|v| v["kinds"][1]["ai_access"] = "admin".into());
+    assert_eq!(got, ("catalog-bad-value", "kinds[1].ai_access".to_owned()));
+}

@@ -364,7 +364,8 @@
           "set": "records",
           "version": 1
         }
-      ]
+      ],
+      "ai_access": "no"
     }
   ],
   "sees_limits": {
