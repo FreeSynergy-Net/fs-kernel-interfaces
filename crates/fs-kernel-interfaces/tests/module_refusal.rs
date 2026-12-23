@@ -4,10 +4,10 @@ use fs_kernel_interfaces::decision::{
     ConditionHeld, NeedKey, Needed, Pending, ProblemKind, ReasonCode, Status, Why,
 };
 use fs_kernel_interfaces::module::{
-    ChangeKind, ChangeRef, Conflict, FieldClash, NamedKind, Origin, Refusal, kinds,
+    ChangeKind, ChangeRef, Conflict, FieldClash, NamedKind, Refusal, kinds,
 };
 use fs_kernel_interfaces::object::{CheckedName, Keyed, KindName};
-use fs_kernel_types::Utc;
+use fs_kernel_types::{BasicValue as _, ChangeOrigin, Reference, Utc};
 
 /// A kind of a module's own, with a key nothing checked yet.
 struct Own(&'static str);
@@ -48,7 +48,13 @@ fn clash() -> Conflict {
             "o",
             "r2",
             "r1",
-            Origin::new("p", "", "", ""),
+            ChangeOrigin::new(
+                Some(Reference::parse("urn:uuid:1").expect("a person")),
+                "",
+                "",
+                "",
+            )
+            .expect("an origin"),
             ChangeKind::Update,
             Utc::from_millis(0),
         ),

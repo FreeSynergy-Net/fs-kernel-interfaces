@@ -2,9 +2,7 @@
 //!
 //! Pattern: Value Object - data without behaviour, equal values are equal. Deviation: `#[non_exhaustive]` structs, so build them with the constructors.
 
-use fs_kernel_types::Utc;
-
-use super::Origin;
+use fs_kernel_types::{ChangeOrigin, Utc};
 
 /// Pattern: Value Object (enum) - the AS2 kind of a change; new kinds may come, so match with a wildcard arm.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -65,7 +63,7 @@ pub struct ChangeRef {
     /// The revision before; empty at create.
     pub before: String,
     /// Where it came from.
-    pub origin: Origin,
+    pub origin: ChangeOrigin,
     /// AS2: `Create`, `Update`, `Delete` or `Undo`.
     pub kind: ChangeKind,
     /// When.
@@ -85,7 +83,7 @@ impl ChangeRef {
         object: &str,
         revision: &str,
         before: &str,
-        origin: Origin,
+        origin: ChangeOrigin,
         kind: ChangeKind,
         at: Utc,
     ) -> Self {

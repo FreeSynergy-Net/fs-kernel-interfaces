@@ -15,7 +15,7 @@ publish = ["freesynergy"]
 fs-kernel-fixture-kit = { path = "../fs-kernel-fixture-kit", version = "0.8.6", registry = "freesynergy", optional = true }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.6", registry = "freesynergy" }
 
-fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 
 [features]
 # The shared conformance rules for sniffers and declarations. Test equipment, off by default.

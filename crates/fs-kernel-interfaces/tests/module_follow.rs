@@ -7,10 +7,10 @@ use fs_kernel_interfaces::module::fake::OwnerOnlyModule;
 use fs_kernel_interfaces::module::kinds;
 use fs_kernel_interfaces::module::{
     Actor, Blob, Caller, ChangeFeed, ChangeKind, ChangePage, ChangeRef, ChangesQuery, Context,
-    Declaration, Follow, ModuleRead, Origin, Page, PageQuery, Refusal, RightsRules,
+    Declaration, Follow, ModuleRead, Page, PageQuery, Refusal, RightsRules,
 };
 use fs_kernel_interfaces::owner::fake::person;
-use fs_kernel_types::Utc;
+use fs_kernel_types::{ChangeOrigin, Utc};
 
 fn cx() -> Context {
     let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
@@ -27,7 +27,7 @@ fn change(object: &str) -> ChangeRef {
         object,
         "2",
         "1",
-        Origin::new("", "", "", ""),
+        ChangeOrigin::untold(),
         ChangeKind::Update,
         Utc::from_millis(0),
     )

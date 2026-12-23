@@ -14,11 +14,11 @@ use fs_kernel_interfaces::decision::Ruling;
 use fs_kernel_interfaces::module::Allowed;
 use fs_kernel_interfaces::module::{
     Actor, Ask, Caller, ChangeKind, ChangeRef, Claimed, Conflict, Context, Denied, FieldClash,
-    HiddenField, HiddenReason, ModuleCore, ModuleRead, Origin, Refusal, StepRef, admit_revert,
+    HiddenField, HiddenReason, ModuleCore, ModuleRead, Refusal, StepRef, admit_revert,
 };
 use fs_kernel_interfaces::object::Command;
 use fs_kernel_interfaces::owner::fake::person;
-use fs_kernel_types::Utc;
+use fs_kernel_types::{BasicValue as _, ChangeOrigin, Reference, Utc};
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")
@@ -95,7 +95,13 @@ fn non_owner_is_denied_owner_is_allowed() {
 
 #[test]
 fn constructors_build_the_values_from_outside() {
-    let origin = Origin::new("urn:uuid:1", "settings", "w1", "");
+    let origin = ChangeOrigin::new(
+        Some(Reference::parse("urn:uuid:1").expect("a person")),
+        "settings",
+        "w1",
+        "",
+    )
+    .expect("an origin");
     let at = Utc::from_millis(5);
     let c = ChangeRef::new(
         "a-1",

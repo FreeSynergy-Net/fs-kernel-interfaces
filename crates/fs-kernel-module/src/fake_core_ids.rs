@@ -2,8 +2,9 @@
 //!
 //! Pattern: Adapter (a log `Entry` of the fake as the value `ChangeRef` of the module contract; the id as UUID text).
 
-use fs_kernel_interfaces::module::{ChangeKind, ChangeRef, Origin};
+use fs_kernel_interfaces::module::{ChangeKind, ChangeRef};
 use fs_kernel_types::Utc;
+use fs_kernel_types::{BasicValue as _, ChangeOrigin, Reference};
 
 use crate::fake_l2::Entry;
 use crate::fake_l2_wire::PERSON;
@@ -36,7 +37,13 @@ pub(crate) fn change_ref(e: &Entry) -> ChangeRef {
         &e.object,
         &e.rev.to_string(),
         &e.before_rev.map(|r| r.to_string()).unwrap_or_default(),
-        Origin::new(PERSON, &e.who.program, &e.who.instance, &e.who.device),
+        ChangeOrigin::new(
+            Some(Reference::parse(PERSON).expect("the fake person is a reference")),
+            &e.who.program,
+            &e.who.instance,
+            &e.who.device,
+        )
+        .expect("the fake program, instance and device are clean lines"),
         ChangeKind::of_as2(e.kind),
         Utc::from_millis(e.at),
     );

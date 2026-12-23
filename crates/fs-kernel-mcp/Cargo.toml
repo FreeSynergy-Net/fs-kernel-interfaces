@@ -25,7 +25,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.8"
 # The basic types (ADR 0093): their schema directory is an import path of the contracts.
-fs-kernel-types = { version = "0.2.5", registry = "freesynergy", optional = true }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy", optional = true }
 # The generated command code (`src/generated/tasks_cli.rs`) names the contracts of this repository and starts listeners.
 fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.9.0", optional = true }
 capnp-rpc = { version = "0.27", optional = true }

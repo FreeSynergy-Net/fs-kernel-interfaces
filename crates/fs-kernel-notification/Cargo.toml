@@ -11,7 +11,7 @@ publish = ["freesynergy"]
 
 [dependencies]
 # Checked values and the coded errors (`coded::ErrorCode`, `Coded`, `Param`), the `CommandKey` of the three commands.
-fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 # Only with the feature `conformance`: the one `Report` of every conformance kit.
 fs-kernel-fixture-kit = { path = "../fs-kernel-fixture-kit", version = "0.8.6", registry = "freesynergy", optional = true }
 

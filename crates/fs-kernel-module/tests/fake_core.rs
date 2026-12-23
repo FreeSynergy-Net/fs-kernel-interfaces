@@ -199,14 +199,15 @@ async fn core_speaks_level_2_as_provider_fake() {
 // Stufe 4 V1: `FakeCore` overrides `follows` with `Follow::in_scope` (S4-B1 had the default of the trait).
 #[test]
 fn core_follows_by_scope() {
-    use fs_kernel_interfaces::module::{ChangeKind, ChangeRef, Origin};
+    use fs_kernel_interfaces::module::{ChangeKind, ChangeRef};
+    use fs_kernel_types::ChangeOrigin;
     let (core, c) = (FakeCore::new(Mode::Strict), cx("p"));
     let change = ChangeRef::new(
         "a1",
         "c1",
         "2",
         "1",
-        Origin::new("", "", "", ""),
+        ChangeOrigin::untold(),
         ChangeKind::Update,
         Utc::from_millis(0),
     );

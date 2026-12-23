@@ -36,7 +36,7 @@ async fn apply_records_one_change_with_origin_from_the_context() {
     );
     assert_eq!(
         (ch.origin.program(), ch.origin.instance()),
-        ("net.example.prog", "i1")
+        (Some("net.example.prog"), Some("i1"))
     );
     assert_eq!(ch.activity.len(), 36, "a UUID as text");
 }

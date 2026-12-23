@@ -13,9 +13,9 @@ publish = ["freesynergy"]
 [dependencies]
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.6", registry = "freesynergy" }
 # `Utc`, `CheckedName` (the one base of checked names) and `TypeProblem`.
-fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 # The frame of every conformance run; only for the kit.
-fs-kernel-types-conformance = { version = "0.2.5", registry = "freesynergy", optional = true }
+fs-kernel-types-conformance = { version = "0.2.6", registry = "freesynergy", optional = true }
 async-trait = { version = "0.1", optional = true }
 
 [features]
@@ -25,4 +25,4 @@ kit = ["conformance"]
 
 [dev-dependencies]
 fs-kernel-decision = { path = ".", features = ["kit"] }
-fs-kernel-types = { version = "0.2.5", registry = "freesynergy", features = ["conformance"] }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy", features = ["conformance"] }
