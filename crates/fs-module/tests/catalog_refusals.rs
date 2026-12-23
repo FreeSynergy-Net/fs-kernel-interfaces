@@ -2,7 +2,7 @@
 //!
 //! Pattern: Specification (one case per promise).
 
-use fs_kernel_module::{CatalogVersion, ModuleCatalog};
+use fs_kernel_module::{CatalogProblem, CatalogVersion, ModuleCatalog};
 use serde_json::Value;
 
 const SAMPLE: &str = include_str!("data/catalog-sample.json");
@@ -277,4 +277,16 @@ fn sees_and_projections_are_typed_so_a_misspelt_key_inside_them_is_refused() {
         v["projections"] = serde_json::json!([]);
     });
     assert_eq!(got, ("catalog-wrong-type", "projections".to_owned()));
+}
+
+#[test]
+fn a_problem_names_the_first_segment_of_its_path() {
+    let at = |path: &str| CatalogProblem {
+        code: "catalog-unknown-key",
+        path: path.to_owned(),
+    };
+    assert_eq!(at("commands[2].params[0].min").field(), "commands");
+    assert_eq!(at("catalog_version").field(), "catalog_version");
+    assert_eq!(at("kinds[0]").field(), "kinds");
+    assert_eq!(at("").field(), "");
 }

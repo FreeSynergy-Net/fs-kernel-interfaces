@@ -21,6 +21,13 @@ impl CatalogProblem {
             path: path.into(),
         }
     }
+
+    /// The first segment of the path (`commands` for `commands[2].params[0].min`, `catalog_version` for that key); empty for a problem about the
+    /// whole text. A stable name for a reader that sorts problems by the top-level field.
+    #[must_use]
+    pub fn field(&self) -> &str {
+        self.path.split(['.', '[']).next().unwrap_or_default()
+    }
 }
 
 impl std::fmt::Display for CatalogProblem {
