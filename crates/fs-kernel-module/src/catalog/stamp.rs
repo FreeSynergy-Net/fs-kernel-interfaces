@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object (parse once at the edge) + Specification (the field checks). A stamp source is a closed set; there is no
 //! default stamp, a field is stamped only when the catalog says so. A child kind inherits the stamps and the append-only mark of its
-//! parents in the same document: its own stamp of the same field overrides, and it cannot switch a parent's `append_only` off.
+//! parents in the same document: its own stamp of the same field overrides only within the same source word (a sequence may change its `within`; a change of the word is refused, so `initiator` never becomes `now`), and it cannot switch a parent's `append_only` off.
 
 use super::kind::CatalogKind;
 use super::parse::Obj;
@@ -32,7 +32,6 @@ impl StampScope {
 
 /// Where the host takes the value of a stamped field from.
 #[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
 pub enum StampSource {
     /// The time of the write (`"now"`).
     Now,
@@ -166,7 +165,7 @@ fn has_field(
 /// `raw` is the `kinds` list as written, to tell an explicit `append_only: false` from a missing key.
 ///
 /// # Errors
-/// `catalog-append-only-cleared` (path `kinds[i].append_only`): a child says `false` where a parent is append-only. The stamp checks (field exists, the host writes it) run on the merged list.
+/// `catalog-stamp-source-changed` (path `kinds[i].stamped.<field>`): a child gives an inherited stamp another source word. `catalog-append-only-cleared` (path `kinds[i].append_only`): a child says `false` where a parent is append-only. The stamp checks (field exists, the host writes it) run on the merged list.
 pub(crate) fn inherit(kinds: &mut [CatalogKind], raw: &[Value]) -> Result<(), CatalogProblem> {
     let mut done = vec![false; kinds.len()];
     for i in 0..kinds.len() {
@@ -216,6 +215,15 @@ fn resolve(
     }
     let own = std::mem::take(&mut kinds[i].stamped);
     for (name, source) in own {
+        if stamped
+            .iter()
+            .any(|(n, inherited)| *n == name && inherited.word() != source.word())
+        {
+            return Err(CatalogProblem::new(
+                "catalog-stamp-source-changed",
+                format!("{path}.stamped.{}", name.as_str()),
+            ));
+        }
         stamped.retain(|(n, _)| *n != name);
         stamped.push((name, source));
     }

@@ -203,33 +203,57 @@ fn a_child_gets_the_stamps_and_the_mark_of_its_parent() {
 }
 
 #[test]
-fn a_child_overrides_a_stamp_and_adds_its_own() {
+fn a_child_overrides_a_stamp_within_the_same_word_and_adds_its_own() {
     let mut v = sample();
-    v["kinds"][0]["stamped"] = json!({ "percent": "now", "progress": "initiator" });
+    v["kinds"][0]["stamped"] =
+        json!({ "percent": { "sequence": { "within": "progress" } }, "progress": "initiator" });
     with_child(
         &mut v,
-        &json!({ "stamped": { "percent": "initiator", "outcome": "now" } }),
+        &json!({ "stamped": { "percent": { "sequence": { "within": "outcome" } }, "outcome": "now" } }),
     );
     let catalog = ModuleCatalog::parse(&v.to_string()).unwrap();
     let child = &catalog.kinds[catalog.kinds.len() - 1];
     let got: Vec<_> = child
         .stamped()
-        .map(|(f, s)| (f.as_str(), s.word()))
+        .map(|(f, s)| (f.as_str(), s.word(), s.within()))
         .collect();
     assert_eq!(
         got,
         [
-            ("outcome", "now"),
-            ("percent", "initiator"),
-            ("progress", "initiator")
+            ("outcome", "now", None),
+            ("percent", "sequence", Some("outcome")),
+            ("progress", "initiator", None)
         ]
     );
     // the parent keeps its own
     assert_eq!(catalog.kinds[0].stamped[1].1, StampSource::Initiator);
-    assert_eq!(catalog.kinds[0].stamped().count(), 2);
+    assert_eq!(catalog.kinds[0].stamped[0].1.within(), Some("progress"));
     assert!(!child.append_only());
     // and the merged kind survives a round trip
     assert_eq!(ModuleCatalog::parse(&catalog.to_json()).unwrap(), catalog);
+}
+
+#[test]
+fn a_child_cannot_change_the_source_word_of_an_inherited_stamp() {
+    // `initiator` -> `now` would be a silent downgrade of who wrote the record; kills: override of any source allowed
+    for (parent, child) in [
+        (json!("initiator"), json!("now")),
+        (json!("now"), json!("initiator")),
+        (json!("now"), json!({ "sequence": { "within": "progress" } })),
+    ] {
+        let mut v = sample();
+        v["kinds"][0]["stamped"] = json!({ "percent": parent });
+        with_child(&mut v, &json!({ "stamped": { "percent": child } }));
+        let index = v["kinds"].as_array().unwrap().len() - 1;
+        let got = ModuleCatalog::parse(&v.to_string()).expect_err("refused");
+        assert_eq!(
+            (got.code, got.path),
+            (
+                "catalog-stamp-source-changed",
+                format!("kinds[{index}].stamped.percent")
+            )
+        );
+    }
 }
 
 #[test]
@@ -260,11 +284,11 @@ fn a_child_without_own_fields_inherits_from_the_document() {
     // `Board` of the sample extends `Task` and lists no field of its own
     let mut v = sample();
     v["kinds"][0]["stamped"] = json!({ "percent": "now" });
-    v["kinds"][1]["stamped"] = json!({ "percent": "initiator" });
+    v["kinds"][1]["stamped"] = json!({ "percent": "now" });
     let catalog = ModuleCatalog::parse(&v.to_string()).unwrap();
     assert_eq!(
         catalog.kinds[1].stamped().next().map(|(_, s)| s.word()),
-        Some("initiator")
+        Some("now")
     );
     let got = refused(|v| v["kinds"][1]["stamped"] = json!({ "nope": "now" }));
     assert_eq!(
