@@ -118,3 +118,63 @@ pub trait Privilege: Send + Sync {
         answer
     }
 }
+
+/// Pattern: Capability (one-shot) - the right to run ONE elevated command for ONE write step of a package system. A kind that
+/// installs or removes receives it as an argument and has no other way to get root: it cannot make one (the constructor is not
+/// public), copy one (no `Clone`, no `Default`) or use one twice ([`RootRun::run`] takes `self`), and the person is asked EVERY time
+/// because the only thing it does is [`Privilege::ask`]. Made by the rules around a package system (`Native`), which hold the
+/// [`Privilege`] of the host; a kind never sees that.
+///
+/// A second run with the same handle does not compile:
+///
+/// ```compile_fail,E0382
+/// fn twice(root: fs_kernel_os::RootRun<'_>, run: &fs_kernel_os::ElevatedRun) {
+///     let _ = root.run(run);
+///     let _ = root.run(run);
+/// }
+/// ```
+///
+/// Nor can a crate outside make one (`RootRun::new` is not public), or copy one:
+///
+/// ```compile_fail,E0624
+/// fn forge(privilege: &dyn fs_kernel_os::Privilege) {
+///     let _ = fs_kernel_os::RootRun::new(privilege);
+/// }
+/// ```
+///
+/// ```compile_fail,E0599
+/// fn copy(root: fs_kernel_os::RootRun<'_>) {
+///     let _ = root.clone();
+/// }
+/// ```
+#[must_use = "a handle that is never used is a write that cannot run"]
+pub struct RootRun<'a> {
+    privilege: &'a dyn Privilege,
+}
+
+impl<'a> RootRun<'a> {
+    /// The handle for one write step. Visible inside this crate only: the rules around a package system make it.
+    pub(crate) fn new(privilege: &'a dyn Privilege) -> Self {
+        Self { privilege }
+    }
+
+    /// Asks the person and runs `run` once.
+    ///
+    /// # Errors
+    /// The person refused, or could not be asked: nothing ran.
+    pub fn run(self, run: &ElevatedRun) -> Result<Ended, OsRefusal> {
+        self.privilege.ask(run)
+    }
+
+    /// Like [`run`](Self::run), telling `observe` each [`ElevationStage`] as it is reached.
+    ///
+    /// # Errors
+    /// As [`run`](Self::run).
+    pub fn run_observed(
+        self,
+        run: &ElevatedRun,
+        observe: &mut dyn FnMut(ElevationStage),
+    ) -> Result<Ended, OsRefusal> {
+        self.privilege.ask_observed(run, observe)
+    }
+}

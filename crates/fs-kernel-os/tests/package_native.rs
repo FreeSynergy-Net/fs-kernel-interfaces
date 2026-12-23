@@ -8,14 +8,22 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use fs_kernel_os::{
-    Native, Order, OsRefusal, OsRefusalKind, PackageName, PackageSystem, PackageSystemName,
-    Prepared, Presence, Together, Version,
+    ElevatedRun, Ended, Native, Order, OsRefusal, OsRefusalKind, PackageName, PackageSystem,
+    PackageSystemName, Prepared, Presence, Privilege, RootRun, Together, Version,
 };
 use fs_kernel_registry::Keyed;
 use fs_kernel_signing::{
     Digest, Fingerprint, Purpose, Staged, Verified, Verifier, VerifyError, VerifyRequest,
 };
 use fs_kernel_types::contract_name::CheckedName;
+
+/// The host's privilege: the person always agrees; nothing runs (the pretended kinds never use their handle).
+struct Agrees;
+impl Privilege for Agrees {
+    fn ask(&self, _run: &ElevatedRun) -> Result<Ended, OsRefusal> {
+        Ok(Ended::Succeeded)
+    }
+}
 
 const ONE: Version = Version::new(1, 0, 0);
 const TWO: Version = Version::new(2, 0, 0);
@@ -123,7 +131,7 @@ impl Prepared for File<'_> {
         Ok((n, Version::parse(v)))
     }
 
-    fn install(&self) -> Result<(), OsRefusal> {
+    fn install(&self, _root: RootRun<'_>) -> Result<(), OsRefusal> {
         let (n, v) = self.holds()?;
         let mut world = self.of.0.lock().unwrap();
         world.installs += 1;
@@ -136,7 +144,7 @@ impl Prepared for File<'_> {
 }
 
 impl Together for Pretend {
-    fn install(&self, files: &[&OsStr]) -> Result<(), OsRefusal> {
+    fn install(&self, files: &[&OsStr], _root: RootRun<'_>) -> Result<(), OsRefusal> {
         let mut world = self.0.lock().unwrap();
         world.together_runs += 1;
         for file in files {
@@ -177,7 +185,7 @@ impl PackageSystem for Pretend {
         }))
     }
 
-    fn remove(&self, name: &PackageName) -> Result<(), OsRefusal> {
+    fn remove(&self, name: &PackageName, _root: RootRun<'_>) -> Result<(), OsRefusal> {
         let mut world = self.0.lock().unwrap();
         world.removes += 1;
         if std::mem::take(&mut world.fail) {
@@ -208,7 +216,7 @@ fn at(version: Version) -> Presence {
 fn place(native: &Native<Pretend>, file: &str, version: Version) -> Result<(), OsRefusal> {
     let bytes = staged(file);
     let tasks = name("tasks");
-    native.place(&Order::new(&tasks, version, &bytes, ""))
+    native.place(&Order::new(&tasks, version, &bytes, ""), &Agrees)
 }
 
 #[test]
@@ -259,7 +267,7 @@ fn a_system_that_cannot_be_asked_or_a_cancel_starts_nothing() {
     bytes.withdraw();
     let tasks = name("tasks");
     let told = native
-        .place(&Order::new(&tasks, ONE, &bytes, ""))
+        .place(&Order::new(&tasks, ONE, &bytes, ""), &Agrees)
         .unwrap_err();
     assert_eq!(told.kind(), OsRefusalKind::Cancelled);
     let w = world.0.lock().unwrap();
@@ -275,7 +283,10 @@ fn the_way_back_never_downgrades_and_a_half_run_may_be_taken_away() {
     place(&native, "tasks|2.0.0", TWO).unwrap();
     // a way back to an older version is the person's decision, never done here
     assert_eq!(
-        native.go_back(&tasks, &at(ONE)).unwrap_err().detail(),
+        native
+            .go_back(&tasks, &at(ONE), &Agrees)
+            .unwrap_err()
+            .detail(),
         "not-restored"
     );
     assert_eq!(native.replaced(&tasks), Some(at(ONE)));
@@ -288,7 +299,7 @@ fn the_way_back_never_downgrades_and_a_half_run_may_be_taken_away() {
         "boom"
     );
     assert_eq!(native.replaced(&tasks), Some(at(ONE)));
-    assert_eq!(native.go_back(&tasks, &Presence::Absent), Ok(()));
+    assert_eq!(native.go_back(&tasks, &Presence::Absent, &Agrees), Ok(()));
     // a failed run that left something behind keeps what was there before it: nothing
     world.0.lock().unwrap().installed.clear();
     {
@@ -300,15 +311,15 @@ fn the_way_back_never_downgrades_and_a_half_run_may_be_taken_away() {
     assert_eq!(native.replaced(&tasks), Some(Presence::Absent));
     // the removal does not go through: the fact stays and the answer says so
     world.0.lock().unwrap().fail = true;
-    assert_eq!(native.remove(&tasks).unwrap_err().detail(), "boom");
-    assert_eq!(native.remove(&tasks), Ok(()));
+    assert_eq!(native.remove(&tasks, &Agrees).unwrap_err().detail(), "boom");
+    assert_eq!(native.remove(&tasks, &Agrees), Ok(()));
     assert_eq!(world.0.lock().unwrap().installed.get("tasks"), None);
 }
 
 #[test]
 fn a_removal_of_what_is_not_installed_is_not_found() {
     let (native, world) = bench();
-    let told = native.remove(&name("tasks")).unwrap_err();
+    let told = native.remove(&name("tasks"), &Agrees).unwrap_err();
     assert_eq!(told.kind(), OsRefusalKind::NotFound);
     assert_eq!(world.0.lock().unwrap().removes, 0);
 }
@@ -324,7 +335,10 @@ fn several_packages_reach_the_system_in_one_run_or_one_by_one() {
             Order::new(&tasks, ONE, &a, ""),
             Order::new(&sample, TWO, &b, ""),
         ];
-        assert_eq!(native.commit(&orders).unwrap(), "tasks=1.0.0 sample=2.0.0");
+        assert_eq!(
+            native.commit(&orders, &Agrees).unwrap(),
+            "tasks=1.0.0 sample=2.0.0"
+        );
         let w = world.0.lock().unwrap();
         assert_eq!(w.together_runs, usize::from(at_once));
         assert_eq!(w.waiting, 0);
@@ -341,7 +355,7 @@ fn a_commit_that_does_not_arrive_puts_back_what_was_switched() {
         Order::new(&tasks, ONE, &a, ""),
         Order::new(&sample, TWO, &b, ""),
     ];
-    let told = native.commit(&orders).unwrap_err();
+    let told = native.commit(&orders, &Agrees).unwrap_err();
     assert_eq!(told.detail(), "boom");
     assert!(world.0.lock().unwrap().installed.is_empty());
     assert_eq!(native.replaced(&tasks), None);
@@ -354,7 +368,7 @@ fn a_withdrawal_before_the_commit_switches_nothing() {
     let a = staged("tasks|1.0.0");
     a.withdraw();
     let told = native
-        .commit(&[Order::new(&tasks, ONE, &a, "")])
+        .commit(&[Order::new(&tasks, ONE, &a, "")], &Agrees)
         .unwrap_err();
     assert_eq!(told.kind(), OsRefusalKind::Cancelled);
     assert_eq!(world.0.lock().unwrap().installs, 0);

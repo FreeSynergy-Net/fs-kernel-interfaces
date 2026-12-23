@@ -12,7 +12,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use crate::{Order, OsRefusal, PackageName, PackageSystem, Prepared, Presence};
+use crate::{Order, OsRefusal, PackageName, PackageSystem, Prepared, Presence, Privilege, RootRun};
 
 /// The rules of a package system, around any [`PackageSystem`].
 pub struct Native<S: PackageSystem> {
@@ -86,7 +86,7 @@ impl<S: PackageSystem> Native<S> {
     ///
     /// # Errors
     /// The refusal of the system; `cancelled` when the staged file was withdrawn.
-    pub fn place(&self, order: &Order<'_>) -> Result<(), OsRefusal> {
+    pub fn place(&self, order: &Order<'_>, privilege: &dyn Privilege) -> Result<(), OsRefusal> {
         let file = self.ready(order)?;
         if order.staged().withdrawn() {
             return Err(OsRefusal::cancelled());
@@ -95,7 +95,7 @@ impl<S: PackageSystem> Native<S> {
         let before = self.system.state(order.name())?;
         let earlier = self.replaced(order.name());
         self.keep(order.name(), Some(before.clone()));
-        match file.install() {
+        match file.install(RootRun::new(privilege)) {
             Ok(()) => match self.system.state(order.name()) {
                 Ok(now) if is_at(&now, order) => Ok(()),
                 _ => Err(OsRefusal::failed("not-as-asked")),
@@ -116,12 +116,21 @@ impl<S: PackageSystem> Native<S> {
 
     /// Switches all `orders` in ONE run of the system, keeping the fact of each as [`Native::place`] does. `None`: the system
     /// cannot, and they are placed one by one.
-    pub fn place_together(&self, orders: &[Order<'_>]) -> Option<Result<(), OsRefusal>> {
+    pub fn place_together(
+        &self,
+        orders: &[Order<'_>],
+        privilege: &dyn Privilege,
+    ) -> Option<Result<(), OsRefusal>> {
         let tool = self.system.together()?;
-        Some(self.at_once(tool, orders))
+        Some(self.at_once(tool, orders, privilege))
     }
 
-    fn at_once(&self, tool: &dyn crate::Together, orders: &[Order<'_>]) -> Result<(), OsRefusal> {
+    fn at_once(
+        &self,
+        tool: &dyn crate::Together,
+        orders: &[Order<'_>],
+        privilege: &dyn Privilege,
+    ) -> Result<(), OsRefusal> {
         let files = orders
             .iter()
             .map(|o| self.ready(o))
@@ -137,17 +146,22 @@ impl<S: PackageSystem> Native<S> {
             let before = self.system.state(order.name())?;
             self.keep(order.name(), Some(before));
         }
-        tool.install(&operands)
+        tool.install(&operands, RootRun::new(privilege))
     }
 
     /// Makes the system `to`. Only the commands behind their rules call this: the way back goes only to what the last switch replaced.
     ///
     /// # Errors
     /// The system cannot go there.
-    pub fn go_back(&self, name: &PackageName, to: &Presence) -> Result<(), OsRefusal> {
+    pub fn go_back(
+        &self,
+        name: &PackageName,
+        to: &Presence,
+        privilege: &dyn Privilege,
+    ) -> Result<(), OsRefusal> {
         match to {
             Presence::Absent if self.system.state(name)? == Presence::Absent => Ok(()),
-            Presence::Absent => self.take_away(name),
+            Presence::Absent => self.take_away(name, privilege),
             Presence::Present(_) | Presence::Unknown => Err(OsRefusal::forbidden("not-restored")),
         }
     }
@@ -156,16 +170,16 @@ impl<S: PackageSystem> Native<S> {
     ///
     /// # Errors
     /// `not-found`, or the refusal of the system.
-    pub fn remove(&self, name: &PackageName) -> Result<(), OsRefusal> {
+    pub fn remove(&self, name: &PackageName, privilege: &dyn Privilege) -> Result<(), OsRefusal> {
         if self.system.state(name)? == Presence::Absent {
             return Err(OsRefusal::not_found("not-installed"));
         }
-        self.take_away(name)
+        self.take_away(name, privilege)
     }
 
     /// A removal that says it went well must have taken the package away; else it is told and the fact stays.
-    fn take_away(&self, name: &PackageName) -> Result<(), OsRefusal> {
-        self.system.remove(name)?;
+    fn take_away(&self, name: &PackageName, privilege: &dyn Privilege) -> Result<(), OsRefusal> {
+        self.system.remove(name, RootRun::new(privilege))?;
         match self.system.state(name) {
             Ok(Presence::Absent) => Ok(()),
             _ => Err(OsRefusal::failed("not-as-asked")),
@@ -196,7 +210,11 @@ impl<S: PackageSystem> Native<S> {
     /// # Errors
     /// `cancelled` when any offer was withdrawn; the refusal of the first failing step; `failed` naming where every package stands
     /// when something could not be put back.
-    pub fn commit(&self, orders: &[Order<'_>]) -> Result<String, OsRefusal> {
+    pub fn commit(
+        &self,
+        orders: &[Order<'_>],
+        privilege: &dyn Privilege,
+    ) -> Result<String, OsRefusal> {
         let withdrawn = || orders.iter().any(|o| o.staged().withdrawn());
         if withdrawn() {
             return Err(OsRefusal::cancelled());
@@ -215,28 +233,33 @@ impl<S: PackageSystem> Native<S> {
             })
             .collect::<Result<Vec<_>, OsRefusal>>()?;
         match self
-            .switch(orders, &withdrawn)
+            .switch(orders, &withdrawn, privilege)
             .and_then(|()| self.arrived(orders))
         {
             Ok(()) => Ok(list(
                 orders.iter().map(|o| (o.name(), o.version().to_string())),
             )),
-            Err(why) => Err(self.put_back(orders, &start, why)),
+            Err(why) => Err(self.put_back(orders, &start, why, privilege)),
         }
     }
 
-    fn switch(&self, orders: &[Order<'_>], cancel: &dyn Fn() -> bool) -> Result<(), OsRefusal> {
+    fn switch(
+        &self,
+        orders: &[Order<'_>],
+        cancel: &dyn Fn() -> bool,
+        privilege: &dyn Privilege,
+    ) -> Result<(), OsRefusal> {
         if cancel() {
             return Err(OsRefusal::cancelled());
         }
-        if let Some(at_once) = self.place_together(orders) {
+        if let Some(at_once) = self.place_together(orders, privilege) {
             return at_once;
         }
         for order in orders {
             if cancel() {
                 return Err(OsRefusal::cancelled());
             }
-            self.place(order)?;
+            self.place(order, privilege)?;
         }
         Ok(())
     }
@@ -253,7 +276,13 @@ impl<S: PackageSystem> Native<S> {
 
     /// Puts back what was switched. All as before: the answer is `why`. Else `failed` names where every package stands; the
     /// way-back fact of a package that stays switched keeps saying what it replaced.
-    fn put_back(&self, orders: &[Order<'_>], start: &[Start], why: OsRefusal) -> OsRefusal {
+    fn put_back(
+        &self,
+        orders: &[Order<'_>],
+        start: &[Start],
+        why: OsRefusal,
+        privilege: &dyn Privilege,
+    ) -> OsRefusal {
         let as_before = |name: &PackageName, s: &Start| {
             self.system.state(name).is_ok_and(|now| now == s.before)
         };
@@ -266,7 +295,7 @@ impl<S: PackageSystem> Native<S> {
                 // the rule of the way back holds here too: only to what the switch replaced
                 if self.system.state(name).is_ok_and(|now| now != s.before)
                     && self.replaced(name).as_ref() == Some(&s.before)
-                    && self.go_back(name, &s.before).is_ok()
+                    && self.go_back(name, &s.before, privilege).is_ok()
                     && as_before(name, s)
                 {
                     moved = true;

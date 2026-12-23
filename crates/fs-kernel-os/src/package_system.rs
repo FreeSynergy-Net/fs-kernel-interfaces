@@ -9,7 +9,7 @@ use std::ffi::OsStr;
 
 use crate::OsRefusal;
 use crate::Presence;
-use crate::{Launch, Origin, PackageName, Version};
+use crate::{Launch, Origin, PackageName, RootRun, Version};
 
 use crate::{PackageSystemName, PackageWork};
 
@@ -37,11 +37,11 @@ pub trait PackageSystem: Send + Sync {
         bytes: &[u8],
     ) -> Result<Box<dyn Prepared + 'a>, OsRefusal>;
 
-    /// Takes the installed package `name` away.
+    /// Takes the installed package `name` away. The one elevated command of this step runs through `root`.
     ///
     /// # Errors
     /// The package manager did not do it.
-    fn remove(&self, name: &PackageName) -> Result<(), OsRefusal>;
+    fn remove(&self, name: &PackageName, root: RootRun<'_>) -> Result<(), OsRefusal>;
 
     /// Whether a package manager of this system is at work now (its lock held, its transaction open). A host that replaces or restarts what a
     /// package manager is replacing waits for [`PackageWork::settled`]. Fail closed: the default is [`PackageWork::Unknown`], which counts as at work, so a
@@ -93,7 +93,7 @@ pub trait Together {
     ///
     /// # Errors
     /// The package manager did not do it.
-    fn install(&self, files: &[&OsStr]) -> Result<(), OsRefusal>;
+    fn install(&self, files: &[&OsStr], root: RootRun<'_>) -> Result<(), OsRefusal>;
 }
 
 /// Pattern: RAII guard - a file that waits; dropping the value removes it.
@@ -108,7 +108,7 @@ pub trait Prepared {
     ///
     /// # Errors
     /// The package manager did not do it.
-    fn install(&self) -> Result<(), OsRefusal>;
+    fn install(&self, root: RootRun<'_>) -> Result<(), OsRefusal>;
 
     /// What the package manager is given for this file in a run of [`Together`].
     fn operand(&self) -> Option<&OsStr> {
