@@ -18,6 +18,7 @@
 mod allowed;
 mod audience;
 mod blob_decl;
+mod caller;
 mod candidate;
 mod change;
 mod claimed;
@@ -61,10 +62,11 @@ pub use self::audience::{
     SeatOnly,
 };
 pub use self::blob_decl::{BlobDecl, DoorBlobLimits};
+pub use self::caller::Caller;
 pub use self::candidate::{AbsentReason, Candidate, CandidatePage, Rest};
 pub use self::change::{ChangeKind, ChangePage, ChangeRef, ChangesQuery, Conflict, FieldClash};
 pub use self::claimed::Claimed;
-pub use self::context::{Actor, Caller, Connection, ConnectionMark, Context};
+pub use self::context::{Actor, Connection, ConnectionMark, Context};
 pub use self::core::{ChangeFeed, FeedBreak, FeedLoss, ModuleCore, ModuleRead};
 pub use self::declaration::{CommandFacts, Declaration, KEY_SHOWN_MAX, READ_SET};
 pub use self::denied::Denied;

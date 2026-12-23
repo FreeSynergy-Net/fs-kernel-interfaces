@@ -62,10 +62,7 @@ pub(super) fn no_key_no_call(cx: &mut Cx, fx: &dyn ConformanceFixture) {
 
 /// The context of a connection of `actor`, for a made-up system user.
 fn connection_of(actor: Actor) -> Option<Context> {
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let person = fs_kernel_types::PersonRef {
         id: fs_kernel_types::Reference::parse("https://example.net/people/ada").ok()?,
         art: fs_kernel_types::PersonArt::Person,

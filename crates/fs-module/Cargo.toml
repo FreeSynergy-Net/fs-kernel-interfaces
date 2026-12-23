@@ -47,6 +47,8 @@ conformance = ["dep:fs-kernel-fixture-kit", "dep:capnp", "dep:capnp-rpc", "dep:t
 fake = ["conformance"]
 
 [dev-dependencies]
+# `Caller::made_up` in the tests.
+fs-kernel-way = { version = "0.15.0", registry = "freesynergy", features = ["fake"] }
 # The crate itself with its test half, so `cargo test` always runs those tests.
 fs-kernel-module = { path = ".", features = ["fake"] }
 tokio = { version = "1", features = ["rt", "macros"] }

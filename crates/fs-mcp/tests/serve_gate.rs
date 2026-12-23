@@ -79,10 +79,7 @@ fn with_a_key_the_same_call_reaches_the_program() {
 }
 
 fn seat_of(actor: Actor) -> Context {
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let person = fs_kernel_types::PersonRef {
         id: fs_kernel_types::Reference::parse("https://example.net/people/ada").unwrap(),
         art: fs_kernel_types::PersonArt::Person,

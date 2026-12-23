@@ -10,7 +10,7 @@ use std::sync::{Arc, Weak};
 
 use fs_kernel_types::PersonRef;
 
-use super::{Claimed, Initiator, ModuleSeat, ProgramName, RunMark};
+use super::{Caller, Claimed, Initiator, ModuleSeat, ProgramName, RunMark};
 use crate::object::ProfileRef;
 
 /// Pattern: Context Object - who asks, for ONE connection until it ends.
@@ -262,21 +262,6 @@ impl ConnectionMark {
     pub fn living(&self) -> bool {
         self.0.as_ref().is_some_and(|c| c.strong_count() > 0)
     }
-}
-
-/// Pattern: State - how the request came in; open for origins without a living caller.
-/// Deviation: no branch "from the server" as the only source of rights; a server is just another participant (user 65, mesh).
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum Caller {
-    /// A living connection; the system says who (fs-rpc `transport/peer.rs`: uid/SID). Single place and device.
-    Connection {
-        /// The system id (uid or SID) as text.
-        system_id: String,
-        /// The system name, where known.
-        system_name: Option<String>,
-    },
-    // Appended later, not now: Token { issuer, subject } (OIDC), Imported { origin, via } (S1 E4), Signed { by, key } (mesh, 0067).
 }
 
 /// Pattern: Value Object - a person or a bot. Same content as fs-settings `Actor`; fs-settings switches to this one later (card).

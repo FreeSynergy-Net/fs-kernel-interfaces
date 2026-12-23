@@ -77,10 +77,7 @@ pub fn sender_stamp(sender: Sender, at: Utc) -> Stamped {
 /// Never for the fixed words used here.
 #[must_use]
 pub fn starter_stamp(starter: Starter, at: Utc, key: &str) -> Stamped {
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let actor = if starter == Starter::Bot {
         Actor::Bot
     } else {
