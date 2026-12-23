@@ -37,6 +37,7 @@ mod confinement_rights;
 mod elevated_argument;
 mod family;
 mod fit;
+mod held_peer;
 mod host;
 #[cfg(feature = "kit")]
 pub mod kit;
@@ -74,6 +75,7 @@ pub use confinement_rights::DeviceRights;
 pub use elevated_argument::{Argument, PrivatePath};
 pub use family::OsFamily;
 pub use fit::Fit;
+pub use held_peer::HeldPeer;
 pub use host::{Host, HostFact};
 pub use log_file::{LogFile, log_file};
 pub use names::{DistroWord, FamilyName, PackageSystemName, ProfileName};

@@ -29,13 +29,41 @@ impl LogFile {
     /// The file cannot be opened, or the end of the path is a link.
     #[cfg(unix)]
     pub fn open_append(&self) -> std::io::Result<std::fs::File> {
-        use std::os::unix::fs::OpenOptionsExt as _;
-        std::fs::OpenOptions::new()
+        use std::os::unix::fs::{MetadataExt as _, OpenOptionsExt as _};
+        // NONBLOCK so that opening a FIFO never blocks; NOFOLLOW so that a link at the end is never followed. The facts of the OPEN handle
+        // are then read (never the path again): a regular file, no other hard link, owned by this user, not open to group or others.
+        let flags = (rustix::fs::OFlags::NOFOLLOW | rustix::fs::OFlags::NONBLOCK)
+            .bits()
+            .cast_signed();
+        let file = std::fs::OpenOptions::new()
             .append(true)
             .create(true)
             .mode(0o600)
-            .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits().cast_signed())
-            .open(&self.path)
+            .custom_flags(flags)
+            .open(&self.path)?;
+        let meta = file.metadata()?;
+        let me = rustix::process::geteuid().as_raw();
+        let refuse = |why: &'static str| {
+            Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                why,
+            ))
+        };
+        if !meta.is_file() {
+            return refuse("the log is not a regular file");
+        }
+        if meta.nlink() != 1 {
+            return refuse("the log has another hard link");
+        }
+        if meta.uid() != me {
+            return refuse("the log is not owned by this user");
+        }
+        if meta.mode() & 0o077 != 0 {
+            return refuse("the log is open to group or others");
+        }
+        // Back to blocking writes: the started program inherits this handle as its output.
+        rustix::fs::fcntl_setfl(&file, rustix::fs::OFlags::APPEND)?;
+        Ok(file)
     }
 
     /// Where this system has no reader of the facts yet, no log file is opened (fail closed).
@@ -249,6 +277,47 @@ mod tests {
             log_file(&places, &anna, &state),
             Err(PlaceRefusal::Outside),
             "the place itself is no file"
+        );
+    }
+
+    #[test]
+    fn a_log_that_is_a_fifo_a_shared_hard_link_or_open_to_others_is_refused_without_blocking() {
+        use std::process::Command;
+        let (dir, home, anna) = setup();
+        // a FIFO: opening it must not block, and it is no regular file
+        let fifo = dir.path().join("pipe.log");
+        assert!(
+            Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .expect("mkfifo")
+                .success()
+        );
+        let file = log_file(&home, &anna, &fifo).expect("the folder is plain");
+        assert!(file.open_append().is_err(), "a FIFO is no log");
+        // a second hard link to the same file
+        let first = dir.path().join("a.log");
+        fs::write(&first, b"x").expect("file");
+        fs::set_permissions(&first, fs::Permissions::from_mode(0o600)).expect("mode");
+        fs::hard_link(&first, dir.path().join("b.log")).expect("link");
+        let linked = log_file(&home, &anna, &first).expect("the folder is plain");
+        assert!(
+            linked.open_append().is_err(),
+            "a file with another hard link is refused"
+        );
+        // an existing file that is readable by others (mode is only set on create)
+        let open = dir.path().join("open.log");
+        fs::write(&open, b"x").expect("file");
+        fs::set_permissions(&open, fs::Permissions::from_mode(0o644)).expect("mode");
+        let shared = log_file(&home, &anna, &open).expect("the folder is plain");
+        assert!(
+            shared.open_append().is_err(),
+            "an existing log open to others is refused"
+        );
+        assert_eq!(
+            fs::read_to_string(&open).expect("read"),
+            "x",
+            "nothing was written"
         );
     }
 }

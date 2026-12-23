@@ -27,7 +27,7 @@ toml = { version = "0.8", default-features = false, features = ["parse"] }
 
 # What the system says about a connection is read in `link` and nowhere else.
 [target.'cfg(unix)'.dependencies]
-rustix = { version = "1", features = ["process"] }
+rustix = { version = "1", features = ["process", "fs"] }
 tokio = { version = "1", default-features = false, features = ["io-util", "net"] }
 
 [target.'cfg(windows)'.dependencies]
