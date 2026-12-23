@@ -8,7 +8,8 @@ use fs_kernel_os::PackageName;
 use fs_kernel_os::kit::{
     FakeActivity, FakePackageSystem, FakePlaces, FakePrivilege, FakeProcesses, ProcessesCase,
     check_activity, check_elevation_stages, check_package_origin, check_package_system,
-    check_package_work, check_places, check_privilege, check_processes, check_trusted,
+    check_package_work, check_places, check_privilege, check_processes, check_system_tool,
+    check_system_tool_never_started, check_trusted,
 };
 use fs_kernel_os::{Activity, PackageSystemName, PackageWork, Places};
 use fs_kernel_types::contract_name::CheckedName;
@@ -128,6 +129,9 @@ fn processes(good: FakeProcesses, blind: FakeProcesses) -> ProcessesCase {
         blind,
         program,
         person: person("alice"),
+        system_tool: FakePlaces::standard()
+            .system_tool(&FakePlaces::tool_path("good"))
+            .unwrap(),
     }
 }
 
@@ -256,7 +260,7 @@ fn k9_unavailable_is_an_answer() {
 }
 
 #[test]
-fn k13_origin_is_the_systems_own_record_never_a_guess() {
+fn k16_origin_is_the_systems_own_record_never_a_guess() {
     use fs_kernel_os::{KeyId, Origin, SignatureClaim};
     let recorded = Origin::Known {
         signatures: vec![SignatureClaim::KeyId(
@@ -280,4 +284,26 @@ fn k13_origin_is_the_systems_own_record_never_a_guess() {
         &pk("fs-none"),
         &blind
     )));
+}
+
+#[test]
+fn k17_a_system_tool_needs_the_floor_the_owner_and_no_link() {
+    assert_eq!(
+        check_system_tool(&FakePlaces::standard()),
+        Vec::<&str>::new()
+    );
+    assert!(red(check_system_tool(
+        &FakePlaces::standard().forgetting_the_owner()
+    )));
+}
+
+#[test]
+fn k18_a_system_tool_is_never_started_as_a_persons_program() {
+    let case = processes(FakeProcesses::readable(), FakeProcesses::blind());
+    assert_eq!(check_system_tool_never_started(&case), Vec::<&str>::new());
+    let liar = processes(
+        FakeProcesses::readable().starting_system_tools(),
+        FakeProcesses::blind(),
+    );
+    assert!(red(check_system_tool_never_started(&liar)));
 }

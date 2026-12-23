@@ -24,6 +24,16 @@ pub trait PlacesFixture {
     fn linked(&self) -> PathBuf;
     /// A program writable by others.
     fn writable(&self) -> PathBuf;
+    /// A tool of the system below a tools place, owned by root, no link, not writable by others.
+    fn tool_good(&self) -> PathBuf;
+    /// A root-owned tool outside every tools place.
+    fn tool_outside(&self) -> PathBuf;
+    /// A tool with a link on the way.
+    fn tool_linked(&self) -> PathBuf;
+    /// A tool writable by others.
+    fn tool_writable(&self) -> PathBuf;
+    /// A tool below a tools place that is NOT owned by root.
+    fn tool_user_owned(&self) -> PathBuf;
 }
 
 /// K5: `Places::trusted` makes a program of the good one and refuses the outside one, the link and the writable one.
@@ -45,6 +55,41 @@ pub fn check_trusted(fixture: &dyn PlacesFixture) -> Vec<&'static str> {
     }
     if places.trusted(std::path::Path::new("relative/program")) != Err(PlaceRefusal::NotAbsolute) {
         broken.push("K5 a relative path is refused");
+    }
+    broken
+}
+
+/// K17: `Places::system_tool` makes a tool of the good one and refuses the outside one, the link, the writable one, the one that
+/// root does not own, and a relative path; a tool is no program of ours (`trusted` refuses it) and a program of ours is no tool.
+#[must_use]
+pub fn check_system_tool(fixture: &dyn PlacesFixture) -> Vec<&'static str> {
+    use crate::ProgramOrigin;
+    let places = fixture.places();
+    let mut broken = Vec::new();
+    match places.system_tool(&fixture.tool_good()) {
+        Ok(tool) if tool.origin() == ProgramOrigin::SystemTool => {}
+        _ => broken.push("K17 a root-owned tool below a tools place is a system tool"),
+    }
+    if places.system_tool(&fixture.tool_outside()) != Err(PlaceRefusal::Outside) {
+        broken.push("K17 a tool outside the tools places is refused");
+    }
+    if places.system_tool(&fixture.tool_linked()) != Err(PlaceRefusal::LinkOnTheWay) {
+        broken.push("K17 a link on the way to a tool is refused");
+    }
+    if places.system_tool(&fixture.tool_writable()) != Err(PlaceRefusal::WritableByOthers) {
+        broken.push("K17 a tool writable by others is refused");
+    }
+    if places.system_tool(&fixture.tool_user_owned()) != Err(PlaceRefusal::NotOwnedByRoot) {
+        broken.push("K17 a tool that root does not own is refused");
+    }
+    if places.system_tool(std::path::Path::new("apt-get")) != Err(PlaceRefusal::NotAbsolute) {
+        broken.push("K17 a tool named without a path is refused (never a search of PATH)");
+    }
+    if places.trusted(&fixture.tool_good()).is_ok() {
+        broken.push("K17 a tool of the system is no program of ours");
+    }
+    if places.system_tool(&fixture.good()).is_ok() {
+        broken.push("K17 a program of ours is no tool of the system");
     }
     broken
 }

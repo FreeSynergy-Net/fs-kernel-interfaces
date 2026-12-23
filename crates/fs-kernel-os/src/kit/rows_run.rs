@@ -135,8 +135,26 @@ pub trait ProcessesFixture {
     fn program(&self) -> &TrustedProgram;
     /// The person of the session.
     fn person(&self) -> &SessionPerson;
+    /// A tool of the system, proved by `Places::system_tool`.
+    fn system_tool(&self) -> &TrustedProgram;
     /// The identity the last start ran as.
     fn last_started_as(&self) -> Option<SessionPerson>;
+}
+
+/// K18: `Processes::start` starts a person's program only: a tool of the system (`ProgramOrigin::SystemTool`) is refused and nothing starts.
+#[must_use]
+pub fn check_system_tool_never_started(fixture: &dyn ProcessesFixture) -> Vec<&'static str> {
+    let mut broken = Vec::new();
+    let before = fixture.last_started_as();
+    if fixture
+        .processes()
+        .start(fixture.system_tool(), fixture.person())
+        .is_ok()
+        || fixture.last_started_as() != before
+    {
+        broken.push("K18 a tool of the system is never started as a person's program");
+    }
+    broken
 }
 
 /// K7: `start` runs as the session person; `running` is `Unknown` when the list cannot be read, which counts as yes.
@@ -204,7 +222,7 @@ pub fn check_package_work(
     broken
 }
 
-/// K13: where a package came from is read from the system's own record, never guessed: a name nothing is recorded for is `Unknown`
+/// K16: where a package came from is read from the system's own record, never guessed: a name nothing is recorded for is `Unknown`
 /// (it matches no signer), a system that cannot be asked is an error and no `Unknown`-as-yes, and the batch question answers the same
 /// as the singles, one entry per name, in order.
 #[must_use]
@@ -216,13 +234,13 @@ pub fn check_package_origin(
 ) -> Vec<&'static str> {
     let mut broken = Vec::new();
     if system.origin(recorded.0).as_ref() != Ok(recorded.1) {
-        broken.push("K13 a recorded origin is answered exactly as recorded");
+        broken.push("K16 a recorded origin is answered exactly as recorded");
     }
     if system.origin(unrecorded) != Ok(crate::Origin::Unknown) {
-        broken.push("K13 a name with no record has an unknown origin, never a signer");
+        broken.push("K16 a name with no record has an unknown origin, never a signer");
     }
     if unaskable.origin(unrecorded).is_ok() {
-        broken.push("K13 a system that cannot be asked gives no origin at all");
+        broken.push("K16 a system that cannot be asked gives no origin at all");
     }
     let names = [recorded.0.clone(), unrecorded.clone()];
     let batch = system.facts(&names);
@@ -232,7 +250,7 @@ pub fn check_package_origin(
         });
     if !same {
         broken
-            .push("K13 the batch question answers one entry per name, in order, as the singles do");
+            .push("K16 the batch question answers one entry per name, in order, as the singles do");
     }
     broken
 }

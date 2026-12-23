@@ -16,6 +16,8 @@ pub enum PlaceRefusal {
     LinkOnTheWay,
     /// Someone but the owner may write to the program (or to a directory on its way).
     WritableByOthers,
+    /// A system tool is not owned by root: a tool another person may have changed is never run elevated.
+    NotOwnedByRoot,
     /// The facts of the path could not be read: never trusted.
     Unreadable,
 }
@@ -27,6 +29,7 @@ impl fmt::Display for PlaceRefusal {
             Self::Outside => "place-outside-system-places",
             Self::LinkOnTheWay => "place-link-on-the-way",
             Self::WritableByOthers => "place-writable-by-others",
+            Self::NotOwnedByRoot => "place-not-owned-by-root",
             Self::Unreadable => "place-unreadable",
         })
     }

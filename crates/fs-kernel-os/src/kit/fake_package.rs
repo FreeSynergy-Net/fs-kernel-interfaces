@@ -73,7 +73,7 @@ impl FakePackageSystem {
         self
     }
 
-    /// The MUTANT the row K13 must catch: a name nothing is recorded for is answered with a signer (it reads as known).
+    /// The MUTANT the row K16 must catch: a name nothing is recorded for is answered with a signer (it reads as known).
     #[must_use]
     pub fn guessing_known(mut self) -> Self {
         self.guesses_known = true;

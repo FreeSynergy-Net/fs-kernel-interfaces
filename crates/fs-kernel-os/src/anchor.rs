@@ -54,6 +54,9 @@ pub struct SystemAnchors {
     pub programs: Anchor,
     /// Shared files (texts, icons); data, never run.
     pub share: Anchor,
+    /// Where the SYSTEM's own tools live (on Linux `/usr/bin`, `/usr/sbin`, `/bin`, `/sbin`): the floor of `Places::system_tool`, which
+    /// only a package system's own tool (`apt-get`, `dnf`, `rpm`) may be proved under. Never run as a person's program.
+    pub tools: Vec<Anchor>,
 }
 
 impl SystemAnchors {

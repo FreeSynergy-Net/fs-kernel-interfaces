@@ -11,8 +11,8 @@ use fs_kernel_types::contract_name::CheckedName;
 
 use super::PlacesFixture;
 use crate::{
-    Anchor, Inspected, Links, PersonAnchors, PlaceRefusal, Places, SessionPerson, SystemAnchors,
-    TrustedProgram, Writers,
+    Anchor, Inspected, Links, Owner, PersonAnchors, PlaceRefusal, Places, ProgramOrigin,
+    SessionPerson, SystemAnchors, TrustedProgram, Writers,
 };
 
 const ENV_DATA: &str = "XDG_DATA_HOME";
@@ -24,6 +24,11 @@ const RUN_ROOT: &str = if cfg!(windows) {
     r"C:\run"
 } else {
     "/run/user"
+};
+const TOOLS_ROOT: &str = if cfg!(windows) {
+    r"C:\tools"
+} else {
+    "/usr/bin"
 };
 const OTHER_ROOT: &str = if cfg!(windows) { r"C:\tmp" } else { "/tmp" };
 
@@ -41,6 +46,7 @@ pub struct FakePlaces {
     env: Mutex<BTreeMap<String, String>>,
     reads_environment: bool,
     lax: bool,
+    forgets_owner: bool,
 }
 
 fn anchor(path: PathBuf) -> Anchor {
@@ -68,6 +74,7 @@ impl FakePlaces {
                 modules: anchor(under(SYSTEM_ROOT, &["modules"])),
                 programs: anchor(under(SYSTEM_ROOT, &["programs"])),
                 share: anchor(under(SYSTEM_ROOT, &["share"])),
+                tools: vec![anchor(PathBuf::from(TOOLS_ROOT))],
             },
             persons: [("alice", home("alice")), ("bob", home("bob"))]
                 .into_iter()
@@ -82,12 +89,47 @@ impl FakePlaces {
                     Writers::OwnerOnly,
                 ),
                 fact(Self::program_path("open"), Links::None, Writers::Others),
+                // the tools of the system: the good one is root's; the others each break one rule
+                (
+                    Self::tool_path("good"),
+                    Inspected::new(Self::tool_path("good"), Links::None, Writers::OwnerOnly)
+                        .owned_by(Owner::Root),
+                ),
+                (
+                    Self::tool_path("user-owned"),
+                    Inspected::new(
+                        Self::tool_path("user-owned"),
+                        Links::None,
+                        Writers::OwnerOnly,
+                    )
+                    .owned_by(Owner::Other),
+                ),
+                (
+                    Self::tool_path("open"),
+                    Inspected::new(Self::tool_path("open"), Links::None, Writers::Others)
+                        .owned_by(Owner::Root),
+                ),
+                (
+                    Self::tool_path("linked"),
+                    Inspected::new(
+                        Self::tool_path("linked"),
+                        Links::OnTheWay,
+                        Writers::OwnerOnly,
+                    )
+                    .owned_by(Owner::Root),
+                ),
+                (
+                    Self::outside_tool_path(),
+                    Inspected::new(Self::outside_tool_path(), Links::None, Writers::OwnerOnly)
+                        .owned_by(Owner::Root),
+                ),
             ]
             .into_iter()
             .collect(),
             env: Mutex::new(BTreeMap::new()),
             reads_environment: false,
             lax: false,
+            forgets_owner: false,
         }
     }
 
@@ -95,6 +137,25 @@ impl FakePlaces {
     #[must_use]
     pub fn program_path(name: &str) -> PathBuf {
         under(SYSTEM_ROOT, &["programs", name])
+    }
+
+    /// A tool of the fixture below the tools anchor (`good`, `user-owned`, `open`, `linked`).
+    #[must_use]
+    pub fn tool_path(name: &str) -> PathBuf {
+        under(TOOLS_ROOT, &[name])
+    }
+
+    /// A root-owned tool outside every tools place.
+    #[must_use]
+    pub fn outside_tool_path() -> PathBuf {
+        under(OTHER_ROOT, &["a-tool"])
+    }
+
+    /// The MUTANT the row K17 must catch: `system_tool` forgets to ask who owns the tool.
+    #[must_use]
+    pub fn forgetting_the_owner(mut self) -> Self {
+        self.forgets_owner = true;
+        self
     }
 
     /// A program outside every system place.
@@ -171,15 +232,39 @@ impl Places for FakePlaces {
         }
         let facts = self.inspect(path)?;
         if facts.is_below(self.system.runnable()) {
-            Ok(TrustedProgram::new(path.to_path_buf()))
+            Ok(TrustedProgram::new(path.to_path_buf(), ProgramOrigin::Ours))
+        } else {
+            Err(PlaceRefusal::Outside)
+        }
+    }
+
+    fn system_tool(&self, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
+        if !self.forgets_owner {
+            return default_system_tool(self, path);
+        }
+        let facts = self.inspect(path)?;
+        if facts.is_below_tools(&self.system.tools) {
+            Ok(TrustedProgram::new(
+                path.to_path_buf(),
+                ProgramOrigin::SystemTool,
+            ))
         } else {
             Err(PlaceRefusal::Outside)
         }
     }
 }
 
+/// The rule of the template for `system_tool`, called by name.
+fn default_system_tool(places: &FakePlaces, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
+    plain(places).system_tool(path)
+}
+
 /// The rule of the template, called by name: the trait default cannot be called from an override.
 fn default_trusted(places: &FakePlaces, path: &Path) -> Result<TrustedProgram, PlaceRefusal> {
+    plain(places).trusted(path)
+}
+
+fn plain(places: &FakePlaces) -> impl Places + '_ {
     struct Plain<'a>(&'a FakePlaces);
     impl Places for Plain<'_> {
         fn system(&self) -> &SystemAnchors {
@@ -192,7 +277,7 @@ fn default_trusted(places: &FakePlaces, path: &Path) -> Result<TrustedProgram, P
             self.0.inspect(path)
         }
     }
-    Plain(places).trusted(path)
+    Plain(places)
 }
 
 impl PlacesFixture for FakePlaces {
@@ -229,5 +314,25 @@ impl PlacesFixture for FakePlaces {
 
     fn writable(&self) -> PathBuf {
         Self::program_path("open")
+    }
+
+    fn tool_good(&self) -> PathBuf {
+        Self::tool_path("good")
+    }
+
+    fn tool_outside(&self) -> PathBuf {
+        Self::outside_tool_path()
+    }
+
+    fn tool_linked(&self) -> PathBuf {
+        Self::tool_path("linked")
+    }
+
+    fn tool_writable(&self) -> PathBuf {
+        Self::tool_path("open")
+    }
+
+    fn tool_user_owned(&self) -> PathBuf {
+        Self::tool_path("user-owned")
     }
 }

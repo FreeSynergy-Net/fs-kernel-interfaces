@@ -20,12 +20,30 @@ use std::path::{Path, PathBuf};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TrustedProgram {
     path: PathBuf,
+    origin: ProgramOrigin,
+}
+
+/// Pattern: Value Object - which proof made a [`TrustedProgram`]. Closed on purpose, so a system tool never counts as one of ours.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProgramOrigin {
+    /// One of our own programs, below the starter, the modules or the programs anchor (`Places::trusted`). May be started as the
+    /// person and may be elevated.
+    Ours,
+    /// A tool of the system itself (`apt-get`, `dnf`), below a tools anchor and owned by root (`Places::system_tool`). May be
+    /// elevated, and is REFUSED by `Processes::start`: it is never a person's program.
+    SystemTool,
 }
 
 impl TrustedProgram {
-    /// Only `Places::trusted` calls this, after the check.
-    pub(crate) fn new(path: PathBuf) -> Self {
-        Self { path }
+    /// Only `Places::trusted` and `Places::system_tool` call this, after their check.
+    pub(crate) fn new(path: PathBuf, origin: ProgramOrigin) -> Self {
+        Self { path, origin }
+    }
+
+    /// Which proof made this program.
+    #[must_use]
+    pub fn origin(&self) -> ProgramOrigin {
+        self.origin
     }
 
     /// The absolute path of the program.

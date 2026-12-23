@@ -13,11 +13,14 @@ use crate::{
 };
 
 /// Pattern: Test double (recording) - a [`Processes`] with a process list that can be unreadable.
+// each flag is one switch of a test double (a mutant the rows must catch), not a state
+#[allow(clippy::struct_excessive_bools)]
 pub struct FakeProcesses {
     started_as: Mutex<Vec<SessionPerson>>,
     readable: bool,
     as_root: bool,
     guesses_no: bool,
+    starts_system_tools: bool,
 }
 
 impl FakeProcesses {
@@ -29,6 +32,7 @@ impl FakeProcesses {
             readable: true,
             as_root: false,
             guesses_no: false,
+            starts_system_tools: false,
         }
     }
 
@@ -55,6 +59,13 @@ impl FakeProcesses {
         self
     }
 
+    /// The MUTANT the row K18 must catch: it starts a tool of the system as a person's program.
+    #[must_use]
+    pub fn starting_system_tools(mut self) -> Self {
+        self.starts_system_tools = true;
+        self
+    }
+
     /// The identity of the last start.
     ///
     /// # Panics
@@ -70,7 +81,12 @@ impl FakeProcesses {
 }
 
 impl Processes for FakeProcesses {
-    fn start(&self, _program: &TrustedProgram, who: &SessionPerson) -> Result<Started, OsRefusal> {
+    fn start(&self, program: &TrustedProgram, who: &SessionPerson) -> Result<Started, OsRefusal> {
+        if program.origin() == crate::ProgramOrigin::SystemTool && !self.starts_system_tools {
+            return Err(OsRefusal::forbidden(
+                "a tool of the system is never a person's program",
+            ));
+        }
         let identity = if self.as_root {
             SessionPerson::parse("root").expect("root is a valid name")
         } else {
@@ -106,6 +122,8 @@ pub struct ProcessesCase {
     pub program: TrustedProgram,
     /// The person of the session.
     pub person: SessionPerson,
+    /// A tool of the system (proved by `Places::system_tool`).
+    pub system_tool: TrustedProgram,
 }
 
 impl ProcessesFixture for ProcessesCase {
@@ -123,6 +141,10 @@ impl ProcessesFixture for ProcessesCase {
 
     fn person(&self) -> &SessionPerson {
         &self.person
+    }
+
+    fn system_tool(&self) -> &TrustedProgram {
+        &self.system_tool
     }
 
     fn last_started_as(&self) -> Option<SessionPerson> {
