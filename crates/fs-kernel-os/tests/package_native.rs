@@ -30,7 +30,7 @@ const TWO: Version = Version::new(2, 0, 0);
 
 struct Signer;
 impl Keyed for Signer {
-    fn key(&self) -> &str {
+    fn key(&self) -> &'static str {
         "conformance"
     }
 }
@@ -59,7 +59,21 @@ fn name(text: &str) -> PackageName {
     PackageName::new(text).expect("a name")
 }
 
+/// Where an install that says it went well lands.
+#[derive(Clone, Copy, Default)]
+enum Lands {
+    /// At what the file holds.
+    #[default]
+    AsFile,
+    /// Removed again.
+    Removed,
+    /// At this version, whatever the file holds.
+    At(Version),
+}
+
 /// What the pretended system has and does.
+// each flag is one switch of a test double, independent of the others
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Default)]
 struct World {
     installed: BTreeMap<String, Version>,
@@ -72,8 +86,8 @@ struct World {
     fail: bool,
     /// A failing install leaves this behind.
     half: Option<Version>,
-    /// An install says it went well and lands at this (`Some(None)`: removed again); `None`: at what the file holds.
-    lands: Option<Option<Version>>,
+    /// Where an install that says it went well lands.
+    lands: Lands,
     mute: bool,
     installs: usize,
     removes: usize,
@@ -99,7 +113,12 @@ impl World {
             }
             return Err(OsRefusal::failed("boom"));
         }
-        match self.lands.unwrap_or(version) {
+        let landed = match self.lands {
+            Lands::AsFile => version,
+            Lands::Removed => None,
+            Lands::At(v) => Some(v),
+        };
+        match landed {
             Some(v) => self.installed.insert(name.to_owned(), v),
             None => self.installed.remove(name),
         };
@@ -257,7 +276,7 @@ fn a_file_that_is_not_what_was_asked_never_reaches_the_package_manager() {
 
 #[test]
 fn a_run_that_says_ok_must_have_arrived_and_the_fact_stays() {
-    for lands in [Some(Some(ONE)), Some(None)] {
+    for lands in [Lands::At(ONE), Lands::Removed] {
         let (native, world) = bench();
         world
             .0
@@ -406,7 +425,10 @@ fn k14_a_dropped_prepared_file_leaves_nothing_behind() {
     let (_, leaky) = bench();
     leaky.0.lock().unwrap().leaky = true;
     let kept = || leaky.0.lock().unwrap().waiting;
-    assert!(!check_prepared_drop(&leaky, &kept, &name("tasks"), b"tasks|1.0.0").is_empty());
+    assert_ne!(
+        check_prepared_drop(&leaky, &kept, &name("tasks"), b"tasks|1.0.0"),
+        Vec::<&str>::new()
+    );
 }
 
 #[test]
@@ -463,5 +485,8 @@ fn k15_a_system_that_overrides_nothing_fails_closed() {
     // a kind that keeps versions answers differently, so the row is red for it (it must override the row's premise)
     let (_, keeps) = bench();
     keeps.0.lock().unwrap().kept = vec![ONE];
-    assert!(!check_switching_defaults(&keeps, &name("tasks"), &Agrees).is_empty());
+    assert_ne!(
+        check_switching_defaults(&keeps, &name("tasks"), &Agrees),
+        Vec::<&str>::new()
+    );
 }
