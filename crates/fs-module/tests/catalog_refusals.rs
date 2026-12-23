@@ -47,6 +47,12 @@ fn an_unknown_key_is_refused_at_every_level() {
         ("/requires/0", "requires[0].future"),
         ("/parents/0", "parents[0].future"),
         ("/vault", "vault.future"),
+        ("/kinds/0/sees", "kinds[0].sees.future"),
+        ("/projections/agenda", "projections.agenda.future"),
+        (
+            "/projections/agenda/kinds/0",
+            "projections.agenda.kinds[0].future",
+        ),
     ] {
         let got = refused(|v| {
             v.pointer_mut(if at.is_empty() { "" } else { at }).unwrap()["future"] = 1.into();
@@ -203,4 +209,72 @@ fn a_measure_dimension_belongs_to_a_measure_only() {
             "kinds[0].fields[0].dimension".to_owned()
         )
     );
+}
+
+#[test]
+fn sees_and_projections_are_typed_so_a_misspelt_key_inside_them_is_refused() {
+    let at = |edit: &dyn Fn(&mut Value)| refused(|v| edit(v));
+    // a misspelt source word: no source at all
+    let got = at(&|v| {
+        v["kinds"][0]["sees"] = serde_json::json!({ "vai": "maintainer" });
+    });
+    assert_eq!(got, ("catalog-missing-key", "kinds[0].sees".to_owned()));
+    // two sources in one object
+    let got = at(&|v| {
+        v["kinds"][0]["sees"] = serde_json::json!({ "via": "maintainer", "group": "g" });
+    });
+    assert_eq!(got, ("catalog-bad-value", "kinds[0].sees".to_owned()));
+    // a flag source must be exactly true; a stay key only on `by`
+    let got = at(&|v| {
+        v["kinds"][0]["sees"] = serde_json::json!({ "owner": "yes" });
+    });
+    assert_eq!(got, ("catalog-bad-value", "kinds[0].sees.owner".to_owned()));
+    let got = at(&|v| {
+        v["kinds"][0]["sees"] = serde_json::json!({ "via": "maintainer", "of": "x" });
+    });
+    assert_eq!(got, ("catalog-bad-value", "kinds[0].sees.of".to_owned()));
+    // inside a list, with the index
+    let got = at(&|v| {
+        v["kinds"][0]["sees"] =
+            serde_json::json!([{ "via": "maintainer" }, { "owner": true, "futur": 1 }]);
+    });
+    assert_eq!(
+        got,
+        ("catalog-unknown-key", "kinds[0].sees[1].futur".to_owned())
+    );
+    let got = at(&|v| {
+        v["kinds"][0]["sees"] = serde_json::json!([]);
+    });
+    assert_eq!(got.0, "catalog-bad-value");
+    // projections: a misspelt `word`, no kinds, a bad field name
+    let got = at(&|v| {
+        v["projections"]["agenda"] =
+            serde_json::json!({ "word": ["list"], "kinds": [{ "kind": "tasks" }] });
+    });
+    assert_eq!(
+        got,
+        ("catalog-missing-key", "projections.agenda.words".to_owned())
+    );
+    let got = at(&|v| {
+        v["projections"]["agenda"]["word"] = serde_json::json!(["list"]);
+    });
+    assert_eq!(
+        got,
+        ("catalog-unknown-key", "projections.agenda.word".to_owned())
+    );
+    let got = at(&|v| {
+        v["projections"]["agenda"]["kinds"] = serde_json::json!([]);
+    });
+    assert_eq!(
+        got,
+        ("catalog-bad-value", "projections.agenda.kinds".to_owned())
+    );
+    let got = at(&|v| {
+        v["projections"]["agenda"]["kinds"][0]["fields"] = serde_json::json!(["Not A Field"]);
+    });
+    assert_eq!(got.0, "catalog-bad-value");
+    let got = at(&|v| {
+        v["projections"] = serde_json::json!([]);
+    });
+    assert_eq!(got, ("catalog-wrong-type", "projections".to_owned()));
 }

@@ -10,31 +10,11 @@ use super::kind_rows::{
 };
 use super::parse::{Obj, put, put_list, put_text};
 use super::problem::CatalogProblem;
+use super::sees::SeesDecl;
 use crate::sheet::{KindLabel, OldKey};
 use fs_kernel_interfaces::object::{CheckedName, KindKey, KindName};
 use fs_kernel_types::{PartName, StandardName};
 use serde_json::{Map, Value};
-
-/// Who sees which record of a kind: one source object or a list of them, as the object host reads it (it checks the field names at its start).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SeesDecl(Value);
-
-impl SeesDecl {
-    fn read(value: &Value) -> Option<Self> {
-        let ok = match value {
-            Value::Object(_) => true,
-            Value::Array(list) => list.iter().all(Value::is_object),
-            _ => false,
-        };
-        ok.then(|| Self(value.clone()))
-    }
-
-    /// The declaration as the JSON the host reads.
-    #[must_use]
-    pub fn as_json(&self) -> &Value {
-        &self.0
-    }
-}
 
 /// One declared kind of a module.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -114,7 +94,7 @@ impl CatalogKind {
         k.ai_access = o.word("ai_access", AiAccess::from_word)?;
         k.forms = read_forms(&mut o)?;
         if let Some(sees) = o.take("sees") {
-            k.sees = Some(SeesDecl::read(sees).ok_or_else(|| o.bad("sees"))?);
+            k.sees = Some(SeesDecl::read(sees, &o.at("sees"))?);
         }
         k.owned = o.words("owned", |t| PartName::parse(t).ok())?;
         o.finish()?;
@@ -176,7 +156,7 @@ impl CatalogKind {
                 .collect(),
         );
         if let Some(s) = &self.sees {
-            put(&mut m, "sees", s.as_json().clone());
+            put(&mut m, "sees", s.to_value());
         }
         put_list(
             &mut m,

@@ -35,22 +35,6 @@ impl OwnerNeed {
     }
 }
 
-/// The named shapes a native word may read: a JSON object, checked against the kinds by the host.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Projections(Map<String, Value>);
-
-impl Projections {
-    pub(crate) fn read(value: &Value) -> Option<Self> {
-        value.as_object().map(|m| Self(m.clone()))
-    }
-
-    /// The projections as the JSON the host reads.
-    #[must_use]
-    pub fn as_json(&self) -> Value {
-        Value::Object(self.0.clone())
-    }
-}
-
 pub(crate) fn read_need(value: &Value, path: &str) -> Result<ModuleNeed, CatalogProblem> {
     let mut o = Obj::of(value, path)?;
     let module = o.need_word("module", |t| ModuleName::parse(t).ok())?;

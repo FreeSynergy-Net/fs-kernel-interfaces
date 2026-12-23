@@ -19,7 +19,9 @@ mod module_catalog;
 mod param;
 mod parse;
 mod problem;
+mod projections;
 mod rows;
+mod sees;
 mod top_rows;
 mod version;
 mod words;
@@ -27,11 +29,13 @@ mod words;
 pub use command::{CallerLimit, CatalogBlob, CatalogCommand};
 pub use field::CatalogField;
 pub use help::HelpRef;
-pub use kind::{CatalogKind, SeesDecl};
+pub use kind::CatalogKind;
 pub use kind_rows::{AiAccess, CatalogAbsent, CatalogRule, CatalogSet, CatalogWordFact, FormRef};
 pub use param::{CatalogChoice, CatalogParam, DefaultValue};
 pub use problem::CatalogProblem;
-pub use top_rows::{OwnerNeed, Projections};
+pub use projections::{Projection, ProjectionKind, Projections};
+pub use sees::{SeesDecl, SeesKind, SeesSource};
+pub use top_rows::OwnerNeed;
 pub use version::CatalogVersion;
 pub use words::{
     ActivityWord, CallText, ChoiceWord, MarkerLine, NotAWord, ParamPath, ScopeWord, SetName,

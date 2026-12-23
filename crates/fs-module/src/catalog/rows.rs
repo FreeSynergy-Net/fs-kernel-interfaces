@@ -15,7 +15,7 @@ pub(crate) fn commands_in(root: &Value) -> Result<Vec<CatalogCommand>, CatalogPr
     o.rows("commands", CatalogCommand::read)
 }
 
-/// The kinds of `root` (`kinds`, may be missing). A sheet row says its own `field` rows; they are resolved elsewhere (into `fields`), so they are not read here.
+/// The kinds of `root` (`kinds`, may be missing). A sheet row says its own `field` rows; they are checked by the sheet's own key tables (`sheet::tables::KIND_FIELD`, applied in `sheet::kinds_known`) and read by `sheet::field_row`, then resolved (into `fields`) by `sheet::resolve`, so they are removed here before the catalog reader sees the row.
 pub(crate) fn kinds_in(root: &Value) -> Result<Vec<CatalogKind>, CatalogProblem> {
     let mut o = Obj::of(root, "")?;
     o.rows("kinds", |row, path| {

@@ -7,7 +7,8 @@ use super::command::CatalogCommand;
 use super::kind::CatalogKind;
 use super::parse::{Obj, put, put_list, put_text};
 use super::problem::CatalogProblem;
-use super::top_rows::{OwnerNeed, Projections, need_value, parent_value, read_need, read_parent};
+use super::projections::Projections;
+use super::top_rows::{OwnerNeed, need_value, parent_value, read_need, read_parent};
 use super::version::CatalogVersion;
 use super::words::{MarkerLine, ScopeWord};
 use crate::sheet::{ContractName, HostNeed, ModuleName, RightsName, plain_version};
@@ -63,7 +64,7 @@ impl ModuleCatalog {
         c.vault = read_vault(&mut o)?;
         c.parents = o.rows("parents", read_parent)?;
         if let Some(p) = o.take("projections") {
-            c.projections = Some(Projections::read(p).ok_or_else(|| o.wrong("projections"))?);
+            c.projections = Some(Projections::read(p, &o.at("projections"))?);
         }
         o.need("commands")?;
         c.commands = o.rows("commands", CatalogCommand::read)?;
@@ -128,7 +129,7 @@ impl ModuleCatalog {
             self.parents.iter().map(parent_value).collect(),
         );
         if let Some(p) = &self.projections {
-            put(&mut m, "projections", p.as_json());
+            put(&mut m, "projections", p.to_value());
         }
         put(
             &mut m,
