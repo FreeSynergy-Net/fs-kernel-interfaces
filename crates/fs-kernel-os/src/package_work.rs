@@ -2,6 +2,8 @@
 //!
 //! Pattern: Result Object (a closed set of three, matched in this one file) - the answer of [`PackageSystem::at_work`](crate::PackageSystem::at_work). Fail closed: only
 //! `Idle` lets a host act (end a module, restart its own file); `Busy` and `Unknown` both wait, so a lock that cannot be read never reads as free.
+//! Callers decide ONLY by [`PackageWork::settled`], never by their own `match` over the variants (the enum is `non_exhaustive`: a new kind of answer must wait
+//! until the one place that says what settles has decided about it). `Idle` is a snapshot: a transaction can start right after it, so a host reads it again before it acts.
 
 /// Pattern: Result Object - is a package manager of this system at work (its lock held, its transaction open)?
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
