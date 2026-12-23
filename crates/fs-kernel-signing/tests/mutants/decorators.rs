@@ -131,7 +131,8 @@ impl Verifier for MVerifier {
             )
             | (Fault::MissingPurposeAccepted, Err(VerifyError::WrongPurpose { found: None, .. }))
             | (Fault::AnySignatureAccepted, Err(VerifyError::Invalid))
-            | (Fault::MissingSignatureAccepted, Err(VerifyError::Missing)) => {
+            | (Fault::MissingSignatureAccepted, Err(VerifyError::Missing))
+            | (Fault::ReadErrorAccepted, Err(VerifyError::Failed(_))) => {
                 self.yes(request.purpose, request.digest, fp)
             }
             (Fault::ReadsUnhashedArea, Err(VerifyError::WrongPurpose { expected, .. }))
@@ -157,9 +158,6 @@ impl Verifier for MVerifier {
             (Fault::ExpiredAsInvalid, Err(VerifyError::Expired)) => Err(VerifyError::Invalid),
             (Fault::UnknownKeyAccepted, Err(VerifyError::UnknownKey(fp))) => {
                 self.yes(request.purpose, request.digest, &fp)
-            }
-            (Fault::ReadErrorAccepted, Err(VerifyError::Failed(_))) => {
-                self.yes(request.purpose, request.digest, fp)
             }
             (Fault::SignatureNotBoundToFile, Err(VerifyError::Invalid))
                 if request.signature.is_some_and(|s| {
