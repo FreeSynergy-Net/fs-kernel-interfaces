@@ -2,8 +2,8 @@
 //!
 //! Pattern: Value Object (parse once at the edge) - split from `form_entry.rs`; the entry that uses them stays there.
 
-use fs_kernel_types::TypeProblem;
 use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{BasicType, TypeProblem};
 
 /// The longest word of a form, a field or a channel, in bytes.
 pub const FORM_WORD_MAX: usize = 64;
@@ -39,8 +39,13 @@ impl std::fmt::Display for FormWord {
     }
 }
 
-/// Pattern: Value Object - the basic type of a field as `forms.json` says it (`fields`: `text`, `number`, `date-time` ...), the same words as
-/// the basic types of the form binding. An unknown word is refused, never kept as "unknown".
+/// Pattern: Value Object - the basic type of a field as `forms.json` says it (`fields`: `text`, `number`, `date-time`, `measure` ...), the
+/// forms-side view of [`BasicType`] of fs-kernel-types: ONE table ([`FieldBasic::TABLE`]) holds word and basic type, nothing else lists them.
+/// An unknown word is refused, never kept as "unknown".
+///
+/// Left out of forms (a `BasicType` with no word here, a field of it is shown by the sheet-to-forms mapping of the host, not by a word of
+/// `forms.json`): `Name`, `Address`, `Place`, `Language`, `Key`, `Time`, `Color`, `TimeZone`, `LocalDateTime`, `ObjectId`, `InlineText`,
+/// `MediaType`, `Gtin`, `Secret`, `Line`, `Prose` and `Unknown`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[non_exhaustive]
 pub enum FieldBasic {
@@ -50,9 +55,9 @@ pub enum FieldBasic {
     Email,
     /// `phone`.
     Phone,
-    /// `number`.
+    /// `number` (a whole number of the sheet, `Integer`).
     Number,
-    /// `bool`.
+    /// `bool` (`Flag`).
     Bool,
     /// `date`.
     Date,
@@ -68,46 +73,75 @@ pub enum FieldBasic {
     Link,
     /// `image`.
     Image,
+    /// `multilineText`.
+    MultilineText,
+    /// `whole` (a whole number from 0 up).
+    Whole,
+    /// `duration` (a span of time).
+    Duration,
+    /// `measure` (a number with a unit; may declare its dimension).
+    Measure,
 }
 
 impl FieldBasic {
-    const ALL: [Self; 12] = [
-        Self::Text,
-        Self::Email,
-        Self::Phone,
-        Self::Number,
-        Self::Bool,
-        Self::Date,
-        Self::DateTime,
-        Self::Choice,
-        Self::Reference,
-        Self::Keywords,
-        Self::Link,
-        Self::Image,
+    /// The one table: this basic, its word of `forms.json`, its `BasicType`. Every basic is listed once, in order.
+    pub const TABLE: [(Self, &'static str, BasicType); 16] = [
+        (Self::Text, "text", BasicType::Text),
+        (Self::Email, "email", BasicType::Email),
+        (Self::Phone, "phone", BasicType::Phone),
+        (Self::Number, "number", BasicType::Integer),
+        (Self::Bool, "bool", BasicType::Flag),
+        (Self::Date, "date", BasicType::Date),
+        (Self::DateTime, "date-time", BasicType::DateTime),
+        (Self::Choice, "choice", BasicType::Choice),
+        (Self::Reference, "reference", BasicType::Reference),
+        (Self::Keywords, "keywords", BasicType::Keywords),
+        (Self::Link, "link", BasicType::Link),
+        (Self::Image, "image", BasicType::Image),
+        (
+            Self::MultilineText,
+            "multilineText",
+            BasicType::MultilineText,
+        ),
+        (Self::Whole, "whole", BasicType::Whole),
+        (Self::Duration, "duration", BasicType::Duration),
+        (Self::Measure, "measure", BasicType::Measure),
     ];
+
+    fn row(self) -> &'static (Self, &'static str, BasicType) {
+        Self::TABLE
+            .iter()
+            .find(|(basic, _, _)| *basic == self)
+            .expect("every FieldBasic is in the table (a test checks it)")
+    }
 
     /// The word of `forms.json`.
     #[must_use]
     pub fn word(self) -> &'static str {
-        match self {
-            Self::Text => "text",
-            Self::Email => "email",
-            Self::Phone => "phone",
-            Self::Number => "number",
-            Self::Bool => "bool",
-            Self::Date => "date",
-            Self::DateTime => "date-time",
-            Self::Choice => "choice",
-            Self::Reference => "reference",
-            Self::Keywords => "keywords",
-            Self::Link => "link",
-            Self::Image => "image",
-        }
+        self.row().1
+    }
+
+    /// The `BasicType` of fs-kernel-types this basic stands for.
+    #[must_use]
+    pub fn basic_type(self) -> BasicType {
+        self.row().2
     }
 
     /// The basic type of a word; `None` for every other word (`unknown` too).
     #[must_use]
     pub fn from_word(word: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|b| b.word() == word)
+        Self::TABLE
+            .iter()
+            .find(|(_, w, _)| *w == word)
+            .map(|(basic, _, _)| *basic)
+    }
+
+    /// The basic of a `BasicType`; `None` for one that forms leave out (see the type doc).
+    #[must_use]
+    pub fn from_basic_type(basic: BasicType) -> Option<Self> {
+        Self::TABLE
+            .iter()
+            .find(|(_, _, t)| *t == basic)
+            .map(|(b, _, _)| *b)
     }
 }

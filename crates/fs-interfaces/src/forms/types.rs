@@ -1,5 +1,7 @@
 //! The data model of the catalog: forms, channels, versions. Pattern: Value Object.
 
+use fs_kernel_types::BasicType;
+
 /// How far a form is built.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -61,25 +63,31 @@ impl Art {
         .find(|a| a.name() == word)
     }
 
-    /// The fs-kernel-types basic types (names as in `fs_forms_bind::Basic`) a field may have to fill a channel of this art. Empty for
-    /// `Records` and `Command`: those channels name a record type or a command, not a field.
+    /// The fs-kernel-types basic types a field may have to fill a channel of this art. Empty for `Records` and `Command`: those channels
+    /// name a record type or a command, not a field.
     #[must_use]
-    pub fn allowed_basics(self) -> &'static [&'static str] {
+    pub fn allowed_basics(self) -> &'static [BasicType] {
         match self {
             Art::Records | Art::Command => &[],
             Art::Text => &[
-                "Text",
-                "Email",
-                "Phone",
-                "Choice",
-                "Keywords",
-                "Link",
-                "Reference",
+                BasicType::Text,
+                BasicType::MultilineText,
+                BasicType::Email,
+                BasicType::Phone,
+                BasicType::Choice,
+                BasicType::Keywords,
+                BasicType::Link,
+                BasicType::Reference,
             ],
-            Art::Flag => &["Bool"],
-            Art::Number => &["Number"],
-            Art::Time => &["Date", "DateTime"],
-            Art::Reference => &["Reference", "Image", "Link"],
+            Art::Flag => &[BasicType::Flag],
+            Art::Number => &[
+                BasicType::Integer,
+                BasicType::Whole,
+                BasicType::Duration,
+                BasicType::Measure,
+            ],
+            Art::Time => &[BasicType::Date, BasicType::DateTime],
+            Art::Reference => &[BasicType::Reference, BasicType::Image, BasicType::Link],
         }
     }
 }
@@ -179,9 +187,9 @@ impl Channel {
         self.arts.contains(&art)
     }
 
-    /// Whether a field of this fs-kernel-types basic type (name as in `Art::allowed_basics`) may fill the channel: some art of the set lists it.
+    /// Whether a field of this fs-kernel-types basic type (see `Art::allowed_basics`) may fill the channel: some art of the set lists it.
     #[must_use]
-    pub fn accepts_basic(&self, basic: &str) -> bool {
+    pub fn accepts_basic(&self, basic: BasicType) -> bool {
         self.arts
             .iter()
             .any(|a| a.allowed_basics().contains(&basic))

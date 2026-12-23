@@ -2,8 +2,8 @@
 //! fills a text channel as a value kind of its own.
 
 use fs_kernel_interfaces::forms::{self, Art, MARK_CHANNEL, MARK_KEY_MAX, MarkKey};
-use fs_kernel_types::TypeProblem;
 use fs_kernel_types::contract_name::CheckedName;
+use fs_kernel_types::{BasicType, TypeProblem};
 
 #[test]
 fn mark_is_one_optional_channel_more_and_nothing_else_changed() {
@@ -50,13 +50,13 @@ fn a_mark_is_a_key_and_never_a_free_text_or_a_flag() {
 
 #[test]
 fn phone_fills_a_text_channel_as_its_own_basic() {
-    assert!(Art::Text.allowed_basics().contains(&"Phone"));
+    assert!(Art::Text.allowed_basics().contains(&BasicType::Phone));
     let fields = forms::find_key("single-record@1.3.0")
         .unwrap()
         .channel("fields")
         .unwrap();
-    assert!(fields.accepts_basic("Phone"));
+    assert!(fields.accepts_basic(BasicType::Phone));
     for art in [Art::Number, Art::Flag, Art::Time, Art::Reference] {
-        assert!(!art.allowed_basics().contains(&"Phone"), "{art:?}");
+        assert!(!art.allowed_basics().contains(&BasicType::Phone), "{art:?}");
     }
 }

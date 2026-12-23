@@ -1,6 +1,7 @@
 //! The form catalog (draft): the built-in file parses, is consistent, the reader refuses bad files, and the contract `FormSource`
 //! exists with its own file id while the ids of the older contracts stay as they were.
 
+use fs_kernel_types::BasicType;
 use std::path::{Path, PathBuf};
 
 use fs_kernel_interfaces::forms::{
@@ -68,11 +69,16 @@ fn only_the_seven_arts_are_used() {
     assert_eq!(facts.arts, [Art::Text, Art::Number, Art::Time, Art::Flag]);
     assert!(facts.accepts(Art::Time) && !facts.accepts(Art::Records));
     assert!(
-        facts.accepts_basic("DateTime")
-            && facts.accepts_basic("Bool")
-            && !facts.accepts_basic("Image")
+        facts.accepts_basic(BasicType::DateTime)
+            && facts.accepts_basic(BasicType::Flag)
+            && !facts.accepts_basic(BasicType::Image)
     );
-    assert!(!tree.channel("title").unwrap().accepts_basic("Number"));
+    assert!(
+        !tree
+            .channel("title")
+            .unwrap()
+            .accepts_basic(BasicType::Integer)
+    );
     assert_eq!(
         forms::find_key("checklist@1.0.0")
             .unwrap()
@@ -111,11 +117,15 @@ fn every_form_is_consistent() {
 
 #[test]
 fn the_art_table_names_basics() {
-    assert_eq!(Art::Time.allowed_basics(), ["Date", "DateTime"]);
-    assert_eq!(Art::Records.allowed_basics(), [] as [&str; 0]);
-    assert_eq!(Art::Flag.allowed_basics(), ["Bool"]);
-    assert_eq!(Art::Number.allowed_basics(), ["Number"]);
-    assert!(Art::Text.allowed_basics().contains(&"Choice"));
+    use BasicType as B;
+    assert_eq!(Art::Time.allowed_basics(), [B::Date, B::DateTime]);
+    assert_eq!(Art::Records.allowed_basics(), [] as [BasicType; 0]);
+    assert_eq!(Art::Flag.allowed_basics(), [BasicType::Flag]);
+    assert_eq!(
+        Art::Number.allowed_basics(),
+        [B::Integer, B::Whole, B::Duration, B::Measure]
+    );
+    assert!(Art::Text.allowed_basics().contains(&BasicType::Choice));
 }
 
 #[test]

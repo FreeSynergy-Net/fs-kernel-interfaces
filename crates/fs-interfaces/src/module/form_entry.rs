@@ -9,20 +9,21 @@ use fs_kernel_types::contract_name::CheckedName;
 use semver::Version;
 
 use super::TargetType;
-use super::form_word::{FieldBasic, FormWord};
+use super::field_desc::{FieldDesc, RawField};
+use super::form_word::FormWord;
 use crate::forms::parse_version;
 
 /// Why a [`RawFormEntry`] is no [`FormEntry`]: a fixed `code` and the word it is about.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FormEntryProblem {
-    /// What is wrong (`form-entry-bad-name`, `-bad-version`, `-bad-type`, `-bad-field-name`, `-unknown-field-word`, `-bad-map`).
+    /// What is wrong (`form-entry-bad-name`, `-bad-version`, `-bad-type`, `-bad-field-name`, `-unknown-field-word`, `-dimension-not-measure`, `-bad-dimension`, `-bad-map`).
     pub code: &'static str,
     /// The word that was refused (as written).
     pub about: String,
 }
 
 impl FormEntryProblem {
-    fn new(code: &'static str, about: &str) -> Self {
+    pub(super) fn new(code: &'static str, about: &str) -> Self {
         Self {
             code,
             about: about.to_owned(),
@@ -50,8 +51,8 @@ pub struct RawFormEntry {
     pub version: String,
     /// The kind the entry serves (`type`, the `object` word of the kind).
     pub type_word: String,
-    /// Field name and basic word, in order.
-    pub fields: Vec<(String, String)>,
+    /// The fields (name, basic word, dimension), in order.
+    pub fields: Vec<RawField>,
     /// The map; `None` = the entry says none.
     pub map: Option<RawFormMap>,
 }
@@ -90,7 +91,7 @@ pub struct FormEntry {
     name: FormWord,
     version: Version,
     type_word: TargetType,
-    fields: Vec<(FormWord, FieldBasic)>,
+    fields: Vec<(FormWord, FieldDesc)>,
     map: Option<FormMap>,
 }
 
@@ -99,7 +100,7 @@ impl FormEntry {
     ///
     /// # Errors
     /// [`FormEntryProblem`]: an empty or bad name, a version that is not `x.y.z`, an empty `type`, a bad field name, a field word that
-    /// is no basic word, a field name twice, or a map whose `items`, `label` or column is bad or names no field of the entry.
+    /// is no basic word, a dimension on a field that is no `measure` or that is no dimension name, a field name twice, or a map whose `items`, `label` or column is bad or names no field of the entry.
     pub fn parse(raw: &RawFormEntry) -> Result<Self, FormEntryProblem> {
         let name = FormWord::parse(&raw.name)
             .map_err(|_| FormEntryProblem::new("form-entry-bad-name", &raw.name))?;
@@ -108,15 +109,17 @@ impl FormEntry {
         let type_word = TargetType::parse(&raw.type_word)
             .ok_or_else(|| FormEntryProblem::new("form-entry-bad-type", &raw.type_word))?;
         let mut fields = Vec::with_capacity(raw.fields.len());
-        for (field, word) in &raw.fields {
-            let field_name = FormWord::parse(field)
-                .map_err(|_| FormEntryProblem::new("form-entry-bad-field-name", field))?;
-            let basic = FieldBasic::from_word(word)
-                .ok_or_else(|| FormEntryProblem::new("form-entry-unknown-field-word", word))?;
+        for field in &raw.fields {
+            let field_name = FormWord::parse(&field.name)
+                .map_err(|_| FormEntryProblem::new("form-entry-bad-field-name", &field.name))?;
+            let desc = FieldDesc::parse(field)?;
             if fields.iter().any(|(seen, _)| *seen == field_name) {
-                return Err(FormEntryProblem::new("form-entry-duplicate-field", field));
+                return Err(FormEntryProblem::new(
+                    "form-entry-duplicate-field",
+                    &field.name,
+                ));
             }
-            fields.push((field_name, basic));
+            fields.push((field_name, desc));
         }
         let map = raw.map.as_ref().map(parse_map).transpose()?;
         if let Some(map) = &map {
@@ -150,7 +153,7 @@ impl FormEntry {
             fields: self
                 .fields
                 .iter()
-                .map(|(n, b)| (n.to_string(), b.word().to_owned()))
+                .map(|(n, d)| d.to_raw(n.to_string()))
                 .collect(),
             map: self.map.as_ref().map(|m| RawFormMap {
                 items: m.items.as_str().to_owned(),
@@ -178,9 +181,9 @@ impl FormEntry {
         &self.type_word
     }
 
-    /// The fields and their basic types, in order.
+    /// The fields and their descriptions (basic type, dimension), in order.
     #[must_use]
-    pub fn fields(&self) -> &[(FormWord, FieldBasic)] {
+    pub fn fields(&self) -> &[(FormWord, FieldDesc)] {
         &self.fields
     }
 
