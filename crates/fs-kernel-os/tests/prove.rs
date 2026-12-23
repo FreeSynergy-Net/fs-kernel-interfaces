@@ -232,3 +232,42 @@ fn a_hard_link_to_a_shell_is_a_launcher_by_identity_whatever_its_name() {
         Err(PlaceRefusal::Launcher)
     );
 }
+
+#[test]
+fn versioned_interpreters_and_debuggers_are_launchers_by_prefix_or_name() {
+    let bin = || Anchor::new("/usr/bin").expect("absolute");
+    let names = [
+        "perl5.36",
+        "ruby3.2",
+        "lua5.4",
+        "nodejs",
+        "php8.2",
+        "python3.12",
+        "tclsh",
+        "wish",
+        "expect",
+        "pwsh",
+        "systemd-run",
+        "run0",
+        "strace",
+        "gdb",
+    ];
+    let family = Lying(SystemAnchors {
+        starter: bin(),
+        modules: bin(),
+        programs: bin(),
+        share: bin(),
+        tools: vec![bin()],
+        elevatable: names
+            .iter()
+            .map(|n| format!("/usr/bin/{n}").into())
+            .collect(),
+    });
+    for name in names {
+        assert_eq!(
+            trust_system_tool(&family, Path::new(&format!("/usr/bin/{name}"))),
+            Err(PlaceRefusal::Launcher),
+            "{name} is a launcher even when listed"
+        );
+    }
+}

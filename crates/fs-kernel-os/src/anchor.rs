@@ -60,6 +60,9 @@ pub struct SystemAnchors {
     /// THE CONTROL of elevation: the CLOSED list of exact absolute paths of the tools this family may run elevated (`/usr/bin/dnf`,
     /// `/usr/bin/rpm`, ...), as data of the family. `trust_system_tool` refuses every path that is not on it, however harmless its name;
     /// a name floor in the kernel (shells, interpreters, launchers) refuses `sh`, `env`, `python*` ... even when somebody lists them.
+    ///
+    /// The entries are REAL file paths: what is compared is the canonical path of the checked file (no link at any level, so the path
+    /// asked is the path of the file); a path through a link, or a name that only resolves to a listed file, is not on the list.
     pub elevatable: Vec<std::path::PathBuf>,
 }
 

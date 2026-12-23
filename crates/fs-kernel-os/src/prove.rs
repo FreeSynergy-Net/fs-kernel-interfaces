@@ -64,16 +64,61 @@ fn person_programs_root() -> Option<std::path::PathBuf> {
 /// Names that are NEVER run elevated, whatever a family lists (a backstop of the code, not the control: the control is the family's
 /// closed list): shells, interpreters and launchers that turn one prompt into any command.
 const LAUNCHERS: &[&str] = &[
-    "sh", "bash", "dash", "zsh", "ksh", "csh", "tcsh", "fish", "ash", "env", "perl", "ruby",
-    "node", "lua", "busybox", "sudo", "su", "doas", "pkexec", "nice", "nohup", "timeout", "xargs",
-    "setsid", "chroot", "unshare", "nsenter", "flock", "awk", "gawk", "find",
+    "sh",
+    "bash",
+    "dash",
+    "zsh",
+    "ksh",
+    "csh",
+    "tcsh",
+    "fish",
+    "ash",
+    "env",
+    "perl",
+    "ruby",
+    "node",
+    "lua",
+    "busybox",
+    "sudo",
+    "su",
+    "doas",
+    "pkexec",
+    "nice",
+    "nohup",
+    "timeout",
+    "xargs",
+    "setsid",
+    "chroot",
+    "unshare",
+    "nsenter",
+    "flock",
+    "awk",
+    "gawk",
+    "find",
+    "tclsh",
+    "wish",
+    "expect",
+    "pwsh",
+    "systemd-run",
+    "run0",
+    "strace",
+    "gdb",
 ];
+
+/// Interpreter families: every name that STARTS with one of these words is a launcher (`perl5.36`, `ruby3.2`, `lua5.4`, `nodejs`,
+/// `php8.2`, `python3.12`).
+const LAUNCHER_PREFIXES: &[&str] = &["perl", "ruby", "lua", "node", "php", "python"];
 
 /// Whether the file name is a shell, an interpreter or a launcher (`python3.12` is one: every name that starts with `python`).
 fn is_launcher(path: &Path) -> bool {
     path.file_name()
         .and_then(|name| name.to_str())
-        .is_none_or(|name| name.starts_with("python") || LAUNCHERS.contains(&name))
+        .is_none_or(|name| {
+            LAUNCHER_PREFIXES
+                .iter()
+                .any(|prefix| name.starts_with(prefix))
+                || LAUNCHERS.contains(&name)
+        })
 }
 
 /// Which owners a level of the walk may have.
