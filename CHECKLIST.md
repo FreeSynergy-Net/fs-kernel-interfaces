@@ -736,3 +736,5 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] Overlap to keep tested: markdown-tasks and plain Markdown both claim `text/markdown` + `md`; the graph answers `Ambiguous` unless an order or assignment says which (tests: `an_assignment_beats_a_claim_and_a_claim_never_takes_over`).
 - [ ] A wildcard media type cannot be built (`MediaType::new` refuses `*`); test pins it. If a wildcard is ever allowed, `max_media_types` is the only guard.
 - [ ] `GraphRefused::TooDeep` uses recursion for depth/height; fine at the default bound of 8, but a large owner bound needs an iterative walk.
+
+- [ ] (c16, 24.12.) The object part of the format graph lives in `fs-lib-formats` since the split (local head); the cards above on `Merge`, `DirectorySource` and the graph tests move with it (see that repo's CHECKLIST). Left here: the declaration, the small types in `family.rs`, probe/Fetcher (to leave for the connection family once the callers are counted, decision f4).

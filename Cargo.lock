@@ -722,7 +722,6 @@ dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-formats",
  "fs-kernel-registry",
- "fs-kernel-signing",
  "fs-kernel-types",
 ]
 

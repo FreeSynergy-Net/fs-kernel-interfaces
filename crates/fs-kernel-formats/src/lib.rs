@@ -15,9 +15,8 @@
 //! [`Fetcher`] it is handed.
 
 mod declared;
-mod directory;
+mod family;
 mod find;
-mod graph;
 mod media;
 mod probe;
 
@@ -28,14 +27,10 @@ pub mod conformance;
 pub use fs_kernel_registry as registry;
 
 pub use declared::{Declared, FormatSpec, HostPattern, ServiceSpec, SpecFault};
-pub use directory::{DirectorySource, Loaded};
+pub use family::{Capability, FamilyKey, FormatNode, NodeKey};
 pub use find::{Candidate, Evidence, Finding, HEAD_LIMIT, Sample, Sniffer};
 /// The shapes of a declaration are keys of kinds. The type lives with the other checked names in `fs-kernel-types`; re-exported so an
 /// adapter needs one import.
 pub use fs_kernel_types::contract_name::{CheckedName, KindKey};
-pub use graph::{
-    Assignments, AttachRefused, Capability, Choice, FamilyKey, FormatGraph, FormatNode, Formats,
-    Limits, Merge, NodeKey, Order,
-};
 pub use media::{Ending, FeatureName, Openness};
 pub use probe::{Address, Fetched, Fetcher, NotFetched, Probe};
