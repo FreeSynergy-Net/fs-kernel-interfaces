@@ -764,6 +764,7 @@ dependencies = [
  "fs-kernel-registry",
  "fs-kernel-storage",
  "fs-kernel-types",
+ "fs-kernel-way",
  "futures",
  "semver",
  "serde_json",
@@ -815,6 +816,7 @@ dependencies = [
  "fs-kernel-interfaces",
  "fs-kernel-risk",
  "fs-kernel-types",
+ "fs-kernel-way",
  "futures",
  "jsonschema",
  "serde",
@@ -836,6 +838,7 @@ dependencies = [
  "fs-kernel-signing",
  "fs-kernel-storage",
  "fs-kernel-types",
+ "fs-kernel-way",
  "serde_json",
  "tokio",
  "toml 1.2.3+spec-1.1.0",
@@ -924,6 +927,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-trusted-path"
+version = "0.14.5"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "dd57867bce6bb583c2efde49bff956c56d6491fdaf9414fb61ad69d1715161e3"
+dependencies = [
+ "rustix 1.1.6",
+ "same-file",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "fs-kernel-types"
 version = "0.2.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -962,6 +976,19 @@ checksum = "73e3e4f465acdb683fe52bf547623f5f78b0dbad9efc2af7af75b471c16c5b2f"
 dependencies = [
  "async-trait",
  "fs-kernel-types",
+]
+
+[[package]]
+name = "fs-kernel-way"
+version = "0.15.1"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "e743e394354094740bfc1a270f9e5272855ccc4c343808f01593fee67fe82836"
+dependencies = [
+ "fs-kernel-trusted-path",
+ "fs-kernel-types",
+ "futures",
+ "rustix 1.1.6",
+ "tokio",
 ]
 
 [[package]]
@@ -2152,6 +2179,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
+name = "same-file"
+version = "1.0.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
+dependencies = [
+ "winapi-util",
+]
+
+[[package]]
 name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2970,6 +3006,15 @@ dependencies = [
  "quote",
  "syn 2.0.119",
  "wiggle-generate",
+]
+
+[[package]]
+name = "winapi-util"
+version = "0.1.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
+dependencies = [
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
