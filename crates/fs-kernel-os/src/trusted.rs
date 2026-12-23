@@ -85,6 +85,10 @@ impl TrustedProgram {
     }
 }
 
+/// HONEST LIMIT (card K10 of Advisor4): device and inode prove WHICH file, not its CONTENT. A declared binary in a place the person can write
+/// can be rewritten in place and keeps its identity. For seats that matter, the binary must lie in a root-owned place or its digest must come
+/// from the signed package and be compared too (a card of the install path).
+///
 /// Pattern: Value Object - the binary an installed package declared for one of its programs: its path and the identity of the file the
 /// proof read. ONE type for the door's proof of an own program (the peer's `/proc/<pid>/exe`) and for the takeover of an instance: no
 /// second, path-only form. Only [`declare_binary`](crate::declare_binary) makes one (the constructor is crate-private).

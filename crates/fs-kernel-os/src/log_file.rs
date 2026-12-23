@@ -76,6 +76,10 @@ impl LogFile {
     }
 }
 
+/// HONEST LIMIT (card K1 of Advisor3): the walk of the folders and the open of the file are two steps on a path; a process of the SAME user can
+/// swap a folder between them. The open reads the facts of the handle (no FIFO, one link, owner, mode), so a swapped FILE is caught; a swapped
+/// FOLDER of the same user is the same-user limit of this whole layer (the seat narrows, it does not prove). `O_CLOEXEC` is the default of the open.
+///
 /// Proves `path` to be a place for the log file of a program of `person`: absolute, no climbing, below the person's state or data place (data of
 /// the family) and the folders on the way (from that place down) are plain: no link, not writable by group or others, owned by this user.
 ///
