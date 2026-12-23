@@ -93,3 +93,28 @@ fn ai_access_defaults_to_no_and_the_writer_always_says_it() {
     let got = refused(|v| v["kinds"][1]["ai_access"] = "admin".into());
     assert_eq!(got, ("catalog-bad-value", "kinds[1].ai_access".to_owned()));
 }
+
+#[test]
+fn the_text_ceilings_of_a_field_are_checked_counts() {
+    for key in ["max_languages", "max_value_bytes", "max_total_bytes"] {
+        for bad in [
+            serde_json::json!(0),
+            serde_json::json!(-1),
+            serde_json::json!(2.5),
+            serde_json::json!(4_294_967_296_u64),
+        ] {
+            let got = refused(|v| v["kinds"][0]["fields"][0][key] = bad.clone());
+            assert_eq!(
+                got,
+                ("catalog-bad-value", format!("kinds[0].fields[0].{key}")),
+                "{key} {bad}"
+            );
+        }
+        let got = refused(|v| v["kinds"][0]["fields"][0][key] = "3".into());
+        assert_eq!(
+            got,
+            ("catalog-wrong-type", format!("kinds[0].fields[0].{key}")),
+            "{key}"
+        );
+    }
+}

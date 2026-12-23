@@ -4,6 +4,7 @@ Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6
 
 ## 0.9.0
 
+- Changed (breaking; AI-written, Claude Sonnet 5.5, c6): `CatalogField` carries the three text ceilings the object host reads, typed and optional: `max_languages`, `max_value_bytes`, `max_total_bytes` (`LimitCount`, a whole number from 1; the host clamps them under its floors). Written only when set.
 - Changed (breaking; AI-written, Claude Sonnet 5.5, c6): `CatalogKind.ai_access` is `AiAccess` with `#[default] No`, not an `Option`: a kind without the key reads `No` (fail closed), and the writer ALWAYS emits the resolved word (`"ai_access": "no"|"read"|"write"`), so the host never sees a missing key. An unknown word is refused.
 - Changed (breaking; AI-written, Claude Sonnet 5.5, c6): `ModuleCatalog` carries the three floor keys the object host enforces, typed and optional: `CatalogField.max_parts` and `CatalogField.secret` (`LimitCount`, `SecretMark`) and `ModuleCatalog.sees_limits` (`SeesLimits { hops, scan }`, each a `LimitCount`, a whole number from 1; the host clamps under its own floor). Written only when set; an unknown key inside `sees_limits` is refused.
 - Added (additive; AI-written, Claude Sonnet 5.5, c6; C8 card): `CatalogProblem::field()`, the first segment of the refused path, for a reader that sorts problems by the top-level field. Note for readers: `object` and `activity` are required per command (they were optional for the starter before); hand-made fixtures must carry them.

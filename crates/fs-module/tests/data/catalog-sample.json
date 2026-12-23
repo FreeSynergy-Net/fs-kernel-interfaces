@@ -159,7 +159,10 @@
           "label": "task.title",
           "name": "title",
           "required": true,
-          "secret": true
+          "secret": true,
+          "max_languages": 3,
+          "max_value_bytes": 4096,
+          "max_total_bytes": 16384
         },
         {
           "basic": "multilineText",

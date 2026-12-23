@@ -35,6 +35,12 @@ pub struct CatalogField {
     pub dimension: Option<DimensionName>,
     /// The ceiling of an owned part list (`max_parts`); the host holds a floor no catalog lifts.
     pub max_parts: Option<LimitCount>,
+    /// The most languages one text value holds (`max_languages`, for `line` and `prose`); the host clamps it under its floor.
+    pub max_languages: Option<LimitCount>,
+    /// The most bytes of one language of a text value (`max_value_bytes`).
+    pub max_value_bytes: Option<LimitCount>,
+    /// The most bytes of the whole map of a text value (`max_total_bytes`).
+    pub max_total_bytes: Option<LimitCount>,
     /// The field is secret (`"secret": true`): a floor, never indexed or listed by the host.
     pub secret: Option<SecretMark>,
 }
@@ -54,6 +60,9 @@ impl CatalogField {
             read_only: false,
             dimension: None,
             max_parts: None,
+            max_languages: None,
+            max_value_bytes: None,
+            max_total_bytes: None,
             secret: None,
         }
     }
@@ -75,6 +84,9 @@ impl CatalogField {
             read_only: o.flag("read_only")?,
             dimension: o.word("dimension", |t| DimensionName::parse(t).ok())?,
             max_parts: o.count("max_parts")?,
+            max_languages: o.count("max_languages")?,
+            max_value_bytes: o.count("max_value_bytes")?,
+            max_total_bytes: o.count("max_total_bytes")?,
             secret: o.flag("secret")?.then_some(SecretMark),
         };
         if field.dimension.is_some() && basic != BasicType::Measure {
@@ -112,8 +124,15 @@ impl CatalogField {
             "dimension",
             self.dimension.as_ref().map(CheckedName::as_str),
         );
-        if let Some(n) = self.max_parts {
-            put(&mut m, "max_parts", n.get());
+        for (key, n) in [
+            ("max_parts", self.max_parts),
+            ("max_languages", self.max_languages),
+            ("max_value_bytes", self.max_value_bytes),
+            ("max_total_bytes", self.max_total_bytes),
+        ] {
+            if let Some(n) = n {
+                put(&mut m, key, n.get());
+            }
         }
         put_if(&mut m, "secret", self.secret.is_some());
         Value::Object(m)
