@@ -1,7 +1,9 @@
 //! Pattern: Value Object (the declaration of a package) + Specification ([`Declared`]: "do you handle what was found?").
 //! One declaration per format or service, written by the package and carried unchanged by the catalog.
 
-use crate::{Ending, FeatureName, Finding, KindKey, Openness};
+use crate::{
+    Capability, Ending, FamilyKey, FeatureName, Finding, FormatNode, KindKey, NodeKey, Openness,
+};
 use fs_kernel_types::MediaType;
 
 /// One format a package handles, as the package declares it.
@@ -39,6 +41,10 @@ pub struct FormatSpec {
     /// `extensionsRequired`). A file that REQUIRES a feature not listed here is not this package's to read; the catalog picks
     /// the package that lists all of them, and none matching means the file is refused, never read wrong.
     pub reads_features: Vec<FeatureName>,
+    /// The families of the format graph this format hangs under (`picture`, `text`, `package`): at least one for the format to attach.
+    /// A family of the directory, never one of ours: a name that is no family there is refused when the format attaches. Replaces
+    /// `sub_class_of` (the first consumer's move deletes that field).
+    pub families: Vec<FamilyKey>,
 }
 
 impl FormatSpec {
@@ -57,7 +63,33 @@ impl FormatSpec {
             open_reason: String::new(),
             loses: Vec::new(),
             reads_features: Vec::new(),
+            families: Vec::new(),
         }
+    }
+
+    /// The same declaration, also hanging under this family.
+    #[must_use]
+    pub fn under(mut self, family: FamilyKey) -> Self {
+        if !self.families.contains(&family) {
+            self.families.push(family);
+        }
+        self
+    }
+
+    /// This declaration as a node of the format graph under the key of the package that handles it. The claims are what the declaration
+    /// says (`reads`, `writes`): claims, checked at use. With no family the node is refused when it attaches (`NoFamily`).
+    #[must_use]
+    pub fn to_node(&self, key: NodeKey) -> FormatNode {
+        let mut claims = Vec::new();
+        if self.reads {
+            claims.push(Capability::Read);
+        }
+        if self.writes {
+            claims.push(Capability::Write);
+        }
+        FormatNode::new(key, self.families.clone())
+            .with_media_types(vec![self.media_type.clone()])
+            .with_claims(&claims)
     }
 
     /// Whether every feature in `needed` is one this package reads (the plain format needs none).

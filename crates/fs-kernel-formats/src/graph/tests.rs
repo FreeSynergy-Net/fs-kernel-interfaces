@@ -197,3 +197,24 @@ fn an_unknown_media_type_has_no_candidate() {
         Choice::None
     );
 }
+
+#[test]
+fn a_spec_becomes_a_node_with_its_families_and_its_claims() {
+    use crate::FormatSpec;
+    let mut spec = FormatSpec::new(mt("image/svg+xml"))
+        .under(fam("picture"))
+        .under(fam("picture"));
+    spec.reads = true;
+    spec.writes = true;
+    assert_eq!(spec.families.len(), 1, "the same family twice is one");
+    let mut m = base();
+    m.attach(spec.to_node(key("fs-format-svg"))).unwrap();
+    let g = m.finish();
+    assert_eq!(g.under(&fam("picture"), C::Write).len(), 1);
+    // a spec with no family does not attach
+    let bare = FormatSpec::new(mt("image/gif")).to_node(key("fs-format-gif"));
+    assert_eq!(
+        base().attach(bare).unwrap_err(),
+        AttachRefused::NoFamily("fs-format-gif".to_owned())
+    );
+}
