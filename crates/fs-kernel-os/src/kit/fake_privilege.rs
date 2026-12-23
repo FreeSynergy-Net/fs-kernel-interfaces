@@ -5,7 +5,7 @@
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use fs_kernel_interfaces::module::Refusal;
+use crate::OsRefusal;
 
 use super::PrivilegeFixture;
 use crate::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Privilege};
@@ -80,7 +80,7 @@ impl FakePrivilege {
 }
 
 impl Privilege for FakePrivilege {
-    fn ask(&self, run: &ElevatedRun) -> Result<Ended, Refusal> {
+    fn ask(&self, run: &ElevatedRun) -> Result<Ended, OsRefusal> {
         self.ask_observed(run, &mut |_| {})
     }
 
@@ -88,7 +88,7 @@ impl Privilege for FakePrivilege {
         &self,
         _run: &ElevatedRun,
         observe: &mut dyn FnMut(ElevationStage),
-    ) -> Result<Ended, Refusal> {
+    ) -> Result<Ended, OsRefusal> {
         if self.unaskable_next.swap(false, Ordering::SeqCst) {
             let end = if self.mutant == Mutant::NotAskedAsCancelled {
                 ElevationEnd::Cancelled
@@ -96,11 +96,11 @@ impl Privilege for FakePrivilege {
                 ElevationEnd::NotAsked
             };
             observe(ElevationStage::Ended(end));
-            return Err(Refusal::forbidden("no dialog could be shown"));
+            return Err(OsRefusal::forbidden("no dialog could be shown"));
         }
         if self.block_next.swap(false, Ordering::SeqCst) {
             observe(ElevationStage::Ended(ElevationEnd::Blocked));
-            return Err(Refusal::forbidden("refused by policy"));
+            return Err(OsRefusal::forbidden("refused by policy"));
         }
         let remembered =
             self.mutant == Mutant::CachedYes && self.agreed_before.load(Ordering::SeqCst);
@@ -116,7 +116,7 @@ impl Privilege for FakePrivilege {
                     ElevationEnd::Cancelled
                 };
                 observe(ElevationStage::Ended(end));
-                return Err(Refusal::forbidden("the person refused"));
+                return Err(OsRefusal::forbidden("the person refused"));
             }
             self.agreed_before.store(true, Ordering::SeqCst);
         }

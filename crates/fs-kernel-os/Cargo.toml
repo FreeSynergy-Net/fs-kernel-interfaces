@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-os"
-description = "The contract `os` of FreeSynergy: the ONE operating-system object as a family template (privilege, places, processes, activity, package systems; each part is here or declared away, fail closed), the picking of the most derived family for a host, distro profiles as data, and the conformance kit. Traits, value objects, fakes and the kit only; no family code"
-version = "0.9.0"
+description = "The contract `os` of FreeSynergy: the ONE operating-system object as a family template (privilege, places, processes, activity, package systems, and the `link`: how a program is reached and who is on the other end, with the sealed Caller; each part is here or declared away, fail closed), the picking of the most derived family for a host, distro profiles as data, and the conformance kit. A leaf: traits, value objects, fakes and the kit only; no family code"
+version = "0.10.0"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
@@ -10,20 +10,34 @@ repository.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
-# `Host`, `Unsupported`, `Refusal`, `Keyed`, `Presence`: the door and the null object stay where they are.
-fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.9.0", registry = "freesynergy" }
-# `PackageName` and `Version` of the package systems.
-fs-kernel-catalogs = { path = "../fs-kernel-catalogs", version = "0.9.0", registry = "freesynergy" }
 # The one registry type (a leaf, std only): the families are registered in it.
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.6", registry = "freesynergy" }
 # `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
+# The moment of an accept (`ConnectedAt`) and the program file of a peer (`ImagePath`) of the link.
+fs-kernel-trusted-path = { version = "0.14.5", registry = "freesynergy" }
+futures = "0.3"
+# Only the two byte-stream traits: no `net`, no `signal`, so the link builds for wasm32.
+tokio = { version = "1", default-features = false, features = ["io-util"] }
 # Reads the data of the distro profiles (a table, no derive).
 toml = { version = "0.8", default-features = false, features = ["parse"] }
 
+# What the system says about a connection is read in `link` and nowhere else.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["process"] }
+tokio = { version = "1", default-features = false, features = ["io-util", "net"] }
+
+[target.'cfg(windows)'.dependencies]
+tokio = { version = "1", default-features = false, features = ["io-util", "net"] }
+
+[target.'cfg(unix)'.dev-dependencies]
+tokio = { version = "1", features = ["rt"] }
+
 [features]
+# `Caller::made_up`: a caller by hand, for TESTS only. Never default, never in a release tree (a tree row checks it).
+fake = []
 # The kit (rows K1 to K10) and ONE fake per part. Test equipment: off by default.
 kit = []
 
 [dev-dependencies]
-fs-kernel-os = { path = ".", features = ["kit"] }
+fs-kernel-os = { path = ".", features = ["kit", "fake"] }

@@ -3,7 +3,7 @@
 //! Pattern: Strategy - one source per OS (Wayland idle notify, Windows last input). The answer `Unavailable` is an answer:
 //! a source that cannot read says so and never guesses (RB-1, defined here once, contract D6).
 
-use fs_kernel_interfaces::Unsupported;
+use crate::Unsupported;
 
 /// Pattern: Value Object - what a source says about the person right now.
 #[derive(Clone, Debug, PartialEq, Eq)]

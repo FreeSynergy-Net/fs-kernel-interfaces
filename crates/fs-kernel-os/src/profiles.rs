@@ -4,7 +4,7 @@
 //! `os-release` words it matches. A profile adds no code and no part; one that names an unknown family fits nothing. The
 //! default set is data (`data/distro-profiles.toml`), replaceable by the caller.
 
-use fs_kernel_interfaces::object::Host;
+use crate::Host;
 use fs_kernel_types::contract_name::CheckedName;
 
 use crate::{DistroWord, FamilyName, ProfileName};
@@ -54,7 +54,7 @@ impl DistroProfile {
         let said = |fact: &str| {
             host.facts
                 .iter()
-                .filter(|value| value.path == fact)
+                .filter(|value| value.name == fact)
                 .flat_map(|value| value.text.split_whitespace())
                 .map(str::to_owned)
                 .collect::<Vec<_>>()

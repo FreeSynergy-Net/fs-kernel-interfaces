@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use fs_kernel_interfaces::object::Host;
+use crate::Host;
 
 use crate::offered::first_here;
 use crate::{

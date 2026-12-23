@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use fs_kernel_interfaces::module::Value;
-use fs_kernel_interfaces::object::Host;
+use fs_kernel_os::Host;
+use fs_kernel_os::HostFact;
 use fs_kernel_os::kit::{
     FakeActivity, FakeFamily, FakePlaces, FakePrivilege, FakeProcesses, Stand,
 };
@@ -25,7 +25,7 @@ pub fn person(text: &str) -> SessionPerson {
 fn says(host: &Host, fact: &str, word: &str) -> bool {
     host.facts
         .iter()
-        .filter(|v: &&Value| v.path == fact)
+        .filter(|v: &&HostFact| v.name == fact)
         .any(|v| v.text.split_whitespace().any(|w| w == word))
 }
 

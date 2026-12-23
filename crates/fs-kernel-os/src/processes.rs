@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use fs_kernel_interfaces::module::Refusal;
+use crate::OsRefusal;
 
 use crate::{Ended, SessionPerson, TrustedProgram};
 
@@ -83,7 +83,8 @@ pub trait Processes: Send + Sync {
     ///
     /// # Errors
     /// It could not be started: nothing runs.
-    fn start(&self, program: &TrustedProgram, person: &SessionPerson) -> Result<Started, Refusal>;
+    fn start(&self, program: &TrustedProgram, person: &SessionPerson)
+    -> Result<Started, OsRefusal>;
 
     /// Whether a process of the package with these `files` runs.
     fn running(&self, files: &PackageFiles) -> Running;
@@ -92,5 +93,5 @@ pub trait Processes: Send + Sync {
     ///
     /// # Errors
     /// It could not be stopped.
-    fn stop(&self, started: &Started) -> Result<Ended, Refusal>;
+    fn stop(&self, started: &Started) -> Result<Ended, OsRefusal>;
 }

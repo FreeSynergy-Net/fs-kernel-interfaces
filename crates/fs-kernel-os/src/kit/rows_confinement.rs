@@ -20,7 +20,7 @@ pub trait ConfinementFixture {
 }
 
 /// A plan the way must refuse: how to tell it, and the words of the broken row.
-type Refusal = (
+type OsRefusal = (
     ConfinementPlan,
     fn(&ConfinementRefused) -> bool,
     &'static str,
@@ -43,14 +43,14 @@ fn with_device(good: &ConfinementPlan, path: &str) -> ConfinementPlan {
 }
 
 /// The plans that must be refused, in the order of the rows.
-fn refusals(good: &ConfinementPlan, level: Option<u8>, linkable: bool) -> Vec<Refusal> {
+fn refusals(good: &ConfinementPlan, level: Option<u8>, linkable: bool) -> Vec<OsRefusal> {
     let mut wide = good.clone();
     wide.device_rights.make = true;
     let mut no_memory = good.clone();
     no_memory.memory = 0;
     let mut minimum = good.clone();
     minimum.minimum = Some(level.map_or(1, |l| l.saturating_add(1)));
-    let mut rows: Vec<Refusal> = vec![
+    let mut rows: Vec<OsRefusal> = vec![
         (
             with_read(good, "/home"),
             is_floor,

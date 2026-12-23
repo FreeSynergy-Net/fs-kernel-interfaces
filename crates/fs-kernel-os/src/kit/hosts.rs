@@ -2,8 +2,8 @@
 //!
 //! Pattern: Value Object (test data) - the machines K3 asks: a family repo says which sample picks which family.
 
-use fs_kernel_interfaces::module::Value;
-use fs_kernel_interfaces::object::Host;
+use crate::Host;
+use crate::HostFact;
 use fs_kernel_types::contract_name::CheckedName;
 
 use crate::ProfileName;
@@ -20,10 +20,10 @@ pub struct HostSample {
 fn sample(name: &str, triplet: &str, id: Option<&str>, like: Option<&str>) -> HostSample {
     let mut facts = Vec::new();
     if let Some(id) = id {
-        facts.push(Value::new(crate::FACT_ID, id));
+        facts.push(HostFact::new(crate::FACT_ID, id));
     }
     if let Some(like) = like {
-        facts.push(Value::new(crate::FACT_ID_LIKE, like));
+        facts.push(HostFact::new(crate::FACT_ID_LIKE, like));
     }
     HostSample {
         name: ProfileName::parse(name).expect("a sample name is a valid name"),

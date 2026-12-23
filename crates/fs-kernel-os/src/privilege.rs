@@ -6,7 +6,7 @@
 
 use std::ffi::OsString;
 
-use fs_kernel_interfaces::module::Refusal;
+use crate::OsRefusal;
 
 use crate::TrustedProgram;
 
@@ -87,7 +87,7 @@ pub trait Privilege: Send + Sync {
     ///
     /// # Errors
     /// The person refused, or could not be asked: nothing ran.
-    fn ask(&self, run: &ElevatedRun) -> Result<Ended, Refusal>;
+    fn ask(&self, run: &ElevatedRun) -> Result<Ended, OsRefusal>;
 
     /// Like [`ask`](Self::ask), and tells `observe` each [`ElevationStage`] as it is reached, so a host can show what the person
     /// is waiting for while the dialog is open.
@@ -106,7 +106,7 @@ pub trait Privilege: Send + Sync {
         &self,
         run: &ElevatedRun,
         observe: &mut dyn FnMut(ElevationStage),
-    ) -> Result<Ended, Refusal> {
+    ) -> Result<Ended, OsRefusal> {
         let answer = self.ask(run);
         match &answer {
             Ok(ended) => {
