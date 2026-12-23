@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use fs_kernel_interfaces::module::Refusal;
 
 use super::PrivilegeFixture;
-use crate::{ElevatedRun, Ended, Privilege};
+use crate::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Privilege};
 
 /// Pattern: Test double (recording) - a [`Privilege`] that records.
 pub struct FakePrivilege {
@@ -18,6 +18,9 @@ pub struct FakePrivilege {
     refuse_next: AtomicBool,
     cached: bool,
     agreed_before: AtomicBool,
+    fail_next: AtomicBool,
+    late_asking: bool,
+    cancel_as_failed: bool,
 }
 
 impl FakePrivilege {
@@ -31,6 +34,9 @@ impl FakePrivilege {
             refuse_next: AtomicBool::new(false),
             cached: false,
             agreed_before: AtomicBool::new(false),
+            fail_next: AtomicBool::new(false),
+            late_asking: false,
+            cancel_as_failed: false,
         }
     }
 
@@ -40,20 +46,61 @@ impl FakePrivilege {
         self.cached = true;
         self
     }
+
+    /// The MUTANT the row K12 must catch: `Asking` is reported only after the run started.
+    #[must_use]
+    pub fn with_late_asking(mut self) -> Self {
+        self.late_asking = true;
+        self
+    }
+
+    /// The MUTANT the row K12 must catch: a refused dialog is reported as a failed run.
+    #[must_use]
+    pub fn with_cancel_as_failed(mut self) -> Self {
+        self.cancel_as_failed = true;
+        self
+    }
 }
 
 impl Privilege for FakePrivilege {
-    fn ask(&self, _run: &ElevatedRun) -> Result<Ended, Refusal> {
+    fn ask(&self, run: &ElevatedRun) -> Result<Ended, Refusal> {
+        self.ask_observed(run, &mut |_| {})
+    }
+
+    fn ask_observed(
+        &self,
+        _run: &ElevatedRun,
+        observe: &mut dyn FnMut(ElevationStage),
+    ) -> Result<Ended, Refusal> {
         let remembered = self.cached && self.agreed_before.load(Ordering::SeqCst);
         if !remembered {
+            if !self.late_asking {
+                observe(ElevationStage::Asking);
+            }
             self.prompts.fetch_add(1, Ordering::SeqCst);
             if self.refuse_next.swap(false, Ordering::SeqCst) {
+                let end = if self.cancel_as_failed {
+                    ElevationEnd::Ran(Ended::Failed)
+                } else {
+                    ElevationEnd::Cancelled
+                };
+                observe(ElevationStage::Ended(end));
                 return Err(Refusal::forbidden("the person refused"));
             }
             self.agreed_before.store(true, Ordering::SeqCst);
         }
         self.ran.fetch_add(1, Ordering::SeqCst);
-        Ok(Ended::Succeeded)
+        if !remembered && self.late_asking {
+            observe(ElevationStage::Asking);
+        }
+        observe(ElevationStage::Running);
+        let ended = if self.fail_next.swap(false, Ordering::SeqCst) {
+            Ended::Failed
+        } else {
+            Ended::Succeeded
+        };
+        observe(ElevationStage::Ended(ElevationEnd::Ran(ended)));
+        Ok(ended)
     }
 }
 
@@ -72,6 +119,10 @@ impl PrivilegeFixture for FakePrivilege {
 
     fn prompts(&self) -> usize {
         self.prompts.load(Ordering::SeqCst)
+    }
+
+    fn fail_next_run(&self) {
+        self.fail_next.store(true, Ordering::SeqCst);
     }
 
     fn ran(&self) -> usize {

@@ -1,4 +1,4 @@
-//! The conformance kit of the OS contract: rows K1 to K11, and ONE fake per part.
+//! The conformance kit of the OS contract: rows K1 to K12, and ONE fake per part.
 //!
 //! Every family repo runs these rows (section 7a.5); a row returns the broken rows as words, empty means conformant (the shape
 //! of `check_package_state` in `fs-kernel-interfaces`).
@@ -15,6 +15,7 @@
 //! | K8 | [`check_package_system`] | the state of a package system is absent, present with its version, or an error; "cannot ask" is never absent |
 //! | K9 | [`check_activity`] | unavailable is an answer, never a guess |
 //! | K11 | [`check_package_work`] | a held package-manager lock reads as busy, a free one as idle, one that cannot be read (or a system that says nothing) as unknown; only idle settles |
+//! | K12 | [`check_elevation_stages`] | a granted elevation reports `Asking` (before the run starts), `Running`, `Ended(Succeeded)` once each in order; a refused dialog `Asking`, `Ended(Cancelled)` and no run; a failed run `Ended(Failed)` |
 //! | K10 | [`check_confinement`] | a plan that breaks a floor, asks no memory or more than the system gives is refused and changes nothing; a system that cannot confine says so and never claims a rule in force; a path a floor left out is said |
 //!
 //! K8 runs at the level of a package system; the state kit of the door (`check_package_state`) runs in `fs-os` over the generic
@@ -46,6 +47,6 @@ pub use rows_confinement::{ConfinementFixture, check_confinement};
 pub use rows_family::{SecurityRow, check_one_family_per_host, check_root, check_security_table};
 pub use rows_places::{PlacesFixture, check_places, check_trusted};
 pub use rows_run::{
-    PrivilegeFixture, ProcessesFixture, check_activity, check_package_system, check_package_work,
-    check_privilege, check_processes,
+    PrivilegeFixture, ProcessesFixture, check_activity, check_elevation_stages,
+    check_package_system, check_package_work, check_privilege, check_processes,
 };

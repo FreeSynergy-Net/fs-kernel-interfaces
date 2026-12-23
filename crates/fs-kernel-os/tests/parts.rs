@@ -7,8 +7,8 @@ use fs_kernel_catalogs::software::PackageName;
 use fs_kernel_interfaces::Unsupported;
 use fs_kernel_os::kit::{
     FakeActivity, FakePackageSystem, FakePlaces, FakePrivilege, FakeProcesses, ProcessesCase,
-    check_activity, check_package_system, check_package_work, check_places, check_privilege,
-    check_processes, check_trusted,
+    check_activity, check_elevation_stages, check_package_system, check_package_work, check_places,
+    check_privilege, check_processes, check_trusted,
 };
 use fs_kernel_os::{Activity, PackageSystemName, PackageWork, Places};
 use fs_kernel_types::contract_name::CheckedName;
@@ -26,6 +26,58 @@ fn k4_a_cached_yes_is_caught() {
     assert!(red(check_privilege(
         &FakePrivilege::new(run()).with_cached_yes()
     )));
+}
+
+#[test]
+fn k12_elevation_stages_are_reported_in_order() {
+    assert_eq!(
+        check_elevation_stages(&FakePrivilege::new(run())),
+        Vec::<&str>::new()
+    );
+}
+
+#[test]
+fn k12_asking_after_the_run_started_is_caught() {
+    assert!(red(check_elevation_stages(
+        &FakePrivilege::new(run()).with_late_asking()
+    )));
+}
+
+#[test]
+fn k12_a_cancel_reported_as_failed_is_caught() {
+    assert!(red(check_elevation_stages(
+        &FakePrivilege::new(run()).with_cancel_as_failed()
+    )));
+}
+
+#[test]
+fn k12_the_default_reports_running_then_ended_and_cancel_on_refusal() {
+    use fs_kernel_os::{ElevationEnd, ElevationStage, Ended, Privilege};
+    struct Plain(bool);
+    impl Privilege for Plain {
+        fn ask(
+            &self,
+            _: &fs_kernel_os::ElevatedRun,
+        ) -> Result<Ended, fs_kernel_interfaces::module::Refusal> {
+            if self.0 {
+                Ok(Ended::Failed)
+            } else {
+                Err(fs_kernel_interfaces::module::Refusal::forbidden("no"))
+            }
+        }
+    }
+    let mut seen = Vec::new();
+    let _ = Plain(true).ask_observed(&run(), &mut |s| seen.push(s));
+    assert_eq!(
+        seen,
+        [
+            ElevationStage::Running,
+            ElevationStage::Ended(ElevationEnd::Ran(Ended::Failed))
+        ]
+    );
+    let mut seen = Vec::new();
+    let _ = Plain(false).ask_observed(&run(), &mut |s| seen.push(s));
+    assert_eq!(seen, [ElevationStage::Ended(ElevationEnd::Cancelled)]);
 }
 
 #[test]

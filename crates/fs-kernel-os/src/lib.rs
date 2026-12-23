@@ -63,7 +63,7 @@ pub use package_work::PackageWork;
 pub use place_refusal::PlaceRefusal;
 pub use places::{Inspected, Links, Places, Writers};
 pub use plain_name::NAME_MAX;
-pub use privilege::{ElevatedRun, Ended, Privilege};
+pub use privilege::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Privilege};
 pub use processes::{PackageFiles, ProcessId, Processes, Running, Started};
 pub use profiles::{DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, ProfileTableError};
 pub use registry::{FamilyRegistry, NoFamily};

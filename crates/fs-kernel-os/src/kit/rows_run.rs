@@ -6,8 +6,8 @@ use fs_kernel_catalogs::software::PackageName;
 use fs_kernel_interfaces::object::Presence;
 
 use crate::{
-    Activity, ActivitySource, ElevatedRun, PackageFiles, PackageSystem, PackageWork, Privilege,
-    Processes, SessionPerson, TrustedProgram,
+    Activity, ActivitySource, ElevatedRun, ElevationEnd, ElevationStage, Ended, PackageFiles,
+    PackageSystem, PackageWork, Privilege, Processes, SessionPerson, TrustedProgram,
 };
 
 /// Pattern: Test fixture (Template Method hooks) - what K4 is asked: a privilege that records, and one fixture run.
@@ -18,6 +18,8 @@ pub trait PrivilegeFixture {
     fn run(&self) -> ElevatedRun;
     /// The person refuses the next prompt.
     fn refuse_next_prompt(&self);
+    /// The next granted run ends as failed.
+    fn fail_next_run(&self);
     /// How many prompts the person saw.
     fn prompts(&self) -> usize;
     /// How many runs happened.
@@ -39,6 +41,62 @@ pub fn check_privilege(fixture: &dyn PrivilegeFixture) -> Vec<&'static str> {
     let answer = fixture.privilege().ask(&run);
     if answer.is_ok() || fixture.ran() != ran || fixture.prompts() != prompts + 1 {
         broken.push("K4 a refused prompt is a refusal and nothing ran");
+    }
+    broken
+}
+
+/// K12: the stages of an elevation, seen through `ask_observed`: a granted run gives `Asking`, `Running`, `Ended(Ran(Succeeded))`
+/// in this order, `Asking` BEFORE the run starts; a refused dialog gives `Asking`, `Ended(Cancelled)` and the run never starts;
+/// a failed run ends `Ran(Failed)`; each stage once.
+#[must_use]
+pub fn check_elevation_stages(fixture: &dyn PrivilegeFixture) -> Vec<&'static str> {
+    let mut broken = Vec::new();
+    let run = fixture.run();
+    let mut seen = Vec::new();
+    let mut ran_at_asking = None;
+    let before = fixture.ran();
+    let granted = fixture.privilege().ask_observed(&run, &mut |stage| {
+        if stage == ElevationStage::Asking {
+            ran_at_asking = Some(fixture.ran());
+        }
+        seen.push(stage);
+    });
+    let in_order = [
+        ElevationStage::Asking,
+        ElevationStage::Running,
+        ElevationStage::Ended(ElevationEnd::Ran(Ended::Succeeded)),
+    ];
+    if granted.is_err() || seen != in_order {
+        broken.push(
+            "K12 a granted run reports Asking, Running, Ended(Succeeded), each once, in this order",
+        );
+    }
+    if ran_at_asking != Some(before) {
+        broken.push("K12 Asking is reported before the run starts");
+    }
+    let (ran, mut seen) = (fixture.ran(), Vec::new());
+    fixture.refuse_next_prompt();
+    let refused = fixture
+        .privilege()
+        .ask_observed(&run, &mut |stage| seen.push(stage));
+    let cancelled = [
+        ElevationStage::Asking,
+        ElevationStage::Ended(ElevationEnd::Cancelled),
+    ];
+    if refused.is_ok() || seen != cancelled {
+        broken
+            .push("K12 a refused dialog reports Asking then Ended(Cancelled), never a failed run");
+    }
+    if fixture.ran() != ran {
+        broken.push("K12 a refused dialog never starts the run");
+    }
+    let mut seen = Vec::new();
+    fixture.fail_next_run();
+    let _ = fixture
+        .privilege()
+        .ask_observed(&run, &mut |stage| seen.push(stage));
+    if seen.last() != Some(&ElevationStage::Ended(ElevationEnd::Ran(Ended::Failed))) {
+        broken.push("K12 a failed run ends as Ended(Failed)");
     }
     broken
 }
