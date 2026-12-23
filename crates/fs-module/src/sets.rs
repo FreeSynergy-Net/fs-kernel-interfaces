@@ -8,13 +8,11 @@
 //! The check says nothing about rights. A set states that a function exists; who may is the module's rules, as before.
 
 use fs_kernel_interfaces::function_sets::FunctionSets;
-use fs_kernel_interfaces::object::{CheckedName, CommandKey, KindKey, KindName};
+use fs_kernel_interfaces::object::{CommandKey, KindKey, KindName};
 use fs_kernel_types::{PartName, TypeProblem, ValueKindName};
-use serde_json::Value;
 
-use crate::commands_json::{CommandsJsonError, list_at, text_at};
 use crate::declared::{Access, DeclaredCommand};
-use crate::rules_json::{DeclaredRule, read_owned, read_rules};
+use crate::rules_json::DeclaredRule;
 
 /// A set a kind joined, at the version the module was written for.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -117,60 +115,6 @@ impl DeclaredKind {
         });
         self
     }
-}
-
-/// Reads `"kinds"` of `commands.json`: `[{ "kind": "task", "sets": [{ "set": "records", "version": 1 }],
-/// "absent": [{ "function": "search", "reason": "task.absent.search" }], "names": "title", "object": "Task" }]`. No
-/// `kinds` = none (a module written before the sets). No `names` or `object` = `None`. Unknown fields are ignored.
-///
-/// # Errors
-/// [`CommandsJsonError`] when the text is no JSON, `kinds`, `sets` or `absent` is no list, an entry has no `kind`, a set no
-/// name or no whole version, an
-/// absent entry no `function`, `names` or `object` is there and is no text (also `null`), `kind` is no kind key, or
-/// `object` is no kind name. The refusal never repeats a refused text.
-pub fn read_kinds(text: &str) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
-    let root: Value =
-        serde_json::from_str(text).map_err(|e| CommandsJsonError::Json(e.to_string()))?;
-    kinds_in(&root)
-}
-
-/// The kinds of an already parsed document, the ONE reader of a kind, shared by [`read_kinds`] and [`crate::read_sheet`].
-pub(crate) fn kinds_in(root: &Value) -> Result<Vec<DeclaredKind>, CommandsJsonError> {
-    let list = list_at(root, "kinds", "commands.json")?;
-    let shape = |what: &str| CommandsJsonError::Shape(what.to_owned());
-    let text_of = |v: &Value, key: &str| v.get(key).and_then(Value::as_str).map(str::to_owned);
-    list.iter()
-        .map(|k| {
-            let word = text_of(k, "kind").ok_or_else(|| shape("a kind without `kind`"))?;
-            let mut kind = DeclaredKind::new(
-                KindKey::parse(&word).map_err(|_| shape("a `kind` that is no kind key"))?,
-            );
-            for s in list_at(k, "sets", kind.kind.as_str())? {
-                let name = text_of(s, "set").ok_or_else(|| shape("a set without `set`"))?;
-                let version = s
-                    .get("version")
-                    .and_then(Value::as_u64)
-                    .and_then(|v| u32::try_from(v).ok())
-                    .ok_or_else(|| shape("a set without a whole `version`"))?;
-                kind.sets.push(JoinedSet { name, version });
-            }
-            for a in list_at(k, "absent", kind.kind.as_str())? {
-                kind.absent.push(Absent {
-                    function: text_of(a, "function")
-                        .ok_or_else(|| shape("an absent entry without `function`"))?,
-                    reason: text_of(a, "reason").unwrap_or_default(),
-                });
-            }
-            kind.names = text_at(k, "names", kind.kind.as_str())?;
-            kind.object = text_at(k, "object", kind.kind.as_str())?
-                .map(|word| KindName::parse(&word))
-                .transpose()
-                .map_err(|_| shape(&format!("{}: `object` is no kind name", kind.kind)))?;
-            kind.owned = read_owned(k, kind.kind.as_str())?;
-            kind.rules = read_rules(k, kind.kind.as_str())?;
-            Ok(kind)
-        })
-        .collect()
 }
 
 /// One breach of the rule, as a fixed code plus what it is about (`set-function-neither: task.search`).

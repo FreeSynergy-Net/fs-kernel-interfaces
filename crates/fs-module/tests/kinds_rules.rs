@@ -1,6 +1,7 @@
 //! Pattern: Arrange-Act-Assert (the sheet keys `rights`, `owned` and `rules` of `catalog/commands.json`, read back).
 
-use fs_kernel_module::{read_kinds, read_rights};
+mod support;
+use support::{read_kinds, read_rights};
 
 const SHEET: &str = r#"{
   "rights": "owner-only",

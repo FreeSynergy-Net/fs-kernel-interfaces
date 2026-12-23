@@ -3,12 +3,14 @@
 //!
 //! Pattern: none (test).
 
+mod support;
 use fs_kernel_interfaces::object::KindKey;
 use fs_kernel_interfaces::object::{CheckedName, KindName};
 use std::cell::RefCell;
+use support::read_kinds;
 
 use fs_kernel_interfaces::function_sets::FunctionSets;
-use fs_kernel_module::{DeclaredKind, check_kind_names, check_sets, read_kinds};
+use fs_kernel_module::{DeclaredKind, check_kind_names, check_sets};
 use fs_kernel_types::{BasicType, FieldDescription};
 
 fn kk(text: &str) -> KindKey {
@@ -80,7 +82,7 @@ fn names_or_object_of_another_type_refuses_the_file() {
         for value in ["1", "true", "null", "[\"a\"]", "{}"] {
             let text = one(&format!(r#", "{key}": {value}"#));
             let refused = read_kinds(&text).expect_err(&text).to_string();
-            assert!(refused.contains(&format!("`{key}`")), "{refused}");
+            assert!(refused.contains(&format!("kinds[0].{key}")), "{refused}");
         }
     }
 }
@@ -232,9 +234,6 @@ fn an_object_that_is_no_kind_name_refuses_the_file_and_is_not_repeated() {
     for word in ["", "no kind"] {
         let text = format!(r#"{{ "kinds": [{{ "kind": "person", "object": "{word}" }}] }}"#);
         let no = read_kinds(&text).expect_err("no kind name").to_string();
-        assert_eq!(
-            no,
-            "commands.json has the wrong shape: person: `object` is no kind name"
-        );
+        assert_eq!(no, "catalog-bad-value at `kinds[0].object`");
     }
 }

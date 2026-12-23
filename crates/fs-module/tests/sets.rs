@@ -1,11 +1,11 @@
 //! Rule 23, offer or declare away: `check_sets` over what a kind declares, and the reader of `"kinds"`.
 
+mod support;
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::object::KindKey;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey};
-use fs_kernel_module::{
-    Access, CommandKind, DeclaredCommand, DeclaredKind, check_sets, read_kinds,
-};
+use fs_kernel_module::{Access, CommandKind, DeclaredCommand, DeclaredKind, check_sets};
+use support::read_kinds;
 
 fn ck(text: &str) -> CommandKey {
     CommandKey::parse(text).expect("a command key")
@@ -148,9 +148,9 @@ fn an_own_command_may_not_use_a_function_word_with_another_access() {
 }
 
 #[test]
-fn a_module_without_kinds_declares_nothing_and_the_reader_is_tolerant() {
+fn a_module_without_kinds_declares_nothing_and_the_reader_is_strict() {
     assert_eq!(read_kinds(r#"{ "commands": [] }"#).unwrap(), Vec::new());
-    let json = r#"{ "kinds": [ { "kind": "task", "new-field": 1,
+    let json = r#"{ "kinds": [ { "kind": "task",
         "sets": [ { "set": "records", "version": 1 } ],
         "absent": [ { "function": "search", "reason": "task.absent.search" } ] } ] }"#;
     let kinds = read_kinds(json).unwrap();
@@ -171,6 +171,8 @@ fn a_module_without_kinds_declares_nothing_and_the_reader_is_tolerant() {
         read_kinds(r#"{ "kinds": [ { "kind": "a", "absent": [ { "reason": "r" } ] } ] }"#).is_err()
     );
     assert!(read_kinds("no json").is_err());
+    let future = r#"{ "kinds": [ { "kind": "task", "new-field": 1 } ] }"#;
+    assert_eq!(read_kinds(future).unwrap_err().code, "catalog-unknown-key");
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! From the declared commands of a `catalog/commands.json` to the checked value a module hands its wrapper.
 //!
-//! Pattern: Factory Method (one way in) - a module reads its INSTALLED `commands.json` ([`crate::read_commands`]) and makes its
+//! Pattern: Factory Method (one way in) - a module reads its INSTALLED `commands.json` ([`crate::ModuleCatalog::parse`]) and makes its
 //! [`Declaration`] here, once, at the start; it never fills a [`CommandFacts`] by hand, so the file stays the one source.
 
 use fs_kernel_interfaces::module::kinds;

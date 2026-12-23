@@ -1,0 +1,368 @@
+{
+  "catalog_version": "1.0.0",
+  "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
+  "version": "0.1.0",
+  "module": "task",
+  "contract": "own-contract",
+  "contract_version": "0.1.0",
+  "scope": "own-contract",
+  "form_source_level": 2,
+  "host": ">= 0.4",
+  "requires": [
+    {
+      "module": "person",
+      "required": true,
+      "at_least": "0.6.3"
+    },
+    {
+      "module": "files",
+      "required": false
+    }
+  ],
+  "provides": [
+    "tasks"
+  ],
+  "owner": "optional",
+  "rights": "owner-only",
+  "vault": {
+    "runs_with": [
+      "api-key"
+    ]
+  },
+  "parents": [
+    {
+      "module": "person",
+      "version": "0.6.3",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "projections": {
+    "agenda": {
+      "words": [
+        "list"
+      ],
+      "kinds": [
+        {
+          "kind": "tasks",
+          "fields": [
+            "title"
+          ]
+        }
+      ]
+    }
+  },
+  "commands": [
+    {
+      "capability": "tasks.update",
+      "object": "Task",
+      "activity": "Update",
+      "access": "write",
+      "human_only": true,
+      "label": "task.cmd.update",
+      "question": "task.q.update",
+      "revert": "tasks.restore",
+      "one_of": [
+        [
+          "record",
+          "id"
+        ],
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "expect": "required",
+      "import": true,
+      "call": "FormSource.invoke",
+      "help": {
+        "text": "task.help.update",
+        "topic": "task-update"
+      },
+      "blob": {
+        "max_bytes": 1048576,
+        "deadline": 30
+      },
+      "params": [
+        {
+          "path": "record",
+          "type": "reference",
+          "required": true,
+          "sees": "record.kind"
+        },
+        {
+          "path": "record.kind",
+          "type": "text"
+        },
+        {
+          "path": "title",
+          "type": "text",
+          "min": 1,
+          "max": 120.5,
+          "order": 2,
+          "group": "task.group.main",
+          "label": "task.title",
+          "hint": "task.hint.title",
+          "field": "title"
+        },
+        {
+          "path": "state",
+          "type": "text",
+          "choices": [
+            {
+              "value": "needs-action",
+              "label": "task.state.todo"
+            },
+            {
+              "value": "",
+              "label": "task.state.none"
+            }
+          ],
+          "default": [
+            "needs-action"
+          ],
+          "repeats": true,
+          "context": "boards",
+          "source": {
+            "form": "rows@1.0.0",
+            "scope": "lanes:column:{board}"
+          }
+        },
+        {
+          "path": "n",
+          "type": "gadget",
+          "default": [
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "capability": "tasks.sync",
+      "object": "Task",
+      "activity": "Update",
+      "seat_only": true
+    },
+    {
+      "capability": "tasks.list",
+      "object": "Task",
+      "activity": "View",
+      "access": "read",
+      "reads": "list"
+    }
+  ],
+  "kinds": [
+    {
+      "ai_access": "no",
+      "fields": [
+        {
+          "basic": "text",
+          "label": "task.title",
+          "name": "title",
+          "required": true
+        },
+        {
+          "basic": "multilineText",
+          "label": "task.description",
+          "name": "description"
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "urgent"
+          ],
+          "label": "task.priority",
+          "name": "priority"
+        },
+        {
+          "basic": "dateTime",
+          "label": "task.start",
+          "name": "start"
+        },
+        {
+          "basic": "dateTime",
+          "label": "task.due",
+          "name": "due"
+        },
+        {
+          "basic": "duration",
+          "label": "task.estimated-duration",
+          "name": "estimatedDuration"
+        },
+        {
+          "basic": "measure",
+          "dimension": "time",
+          "label": "task.budget",
+          "name": "budget"
+        },
+        {
+          "basic": "reference",
+          "label": "task.capacity",
+          "name": "capacity",
+          "target": "Profile"
+        },
+        {
+          "basic": "reference",
+          "label": "task.maintainer",
+          "name": "maintainer",
+          "read_only": true,
+          "target": "Person"
+        },
+        {
+          "basic": "reference",
+          "label": "task.parent",
+          "name": "parent",
+          "read_only": true,
+          "target": "Task"
+        },
+        {
+          "basic": "reference",
+          "label": "task.dependencies",
+          "multiple": true,
+          "name": "dependencies",
+          "read_only": true,
+          "target": "TaskDependency"
+        },
+        {
+          "basic": "reference",
+          "label": "task.steps",
+          "multiple": true,
+          "name": "steps",
+          "read_only": true,
+          "target": "TaskStep"
+        },
+        {
+          "basic": "reference",
+          "label": "task.run",
+          "name": "run",
+          "read_only": true,
+          "target": "Run"
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "needs-action",
+            "in-process",
+            "completed",
+            "cancelled"
+          ],
+          "label": "task.progress",
+          "name": "progress",
+          "read_only": true
+        },
+        {
+          "basic": "whole",
+          "label": "task.percent",
+          "name": "percent",
+          "read_only": true
+        },
+        {
+          "basic": "reference",
+          "label": "task.outcome",
+          "name": "outcome",
+          "read_only": true,
+          "target": "TaskOutcome"
+        },
+        {
+          "basic": "text",
+          "label": "task.labels",
+          "multiple": true,
+          "name": "labels"
+        }
+      ],
+      "kind": "tasks",
+      "label": "task.task",
+      "names": "title",
+      "object": "Task",
+      "old_keys": [
+        {
+          "key": "task.create",
+          "word": "create"
+        },
+        {
+          "key": "task.edit",
+          "word": "update"
+        },
+        {
+          "key": "task.delete",
+          "word": "delete"
+        }
+      ],
+      "owned": [
+        "dependencies",
+        "steps",
+        "outcome"
+      ],
+      "sees": {
+        "via": "maintainer"
+      },
+      "sets": [
+        {
+          "set": "records",
+          "version": 1
+        },
+        {
+          "set": "records.trash",
+          "version": 1
+        },
+        {
+          "set": "records.versions",
+          "version": 1
+        }
+      ],
+      "standard": "task",
+      "words": [
+        {
+          "human_only": true,
+          "word": "create"
+        },
+        {
+          "human_only": true,
+          "word": "update"
+        },
+        {
+          "ask": "task.ask.delete",
+          "expect": "required",
+          "human_only": true,
+          "word": "delete"
+        }
+      ],
+      "forms": [
+        "rows@1.0.0",
+        "detail@1.2.0"
+      ],
+      "rules": [
+        {
+          "word": "delete",
+          "says": "task.rule.anchor",
+          "spec": {
+            "kind": "not",
+            "1.kind": "record.is-anchor"
+          }
+        }
+      ],
+      "absent": [
+        {
+          "function": "search",
+          "reason": "task.absent.search"
+        }
+      ]
+    },
+    {
+      "kind": "boards",
+      "object": "Board",
+      "extends": [
+        "Task"
+      ],
+      "sets": [
+        {
+          "set": "records",
+          "version": 1
+        }
+      ]
+    }
+  ]
+}

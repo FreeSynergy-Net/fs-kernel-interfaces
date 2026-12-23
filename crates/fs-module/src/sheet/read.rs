@@ -12,9 +12,8 @@ use super::resolve::{owned_parts, resolve};
 use super::set_checks::check_against_sets;
 use super::tables::{PARENT, TOP};
 use super::vault::runs_with;
-use crate::commands_json::commands_in;
+use crate::catalog::{commands_in, kinds_in};
 use crate::declared::CommandKind;
-use crate::sets::kinds_in;
 use fs_kernel_catalogs::software::Version;
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey};
@@ -175,9 +174,17 @@ pub fn read_sheet_with(text: &str, published: &dyn PublishedKinds) -> Result<She
     let runs_with = runs_with(&doc)?;
     let tree =
         serde_json::to_value(&doc).map_err(|e| SheetProblem::new("sheet-toml", e.to_string()))?;
-    let wrong = |e: crate::CommandsJsonError| SheetProblem::new("sheet-read", e.to_string());
-    let commands = commands_in(&tree, |_| CommandKind::default()).map_err(wrong)?;
-    let declared = kinds_in(&tree).map_err(wrong)?;
+    let wrong = |e: crate::CatalogProblem| SheetProblem::new("sheet-read", e.to_string());
+    let commands: Vec<_> = commands_in(&tree)
+        .map_err(wrong)?
+        .iter()
+        .map(|c| c.declared(CommandKind::default()))
+        .collect();
+    let declared: Vec<_> = kinds_in(&tree)
+        .map_err(wrong)?
+        .iter()
+        .map(crate::CatalogKind::declared)
+        .collect();
     let mut resolved = resolve(&doc, published)?.into_iter();
     let mut kinds = Vec::new();
     for (row, mut declared) in rows(&doc, "kinds").zip(declared) {

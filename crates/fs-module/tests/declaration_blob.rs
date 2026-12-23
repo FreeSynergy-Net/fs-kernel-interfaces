@@ -1,9 +1,11 @@
 //! Kit rows BD1-BD6: the blob ceiling a command declares (`blob = { max_bytes, deadline }`), read from the sheet and cut at the door.
 
+mod support;
 use std::time::Duration;
+use support::read_commands;
 
 use fs_kernel_interfaces::module::DoorBlobLimits;
-use fs_kernel_module::{CommandKind, DeclaredCommand, declaration_within, read_commands};
+use fs_kernel_module::{CommandKind, DeclaredCommand, declaration_within};
 use fs_kernel_storage::ByteCount;
 
 fn door() -> DoorBlobLimits {
@@ -16,7 +18,7 @@ fn sheet(blob: &str) -> String {
     )
 }
 
-fn read(blob: &str) -> Result<Vec<DeclaredCommand>, fs_kernel_module::CommandsJsonError> {
+fn read(blob: &str) -> Result<Vec<DeclaredCommand>, fs_kernel_module::CatalogProblem> {
     read_commands(&sheet(blob), |_| CommandKind::default())
 }
 

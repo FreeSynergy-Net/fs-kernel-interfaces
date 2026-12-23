@@ -3,7 +3,7 @@
 //!
 //! Pattern: Facade - a product half and a test half, split by cargo features that are OFF by default.
 //!
-//! - Always built (what a module needs at run time): [`read_sheet`] (the `commands.toml`), [`read_commands`], [`declaration`], the declared values, [`read_kinds`],
+//! - Always built (what a module needs at run time): [`read_sheet`] (the `commands.toml`), [`ModuleCatalog`] (the ONE typed `catalog/commands.json`), [`declaration`], the declared values,
 //!   [`check_sets`], [`check_param_fields`], [`check_kind_names`], [`check_kind_objects`] and [`ParamSource`].
 //! - Feature `conformance` (test equipment): `FormSourceFixture` (what a service under test tells the suite), the module
 //!   `conformance` (the 22 rules, run against any fixture; level 2 adds the rules L2-2 to L2-11, level 3 the filter rows W0-W10
@@ -17,7 +17,7 @@
 //! problem is tested by the host.
 
 mod audience;
-mod commands_json;
+mod catalog;
 #[cfg(feature = "conformance")]
 mod condition_kit;
 #[cfg(feature = "conformance")]
@@ -73,7 +73,13 @@ mod sheet;
 #[cfg(feature = "conformance")]
 mod tree_case;
 
-pub use commands_json::{CommandsJsonError, read_commands};
+pub use catalog::{
+    ActivityWord, AiAccess, CallText, CallerLimit, CatalogAbsent, CatalogBlob, CatalogChoice,
+    CatalogCommand, CatalogField, CatalogKind, CatalogParam, CatalogProblem, CatalogRule,
+    CatalogSet, CatalogVersion, CatalogWordFact, ChoiceWord, DefaultValue, FormRef, HelpRef,
+    MarkerLine, ModuleCatalog, NotAWord, OwnerNeed, ParamPath, Projections, ScopeWord, SeesDecl,
+    SetName, TextName,
+};
 #[cfg(feature = "conformance")]
 pub use condition_kit::check_leaf_maker;
 #[cfg(feature = "conformance")]
@@ -101,8 +107,8 @@ pub use param_field::{UnsaidField, check_param_fields};
 pub use param_source::ParamSource;
 #[cfg(feature = "conformance")]
 pub use people_only_case::PeopleOnlyCase;
-pub use rules_json::{DeclaredRule, read_rights};
-pub use sets::{Absent, DeclaredKind, JoinedSet, SetFault, check_sets, read_kinds};
+pub use rules_json::DeclaredRule;
+pub use sets::{Absent, DeclaredKind, JoinedSet, SetFault, check_sets};
 pub use sheet::{
     ContractName, HostNeed, KindLabel, ModuleName, ModuleNeed, OldKey, ParentPin, ResolvedKind,
     RightsName, SHEET_BYTES_MAX, SHEET_COMMANDS_MAX, SHEET_DEPTH_MAX, SHEET_EXTENDS_MAX,

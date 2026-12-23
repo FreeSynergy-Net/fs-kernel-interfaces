@@ -1,0 +1,42 @@
+//! The ONE typed `catalog/commands.json` of a module: [`ModuleCatalog`], read by [`ModuleCatalog::parse`] and written by
+//! [`ModuleCatalog::to_json`], so the writer (fs-blueprint) and every reader share one type.
+//!
+//! Pattern: Value Object + Parse-once at the edge (replaces the Tolerant Reader `read_commands`/`read_kinds`); the same family as `FormEntry` of
+//! fs-kernel-interfaces. Deviation: the refusal is STRICT at every level (an unknown key is refused, fail closed), so a new key is a new
+//! `catalog_version`, released with the reader that knows it, and a module that needs it `requires` the matching starter or host.
+//!
+//! `catalog_version` is the version of the SHAPE; the optional `version` is the module's own version; `contract_version` is the contract's.
+//! There is no old shape: the inline help (`help.text` as a map) is refused with `catalog-old-inline-help`.
+
+mod command;
+mod declare;
+mod document;
+mod field;
+mod help;
+mod kind;
+mod kind_rows;
+mod module_catalog;
+mod param;
+mod parse;
+mod problem;
+mod rows;
+mod top_rows;
+mod version;
+mod words;
+
+pub use command::{CallerLimit, CatalogBlob, CatalogCommand};
+pub use field::CatalogField;
+pub use help::HelpRef;
+pub use kind::{CatalogKind, SeesDecl};
+pub use kind_rows::{AiAccess, CatalogAbsent, CatalogRule, CatalogSet, CatalogWordFact, FormRef};
+pub use param::{CatalogChoice, CatalogParam, DefaultValue};
+pub use problem::CatalogProblem;
+pub use top_rows::{OwnerNeed, Projections};
+pub use version::CatalogVersion;
+pub use words::{
+    ActivityWord, CallText, ChoiceWord, MarkerLine, NotAWord, ParamPath, ScopeWord, SetName,
+    TextName,
+};
+
+pub use module_catalog::ModuleCatalog;
+pub(crate) use rows::{commands_in, kinds_in};

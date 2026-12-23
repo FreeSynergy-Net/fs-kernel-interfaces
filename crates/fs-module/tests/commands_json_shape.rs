@@ -1,6 +1,8 @@
-//! W-16: a field a check hangs on, there with the wrong type, refuses the file; missing stays tolerated.
+//! W-16: a field a check hangs on, there with the wrong type, refuses the file; missing stays valid for an optional field.
 
-use fs_kernel_module::{CommandKind, read_commands, read_kinds};
+mod support;
+use fs_kernel_module::CommandKind;
+use support::{read_commands, read_kinds};
 
 fn read(command: &str, param: &str) -> bool {
     let json = format!(
@@ -12,8 +14,13 @@ fn read(command: &str, param: &str) -> bool {
 #[test]
 fn a_wrong_type_refuses_the_file() {
     assert!(read("", ""));
-    for word in ["access", "object", "activity", "reads"] {
-        assert!(read(&format!(r#", "{word}": "x""#), ""));
+    for (word, good) in [
+        ("access", "x"),
+        ("object", "X"),
+        ("activity", "Create"),
+        ("reads", "get"),
+    ] {
+        assert!(read(&format!(r#", "{word}": "{good}""#), ""), "{word}");
         for bad in ["1", "true", "null", "[]", "{}"] {
             assert!(!read(&format!(r#", "{word}": {bad}"#), ""), "{word}: {bad}");
         }

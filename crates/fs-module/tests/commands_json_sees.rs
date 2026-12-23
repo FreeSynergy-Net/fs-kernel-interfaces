@@ -1,7 +1,9 @@
 //! `sees` of a parameter in `commands.json`: the argument names an object of another module the caller must be able to see.
 
+mod support;
 use fs_kernel_interfaces::object::Keyed as _;
-use fs_kernel_module::{CommandKind, read_commands};
+use fs_kernel_module::CommandKind;
+use support::read_commands;
 
 fn record(_: &str) -> CommandKind {
     CommandKind::Record

@@ -2,11 +2,11 @@
 //!
 //! Pattern: Specification (one case per promise of a signature).
 
+mod support;
 use fs_kernel_interfaces::function_sets::FunctionSets;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey, KindKey};
-use fs_kernel_module::{
-    Access, CommandKind, DeclaredCommand, DeclaredKind, check_sets, read_commands, read_kinds,
-};
+use fs_kernel_module::{Access, CommandKind, DeclaredCommand, DeclaredKind, check_sets};
+use support::{read_commands, read_kinds};
 
 const SECRET: &str = "Secret Text";
 
@@ -19,13 +19,16 @@ fn read(command: &str) -> Result<Vec<DeclaredCommand>, String> {
 fn a_capability_that_is_no_command_key_refuses_the_file_without_repeating_it() {
     for capability in [SECRET, "note", "note.*", ""] {
         let said = read(&format!(r#"{{ "capability": "{capability}" }}"#)).unwrap_err();
-        assert!(said.contains("no command key"), "{capability:?}: {said}");
+        assert_eq!(
+            said, "catalog-bad-value at `commands[0].capability`",
+            "{capability:?}"
+        );
         assert!(!said.contains(SECRET), "{said}");
     }
 }
 
 #[test]
-fn a_revert_that_is_no_command_key_is_read_as_missing() {
+fn a_revert_that_is_no_command_key_refuses_the_file() {
     let good = read(r#"{ "capability": "note.delete", "revert": "note.restore" }"#).unwrap();
     assert_eq!(
         good[0].revert.as_ref().map(CheckedName::as_str),
@@ -33,7 +36,11 @@ fn a_revert_that_is_no_command_key_is_read_as_missing() {
     );
     for revert in [SECRET, "restore", ""] {
         let json = format!(r#"{{ "capability": "note.delete", "revert": "{revert}" }}"#);
-        assert_eq!(read(&json).unwrap()[0].revert, None, "{revert:?}");
+        let said = read(&json).unwrap_err();
+        assert_eq!(
+            said, "catalog-bad-value at `commands[0].revert`",
+            "{revert:?}"
+        );
     }
 }
 
@@ -42,7 +49,7 @@ fn a_kind_that_is_no_kind_key_refuses_the_file_without_repeating_it() {
     for kind in [SECRET, "Note", ""] {
         let json = format!(r#"{{ "kinds": [ {{ "kind": "{kind}" }} ] }}"#);
         let said = read_kinds(&json).unwrap_err().to_string();
-        assert!(said.contains("no kind key"), "{kind:?}: {said}");
+        assert_eq!(said, "catalog-bad-value at `kinds[0].kind`", "{kind:?}");
         assert!(!said.contains(SECRET), "{said}");
     }
 }

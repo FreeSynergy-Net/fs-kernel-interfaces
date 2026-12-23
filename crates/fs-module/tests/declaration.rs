@@ -1,9 +1,9 @@
 //! OM-4c: from `commands.json` to the `Declaration` a module hands its wrapper, the fake's own declaration and stamp spy,
 //! and the kit row "say `field`".
 
+mod support;
+use support::{catalog_exact, read_commands};
 mod common;
-
-use fs_kernel_interfaces::object::Keyed as _;
 
 use common::{at, call, cx};
 use fs_kernel_interfaces::module::{ModuleCore, ModuleRead};
@@ -11,7 +11,6 @@ use fs_kernel_interfaces::object::CheckedName;
 use fs_kernel_interfaces::object::{Command, Frame, Trail};
 use fs_kernel_module::{
     CommandKind, FakeCore, FakeSource, Mode, UnsaidField, check_param_fields, declaration,
-    read_commands,
 };
 
 const JSON: &str = r#"{ "commands": [
@@ -56,12 +55,20 @@ fn the_reader_fills_object_activity_human_only_reads_and_field() {
 }
 
 #[test]
-fn an_unclear_human_only_word_closes() {
+fn an_unclear_human_only_word_refuses_the_file() {
     for word in [r#""yes""#, "1", "null", r#""false""#, "[]"] {
         let text =
             format!(r#"{{ "commands": [ {{ "capability": "a.b", "human_only": {word} }} ] }}"#);
-        assert!(read(&text)[0].human_only, "{word}");
+        let said = support::catalog(&text).unwrap_err();
+        assert_eq!(
+            (said.code, said.path.as_str()),
+            ("catalog-wrong-type", "commands[0].human_only"),
+            "{word}"
+        );
     }
+    assert!(
+        read(r#"{ "commands": [ { "capability": "a.b", "human_only": true } ] }"#)[0].human_only
+    );
     assert!(
         !read(r#"{ "commands": [ { "capability": "a.b", "human_only": false } ] }"#)[0].human_only
     );
@@ -69,7 +76,7 @@ fn an_unclear_human_only_word_closes() {
 }
 
 #[test]
-fn d5_a_command_without_object_or_activity_fails_the_whole_declaration() {
+fn d5_a_command_without_object_or_activity_refuses_the_whole_file() {
     for (lacking, name) in [
         (
             r#"{ "capability": "event.set", "activity": "Update" }"#,
@@ -83,12 +90,10 @@ fn d5_a_command_without_object_or_activity_fails_the_whole_declaration() {
         let text = format!(
             r#"{{ "commands": [ {{ "capability": "event.create", "object": "Event", "activity": "Create" }}, {lacking} ] }}"#
         );
-        let r = declaration(&read(&text)).expect_err("incomplete");
-        assert_eq!((r.kind().key(), r.status().code()), ("bad-arguments", 400));
-        assert!(
-            r.detail().contains("event.set") && r.detail().contains(name),
-            "{}",
-            r.detail()
+        let said = catalog_exact(&text).expect_err("incomplete");
+        assert_eq!(
+            (said.code, said.path),
+            ("catalog-missing-key", format!("commands[1].{name}"))
         );
     }
     // The same key twice is refused by the value itself.
@@ -210,7 +215,7 @@ fn import_is_read_and_only_a_flag_will_do() {
 }
 
 #[test]
-fn a_declaration_with_a_bad_object_word_is_refused_as_a_whole() {
+fn a_bad_object_word_refuses_the_whole_file() {
     for word in ["", "no kind", "1Event"] {
         let text = format!(
             r#"{{ "commands": [
@@ -218,25 +223,26 @@ fn a_declaration_with_a_bad_object_word_is_refused_as_a_whole() {
   {{ "capability": "event.move", "object": "{word}", "activity": "Update" }}
 ] }}"#
         );
-        let no = declaration(&read(&text)).expect_err("no kind name");
+        let no = catalog_exact(&text).expect_err("no kind name");
         assert_eq!(
-            (no.kind().key(), no.status().code()),
-            ("bad-arguments", 400)
-        );
-        assert_eq!(
-            no.detail(),
-            "command `event.move`: `object` is no kind name"
+            (no.code, no.path),
+            ("catalog-bad-value", "commands[1].object".to_owned())
         );
     }
 }
 
 #[test]
-fn seat_only_is_read_and_an_unclear_word_closes() {
-    for word in [r#""yes""#, "1", "null", "true", "[]"] {
+fn seat_only_is_read_and_an_unclear_word_refuses_the_file() {
+    for word in [r#""yes""#, "1", "null", "[]"] {
         let text =
             format!(r#"{{ "commands": [ {{ "capability": "a.b", "seat_only": {word} }} ] }}"#);
-        assert!(read(&text)[0].seat_only, "{word}");
+        assert_eq!(
+            support::catalog(&text).unwrap_err().code,
+            "catalog-wrong-type",
+            "{word}"
+        );
     }
+    assert!(read(r#"{ "commands": [ { "capability": "a.b", "seat_only": true } ] }"#)[0].seat_only);
     assert!(
         !read(r#"{ "commands": [ { "capability": "a.b", "seat_only": false } ] }"#)[0].seat_only
     );

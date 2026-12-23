@@ -47,7 +47,7 @@ pub trait FormSourceFixture {
     /// The commands the module declares (`commands.json`).
     fn commands(&self) -> Vec<DeclaredCommand>;
 
-    /// The kinds of the module and the function sets they joined (`"kinds"` of `commands.json`, [`crate::read_kinds`]). Empty = the module declares none yet; rule 23 is then reported as skipped, not as passed.
+    /// The kinds of the module and the function sets they joined (`"kinds"` of `commands.json`, [`crate::ModuleCatalog`]). Empty = the module declares none yet; rule 23 is then reported as skipped, not as passed.
     fn kinds(&self) -> Vec<crate::DeclaredKind> {
         Vec::new()
     }

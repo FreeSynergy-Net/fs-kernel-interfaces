@@ -1,11 +1,12 @@
-//! `Param.context` (P1 of the decision "parameter from the context"): read by `read_commands` as a Tolerant Reader (missing or
-//! wrong type = `None`, an unknown word kept), the planning catalog declares it on `task.create.board` only, and the
+//! `Param.context` (P1 of the decision "parameter from the context"): read by the typed catalog (missing = `None`, an unknown word kept, a wrong type refuses the file), the planning catalog declares it on `task.create.board` only, and the
 //! constructors give the same value as the reader.
 //!
 //! Pattern: none (test).
 
+mod support;
 use fs_kernel_interfaces::object::{CheckedName, CommandKey};
-use fs_kernel_module::{CommandKind, read_commands};
+use fs_kernel_module::CommandKind;
+use support::read_commands;
 
 fn set(_: &str) -> CommandKind {
     CommandKind::Set
@@ -16,13 +17,16 @@ fn context_is_read_kept_and_missing_is_none() {
     let json = r#"{ "commands": [ { "capability": "a.b", "params": [
       { "path": "board", "type": "text", "context": "boards" },
       { "path": "free", "type": "text", "context": "some-future-scope" },
-      { "path": "plain", "type": "text" },
-      { "path": "wrong", "type": "text", "context": 7 } ] } ] }"#;
+      { "path": "plain", "type": "text" } ] } ] }"#;
     let p = &read_commands(json, set).unwrap()[0].params;
     assert_eq!(p[0].context.as_deref(), Some("boards"));
     assert_eq!(p[1].context.as_deref(), Some("some-future-scope"));
     assert_eq!(p[2].context, None);
-    assert_eq!(p[3].context, None, "a wrong type is read as missing");
+    let wrong = r#"{ "commands": [ { "capability": "a.b", "params": [ { "path": "w", "context": 7 } ] } ] }"#;
+    assert_eq!(
+        read_commands(wrong, set).unwrap_err().code,
+        "catalog-wrong-type"
+    );
 }
 
 #[test]

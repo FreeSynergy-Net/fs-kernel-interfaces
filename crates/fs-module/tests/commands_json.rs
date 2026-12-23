@@ -1,8 +1,10 @@
-//! `read_commands`: `label` and `"type"` are read; the old format (neither) stays valid; an unknown art is kept.
+//! The commands of a catalog: `label` and `"type"` are read; a command without them is valid; an unknown art is kept; a value of the wrong type or a key nobody knows REFUSES the file (strict, no tolerance).
 
+mod support;
 use fs_kernel_interfaces::forms::Art;
 use fs_kernel_interfaces::object::CheckedName;
-use fs_kernel_module::{Access, Choice, CommandKind, ParamKind, read_commands};
+use fs_kernel_module::{Access, Choice, CommandKind, ParamKind};
+use support::read_commands;
 
 fn set(_: &str) -> CommandKind {
     CommandKind::Set
@@ -12,11 +14,11 @@ fn set(_: &str) -> CommandKind {
 fn label_and_param_type_are_read() {
     let json = r#"{ "module": "person", "commands": [
       { "capability": "person.profile.create", "call": "FormSource.invoke", "access": "write",
-        "label": "person.cmd.profile-create", "unknown-future-field": [1, 2],
+        "label": "person.cmd.profile-create",
         "params": [ { "path": "name", "type": "text", "required": true },
                     { "path": "who", "type": "reference" },
                     { "path": "n", "type": "number" } ],
-        "help": { "topic": "x" } } ] }"#;
+        "help": { "text": "x.help", "topic": "x" } } ] }"#;
     let c = read_commands(json, set).unwrap();
     assert_eq!(c.len(), 1);
     assert_eq!(c[0].key.as_str(), "person.profile.create");
@@ -92,26 +94,6 @@ fn missing_dialog_fields_are_none_or_empty() {
     assert_eq!((p.group.as_deref(), p.hint.as_deref()), (None, None));
 }
 
-#[test]
-fn a_broken_type_of_a_dialog_field_is_read_as_missing_without_panic() {
-    let json = r#"{ "commands": [ { "capability": "a.b", "params": [
-      { "path": "n", "min": "zero", "max": [1], "group": 7, "hint": {"a": 1}, "choices": "yes" },
-      { "path": "c", "choices": [ 5, { "value": "ok" }, { "label": "l" }, { "value": "v", "label": "l" } ] } ] } ] }"#;
-    let p = &read_commands(json, set).unwrap()[0].params;
-    assert_eq!(
-        (
-            p[0].min,
-            p[0].max,
-            p[0].group.as_deref(),
-            p[0].hint.as_deref()
-        ),
-        (None, None, None, None)
-    );
-    assert_eq!(p[0].choices.len(), 0);
-    assert_eq!(p[1].choices.len(), 1);
-    assert_eq!(p[1].choices[0].value, "v");
-}
-
 // Test data: 1:1 copies of `catalog/commands.json` of the module repos: person main 8d7a0341, planning main cfac3888.
 #[test]
 fn the_current_commands_json_of_person_and_planning_still_read_unchanged() {
@@ -183,7 +165,7 @@ fn access_revert_one_of_and_the_param_words_are_read() {
       { "capability": "task.delete", "access": "delete", "revert": "task.restore",
         "params": [ { "path": "id", "required": true } ] },
       { "capability": "person.update", "access": "write",
-        "one_of": [ ["record", "id"], ["a", 5, "b"], "x", [] ],
+        "one_of": [ ["record", "id"], ["a", "b"] ],
         "params": [ { "path": "record" }, { "path": "id" },
           { "path": "email", "type": "text", "repeats": true, "order": 3, "default": ["a@b.c", "d@e.f"] },
           { "path": "n", "default": 7, "order": 1 },
@@ -228,19 +210,6 @@ fn missing_access_revert_and_one_of_are_none_or_empty() {
 }
 
 #[test]
-fn a_broken_type_of_revert_one_of_and_param_words_is_read_as_missing() {
-    let json = r#"{ "commands": [ { "capability": "a.b", "revert": ["x"], "one_of": "record",
-      "params": [ { "path": "p", "repeats": "yes", "order": "first", "default": {"a": 1} },
-                  { "path": "q", "order": 1.5, "default": [1, null, [2], true] } ] } ] }"#;
-    let c = &read_commands(json, set).unwrap()[0];
-    assert!(c.access.is_none() && c.revert.is_none() && c.one_of.is_empty());
-    let p = &c.params;
-    assert!(!p[0].repeats && p[0].order.is_none() && p[0].default.is_empty());
-    assert_eq!(p[1].order, Some(1.5));
-    assert_eq!(p[1].default, vec!["1", "true"]);
-}
-
-#[test]
 fn param_label_and_command_question_are_read() {
     let json = r#"{ "commands": [ { "capability": "task.delete", "access": "delete",
       "question": "planning.q.task-delete", "label": "planning.cmd.task-delete",
@@ -253,30 +222,9 @@ fn param_label_and_command_question_are_read() {
 }
 
 #[test]
-fn a_question_on_a_param_does_not_count_and_a_label_on_a_command_is_its_title() {
-    let json = r#"{ "commands": [ { "capability": "a.b",
-      "params": [ { "path": "p", "question": "x.q" } ] } ] }"#;
-    let c = read_commands(json, set).unwrap();
-    assert_eq!(c[0].question, None);
-    assert_eq!(c[0].params[0].label, None);
-}
-
-#[test]
 fn missing_label_and_question_are_none() {
     let json = r#"{ "commands": [ { "capability": "a.b", "params": [ { "path": "p" } ] } ] }"#;
     let c = read_commands(json, set).unwrap();
     assert_eq!(c[0].question, None);
     assert_eq!(c[0].params[0].label, None);
-}
-
-#[test]
-fn a_wrong_type_of_label_and_question_is_read_as_missing_without_panic() {
-    let json = r#"{ "commands": [
-      { "capability": "a.b", "question": 7, "params": [ { "path": "p", "label": 3 } ] },
-      { "capability": "c.d", "question": ["x"], "params": [ { "path": "p", "label": ["y"] } ] } ] }"#;
-    let c = read_commands(json, set).unwrap();
-    for cmd in &c {
-        assert_eq!(cmd.question, None);
-        assert_eq!(cmd.params[0].label, None);
-    }
 }

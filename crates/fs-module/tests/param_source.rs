@@ -2,8 +2,10 @@
 //!
 //! Pattern: none (test).
 
+mod support;
 use fs_kernel_interfaces::object::CheckedName;
-use fs_kernel_module::{CommandKind, ParamSource, read_commands};
+use fs_kernel_module::{CommandKind, ParamSource};
+use support::read_commands;
 
 fn set(_: &str) -> CommandKind {
     CommandKind::Set
@@ -29,17 +31,28 @@ fn source_is_read_from_the_catalog_and_missing_is_none() {
 }
 
 #[test]
-fn a_broken_template_or_a_missing_form_reads_as_none_an_unknown_variable_stays() {
+fn a_broken_template_or_a_missing_form_refuses_the_file_an_unknown_variable_stays() {
+    for (source, code) in [
+        (
+            r#"{ "form": "rows@1.0.0", "scope": "lanes:{board" }"#,
+            "catalog-bad-value",
+        ),
+        (r#"{ "scope": "lanes:x" }"#, "catalog-missing-key"),
+        (r#""rows@1.0.0""#, "catalog-not-object"),
+    ] {
+        let json = format!(
+            r#"{{ "commands": [ {{ "capability": "a.b", "params": [ {{ "path": "p", "source": {source} }} ] }} ] }}"#
+        );
+        assert_eq!(
+            read_commands(&json, set).unwrap_err().code,
+            code,
+            "{source}"
+        );
+    }
     let json = r#"{ "commands": [ { "capability": "a.b", "params": [
-      { "path": "open", "source": { "form": "rows@1.0.0", "scope": "lanes:{board" } },
-      { "path": "noform", "source": { "scope": "lanes:x" } },
-      { "path": "wrong", "source": "rows@1.0.0" },
       { "path": "ghost", "source": { "form": "rows@1.0.0", "scope": "lanes:{nobody}" } } ] } ] }"#;
     let p = &read_commands(json, set).unwrap()[0].params;
-    assert_eq!(p[0].source, None, "open `{{`");
-    assert_eq!(p[1].source, None, "no form");
-    assert_eq!(p[2].source, None, "wrong type");
-    assert_eq!(p[3].source.as_ref().unwrap().vars(), ["nobody"]);
+    assert_eq!(p[0].source.as_ref().unwrap().vars(), ["nobody"]);
 }
 
 #[test]

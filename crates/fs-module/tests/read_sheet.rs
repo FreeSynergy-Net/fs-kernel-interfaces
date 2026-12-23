@@ -1,7 +1,9 @@
 //! The kit rows of `read_sheet`: a sheet reads into the typed `Sheet`, a broken one is refused with a code, and (when a corpus is given) every shipped sheet agrees with the `commands.json` generated from it.
 
-use fs_kernel_module::{read_commands, read_kinds, read_sheet};
+mod support;
+use fs_kernel_module::read_sheet;
 use std::path::Path;
+use support::{read_commands, read_kinds};
 
 const KINDS: &str = include_str!("sheets/kinds.toml");
 
@@ -247,7 +249,7 @@ fn the_corpus_reads_and_agrees_with_the_generated_json() {
             "{name}: kinds"
         );
         assert_eq!(
-            fs_kernel_module::read_rights(&json).expect("rights"),
+            support::read_rights(&json).expect("rights"),
             sheet.rights.as_ref().map(ToString::to_string),
             "{name}: rights"
         );
