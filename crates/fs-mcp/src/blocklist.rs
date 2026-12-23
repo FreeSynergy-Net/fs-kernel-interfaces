@@ -43,23 +43,23 @@ impl Blocklist {
                 e("Messenger", "guard", "gives access to the Guard"),
                 (
                     Target::owner(VAULT, "Vault"),
-                    "the vault gives nothing out: no agent reaches, asks for or rotates a secret (ADR 0054 addendum 2 (c))",
+                    "the vault gives nothing out: the MCP tool face offers no tool to reach, ask for or rotate a secret (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     Target::owner(VAULT, "Lease"),
-                    "a lease carries the value of a secret; it goes to the permitted runner, never through an agent (ADR 0054 addendum 2 (c))",
+                    "a lease carries the value of a secret; it goes to the permitted runner; the MCP tool face offers no tool that carries it (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     Target::owner(VAULT, "VaultAccess"),
-                    "the vault access is the capability of one introduced connection; an agent never reaches it (ADR 0054 addendum 2 (c))",
+                    "the vault access is the capability of one introduced connection; the MCP tool face offers no tool for it (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     Target::owner(VAULT, "SecretInput"),
-                    "the value goes from the secret field of a form to the vault, never through an agent (ADR 0054 addendum 2 (c))",
+                    "the value goes from the secret field of a form to the vault; the MCP tool face offers no tool that carries it (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     Target::owner(VAULT, "PendingInput"),
-                    "the cancel of a typed secret nobody has claimed yet is held by the dialog that made it, never by an agent (ADR 0054 addendum 2 (c))",
+                    "the cancel of a typed secret nobody has claimed yet is held by the dialog that made it; the MCP tool face offers no tool for it (ADR 0054 addendum 2 (c))",
                 ),
                 e(
                     "AccountSetup",
@@ -79,23 +79,23 @@ impl Blocklist {
                 ("AiGrant", "a grant to an AI is the person's act (ADR 0054)"),
                 (
                     "Lease",
-                    "the capability to a secret value; an agent never carries it (ADR 0054 addendum 2 (c))",
+                    "the capability to a secret value; the MCP tool face offers no tool that carries it (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     "VaultAccess",
-                    "the capability of one introduced connection to the vault; an agent never carries it (ADR 0054 addendum 2 (c))",
+                    "the capability of one introduced connection to the vault; the MCP tool face offers no tool that carries it (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     "VaultAccessSpec",
-                    "the introduction of a vault access; an agent never makes one (ADR 0054 addendum 2 (c))",
+                    "the introduction of a vault access; the MCP tool face offers no tool that makes one (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     "SecretInput",
-                    "the capability that takes a secret value; an agent never carries it (ADR 0054 addendum 2 (c))",
+                    "the capability that takes a secret value; the MCP tool face offers no tool that carries it (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     "PendingInput",
-                    "the capability that cancels a typed secret; an agent never carries it (ADR 0054 addendum 2 (c))",
+                    "the capability that cancels a typed secret; the MCP tool face offers no tool that carries it (ADR 0054 addendum 2 (c))",
                 ),
                 (
                     "Guard",
