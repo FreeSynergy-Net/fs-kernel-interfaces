@@ -96,10 +96,11 @@ person.ai.rename | Rename an AI actor | stable | Changing the name of one AI act
 person.ai.set-transport | Set the transport of an AI actor | stable | Changing the registered transport of one AI actor; holder only
 person.ai.set-model | Set the model of an AI actor | stable | Changing the model key (provider/model) of one AI actor; holder only
 person.ai.set-role | Set the role of an AI actor | stable | Changing the role of one AI actor; holder only
-# event.create, event.update, event.delete: command keys of the event module (FormSource commands, commands.json of the module, contract `event`); an appointment is a JSCalendar Event (RFC 8984) in the own calendar of the one person of this installation. `event` is no topic (the topic is `events`).
+# event.create, event.update, event.delete, event.cancel: command keys of the event module (FormSource commands, commands.json of the module, contract `event`); an appointment is a JSCalendar Event (RFC 8984) in the own calendar of the one person of this installation. `event` is no topic (the topic is `events`).
 event.create | Create an appointment | stable | Creating an appointment in the own calendar with a title, a start and an end (or whole days, the end is the last day) and an optional place and note; the answer is the id of the new appointment
 event.update | Change an appointment | stable | Changing the given fields of an appointment (title, start, end, all-day, place, note); the others stay
 event.delete | Delete an appointment | stable | Moving an appointment into the trash; the host asks every time (no taking back yet)
+event.cancel | Cancel an appointment | planned | Setting an appointment to cancelled; the schedule sequence of its people goes up
 # event.get, event.list, event.search (0.4.1, appended): the read commands of the event module (access read; the answer names the scope to open in the form `bars-in-time`). `calendar.create`, `calendar.list`, `calendar.rename`, `calendar.delete` (0.4.1, appended): the calendar commands (calendars of one person); planned: `events.capnp` has no calendar methods yet, they are planned in the contract.
 event.get | Look up an appointment | stable | Looking up one appointment by its id; the answer is its record, an unknown id or one in the trash is refused
 event.list | List appointments | stable | Listing appointments one page at a time, optionally from a start (inclusive) to an end (exclusive) and with the trash filter exclude, include or only
