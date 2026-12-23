@@ -6,6 +6,8 @@ Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6
 
 - Changed (BREAKING, rides the next breaking release; move 8 row 14; AI-written, Claude Sonnet 5.5, c5): `MediaType` is deleted here; the one type is `fs_kernel_types::MediaType` (same `new`, `of_scheme`, `as_str`, `kind`, `subtype`, same derives and RFC 6838 checks; its text field is public, the old one was private). `Declared`, `FormatSpec`, `Candidate` and `Finding` now hold the fs-kernel-types type. Move: `use fs_kernel_formats::MediaType` becomes `use fs_kernel_types::MediaType`. No re-export, no adapter.
 
+- Added (AI-written, Claude Sonnet 5.5, c16): the format graph, module `graph`: `FormatGraph` (read side; only writer `Merge`, no constructor/Default/Deref/From<Graph>/Deserialize, three compile_fail rows), `FamilyKey`, `NodeKey`, `FormatNode` (field `claims`: a claim, checked at use), `Capability` (Read, Write, Detect, Convert), `Order` and `Assignments` (data of the directory or the person, never of a declaration), `Choice` (None, One, Ambiguous), `Limits`, `AttachRefused`. Additive. `FormatSpec::sub_class_of` goes with the first consumer's move (card).
+
 ## 0.8.7
 
 - Changed (AI-written, Claude Sonnet 5.5, c6): depends on fs-kernel-types instead of the retired package fs-types (no API change).
