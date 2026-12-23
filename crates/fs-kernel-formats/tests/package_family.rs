@@ -2,9 +2,8 @@
 //! side stays `PackageSystem`). There is no format crate for them yet, so the nodes are written here, once, as data; the names of the
 //! family and of the keys are in the helpers below so a rename is one line.
 
-use fs_kernel_formats::{
-    AttachRefused, Capability, FamilyKey, FormatNode, Limits, MediaType, Merge, NodeKey,
-};
+use fs_kernel_formats::{AttachRefused, Capability, FamilyKey, FormatNode, Limits, Merge, NodeKey};
+use fs_kernel_types::MediaType;
 
 const FAMILY: &str = "package";
 

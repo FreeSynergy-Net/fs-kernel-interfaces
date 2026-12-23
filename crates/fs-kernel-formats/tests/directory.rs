@@ -1,11 +1,12 @@
 //! A checked directory builds the graph; a refusal of the graph builds nothing.
 
 use fs_kernel_formats::{
-    AttachRefused, Capability, DirectorySource, FamilyKey, FormatNode, Limits, MediaType, Merge,
-    NodeKey, Order,
+    AttachRefused, Capability, DirectorySource, FamilyKey, FormatNode, Limits, Merge, NodeKey,
+    Order,
 };
 use fs_kernel_signing::fake::FakeVerifier;
 use fs_kernel_signing::{Digest, Fingerprint, Verified};
+use fs_kernel_types::MediaType;
 
 struct Source {
     proof: Verified,
