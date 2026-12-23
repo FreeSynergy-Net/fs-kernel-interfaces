@@ -131,6 +131,7 @@ fn a_lying_person_anchor_is_ignored() {
                 data: evil(),
                 runtime: evil(),
                 config: evil(),
+                state: evil(),
             })
         }
     }

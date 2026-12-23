@@ -48,7 +48,7 @@ impl LogFile {
     }
 }
 
-/// Proves `path` to be a place for the log file of a program of `person`: absolute, no climbing, below the person's data place (data of
+/// Proves `path` to be a place for the log file of a program of `person`: absolute, no climbing, below the person's state or data place (data of
 /// the family) and the folders on the way (from that place down) are plain: no link, not writable by group or others, owned by this user.
 ///
 /// # Errors
@@ -68,12 +68,14 @@ pub fn log_file(
     {
         return Err(PlaceRefusal::Outside);
     }
-    let data = places.person(person)?.data;
-    if !data.holds(path) || path == data.path() {
-        return Err(PlaceRefusal::Outside);
-    }
+    // The log is STATE (XDG): below the person's state place, or below the data place; never anywhere else.
+    let anchors = places.person(person)?;
+    let place = [&anchors.state, &anchors.data]
+        .into_iter()
+        .find(|anchor| anchor.holds(path) && path != anchor.path())
+        .ok_or(PlaceRefusal::Outside)?;
     let folder = path.parent().ok_or(PlaceRefusal::Outside)?;
-    check_folders(folder, data.path())?;
+    check_folders(folder, place.path())?;
     Ok(LogFile {
         path: path.to_path_buf(),
     })
@@ -133,6 +135,7 @@ mod tests {
                 data: anchor(),
                 runtime: anchor(),
                 config: anchor(),
+                state: anchor(),
             })
         }
     }
@@ -207,6 +210,45 @@ mod tests {
         assert_eq!(
             log_file(&home, &anna, &dir.path().join("../escape.log")),
             Err(PlaceRefusal::Outside)
+        );
+    }
+
+    #[test]
+    fn a_log_below_the_state_place_is_proved_and_one_beside_it_is_not() {
+        struct Split(PathBuf, PathBuf);
+        impl Places for Split {
+            fn system(&self) -> &SystemAnchors {
+                unreachable!("not asked")
+            }
+            fn person(&self, _: &SessionPerson) -> Result<PersonAnchors, PlaceRefusal> {
+                let a = |p: &PathBuf| Anchor::new(p.clone()).expect("absolute");
+                Ok(PersonAnchors {
+                    data: a(&self.0),
+                    runtime: a(&self.0),
+                    config: a(&self.0),
+                    state: a(&self.1),
+                })
+            }
+        }
+        let dir = tempfile::tempdir().expect("a folder");
+        fs::set_permissions(dir.path(), fs::Permissions::from_mode(0o700)).expect("mode");
+        let (data, state) = (dir.path().join("data"), dir.path().join("state"));
+        for folder in [&data, &state] {
+            fs::create_dir(folder).expect("dir");
+            fs::set_permissions(folder, fs::Permissions::from_mode(0o700)).expect("mode");
+        }
+        let places = Split(data.clone(), state.clone());
+        let anna = SessionPerson::parse("anna").expect("a name");
+        assert!(log_file(&places, &anna, &state.join("m.log")).is_ok());
+        assert!(log_file(&places, &anna, &data.join("m.log")).is_ok());
+        assert_eq!(
+            log_file(&places, &anna, &dir.path().join("m.log")),
+            Err(PlaceRefusal::Outside)
+        );
+        assert_eq!(
+            log_file(&places, &anna, &state),
+            Err(PlaceRefusal::Outside),
+            "the place itself is no file"
         );
     }
 }

@@ -66,6 +66,7 @@ impl FakePlaces {
             data: anchor(under(HOME_ROOT, &[who, ".local", "share"])),
             runtime: anchor(under(RUN_ROOT, &[who])),
             config: anchor(under(HOME_ROOT, &[who, ".config"])),
+            state: anchor(under(HOME_ROOT, &[who, ".local", "state"])),
         };
         let fact =
             |path: PathBuf, links, writers| (path.clone(), Inspected::new(path, links, writers));

@@ -90,13 +90,16 @@ pub struct PersonAnchors {
     pub runtime: Anchor,
     /// Where the person's configuration lives.
     pub config: Anchor,
+    /// Where the person's STATE lives (logs, marks: not data, not config; XDG state). Fixed from the home by uid, never from the
+    /// environment.
+    pub state: Anchor,
 }
 
 impl PersonAnchors {
     /// Every anchor.
     #[must_use]
-    pub fn all(&self) -> [&Anchor; 3] {
-        [&self.data, &self.runtime, &self.config]
+    pub fn all(&self) -> [&Anchor; 4] {
+        [&self.data, &self.runtime, &self.config, &self.state]
     }
 
     /// Whether any anchor of this person lies in, over or on an anchor of `other`.
