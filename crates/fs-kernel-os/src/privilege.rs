@@ -8,7 +8,7 @@ use std::ffi::OsString;
 
 use crate::OsRefusal;
 
-use crate::TrustedProgram;
+use crate::{ProgramOrigin, TrustedProgram};
 
 /// Pattern: Value Object - what one run of a program ended with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -61,10 +61,18 @@ pub struct ElevatedRun {
 }
 
 impl ElevatedRun {
-    /// The run of `program` with `arguments`.
-    #[must_use]
-    pub fn new(program: TrustedProgram, arguments: Vec<OsString>) -> Self {
-        Self { program, arguments }
+    /// The run of `program` with `arguments`. Only a tool of the SYSTEM (`ProgramOrigin::SystemTool`, the root-only proof) is elevated:
+    /// one of our own programs may live where a person can write, and must never be run as root behind one prompt.
+    ///
+    /// # Errors
+    /// `Forbidden`: the program is of origin `Ours`; nothing is built.
+    pub fn new(program: TrustedProgram, arguments: Vec<OsString>) -> Result<Self, OsRefusal> {
+        if program.origin() != ProgramOrigin::SystemTool {
+            return Err(OsRefusal::forbidden(
+                "only a tool of the system is run elevated",
+            ));
+        }
+        Ok(Self { program, arguments })
     }
 
     /// The program.

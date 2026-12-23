@@ -318,3 +318,17 @@ fn k19_a_started_program_is_held_by_its_handle_and_a_gone_one_is_never_signalled
     );
     assert!(red(check_process_handle(&reused)));
 }
+
+#[test]
+fn an_own_program_is_never_elevated() {
+    // a program of ours may live where a person can write: only a tool of the system is run as root behind one prompt
+    let ours = FakePlaces::standard()
+        .mint_ours(&FakePlaces::program_path("good"))
+        .unwrap();
+    let refused = fs_kernel_os::ElevatedRun::new(ours, Vec::new()).unwrap_err();
+    assert_eq!(refused.kind(), fs_kernel_os::OsRefusalKind::Forbidden);
+    let tool = FakePlaces::standard()
+        .mint_tool(&FakePlaces::tool_path("good"))
+        .unwrap();
+    assert!(fs_kernel_os::ElevatedRun::new(tool, Vec::new()).is_ok());
+}

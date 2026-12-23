@@ -36,12 +36,12 @@ fn triplet_has(host: &Host, part: &str) -> Fit {
     }
 }
 
-/// A proved program of the fake places.
+/// A proved tool of the system of the fake places (only a system tool is elevated).
 pub fn run() -> ElevatedRun {
     let program = FakePlaces::standard()
-        .mint_ours(&FakePlaces::program_path("good"))
+        .mint_tool(&FakePlaces::tool_path("good"))
         .unwrap();
-    ElevatedRun::new(program, Vec::new())
+    ElevatedRun::new(program, Vec::new()).unwrap()
 }
 
 pub fn root() -> Arc<dyn OsFamily> {
