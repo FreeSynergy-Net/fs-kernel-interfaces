@@ -22,6 +22,7 @@ resources | Resources | stable | What we have and need
 files | Files | stable | Files and folders
 storage.provider | Storage provider | planned | A storage provider: a tree of things one has access to (ADR 0070)
 texts | Texts | stable | Texts and the wiki
+code | Code | planned | Editing, building and versioning source code (the code studio: files of a project, the editor, the build, the history); a program that edits source code asks for it; not documents (`document`), not wiki texts (`texts`), not the file tree (`files`)
 places | Places | stable | Places (GeoJSON)
 surveys | Forms | stable | Asking and deciding together
 whiteboard | Boards | stable | Visual boards
