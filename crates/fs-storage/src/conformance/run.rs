@@ -4,7 +4,7 @@
 
 use super::fixture::{Fixture, record};
 use super::{
-    admin, blob, by_ref, generator, names, operator_log, place, read, rights, scope, write,
+    admin, blob, by_ref, generator, names, operator_log, place, read, replace, rights, scope, write,
 };
 use fs_kernel_fixture_kit::Report;
 
@@ -105,6 +105,7 @@ pub async fn run(make: &dyn Fn() -> Fixture) -> Report {
         "operator.log",
         operator_log::operator_log(&make()).await,
     );
+    replace::run_rows(&mut r, make).await;
     place::run_rows(&mut r, make).await;
     super::matrix::run_rows(&mut r, make, &super::matrix::rows()).await;
     r

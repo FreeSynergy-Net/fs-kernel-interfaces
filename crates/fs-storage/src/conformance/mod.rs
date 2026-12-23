@@ -25,6 +25,7 @@ mod names;
 mod operator_log;
 mod place;
 mod read;
+mod replace;
 mod rights;
 mod run;
 mod scope;

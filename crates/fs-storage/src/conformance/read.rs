@@ -6,7 +6,7 @@ use super::fixture::{
     Check, Fixture, all, read_all, read_range, refused, root_of, s, sha, walk, want,
 };
 use crate::conformance::fixture::nm;
-use crate::ctl::Ctl;
+use crate::ctl::{Ctl, MemSource};
 use crate::entry::{Kind, PageReq, RootKind};
 use crate::error::Error;
 use fs_kernel_types::PersonArt;
@@ -202,6 +202,15 @@ pub(super) async fn caps_honest(fx: &Fixture) -> Check {
         refused(
             fx.anna.move_to(&file.id, &dir.id, keep).await,
             "move without the flag",
+            unsupported,
+        )?;
+    }
+    if !c.replace {
+        refused(
+            fx.anna
+                .replace(&file.id, "x", &mut MemSource::from(vec![1]), &Ctl::none())
+                .await,
+            "replace without the flag",
             unsupported,
         )?;
     }

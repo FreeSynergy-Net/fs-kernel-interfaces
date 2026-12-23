@@ -5,6 +5,7 @@
 mod access;
 mod blobs;
 mod blobs_impl;
+mod digest;
 mod facts;
 mod faults;
 mod local;
@@ -13,6 +14,7 @@ mod naive;
 mod place;
 mod provider_impl;
 mod read;
+mod replace;
 mod sample;
 mod scope;
 mod state;

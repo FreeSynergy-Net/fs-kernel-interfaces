@@ -3,8 +3,8 @@
 //! Pattern: Adapter (thin; the vault logic is in `blobs.rs`).
 
 use super::blobs::{BlobFault, FakeBlobs, hex_of};
+use super::digest::make_ref;
 use super::read::MemBlob;
-use super::sample::make_ref;
 use crate::blob_life::{BlobDrop, BlobLifecycle};
 use crate::blob_store::BlobOpts;
 use crate::ctl::{Blob, ByteSource, Ctl};

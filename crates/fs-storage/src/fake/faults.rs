@@ -62,6 +62,10 @@ pub fn rules_for(fault: Fault) -> &'static [&'static str] {
         }
         Fault::PathTraversal => &["path.traversal"],
         Fault::ScopeLeak => &["scope.generator"],
+        Fault::ReplaceIgnoresRevision => &["replace.revision-race", "replace.wrong-revision"],
+        Fault::ReplaceWrongCurrent => &["replace.revision-race"],
+        Fault::ReplaceWritesFirst => &["replace.wrong-revision"],
+        Fault::ReplaceAnyKind => &["replace.only-files"],
     }
 }
 
@@ -122,4 +126,8 @@ pub const ALL_FAULTS: &[Fault] = &[
     Fault::BadRange,
     Fault::PathTraversal,
     Fault::ScopeLeak,
+    Fault::ReplaceIgnoresRevision,
+    Fault::ReplaceWrongCurrent,
+    Fault::ReplaceWritesFirst,
+    Fault::ReplaceAnyKind,
 ];

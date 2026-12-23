@@ -120,6 +120,14 @@ pub enum Fault {
     BadRange,
     /// `scope` shows entries the asker may not read.
     ScopeLeak,
+    /// `replace` does not compare the revision (the last writer always wins).
+    ReplaceIgnoresRevision,
+    /// `replace` answers `RevisionConflict` with the revision that was expected, not the current one.
+    ReplaceWrongCurrent,
+    /// `replace` changes the bytes before it compares the revision (a refused call has written).
+    ReplaceWritesFirst,
+    /// `replace` also replaces a link or a folder.
+    ReplaceAnyKind,
 }
 
 /// How `stat_by_ref` picks its file (the rule, or a mutant of it).

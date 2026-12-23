@@ -25,6 +25,24 @@ const CHUNK: usize = 4096;
 const MAX_BYTES: usize = 16 << 20;
 
 impl FakeStorage {
+    /// The whole body of a write or replace, in chunks; the limit and the cancel are checked while it arrives.
+    async fn read_body(&self, src: &mut dyn ByteSource, ctl: &Ctl) -> Result<Vec<u8>> {
+        let mut bytes = Vec::new();
+        loop {
+            if self.fault != Some(Fault::NoCancel) {
+                ctl.check()?;
+            }
+            let chunk = src.next(CHUNK).await?;
+            if chunk.is_empty() {
+                return Ok(bytes);
+            }
+            if bytes.len() + chunk.len() > MAX_BYTES {
+                return Err(Error::TooLarge);
+            }
+            bytes.extend_from_slice(&chunk);
+        }
+    }
+
     fn run<T>(&self, f: impl FnOnce(&mut super::state::World, &Actor) -> Result<T>) -> Result<T> {
         let a = Actor {
             who: &self.asker,
@@ -53,7 +71,7 @@ impl StorageProvider for FakeStorage {
             watch: false,
             delta_since: true,
             scope: true,
-            replace: false,
+            replace: true,
         }
     }
     async fn roots(&self) -> Result<Vec<Root>> {
@@ -114,21 +132,19 @@ impl StorageProvider for FakeStorage {
         if self.fault != Some(Fault::BodyBeforeRights) {
             self.run(|w, a| w.check_write_at(a, at))?;
         }
-        let mut bytes = Vec::new();
-        loop {
-            if self.fault != Some(Fault::NoCancel) {
-                ctl.check()?;
-            }
-            let chunk = src.next(CHUNK).await?;
-            if chunk.is_empty() {
-                break;
-            }
-            if bytes.len() + chunk.len() > MAX_BYTES {
-                return Err(Error::TooLarge);
-            }
-            bytes.extend_from_slice(&chunk);
-        }
+        let bytes = self.read_body(src, ctl).await?;
         self.run(|w, a| w.write_file(a, at, name.as_str(), &bytes, &o))
+    }
+    async fn replace(
+        &self,
+        id: &EntryId,
+        expect: &str,
+        src: &mut dyn ByteSource,
+        ctl: &Ctl,
+    ) -> Result<Entry> {
+        self.run(|w, a| w.check_replace(a, id))?;
+        let bytes = self.read_body(src, ctl).await?;
+        self.run(|w, a| w.replace_file(a, id, expect, &bytes))
     }
     async fn create(
         &self,

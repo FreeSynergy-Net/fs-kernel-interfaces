@@ -29,6 +29,14 @@ pub const ADDED_METHODS: &[(&str, &[&str])] = &[
         ],
     ),
     ("place_of", &["place.flips", "place.unseen-like-missing"]),
+    (
+        "replace",
+        &[
+            "replace.revision-race",
+            "replace.wrong-revision",
+            "replace.only-files",
+        ],
+    ),
 ];
 
 /// Methods that are not in the table because a named rule covers them (each must be a rule of `run`, see the meta test).

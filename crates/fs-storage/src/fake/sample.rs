@@ -11,29 +11,14 @@
 //! every example file that pretends to be real data. Three images are made by `capture` (`generator = "capture"`) and lie in three
 //! different places: that is the gallery, a `scope`, no folder. Trash: Alt.txt.
 
+use super::digest::{hex, make_ref};
 use super::state::{Group, Node, World};
 use crate::entry::{Entry, Kind, Root, RootKind};
 use crate::generator_name::GeneratorName;
 use crate::ids::EntryId;
-use fs_kernel_types::{BasicValue, FileRef, MediaType, PersonArt, PersonRef, Reference, Utc};
-use sha2::{Digest, Sha256};
-use std::fmt::Write;
+use fs_kernel_types::{BasicValue, MediaType, PersonArt, PersonRef, Reference, Utc};
 
 pub const GROUP_NAME: &str = "Helfa Ortsgruppe (Beispieldaten)";
-
-/// A `FileRef` for `bytes`: the reference is the checksum (`urn:sha256:<hex>`), as in the v5 `FileStore`.
-pub(super) fn make_ref(bytes: &[u8], media: &str) -> FileRef {
-    let sha: [u8; 32] = Sha256::digest(bytes).into();
-    let hex = sha.iter().fold(String::new(), |mut s, b| {
-        let _ = write!(s, "{b:02x}");
-        s
-    });
-    FileRef {
-        iri: Reference::parse(&format!("urn:sha256:{hex}")).expect("fixed iri"),
-        sha256: sha,
-        media_type: MediaType(media.to_owned()),
-    }
-}
 
 /// The people of the sample.
 #[derive(Clone, Debug)]
@@ -137,9 +122,9 @@ impl World {
             size: Some(bytes.len() as u64),
             modified: Some(self.now()),
             media_type: Some(MediaType(media.to_owned())),
-            file_ref: Some(file_ref),
+            file_ref: Some(file_ref.clone()),
             owner: owner.clone(),
-            etag: Some(self.seq.to_string()),
+            etag: Some(hex(&file_ref.sha256)),
             link_target: None,
             generator: generator.cloned(),
         };
