@@ -27,7 +27,7 @@ fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.8.6", registry
 # The decision standard, a leaf (registry key and fs-kernel-types); re-exported as `decision`, `Answer` also as `object::Answer`.
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.6", registry = "freesynergy" }
 # The byte count (`ByteCount`) of a declared blob ceiling: a leaf (fs-kernel-types only), the one size type.
-fs-kernel-storage = { path = "../fs-storage", version = "0.8.6", registry = "freesynergy" }
+fs-kernel-storage = { path = "../fs-storage", version = "0.9.0", registry = "freesynergy" }
 # The renderer contract files (`data/renderers/*.toml`; TOML is the one format of external files): parse only, no serde derive.
 toml = { version = "0.8", default-features = false, features = ["parse"] }
 # The installed catalog is JSON: the one reader of `vault.runs_with` takes the parsed value (a typed tree of our own would copy it).

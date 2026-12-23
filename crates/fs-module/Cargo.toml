@@ -26,7 +26,7 @@ fs-kernel-catalogs = { path = "../fs-kernel-catalogs", version = "0.9.0", regist
 # Same crate as the rest of this workspace; NO fs-rpc here (it depends on fs-kernel-interfaces itself: two sources in the lock).
 fs-kernel-interfaces = { path = "../fs-interfaces", version = "0.9.0", registry = "freesynergy" }
 capnp-rpc = { version = "0.27", optional = true }
-fs-kernel-storage = { path = "../fs-storage", version = "0.8.6", registry = "freesynergy" }
+fs-kernel-storage = { path = "../fs-storage", version = "0.9.0", registry = "freesynergy" }
 # Art `time` is read as the shared type `DateTime` (strict RFC 3339); ONE fs-kernel-types in the lock (the floor of fs-kernel-interfaces, 0.1.7, wins).
 # Zone names (rule 22, `time-zone`): the same fs-jscalendar pin as fs-kernel-events; no zone parser of our own.
 fs-jscalendar = { version = "0.2.1", registry = "freesynergy", optional = true }
