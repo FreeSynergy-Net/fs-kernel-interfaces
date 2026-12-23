@@ -2,7 +2,7 @@
 //!
 //! Pattern: Conformance suite - one function per row; the broken rows come back as words, empty means conformant.
 
-use crate::Unsupported;
+use crate::OsRefusal;
 
 use crate::{FamilyName, FamilyRegistry, OsFamily, ProfileName};
 
@@ -12,7 +12,7 @@ use super::samples;
 #[must_use]
 pub fn check_root(root: &dyn OsFamily) -> Vec<&'static str> {
     let mut broken = Vec::new();
-    let said = |why: Option<&Unsupported>| why.is_some_and(|w| !w.reason().is_empty());
+    let said = |why: Option<&OsRefusal>| why.is_some_and(|w| !w.detail().is_empty());
     let all_away = [
         said(root.privilege().away()),
         said(root.places().away()),

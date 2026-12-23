@@ -36,3 +36,23 @@ fn the_shipped_profile_table_is_valid_data() {
     assert!(DistroProfiles::from_toml("[[profile]]\nname = \"x\"\n").is_err());
     assert_eq!(FACT_ID, "os-release.id");
 }
+
+#[test]
+fn every_refusal_kind_has_its_own_stable_code() {
+    use fs_kernel_os::OsRefusal;
+    let rows = [
+        (OsRefusal::forbidden("no"), "forbidden", None),
+        (
+            OsRefusal::unsupported("package.update", "none"),
+            "unsupported",
+            Some("package.update"),
+        ),
+        (OsRefusal::cannot_prove("blind"), "cannot-prove", None),
+    ];
+    for (refusal, code, capability) in rows {
+        assert_eq!(refusal.code(), code);
+        assert_eq!(refusal.kind().code(), code);
+        assert_eq!(refusal.capability(), capability);
+        assert!(refusal.to_string().starts_with(code));
+    }
+}

@@ -718,7 +718,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [x] 23.12. Card (E3): `NullBytes::standing_in_for(&str)` is deleted at the 0.9.0 breaking release (no deprecation mark was added, §7a.13).
 
 ## fs-kernel-os leaf (K1 of the decision Q92, 23.12.2026; local branch c8/k1-kernel-os)
-- [ ] 23.12. K1 follow-up: `link/peer_windows.rs` was moved but never compiled by the author (no Windows target here): the Windows CI job (clippy + tests) must be green before the checkpoint closes.
+- [ ] 23.12. K1 MUST (Advisor1): `link/peer_windows.rs` was moved but never compiled by the author (no Windows target here): the Windows CI job (clippy + tests) must be green before the checkpoint closes.
 - [ ] 23.12. K1 follow-up (tool lane, C7): tree row "no `fake` feature of any fs-* crate in the release tree of fs-module-packages and fs-kernel-service-shell" now also names fs-kernel-os; wasm32 and iOS check row of `fs-kernel-os` in CI (the link must stay wasm32-clean).
 - [ ] 23.12. K2 (after the checkpoint): interfaces depends on fs-kernel-os; delete the copies `object::Host`, `object::Presence`, `provider::Unsupported` and `software::PackageName/Version`; map `OsRefusal` to `module::Refusal` (`Forbidden` to 403) and `Presence::from_text` for an `Applied` at the module edge; switch fs-kernel-way users (fs-rpc, service-shell, os-rpm, package-command, fs-mcp, fs-module) in ONE wave; retired-count of fs-kernel-way and fs-os at 0, then delete both.
-- [ ] 23.12. K1 follow-up: `OsRefusalKind` has only `Forbidden` (all current uses); add a kind only with a use and a row at the module edge.
+- [ ] 23.12. K1 follow-up: `OsRefusalKind` is closed at Forbidden/Unsupported/CannotProve; a new kind needs a use and a row at the module edge.
+- [ ] 23.12. K2 rule (Advisor1): interfaces 0.10.0 switches its public Caller/Host/Presence to fs_kernel_os in ONE breaking release with NO From/Into between old and new (a conversion would mint a Caller); gate `cargo tree -d`: never fs-kernel-way and fs-kernel-os::link in one tree; the K1 copies leave interfaces/catalogs in the same release.

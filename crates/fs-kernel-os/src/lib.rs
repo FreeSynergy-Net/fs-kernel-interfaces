@@ -15,7 +15,7 @@
 //! door over a family (in `fs-os`, the door of `fs-kernel-interfaces` is unchanged), and `Native` of
 //! `fs-lib-package-command`.
 //!
-//! A LEAF: no `fs-kernel-interfaces`, no `fs-kernel-catalogs`; the types it needs (`Host`, `Presence`, `Unsupported`, `PackageName`,
+//! A LEAF: no `fs-kernel-interfaces`, no `fs-kernel-catalogs`; the types it needs (`Host`, `Presence`, `PackageName`,
 //! its own typed refusal `OsRefusal`) are its own, and the module edge maps them (decision Q92, step K1).
 //!
 //! Pattern: Template (a family programs only its difference) + Composite (the parts are small objects) + Null Object (the
@@ -55,7 +55,6 @@ mod profiles;
 mod registry;
 mod session_person;
 mod trusted;
-mod unsupported;
 
 pub use activity::{Activity, ActivitySource};
 pub use anchor::{Anchor, PersonAnchors, SystemAnchors};
@@ -82,4 +81,3 @@ pub use profiles::{DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, Profile
 pub use registry::{FamilyRegistry, NoFamily};
 pub use session_person::{SESSION_PERSON_MAX, SessionPerson};
 pub use trusted::TrustedProgram;
-pub use unsupported::Unsupported;

@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use crate::Host;
-use crate::Unsupported;
+use crate::OsRefusal;
 
 use crate::offered::first_here;
 use crate::{
@@ -77,7 +77,7 @@ fn stand<'a, T: ?Sized>(
     match stand {
         Stand::Ask => first_here(part, parents, ask),
         Stand::Own(own) => Offered::Here(own.as_ref()),
-        Stand::Away => Offered::Away(Unsupported::new(part, "declared away by this family")),
+        Stand::Away => Offered::Away(OsRefusal::unsupported(part, "declared away by this family")),
     }
 }
 
