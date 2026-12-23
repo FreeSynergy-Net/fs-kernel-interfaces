@@ -150,3 +150,31 @@ fn every_refusal_to_end_an_instance_says_why() {
         assert_ne!(refused.to_string(), "");
     }
 }
+
+/// Windows row (real call, not only a compile): the reader of this process asks the system for its token and says a SID. The test
+/// name shows in the log of the Windows job.
+#[cfg(windows)]
+#[test]
+fn windows_reader_own_caller_is_the_sid_of_this_process() {
+    let caller = super::own_caller().expect("a Windows process has a token with a user");
+    assert!(
+        caller.id().starts_with("S-1-"),
+        "not a SID: {}",
+        caller.id()
+    );
+    assert_eq!(
+        caller.pid(),
+        None,
+        "the own caller carries no connection fact"
+    );
+}
+
+/// Sibling of the Windows row: here the Windows reader is not built, and the reader of this system says a user id, never a SID.
+#[cfg(not(windows))]
+#[test]
+fn windows_reader_is_not_built_here() {
+    const { assert!(!cfg!(windows)) };
+    if let Some(caller) = super::own_caller() {
+        assert!(!caller.id().starts_with("S-1-"));
+    }
+}
