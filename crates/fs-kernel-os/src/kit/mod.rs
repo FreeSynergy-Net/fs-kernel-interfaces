@@ -1,4 +1,4 @@
-//! The conformance kit of the OS contract: rows K1 to K12, and ONE fake per part.
+//! The conformance kit of the OS contract: rows K1 to K18, and ONE fake per part.
 //!
 //! Every family repo runs these rows (section 7a.5); a row returns the broken rows as words, empty means conformant (the shape
 //! of `check_package_state` in `fs-kernel-interfaces`).
@@ -14,14 +14,17 @@
 //! | K7 | [`check_processes`] | `start` runs as the session person; `running` is `Unknown` when the list cannot be read, and that counts as yes |
 //! | K8 | [`check_package_system`] | the state of a package system is absent, present with its version, or an error; "cannot ask" is never absent |
 //! | K9 | [`check_activity`] | unavailable is an answer, never a guess |
+//! | K10 | [`check_confinement`] | a plan that breaks a floor, asks no memory or more than the system gives is refused and changes nothing; a system that cannot confine says so and never claims a rule in force; a path a floor left out is said |
 //! | K11 | [`check_package_work`] | a held package-manager lock reads as busy, a free one as idle, one that cannot be read (or a system that says nothing) as unknown; only idle settles |
-//! | K16 | [`check_package_origin`] | where a package came from is the system's own record: a name with no record is unknown (never a signer), a system that cannot be asked gives no origin, the batch question answers as the singles do |
+//! | K12 | [`check_elevation_stages`] | a granted elevation reports `Asking` (before the run starts), `Running`, `Ended(Succeeded)` once each in order; a refused dialog `Asking`, `Ended(Cancelled)` and no run; no dialog possible exactly `Ended(NotAsked)`, a policy refusal exactly `Ended(Blocked)`, no run; a failed run `Ended(Failed)` |
 //! | K14 | [`check_prepared_drop`] | a prepared file waits until it is dropped and leaves nothing behind afterwards |
 //! | K15 | [`check_switching_defaults`] | what a package system does not override fails closed: no kept version, a downgrade is unsupported, nothing to tidy |
+//! | K16 | [`check_package_origin`] | where a package came from is the system's own record: a name with no record is unknown (never a signer), a system that cannot be asked gives no origin, the batch question answers as the singles do |
 //! | K17 | [`check_system_tool`] | `Places::system_tool` proves only a root-owned tool below a tools place, no link, not writable by others, absolute; a tool is no program of ours and the other way round |
 //! | K18 | [`check_system_tool_never_started`] | `Processes::start` refuses a system tool: it is never a person's program |
-//! | K12 | [`check_elevation_stages`] | a granted elevation reports `Asking` (before the run starts), `Running`, `Ended(Succeeded)` once each in order; a refused dialog `Asking`, `Ended(Cancelled)` and no run; no dialog possible exactly `Ended(NotAsked)`, a policy refusal exactly `Ended(Blocked)`, no run; a failed run `Ended(Failed)` |
-//! | K10 | [`check_confinement`] | a plan that breaks a floor, asks no memory or more than the system gives is refused and changes nothing; a system that cannot confine says so and never claims a rule in force; a path a floor left out is said |
+//!
+//! ROW NUMBERS IN USE: K1 to K18 (K13 is also the label of the last sub-checks of the elevation row K12). The NEXT FREE number is K19: keep this
+//! table sorted and take the next one, so no number is used twice.
 //!
 //! K8 runs at the level of a package system; the state kit of the door (`check_package_state`) runs in `fs-os` over the generic
 //! door for every system of a family. Pattern: Template Method (a fixed list of rows) with one Strategy function per row.
