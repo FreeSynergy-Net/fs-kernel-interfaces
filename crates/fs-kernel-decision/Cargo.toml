@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-decision"
 description = "The decision standard of FreeSynergy: one trait every deciding object extends (objects in, ONE of four answers out) and the objects of those answers. A leaf: only the registry key and the basic types, so a library can implement it without the weight of the other contracts"
-version = "0.8.7"
+version = "0.8.8"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
