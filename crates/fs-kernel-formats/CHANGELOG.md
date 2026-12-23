@@ -9,6 +9,8 @@ Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6
 - Added (AI-written, Claude Sonnet 5.5, c16): the format graph, module `graph`: `FormatGraph` (read side; only writer `Merge`, no constructor/Default/Deref/From<Graph>/Deserialize, three compile_fail rows), `FamilyKey`, `NodeKey`, `FormatNode` (field `claims`: a claim, checked at use), `Capability` (Read, Write, Detect, Convert), `Order` and `Assignments` (data of the directory or the person, never of a declaration), `Choice` (None, One, Ambiguous), `Limits`, `AttachRefused`. Additive. `FormatSpec::sub_class_of` goes with the first consumer's move (card).
 - Added (AI-written, Claude Sonnet 5.5, c16): `FormatSpec::families` (+ `under(family)`, `to_node(key)`): the families a format hangs under, and the declaration as a graph node (claims from `reads`/`writes`). Additive; a spec with no family is refused at attach (`NoFamily`).
 
+- Added (AI-written, Claude Sonnet 5.5, c16): `DirectorySource` (a checked directory: proof `fs_kernel_signing::Verified`, families, formats, order), `Loaded`, `Merge::from_directory`; dependency on fs-kernel-signing. Changed (behaviour, unreleased only): `Merge::start` needs the feature `fake` (test-only; a release tree must not enable it).
+
 ## 0.8.7
 
 - Changed (AI-written, Claude Sonnet 5.5, c6): depends on fs-kernel-types instead of the retired package fs-types (no API change).

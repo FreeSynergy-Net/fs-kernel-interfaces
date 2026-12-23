@@ -335,9 +335,15 @@ pub struct Merge {
 }
 
 impl Merge {
-    /// Start with these limits and no family.
+    /// Start with these limits and no family. Test-only (feature `fake`, never in a release tree): a graph of a release is built by
+    /// [`Merge::from_directory`], from a directory that was checked.
+    #[cfg(any(test, feature = "fake"))]
     #[must_use]
     pub fn start(limits: Limits) -> Self {
+        Self::begin(limits)
+    }
+
+    pub(crate) fn begin(limits: Limits) -> Self {
         Self {
             graph: Graph::new(limits.graph),
             families: BTreeSet::new(),

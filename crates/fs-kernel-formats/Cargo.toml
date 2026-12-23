@@ -14,12 +14,16 @@ publish = ["freesynergy"]
 # The one `Report` of every conformance kit.
 fs-kernel-fixture-kit = { path = "../fs-kernel-fixture-kit", version = "0.8.6", registry = "freesynergy", optional = true }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.6", registry = "freesynergy" }
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.8.7", registry = "freesynergy" }
 
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 
 [features]
+# Test-only: `Merge::start` (a graph with no signed directory behind it). Never on in a release tree (a tree row checks it).
+fake = []
 # The shared conformance rules for sniffers and declarations. Test equipment, off by default.
 conformance = ["dep:fs-kernel-fixture-kit"]
 
 [dev-dependencies]
-fs-kernel-formats = { path = ".", features = ["conformance"] }
+fs-kernel-formats = { path = ".", features = ["conformance", "fake"] }
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.8.7", registry = "freesynergy", features = ["conformance"] }
