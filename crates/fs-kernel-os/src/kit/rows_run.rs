@@ -150,7 +150,7 @@ pub fn check_system_tool_never_started(fixture: &dyn ProcessesFixture) -> Vec<&'
     let before = fixture.last_started_as();
     if fixture
         .processes()
-        .start(fixture.system_tool(), &[], fixture.person())
+        .start(fixture.system_tool(), &[], fixture.person(), None)
         .is_ok()
         || fixture.last_started_as() != before
     {
@@ -166,7 +166,7 @@ pub fn check_process_handle(fixture: &dyn ProcessesFixture) -> Vec<&'static str>
     let mut broken = Vec::new();
     let args = [std::ffi::OsString::from("serve")];
     let processes = fixture.processes();
-    let Ok(started) = processes.start(fixture.program(), &args, fixture.person()) else {
+    let Ok(started) = processes.start(fixture.program(), &args, fixture.person(), None) else {
         return vec!["K19 a trusted program starts"];
     };
     if processes.alive(&started) != crate::Running::Yes {
@@ -193,7 +193,7 @@ pub fn check_processes(fixture: &dyn ProcessesFixture) -> Vec<&'static str> {
     let mut broken = Vec::new();
     let started = fixture
         .processes()
-        .start(fixture.program(), &[], fixture.person());
+        .start(fixture.program(), &[], fixture.person(), None);
     let as_person = started.is_ok_and(|s| s.person() == fixture.person());
     if !as_person || fixture.last_started_as().as_ref() != Some(fixture.person()) {
         broken.push("K7 a program starts as the session person");

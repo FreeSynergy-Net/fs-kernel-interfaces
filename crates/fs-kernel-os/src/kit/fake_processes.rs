@@ -130,6 +130,7 @@ impl Processes for FakeProcesses {
         program: &TrustedProgram,
         _arguments: &[std::ffi::OsString],
         who: &SessionPerson,
+        _log: Option<&crate::LogFile>,
     ) -> Result<Started, OsRefusal> {
         if program.origin() == crate::ProgramOrigin::SystemTool && !self.starts_system_tools {
             return Err(OsRefusal::forbidden(

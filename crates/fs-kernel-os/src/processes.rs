@@ -140,7 +140,8 @@ pub trait Processes: Send + Sync {
     /// process is root says no). Only a program of ours (`ProgramOrigin::Ours`): a tool of the system is refused. The program is run
     /// from the file that was checked (the opened file, or the verified path), not from a path looked up again. The environment is
     /// cleared to [`START_ENV`] and a fixed `PATH`; the arguments are separate values (no shell) and are readable by every process
-    /// of the system: NEVER a secret in them. No input or output, its own session; its end is collected so it never lingers.
+    /// of the system: NEVER a secret in them. No input; output and error go to `log` (opened by the kernel for appending, see
+    /// [`log_file`](crate::log_file)) or nowhere when there is none; its own session; its end is collected so it never lingers.
     ///
     /// # Errors
     /// The program could not be started: nothing runs.
@@ -149,6 +150,7 @@ pub trait Processes: Send + Sync {
         program: &TrustedProgram,
         arguments: &[OsString],
         person: &SessionPerson,
+        log: Option<&crate::LogFile>,
     ) -> Result<Started, OsRefusal>;
 
     /// Whether a process of the package with these `files` runs.

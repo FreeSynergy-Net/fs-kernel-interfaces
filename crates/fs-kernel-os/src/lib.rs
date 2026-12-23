@@ -41,6 +41,7 @@ mod host;
 #[cfg(feature = "kit")]
 pub mod kit;
 pub mod link;
+mod log_file;
 mod names;
 mod offered;
 mod os_refusal;
@@ -74,6 +75,7 @@ pub use elevated_argument::{Argument, PrivatePath};
 pub use family::OsFamily;
 pub use fit::Fit;
 pub use host::{Host, HostFact};
+pub use log_file::{LogFile, log_file};
 pub use names::{DistroWord, FamilyName, PackageSystemName, ProfileName};
 pub use offered::Offered;
 pub use os_refusal::{OsRefusal, OsRefusalKind};
