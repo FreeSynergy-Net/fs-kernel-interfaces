@@ -8,8 +8,8 @@ use fs_kernel_os::PackageName;
 use fs_kernel_os::kit::{
     FakeActivity, FakePackageSystem, FakePlaces, FakePrivilege, FakeProcesses, ProcessesCase,
     check_activity, check_elevation_stages, check_package_origin, check_package_system,
-    check_package_work, check_places, check_privilege, check_processes, check_system_tool,
-    check_system_tool_never_started, check_trusted,
+    check_package_work, check_places, check_privilege, check_process_handle, check_processes,
+    check_system_tool, check_system_tool_never_started, check_trusted,
 };
 use fs_kernel_os::{Activity, PackageSystemName, PackageWork, Places};
 use fs_kernel_types::contract_name::CheckedName;
@@ -306,4 +306,15 @@ fn k18_a_system_tool_is_never_started_as_a_persons_program() {
         FakeProcesses::blind(),
     );
     assert!(red(check_system_tool_never_started(&liar)));
+}
+
+#[test]
+fn k19_a_started_program_is_held_by_its_handle_and_a_gone_one_is_never_signalled() {
+    let case = processes(FakeProcesses::readable(), FakeProcesses::blind());
+    assert_eq!(check_process_handle(&case), Vec::<&str>::new());
+    let reused = processes(
+        FakeProcesses::readable().signalling_the_dead(),
+        FakeProcesses::blind(),
+    );
+    assert!(red(check_process_handle(&reused)));
 }

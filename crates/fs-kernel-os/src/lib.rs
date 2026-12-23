@@ -86,7 +86,9 @@ pub use places::{Inspected, Links, Owner, Places, Writers};
 pub use plain_name::NAME_MAX;
 pub use presence::{PACKAGE_STATE, Presence, SystemVersion};
 pub use privilege::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Privilege, RootRun};
-pub use processes::{PackageFiles, ProcessId, Processes, Running, Started};
+pub use processes::{
+    PackageFiles, ProcessHandle, ProcessId, Processes, Running, START_ENV, Started,
+};
 pub use profiles::{DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, ProfileTableError};
 pub use registry::{FamilyRegistry, NoFamily};
 pub use session_person::{SESSION_PERSON_MAX, SessionPerson};

@@ -2,14 +2,16 @@
 //!
 //! Pattern: Test double (recording) - records the identity a program is started as; its process list can be unreadable.
 
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use crate::OsRefusal;
 use fs_kernel_types::contract_name::CheckedName;
 
 use super::ProcessesFixture;
 use crate::{
-    Ended, PackageFiles, ProcessId, Processes, Running, SessionPerson, Started, TrustedProgram,
+    Ended, PackageFiles, ProcessHandle, ProcessId, Processes, Running, SessionPerson, Started,
+    TrustedProgram,
 };
 
 /// Pattern: Test double (recording) - a [`Processes`] with a process list that can be unreadable.
@@ -21,6 +23,8 @@ pub struct FakeProcesses {
     as_root: bool,
     guesses_no: bool,
     starts_system_tools: bool,
+    signals_the_dead: bool,
+    signals: Arc<AtomicUsize>,
 }
 
 impl FakeProcesses {
@@ -33,6 +37,8 @@ impl FakeProcesses {
             as_root: false,
             guesses_no: false,
             starts_system_tools: false,
+            signals_the_dead: false,
+            signals: Arc::new(AtomicUsize::new(0)),
         }
     }
 
@@ -66,6 +72,19 @@ impl FakeProcesses {
         self
     }
 
+    /// The MUTANT the row K19 must catch: a stop request is sent even to a process that is gone (a reused number would get it).
+    #[must_use]
+    pub fn signalling_the_dead(mut self) -> Self {
+        self.signals_the_dead = true;
+        self
+    }
+
+    /// How many stop requests really reached a process.
+    #[must_use]
+    pub fn signals_sent(&self) -> usize {
+        self.signals.load(Ordering::SeqCst)
+    }
+
     /// The identity of the last start.
     ///
     /// # Panics
@@ -80,8 +99,38 @@ impl FakeProcesses {
     }
 }
 
+/// The handle of one fake process: alive until the first stop request.
+struct FakeHandle {
+    alive: AtomicBool,
+    signals_the_dead: bool,
+    signals: Arc<AtomicUsize>,
+}
+
+impl ProcessHandle for FakeHandle {
+    fn alive(&self) -> Running {
+        if self.alive.load(Ordering::SeqCst) {
+            Running::Yes
+        } else {
+            Running::No
+        }
+    }
+
+    fn stop(&self) -> Result<Ended, OsRefusal> {
+        let was_alive = self.alive.swap(false, Ordering::SeqCst);
+        if was_alive || self.signals_the_dead {
+            self.signals.fetch_add(1, Ordering::SeqCst);
+        }
+        Ok(Ended::Succeeded)
+    }
+}
+
 impl Processes for FakeProcesses {
-    fn start(&self, program: &TrustedProgram, who: &SessionPerson) -> Result<Started, OsRefusal> {
+    fn start(
+        &self,
+        program: &TrustedProgram,
+        _arguments: &[std::ffi::OsString],
+        who: &SessionPerson,
+    ) -> Result<Started, OsRefusal> {
         if program.origin() == crate::ProgramOrigin::SystemTool && !self.starts_system_tools {
             return Err(OsRefusal::forbidden(
                 "a tool of the system is never a person's program",
@@ -96,7 +145,12 @@ impl Processes for FakeProcesses {
             .lock()
             .expect("the fake record")
             .push(identity.clone());
-        Ok(Started::new(ProcessId(4242), identity))
+        let handle = FakeHandle {
+            alive: AtomicBool::new(true),
+            signals_the_dead: self.signals_the_dead,
+            signals: Arc::clone(&self.signals),
+        };
+        Ok(Started::new(ProcessId(4242), identity, Box::new(handle)))
     }
 
     fn running(&self, _files: &PackageFiles) -> Running {
@@ -105,10 +159,6 @@ impl Processes for FakeProcesses {
         } else {
             Running::Unknown
         }
-    }
-
-    fn stop(&self, _started: &Started) -> Result<Ended, OsRefusal> {
-        Ok(Ended::Succeeded)
     }
 }
 
@@ -149,5 +199,9 @@ impl ProcessesFixture for ProcessesCase {
 
     fn last_started_as(&self) -> Option<SessionPerson> {
         self.good.last_started_as()
+    }
+
+    fn signals_sent(&self) -> usize {
+        self.good.signals_sent()
     }
 }

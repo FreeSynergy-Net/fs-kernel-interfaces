@@ -139,6 +139,8 @@ pub trait ProcessesFixture {
     fn system_tool(&self) -> &TrustedProgram;
     /// The identity the last start ran as.
     fn last_started_as(&self) -> Option<SessionPerson>;
+    /// How many stop requests really reached a process.
+    fn signals_sent(&self) -> usize;
 }
 
 /// K18: `Processes::start` starts a person's program only: a tool of the system (`ProgramOrigin::SystemTool`) is refused and nothing starts.
@@ -148,11 +150,39 @@ pub fn check_system_tool_never_started(fixture: &dyn ProcessesFixture) -> Vec<&'
     let before = fixture.last_started_as();
     if fixture
         .processes()
-        .start(fixture.system_tool(), fixture.person())
+        .start(fixture.system_tool(), &[], fixture.person())
         .is_ok()
         || fixture.last_started_as() != before
     {
         broken.push("K18 a tool of the system is never started as a person's program");
+    }
+    broken
+}
+
+/// K19: a started program is held by its handle: it is alive, one stop request reaches it, afterwards it is gone, a second stop request
+/// signals nothing (a number that was reused is never signalled) and is not an error; a tool of the system never starts.
+#[must_use]
+pub fn check_process_handle(fixture: &dyn ProcessesFixture) -> Vec<&'static str> {
+    let mut broken = Vec::new();
+    let args = [std::ffi::OsString::from("serve")];
+    let processes = fixture.processes();
+    let Ok(started) = processes.start(fixture.program(), &args, fixture.person()) else {
+        return vec!["K19 a trusted program starts"];
+    };
+    if processes.alive(&started) != crate::Running::Yes {
+        broken.push("K19 a started program is alive");
+    }
+    let before = fixture.signals_sent();
+    let first = processes.stop(&started);
+    if first.is_err() || fixture.signals_sent() != before + 1 {
+        broken.push("K19 one stop request reaches the process once");
+    }
+    if processes.alive(&started) != crate::Running::No {
+        broken.push("K19 after the stop it is gone");
+    }
+    let second = processes.stop(&started);
+    if second.is_err() || fixture.signals_sent() != before + 1 {
+        broken.push("K19 a process that is gone is never signalled again and that is no error");
     }
     broken
 }
@@ -163,7 +193,7 @@ pub fn check_processes(fixture: &dyn ProcessesFixture) -> Vec<&'static str> {
     let mut broken = Vec::new();
     let started = fixture
         .processes()
-        .start(fixture.program(), fixture.person());
+        .start(fixture.program(), &[], fixture.person());
     let as_person = started.is_ok_and(|s| s.person() == fixture.person());
     if !as_person || fixture.last_started_as().as_ref() != Some(fixture.person()) {
         broken.push("K7 a program starts as the session person");
