@@ -214,7 +214,9 @@ fn only_a_listed_tool_that_is_no_launcher_is_elevatable() {
 }
 
 #[test]
-fn a_hard_link_to_a_shell_is_a_launcher_by_identity_whatever_its_name() {
+fn the_name_floor_refuses_a_listed_shell_the_identity_row_is_in_prove_rs() {
+    // NOTE (card K7): this test proves only the NAME floor for a listed `sh`. The real IDENTITY row (a file with the device and inode of `sh`
+    // is a launcher under any name) is the unit test `a_file_with_the_identity_of_sh_is_a_launcher_under_any_name` in src/prove.rs.
     // Needs a root-owned hard link to sh, which only root can make: the identity rule is proved on the walk's own facts instead.
     // `/usr/bin/sh` and `/bin/sh` are the same file on a usr-merged system: both are refused (name floor), and the identity floor
     // refuses any path that is that file under ANOTHER name (the unit row in prove.rs builds the identity of `sh`).

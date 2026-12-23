@@ -98,6 +98,16 @@ const LAUNCHERS: &[&str] = &[
     "tclsh",
     "wish",
     "expect",
+    "runuser",
+    "setpriv",
+    "capsh",
+    "stdbuf",
+    "ionice",
+    "taskset",
+    "chrt",
+    "script",
+    "watch",
+    "make",
     "pwsh",
     "systemd-run",
     "run0",
@@ -281,6 +291,9 @@ mod walk {
         })
     }
 
+    /// LIMIT (card N8, documented): only the five folders of `FOLDERS` are searched for launchers by identity; a launcher that lives
+    /// elsewhere, or a listed path outside those folders, is caught by the NAME floor and the closed list, not by identity.
+    ///
     /// Whether the checked file IS one of the well-known launchers by identity (device and inode): a renamed one or a hard link to
     /// `sh`, `env`, `python3` ... is the same file under another name. The launchers are looked up by name in the standard folders.
     pub(super) fn is_launcher_file(identity: FileIdentity) -> bool {
