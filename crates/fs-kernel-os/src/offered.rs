@@ -6,7 +6,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use crate::Unsupported;
+use crate::OsRefusal;
 
 use crate::OsFamily;
 
@@ -16,7 +16,7 @@ pub enum Offered<'a, T: ?Sized> {
     /// The part is here.
     Here(&'a T),
     /// The part is declared away: fail closed.
-    Away(Unsupported),
+    Away(OsRefusal),
 }
 
 impl<'a, T: ?Sized> Offered<'a, T> {
@@ -37,7 +37,7 @@ impl<'a, T: ?Sized> Offered<'a, T> {
 
     /// Why it is away.
     #[must_use]
-    pub fn away(&self) -> Option<&Unsupported> {
+    pub fn away(&self) -> Option<&OsRefusal> {
         match self {
             Self::Here(_) => None,
             Self::Away(why) => Some(why),
@@ -74,7 +74,7 @@ pub(crate) fn first_here<'a, T: ?Sized>(
             return here;
         }
     }
-    Offered::Away(Unsupported::new(
+    Offered::Away(OsRefusal::unsupported(
         part,
         "no family on the way up offers this part (fail closed)",
     ))

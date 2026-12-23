@@ -3,8 +3,8 @@
 mod common;
 
 use common::{person, red, run};
+use fs_kernel_os::OsRefusal;
 use fs_kernel_os::PackageName;
-use fs_kernel_os::Unsupported;
 use fs_kernel_os::kit::{
     FakeActivity, FakePackageSystem, FakePlaces, FakePrivilege, FakeProcesses, ProcessesCase,
     check_activity, check_elevation_stages, check_package_system, check_package_work, check_places,
@@ -238,7 +238,8 @@ fn k11_a_busy_lock_that_reads_as_idle_is_caught() {
 
 #[test]
 fn k9_unavailable_is_an_answer() {
-    let unavailable = Activity::Unavailable(Unsupported::new("os.activity", "no idle protocol"));
+    let unavailable =
+        Activity::Unavailable(OsRefusal::unsupported("os.activity", "no idle protocol"));
     let (active, idle) = (
         FakeActivity::answering(Activity::Active),
         FakeActivity::answering(Activity::Idle),
