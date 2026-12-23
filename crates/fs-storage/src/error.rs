@@ -62,6 +62,9 @@ pub enum Error {
     QuotaExceeded,
     /// The state changed under the call, the etag does not fit (412).
     Changed,
+    /// `replace` met another revision than the one expected (409): the file changed since the asker read it. Nothing was
+    /// changed; `current` is the revision now, so the asker can read again and decide. It is an edit conflict, not a name conflict.
+    RevisionConflict { current: String },
     /// Too large for the provider.
     TooLarge,
     /// The backend failed (disk, network).
@@ -94,6 +97,9 @@ impl Error {
             Self::NeedsLogin => "https://freesynergy.net/problems/storage/needs-login",
             Self::QuotaExceeded => "https://freesynergy.net/problems/storage/quota-exceeded",
             Self::Changed => "https://freesynergy.net/problems/storage/changed",
+            Self::RevisionConflict { .. } => {
+                "https://freesynergy.net/problems/storage/revision-conflict"
+            }
             Self::TooLarge => "https://freesynergy.net/problems/storage/too-large",
             Self::BackendFailed(_) => "https://freesynergy.net/problems/storage/backend-failed",
         }
@@ -106,7 +112,7 @@ impl Error {
             Self::Unsupported { .. } => 501,
             Self::Forbidden { .. } => 403,
             Self::NotFound(_) => 404,
-            Self::NameConflict { .. } => 409,
+            Self::NameConflict { .. } | Self::RevisionConflict { .. } => 409,
             Self::InvalidName { .. }
             | Self::Invalid(_)
             | Self::NotAFolder(_)
