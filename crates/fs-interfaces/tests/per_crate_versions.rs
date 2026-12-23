@@ -2,6 +2,7 @@
 //!
 //! RED FIRST: on a lockstep workspace (`version.workspace = true`) rows 1 to 4 fail; the commits of the move make them green one by one.
 //! The baseline (the last lockstep release every crate starts from) is data: `data/lockstep-baseline.txt` at the repo root.
+//! Rows 4 and 4a: crates listed in `data/new-crates.txt` (a permanent list of crates with their own version line outside the old lockstep line) are exempt from row 4; row 4a checks each entry. The registry guard (a listed crate's registry versions never exceed its manifest version) lives in the fs-release tag step, not here.
 //! The 8 generated pointer crates (`crates/pointers/*`) are frozen (fixed version, `publish = false`, row 8) and are deleted at the close of move 6.
 
 use std::fs;
@@ -206,34 +207,6 @@ fn row_4a_every_listed_new_crate_exists_has_a_reason_and_says_so_in_its_changelo
                 .lines()
                 .any(|l| l.starts_with("Baseline: new crate")),
             "{name}: listed as a new crate but its CHANGELOG.md has no `Baseline: new crate` line"
-        );
-    }
-}
-
-/// Row 4b: a listed crate has no published version. The registry index is a checkout of `FreeSynergy-Net/fs-crates`;
-/// its path is in the environment variable `FS_CRATES_INDEX`. A plain test must not use the network, so without that
-/// checkout this test SKIPS and says so on stderr (run with `--nocapture` to read it); it never passes silently.
-#[test]
-fn row_4b_a_listed_new_crate_has_no_published_version_in_the_registry() {
-    let Some(index) = std::env::var_os("FS_CRATES_INDEX").map(PathBuf::from) else {
-        eprintln!(
-            "row_4b SKIPPED: FS_CRATES_INDEX (path of a checkout of FreeSynergy-Net/fs-crates) is not set"
-        );
-        return;
-    };
-    assert!(
-        index.join("config.json").is_file(),
-        "FS_CRATES_INDEX={} is not a registry checkout (no config.json)",
-        index.display()
-    );
-    for (name, _) in new_crates() {
-        // Index layout of a name of four or more characters: `ab/cd/<name>`.
-        let file = index.join(&name[..2]).join(&name[2..4]).join(&name);
-        let published = fs::read_to_string(&file).unwrap_or_default();
-        assert!(
-            published.trim().is_empty(),
-            "{name}: has a published version ({}); delete its entry from data/new-crates.txt",
-            file.display()
         );
     }
 }

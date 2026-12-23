@@ -1,5 +1,5 @@
-# Crates that were never part of the lockstep line: they start at 0.1.0 and are exempt from row 4 (the lockstep floor).
+# Permanent list: crates with their own version line outside the old lockstep line. They start at 0.1.0 and are exempt from row 4 (the lockstep floor); their entries stay after the first release.
 # One entry per line: <crate name> <reason>. Row 4 trusts this list, not a CHANGELOG line; the CHANGELOG `Baseline: new crate` line stays as the human record and must agree.
-# An entry is only valid while the crate has NO published version in the registry (test row_4b); delete the entry with the first release.
+# The registry guard (a listed crate's registry versions never exceed its manifest version) lives in the fs-release tag step, not in a test.
 fs-kernel-notification new crate (Advisor1 23.12.): moved out of fs-kernel-components as fs-notification, split; no lockstep history
 fs-kernel-llm new crate (Advisor1 23.12., paper AI-1): the language-model contract of the AI desk and the coding program; no lockstep history
