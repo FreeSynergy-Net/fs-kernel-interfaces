@@ -82,6 +82,15 @@
         "max_bytes": 1048576,
         "deadline": 30
       },
+      "grants": [
+        {
+          "field": "maintainer",
+          "gains": [
+            "tasks.sync",
+            "tasks.list"
+          ]
+        }
+      ],
       "params": [
         {
           "path": "record",

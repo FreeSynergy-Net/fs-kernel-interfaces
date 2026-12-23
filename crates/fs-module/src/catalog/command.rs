@@ -3,6 +3,7 @@
 //! Pattern: Value Object (parse once at the edge). The two wire booleans `human_only` and `seat_only` are ONE [`CallerLimit`] here: both
 //! set is a refusal, so the contradiction cannot be represented. `call` is text and is never interpreted.
 
+use super::grants::{CatalogGrant, read_grants};
 use super::help::HelpRef;
 use super::param::CatalogParam;
 use super::parse::{Obj, put, put_if, put_list, put_text};
@@ -68,6 +69,8 @@ pub struct CatalogCommand {
     pub expect: Expect,
     /// The ceiling of the bytes served with it.
     pub blob: Option<CatalogBlob>,
+    /// What a filled person field of the record opens: empty = sight only (the default).
+    pub grants: Vec<CatalogGrant>,
 }
 
 impl CatalogCommand {
@@ -91,6 +94,7 @@ impl CatalogCommand {
             import: false,
             expect: Expect::None,
             blob: None,
+            grants: Vec::new(),
         }
     }
 
@@ -127,6 +131,7 @@ impl CatalogCommand {
             })?
             .unwrap_or_default();
         c.blob = read_blob(&mut o)?;
+        c.grants = read_grants(&mut o)?;
         o.finish()?;
         Ok(c)
     }
@@ -189,6 +194,11 @@ impl CatalogCommand {
                 serde_json::json!({ "max_bytes": b.max_bytes, "deadline": b.deadline_secs }),
             );
         }
+        put_list(
+            &mut m,
+            "grants",
+            self.grants.iter().map(CatalogGrant::to_value).collect(),
+        );
         Value::Object(m)
     }
 }

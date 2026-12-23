@@ -4,6 +4,7 @@
 
 use super::ModuleCatalog;
 use super::command::CatalogCommand;
+use super::grants::{FieldFact, check_grants};
 use super::kind::CatalogKind;
 use super::limits::SeesLimits;
 use super::parse::{Obj, put, put_list, put_text};
@@ -74,6 +75,22 @@ impl ModuleCatalog {
         c.commands = o.rows("commands", CatalogCommand::read)?;
         c.kinds = o.rows("kinds", CatalogKind::read)?;
         o.finish()?;
+        check_grants(&c.commands, |object| {
+            let kind = c
+                .kinds
+                .iter()
+                .find(|k| k.object.as_ref().is_some_and(|o| o.as_str() == object))?;
+            Some(
+                kind.fields
+                    .iter()
+                    .map(|f| FieldFact {
+                        name: f.name.as_str(),
+                        basic: f.basic,
+                        target: f.target.as_ref().map_or("", |t| t.as_str()),
+                    })
+                    .collect(),
+            )
+        })?;
         Ok(c)
     }
 

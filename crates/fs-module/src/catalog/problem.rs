@@ -5,7 +5,7 @@
 /// One refusal of [`ModuleCatalog::parse`](super::ModuleCatalog::parse): a fixed `code` and the `path` of the field it is about (`commands[2].params[0].min`; empty = the whole text).
 ///
 /// The codes: `catalog-not-json`, `catalog-not-object`, `catalog-missing-key`, `catalog-wrong-type`, `catalog-unknown-key`,
-/// `catalog-bad-value`, `catalog-version-unknown`, `catalog-both-limits`, `catalog-bad-forms-ref`, `catalog-old-inline-help`.
+/// `catalog-bad-value`, `catalog-version-unknown`, `catalog-both-limits`, `catalog-bad-forms-ref`, `catalog-old-inline-help`, `catalog-grant-unknown-field`, `catalog-grant-not-person-field`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CatalogProblem {
     /// What is wrong.

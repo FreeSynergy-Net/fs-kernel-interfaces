@@ -110,6 +110,8 @@ pub(crate) const COMMAND: &[Field] = &[
     Field("params", false, tables),
     Field("import", false, flag),
     Field("expect", false, expect_word),
+    // `[{ field, gains }]`: the person field of the record that opens commands to the person it names; empty = sight only
+    Field("grants", false, tables),
 ];
 pub(crate) const PARAM: &[Field] = &[
     Field("path", true, word),

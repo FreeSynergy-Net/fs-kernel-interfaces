@@ -12,7 +12,7 @@ use super::resolve::{owned_parts, resolve};
 use super::set_checks::check_against_sets;
 use super::tables::{PARENT, TOP};
 use super::vault::runs_with;
-use crate::catalog::{commands_in, kinds_in};
+use crate::catalog::{FieldFact, check_grants, commands_in, kinds_in};
 use crate::declared::CommandKind;
 use fs_kernel_catalogs::software::Version;
 use fs_kernel_interfaces::function_sets::FunctionSets;
@@ -175,8 +175,8 @@ pub fn read_sheet_with(text: &str, published: &dyn PublishedKinds) -> Result<She
     let tree =
         serde_json::to_value(&doc).map_err(|e| SheetProblem::new("sheet-toml", e.to_string()))?;
     let wrong = |e: crate::CatalogProblem| SheetProblem::new("sheet-read", e.to_string());
-    let commands: Vec<_> = commands_in(&tree)
-        .map_err(wrong)?
+    let catalog_commands = commands_in(&tree).map_err(wrong)?;
+    let commands: Vec<_> = catalog_commands
         .iter()
         .map(|c| c.declared(CommandKind::default()))
         .collect();
@@ -201,6 +201,26 @@ pub fn read_sheet_with(text: &str, published: &dyn PublishedKinds) -> Result<She
             resolved: resolved.next().flatten(),
         });
     }
+    check_grants(&catalog_commands, |object| {
+        let kind = kinds.iter().find(|k| {
+            k.declared
+                .object
+                .as_ref()
+                .is_some_and(|o| o.as_str() == object)
+        })?;
+        Some(
+            kind.resolved
+                .iter()
+                .flat_map(|r| &r.fields)
+                .map(|f| FieldFact {
+                    name: &f.name,
+                    basic: f.basic,
+                    target: &f.target,
+                })
+                .collect(),
+        )
+    })
+    .map_err(wrong)?;
     check_against_sets(&kinds, &commands, &FunctionSets::shipped())?;
     Ok(Sheet {
         module: module_of(required(&doc, "module", "top level")?, "module")?,

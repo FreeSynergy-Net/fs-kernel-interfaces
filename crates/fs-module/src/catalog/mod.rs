@@ -12,6 +12,7 @@ mod command;
 mod declare;
 mod document;
 mod field;
+mod grants;
 mod help;
 mod kind;
 mod kind_rows;
@@ -29,6 +30,7 @@ mod words;
 
 pub use command::{CallerLimit, CatalogBlob, CatalogCommand};
 pub use field::CatalogField;
+pub use grants::CatalogGrant;
 pub use help::HelpRef;
 pub use kind::CatalogKind;
 pub use kind_rows::{AiAccess, CatalogAbsent, CatalogRule, CatalogSet, CatalogWordFact, FormRef};
@@ -44,5 +46,6 @@ pub use words::{
     SecretMark, SetName, TextName,
 };
 
+pub(crate) use grants::{FieldFact, check_grants};
 pub use module_catalog::ModuleCatalog;
 pub(crate) use rows::{commands_in, kinds_in};

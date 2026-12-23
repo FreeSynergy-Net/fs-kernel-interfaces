@@ -75,9 +75,9 @@ mod tree_case;
 
 pub use catalog::{
     ActivityWord, AiAccess, CallText, CallerLimit, CatalogAbsent, CatalogBlob, CatalogChoice,
-    CatalogCommand, CatalogField, CatalogKind, CatalogParam, CatalogProblem, CatalogRule,
-    CatalogSet, CatalogVersion, CatalogWordFact, ChoiceWord, DefaultValue, FormRef, HelpRef,
-    LimitCount, MarkerLine, ModuleCatalog, NotAWord, OwnerNeed, ParamPath, Projection,
+    CatalogCommand, CatalogField, CatalogGrant, CatalogKind, CatalogParam, CatalogProblem,
+    CatalogRule, CatalogSet, CatalogVersion, CatalogWordFact, ChoiceWord, DefaultValue, FormRef,
+    HelpRef, LimitCount, MarkerLine, ModuleCatalog, NotAWord, OwnerNeed, ParamPath, Projection,
     ProjectionKind, Projections, ScopeWord, SecretMark, SeesDecl, SeesKind, SeesLimits, SeesSource,
     SetName, TextName,
 };
