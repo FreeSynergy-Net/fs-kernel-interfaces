@@ -13,7 +13,7 @@
 //!
 //! Deliberately not here (later parts of the same contract, named in the name table of the guard split): `Guard` (admin
 //! face), `GuardState`, `GuardProof`, `Arguments`, `SensitivityLookup`, `DestinationLookup`, `StopReport`, `EngineGuard`;
-//! no state machine, no storage, no engine (the module `fs-module-guard`), and no wire schema (an interface in
+//! no state machine, no storage, no engine (the module `fs-module-ai-release`), and no wire schema (an interface in
 //! `messenger.capnp` comes only when a non-Rust consumer needs it).
 //!
 //! Pattern: Specification (the gate is one `DecideAsync` rule) + Value Object (every argument and answer is a checked
