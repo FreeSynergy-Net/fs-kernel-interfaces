@@ -47,6 +47,7 @@ mod names;
 mod offered;
 mod os_refusal;
 mod own_home;
+mod package_files;
 mod package_ids;
 mod package_launch;
 mod package_native;
@@ -84,6 +85,7 @@ pub use names::{DistroWord, FamilyName, PackageSystemName, ProfileName};
 pub use offered::Offered;
 pub use os_refusal::{OsRefusal, OsRefusalKind};
 pub use own_home::{OwnHome, own_home};
+pub use package_files::{InstallScope, MAX_FILES, PackageFiles};
 pub use package_ids::{PackageName, PackageNameRefusal, Pre, Stage, Version};
 pub use package_launch::Launch;
 pub use package_native::Native;
@@ -97,9 +99,7 @@ pub use plain_name::NAME_MAX;
 pub use presence::{PACKAGE_STATE, Presence, SystemVersion};
 pub use private_file::{MAX_PRIVATE_FILE, PrivateFile, PrivateFileRefusal, Written, private_file};
 pub use privilege::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Privilege, RootRun};
-pub use processes::{
-    PackageFiles, ProcessHandle, ProcessId, Processes, Running, START_ENV, Started,
-};
+pub use processes::{ProcessHandle, ProcessId, Processes, Running, START_ENV, Started};
 pub use profiles::{DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, ProfileTableError};
 pub use prove::{declare_binary, trust_declared, trust_program, trust_system_tool};
 pub use registry::{FamilyRegistry, NoFamily};

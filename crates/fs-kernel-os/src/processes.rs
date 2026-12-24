@@ -4,9 +4,8 @@
 //! list. Starts only trusted programs, only as the person, never as root.
 
 use std::ffi::OsString;
-use std::path::PathBuf;
 
-use crate::OsRefusal;
+use crate::{OsRefusal, PackageFiles};
 
 use crate::{Ended, SessionPerson, TrustedProgram};
 
@@ -97,24 +96,6 @@ impl std::fmt::Debug for Started {
     }
 }
 
-/// Pattern: Value Object - the files of one package, as the package system lists them.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct PackageFiles(Vec<PathBuf>);
-
-impl PackageFiles {
-    /// The files `paths`.
-    #[must_use]
-    pub fn new(paths: Vec<PathBuf>) -> Self {
-        Self(paths)
-    }
-
-    /// The files.
-    #[must_use]
-    pub fn paths(&self) -> &[PathBuf] {
-        &self.0
-    }
-}
-
 /// Pattern: Value Object - whether a package runs. `Unknown` counts as yes, as `package.running` says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Running {
@@ -153,7 +134,11 @@ pub trait Processes: Send + Sync {
         log: Option<&crate::LogFile>,
     ) -> Result<Started, OsRefusal>;
 
-    /// Whether a process of the package with these `files` runs.
+    /// Whether a process of the package with these `files` runs. Floors for a family: files are compared RESOLVED (device and inode),
+    /// never by name; an executable whose link ends in " (deleted)" matches its path without that suffix; a script package (the
+    /// process runs an interpreter) is `Unknown` unless the command line is compared. One unreadable process makes the answer
+    /// `Unknown`, EXCEPT another user's process when `files.scope()` is `ThisUser` and the install root is not readable or
+    /// executable by others (mode and owner read once); `System` scope never skips.
     fn running(&self, files: &PackageFiles) -> Running;
 
     /// Whether the started program still runs (through its handle).

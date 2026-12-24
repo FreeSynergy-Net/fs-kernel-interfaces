@@ -8,6 +8,7 @@
 use std::ffi::OsStr;
 
 use crate::OsRefusal;
+use crate::PackageFiles;
 use crate::Presence;
 use crate::{Launch, Order, Origin, PackageName, RootRun, Version};
 
@@ -61,6 +62,20 @@ pub trait PackageSystem: Send + Sync {
     /// system that has not said how it is read never reads as free. Never blocks: it looks, it does not wait.
     fn at_work(&self) -> PackageWork {
         PackageWork::Unknown
+    }
+
+    /// The files of `name` as the system's own record lists them, with the install scope (the record says it, never a guess). The
+    /// name goes to the system tool as ONE argument after `--`, run through the proof of a `TrustedProgram`, never a shell. The host
+    /// composes "is it running" from this and `Processes::running`. Fail closed: the default is `Unsupported`, and a record that
+    /// cannot be listed or is over the bound is `CannotProve`, which counts as running.
+    ///
+    /// # Errors
+    /// `Unsupported` (the default), or `CannotProve`.
+    fn files(&self, _name: &PackageName) -> Result<PackageFiles, OsRefusal> {
+        Err(OsRefusal::unsupported(
+            "package.files",
+            "this system lists no files",
+        ))
     }
 
     /// Looks at the ordered file without changing anything: it holds what the command names. The default is the manager path
