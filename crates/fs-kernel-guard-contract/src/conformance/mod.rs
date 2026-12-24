@@ -10,7 +10,7 @@ mod fake;
 mod fixture;
 mod rules;
 
-pub use door::{Failing, FakeFacts, FakeFloor, FakeRegistry, run_door_conformance};
+pub use door::{Failing, FakeFacts, FakeFloor, FakeMarkSource, FakeRegistry, run_door_conformance};
 pub use fake::{FakeGate, FakeGateFixture};
 pub use fixture::GateFixture;
 pub use fixture::Report;

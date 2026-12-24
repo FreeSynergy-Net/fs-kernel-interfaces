@@ -13,6 +13,7 @@ use crate::door::{
     ActorFacts, ActorsFloor, FactsFailure, GuardRef, GuardRegistry, HighWaterMark, OperatorRef,
     PositiveRef, RegistryError, Target, guard_set_digest,
 };
+use crate::door::{MarkReadError, MarkSource};
 
 /// How the fake registry fails, if it does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -281,5 +282,56 @@ impl ActorsFloor for FakeFloor {
         } else {
             Answer::No
         })
+    }
+}
+
+/// Pattern: Fake - the read-only source of the mark: it holds a mark (or a read error) and counts how often it was read. The test
+/// sets it the way the host's owner-only file would change; the evaluator never writes it.
+pub struct FakeMarkSource {
+    held: Mutex<Result<HighWaterMark, MarkReadError>>,
+    reads: std::sync::atomic::AtomicUsize,
+}
+
+impl FakeMarkSource {
+    /// A source that holds `mark`.
+    #[must_use]
+    pub fn holding(mark: HighWaterMark) -> Self {
+        Self {
+            held: Mutex::new(Ok(mark)),
+            reads: std::sync::atomic::AtomicUsize::new(0),
+        }
+    }
+
+    /// The host wrote `mark`.
+    pub fn set(&self, mark: HighWaterMark) {
+        *self
+            .held
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Ok(mark);
+    }
+
+    /// The file cannot be read from now on.
+    pub fn fail(&self, error: MarkReadError) {
+        *self
+            .held
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Err(error);
+    }
+
+    /// How many times the mark was read.
+    #[must_use]
+    pub fn reads(&self) -> usize {
+        self.reads.load(std::sync::atomic::Ordering::Relaxed)
+    }
+}
+
+impl MarkSource for FakeMarkSource {
+    fn mark(&self) -> Result<HighWaterMark, MarkReadError> {
+        self.reads
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        self.held
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
     }
 }

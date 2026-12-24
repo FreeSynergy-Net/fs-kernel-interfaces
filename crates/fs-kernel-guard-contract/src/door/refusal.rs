@@ -65,6 +65,8 @@ pub enum RefusalCode {
     FloorRefused,
     /// The store's revision, count or digest of bound guards is not the mark's: rollback, silent delete, swap or an unwritten change.
     Vanished,
+    /// The mark could not be read from its source (the host's owner-only file): no mark, no pass.
+    MarkUnreadable,
     /// The registry revision moved while the step ran: one snapshot per step, so it refuses.
     Moved,
     /// A pass was used for another target.
@@ -77,7 +79,7 @@ pub enum RefusalCode {
 
 impl RefusalCode {
     /// Every code, once.
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::Refused,
         Self::Open,
         Self::RegistryUnreadable,
@@ -88,6 +90,7 @@ impl RefusalCode {
         Self::GuardMalformed,
         Self::FloorRefused,
         Self::Vanished,
+        Self::MarkUnreadable,
         Self::Moved,
         Self::WrongTarget,
         Self::WrongActor,
@@ -108,6 +111,7 @@ impl RefusalCode {
             Self::GuardMalformed => "door.guard-malformed",
             Self::FloorRefused => "door.floor-refused",
             Self::Vanished => "door.vanished",
+            Self::MarkUnreadable => "door.mark-unreadable",
             Self::Moved => "door.moved",
             Self::WrongTarget => "door.wrong-target",
             Self::WrongActor => "door.wrong-actor",
@@ -120,7 +124,10 @@ impl RefusalCode {
     pub fn is_unavailable(self) -> bool {
         matches!(
             self,
-            Self::RegistryUnreadable | Self::RegistryTimedOut | Self::RegistryNotReady
+            Self::RegistryUnreadable
+                | Self::RegistryTimedOut
+                | Self::RegistryNotReady
+                | Self::MarkUnreadable
         )
     }
 }

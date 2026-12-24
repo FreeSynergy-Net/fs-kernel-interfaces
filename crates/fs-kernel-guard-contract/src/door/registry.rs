@@ -140,6 +140,25 @@ pub trait GuardRegistry: Send + Sync {
     fn guards(&self, rev: Revision, target: &Target) -> Result<Vec<GuardRef>, RegistryError>;
 }
 
+/// A borrowed registry is the registry: a caller (the kit, a door) lends it instead of giving it away.
+impl<T: GuardRegistry + ?Sized> GuardRegistry for &T {
+    fn revision(&self) -> Result<Revision, RegistryError> {
+        (**self).revision()
+    }
+
+    fn bound_count(&self, rev: Revision) -> Result<u64, RegistryError> {
+        (**self).bound_count(rev)
+    }
+
+    fn digest(&self, rev: Revision) -> Result<Digest, RegistryError> {
+        (**self).digest(rev)
+    }
+
+    fn guards(&self, rev: Revision, target: &Target) -> Result<Vec<GuardRef>, RegistryError> {
+        (**self).guards(rev, target)
+    }
+}
+
 /// The reading that is on its way: a boxed local future (no `Send`, no runtime), as `Deciding` of the decision standard.
 pub type Reading<'a, T> = Pin<Box<dyn Future<Output = Result<T, RegistryError>> + 'a>>;
 

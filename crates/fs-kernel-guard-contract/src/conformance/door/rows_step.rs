@@ -7,7 +7,7 @@ use crate::door::{
     HighWaterMark, Passed, PositiveRef, RefusalCode, Refused, RegistryError,
 };
 
-use super::Report;
+use super::drive::{Checks, Drive};
 use super::fakes::{Failing, FakeFacts, FakeRegistry};
 use super::helpers::{bound, human, member, name, object_target, operator, step, target};
 use fs_kernel_types::Revision;
@@ -25,20 +25,20 @@ fn plain(guards: Vec<GuardRef>) -> FakeRegistry {
 }
 
 /// Rows 6 to 11 and 13.
-pub fn run(report: &mut Report) {
-    floor_still_applies(report);
-    pass_is_bound(report);
-    object_pass_is_bound(report);
-    one_snapshot(report);
-    fail_closed(report);
-    levels_and_two_guards(report);
-    vanished(report);
+pub fn run(report: &mut Checks, drive: &dyn Drive) {
+    floor_still_applies(report, drive);
+    pass_is_bound(report, drive);
+    object_pass_is_bound(report, drive);
+    one_snapshot(report, drive);
+    fail_closed(report, drive);
+    levels_and_two_guards(report, drive);
+    vanished(report, drive);
 }
 
-fn floor_still_applies(report: &mut Report) {
+fn floor_still_applies(report: &mut Checks, drive: &dyn Drive) {
     let go = |facts: &FakeFacts, released: &[&str]| {
         let reg = plain(vec![]);
-        step(released).evaluate(&reg, facts, &reg.mark(), &target())
+        drive.run(&step(released), &reg, facts, &reg.mark(), &target())
     };
     let ai = FakeFacts::ai(name("claude"));
     let rule = "door 6: registry Ok(empty) + an unreleased AI actor is refused (the compiled floor still applies)";
@@ -54,9 +54,15 @@ fn floor_still_applies(report: &mut Report) {
     );
 }
 
-fn pass_is_bound(report: &mut Report) {
+fn pass_is_bound(report: &mut Checks, drive: &dyn Drive) {
     let registry = plain(vec![bound("g", BindingLevel::Kind, human())]);
-    let got = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &target());
+    let got = drive.run(
+        &step(&["ada"]),
+        &registry,
+        &ada(),
+        &registry.mark(),
+        &target(),
+    );
     let Ok(passed) = got else {
         report.fail("door 7: the sample step passes", None);
         return;
@@ -72,7 +78,13 @@ fn pass_is_bound(report: &mut Report) {
             == Some(RefusalCode::Stale),
         rule,
     );
-    let fresh = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &target());
+    let fresh = drive.run(
+        &step(&["ada"]),
+        &registry,
+        &ada(),
+        &registry.mark(),
+        &target(),
+    );
     let rev = fresh.as_ref().map(Passed::revision).ok();
     report.ensure(
         rev == Some(Revision::read(6)),
@@ -84,9 +96,15 @@ fn pass_is_bound(report: &mut Report) {
     );
 }
 
-fn object_pass_is_bound(report: &mut Report) {
+fn object_pass_is_bound(report: &mut Checks, drive: &dyn Drive) {
     let registry = plain(vec![bound("g", BindingLevel::Object, human())]);
-    let got = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &object_target(1));
+    let got = drive.run(
+        &step(&["ada"]),
+        &registry,
+        &ada(),
+        &registry.mark(),
+        &object_target(1),
+    );
     let Ok(passed) = got else {
         report.fail("door 7: the object step passes", None);
         return;
@@ -97,17 +115,29 @@ fn object_pass_is_bound(report: &mut Report) {
         code(passed.check(&object_target(2), rev, &name("ada"))) == Some(RefusalCode::WrongTarget),
         "door 7: a pass for object A is refused for object B with the same marks",
     );
-    let again = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &object_target(1));
+    let again = drive.run(
+        &step(&["ada"]),
+        &registry,
+        &ada(),
+        &registry.mark(),
+        &object_target(1),
+    );
     report.ensure(
         again.is_ok_and(|p| p.check(&object_target(1), rev, &name("ada")).is_ok()),
         "door 7: a pass for object A holds for object A",
     );
 }
 
-fn one_snapshot(report: &mut Report) {
+fn one_snapshot(report: &mut Checks, drive: &dyn Drive) {
     let registry = plain(vec![bound("g", BindingLevel::Kind, human())]);
     registry.write_after_guards_are_read();
-    let got = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &target());
+    let got = drive.run(
+        &step(&["ada"]),
+        &registry,
+        &ada(),
+        &registry.mark(),
+        &target(),
+    );
     report.ensure(
         code(&got) == Some(RefusalCode::Moved),
         "door 8: a revoke between two filters of one step refuses (one snapshot)",
@@ -115,23 +145,35 @@ fn one_snapshot(report: &mut Report) {
     let guarded = || plain(vec![bound("g", BindingLevel::Kind, member("x"))]);
     let revoked = || FakeFacts::human(name("ada")).revoked_at(6);
     let reg = guarded();
-    let before = step(&["ada"]).evaluate(&reg, &revoked(), &reg.mark(), &target());
+    let before = drive.run(&step(&["ada"]), &reg, &revoked(), &reg.mark(), &target());
     report.ensure(
         before.is_ok(),
         "door 8: a member passes at the revision before the revoke",
     );
     let after = FakeRegistry::at(6, vec![bound("g", BindingLevel::Kind, member("x"))]);
-    let got = step(&["ada"]).evaluate(&after, &revoked(), &after.mark(), &target());
+    let got = drive.run(
+        &step(&["ada"]),
+        &after,
+        &revoked(),
+        &after.mark(),
+        &target(),
+    );
     report.ensure(
         code(&got) == Some(RefusalCode::Refused),
         "door 8: a revoked member no longer passes on the next revision",
     );
 }
 
-fn fail_closed(report: &mut Report) {
+fn fail_closed(report: &mut Checks, drive: &dyn Drive) {
     let one = || vec![bound("g", BindingLevel::Kind, human())];
     let run = |registry: &FakeRegistry, facts: &FakeFacts| {
-        step(&["ada"]).evaluate(registry, facts, &registry.mark(), &target())
+        drive.run(
+            &step(&["ada"]),
+            registry,
+            facts,
+            &registry.mark(),
+            &target(),
+        )
     };
     let cases = [
         (
@@ -186,7 +228,7 @@ fn fail_closed(report: &mut Report) {
     );
 }
 
-fn levels_and_two_guards(report: &mut Report) {
+fn levels_and_two_guards(report: &mut Checks, drive: &dyn Drive) {
     let kind_refuses = bound(
         "kind",
         BindingLevel::Kind,
@@ -195,7 +237,7 @@ fn levels_and_two_guards(report: &mut Report) {
     let object_passes = bound("object", BindingLevel::Object, human());
     let run = |guards: Vec<GuardRef>| {
         let reg = plain(guards);
-        step(&["ada"]).evaluate(&reg, &ada(), &reg.mark(), &target())
+        drive.run(&step(&["ada"]), &reg, &ada(), &reg.mark(), &target())
     };
     let got = run(vec![kind_refuses.clone(), object_passes.clone()]);
     report.ensure(
@@ -218,7 +260,7 @@ fn levels_and_two_guards(report: &mut Report) {
     report.ensure(both_pass.is_ok(), "door 13: two guards that both pass pass");
 }
 
-fn vanished(report: &mut Report) {
+fn vanished(report: &mut Checks, drive: &dyn Drive) {
     let guards = || {
         vec![
             bound("a", BindingLevel::Kind, human()),
@@ -226,7 +268,7 @@ fn vanished(report: &mut Report) {
         ]
     };
     let run = |registry: &FakeRegistry, mark: &HighWaterMark| {
-        step(&["ada"]).evaluate(registry, &ada(), mark, &target())
+        drive.run(&step(&["ada"]), registry, &ada(), mark, &target())
     };
     let refused = |got: &Result<Passed, Refused>| code(got) == Some(RefusalCode::Vanished);
     let registry = plain(guards());

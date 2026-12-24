@@ -6,7 +6,7 @@ use crate::door::{
     Connective, Guard, GuardBounds, GuardProblem, GuardTree, PositiveRef, StoredTree,
 };
 
-use super::Report;
+use super::drive::{Checks, Drive};
 use super::fakes::{FakeFacts, FakeRegistry};
 use super::helpers::{active, human, member, name, step, target};
 use crate::door::{
@@ -22,16 +22,16 @@ fn loads(stored: &StoredTree) -> Result<Guard, GuardProblem> {
 }
 
 /// Rows 1 to 5 and 12.
-pub fn run(report: &mut Report) {
+pub fn run(report: &mut Checks, drive: &dyn Drive) {
     not_cannot_be_written(report);
-    stored_edited(report);
+    stored_edited(report, drive);
     other_connectives(report);
     thresholds(report);
     empty_lists(report);
-    bounded(report);
+    bounded(report, drive);
 }
 
-fn not_cannot_be_written(report: &mut Report) {
+fn not_cannot_be_written(report: &mut Checks) {
     // `Human AND NOT blocked` and `Human OR NOT blocked`: the closed GuardTree has no node for NOT, so only the stored form
     // can even hold them, and it is refused at load.
     let blocked = || StoredTree::Leaf(PositiveRef::Listed(vec![name("blocked")]));
@@ -58,7 +58,7 @@ fn not_cannot_be_written(report: &mut Report) {
     );
 }
 
-fn stored_edited(report: &mut Report) {
+fn stored_edited(report: &mut Checks, drive: &dyn Drive) {
     // A stored guard edited outside the editor to contain a NOT refuses its target.
     let edited = StoredTree::And(vec![
         stored_human(),
@@ -66,7 +66,13 @@ fn stored_edited(report: &mut Report) {
     ]);
     let registry = FakeRegistry::at(1, vec![super::helpers::stored("edited", edited)]);
     let facts = FakeFacts::human(name("ada"));
-    let got = step(&["ada"]).evaluate(&registry, &facts, &registry.mark(), &target());
+    let got = drive.run(
+        &step(&["ada"]),
+        &registry,
+        &facts,
+        &registry.mark(),
+        &target(),
+    );
     let rule = "door 2: a stored guard edited to contain NOT refuses its target";
     report.ensure(
         matches!(&got, Err(r) if r.refusal_code() == RefusalCode::GuardMalformed),
@@ -78,7 +84,7 @@ fn stored_edited(report: &mut Report) {
     );
 }
 
-fn other_connectives(report: &mut Report) {
+fn other_connectives(report: &mut Checks) {
     let h = || Box::new(stored_human());
     let cases = [
         (
@@ -102,7 +108,7 @@ fn other_connectives(report: &mut Report) {
     }
 }
 
-fn thresholds(report: &mut Report) {
+fn thresholds(report: &mut Checks) {
     let three = || vec![human(), member("x"), member("y")];
     let at_least = |k, of| Guard::new(GuardTree::AtLeast { k, of });
     report.ensure(
@@ -119,7 +125,7 @@ fn thresholds(report: &mut Report) {
     );
 }
 
-fn empty_lists(report: &mut Report) {
+fn empty_lists(report: &mut Checks) {
     let rule = "door 5: an empty allow-list refuses (nobody passes, never `no list = all`)";
     report.ensure(
         Guard::new(GuardTree::Leaf(PositiveRef::Listed(vec![])))
@@ -136,7 +142,7 @@ fn empty_lists(report: &mut Report) {
     );
 }
 
-fn bounded(report: &mut Report) {
+fn bounded(report: &mut Checks, drive: &dyn Drive) {
     let mut deep = human();
     for _ in 0..40 {
         deep = GuardTree::And(vec![deep]);
@@ -197,7 +203,13 @@ fn bounded(report: &mut Report) {
         )],
     );
     let facts = FakeFacts::human(name("ada"));
-    let got = step(&["ada"]).evaluate(&registry, &facts, &registry.mark(), &target());
+    let got = drive.run(
+        &step(&["ada"]),
+        &registry,
+        &facts,
+        &registry.mark(),
+        &target(),
+    );
     report.ensure(
         matches!(&got, Err(r) if r.refusal_code() == RefusalCode::GuardMalformed),
         "door 12: a tree over the evaluator's bound from the registry refuses",

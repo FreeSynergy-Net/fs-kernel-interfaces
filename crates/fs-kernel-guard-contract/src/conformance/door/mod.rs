@@ -8,22 +8,34 @@
 //! `Human AND Active member of X` are accepted; 5 an empty allow-list is refused; 6 an empty registry plus an unreleased AI is
 //! refused (the floor); 7 a pass is bound to its revision; 8 one snapshot per step, a revoked member does not pass on the next
 //! revision; 9 every failure refuses (unreadable, unknown kind, panic, timeout); 10 an object-level pass does not lift a kind-level
-//! refuse; 11 vanished guards refuse; 12 the tree is bounded; 13 two guards: refuse wins.
+//! refuse; 11 vanished guards refuse; 12 the tree is bounded; 13 two guards: refuse wins; 14 a mark read error refuses; 15 the mark is read fresh at every call.
+//! Every row runs through both shells of the evaluator (sync and async) with the same expectations.
 
+mod drive;
 mod fakes;
 mod helpers;
+mod rows_mark;
 mod rows_step;
 mod rows_tree;
 
-pub use fakes::{Failing, FakeFacts, FakeFloor, FakeRegistry};
+pub use fakes::{Failing, FakeFacts, FakeFloor, FakeMarkSource, FakeRegistry};
+
+use drive::{AsyncDrive, Checks, Drive, SyncDrive};
 
 use super::Report;
 
-/// Run ALL rows of the door and report them.
+/// Run ALL rows of the door and report them. Every row runs TWICE with the same expectations, once through the synchronous
+/// evaluator (`sync: `) and once through the asynchronous one (`async: `, over the ready adapters), so the two shells must give
+/// the same answer in every scenario.
 #[must_use]
 pub fn run_door_conformance() -> Report {
     let mut report = Report::default();
-    rows_tree::run(&mut report);
-    rows_step::run(&mut report);
+    let drives: [&dyn Drive; 2] = [&SyncDrive, &AsyncDrive];
+    for drive in drives {
+        let mut checks = Checks::new(&mut report, drive.prefix());
+        rows_tree::run(&mut checks, drive);
+        rows_step::run(&mut checks, drive);
+        rows_mark::run(&mut checks, drive);
+    }
     report
 }
