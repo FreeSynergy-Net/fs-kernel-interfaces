@@ -83,14 +83,16 @@ impl Version {
         Self(major, minor, patch, None)
     }
 
-    /// Parses `1.2.3`, `1.2.3-rc.2`, `1.2.3~beta`; `None` for anything else.
+    /// Parses `1.2.3`, `1.2.3-rc.2`, `1.2.3~beta`; `None` for anything else. Every number is canonical: ASCII digits only,
+    /// no sign (`1.+2.3`) and no leading zero (`01.2.3`), so what parses reads back the same through `Display`
+    /// (`1.2.3~beta` reads back as `1.2.3-beta.0`, the same version).
     #[must_use]
     pub fn parse(text: &str) -> Option<Self> {
         let (core, pre) = match text.split_once(['-', '~']) {
             Some((c, p)) => (c, Some(p)),
             None => (text, None),
         };
-        let mut parts = core.split('.').map(|p| p.parse::<u64>().ok());
+        let mut parts = core.split('.').map(canonical_number);
         let (major, minor, patch) = (parts.next()??, parts.next()??, parts.next()??);
         parts.next().is_none().then_some(())?;
         let pre = match pre {
@@ -103,11 +105,19 @@ impl Version {
                     "rc" => Stage::Rc,
                     _ => return None,
                 };
-                Some(Pre(stage, n.parse().ok()?))
+                Some(Pre(stage, canonical_number(n)?))
             }
         };
         Some(Self(major, minor, patch, pre))
     }
+}
+
+/// A number as written canonically: digits only, no sign, no leading zero (`0` is fine), fits in `u64`.
+fn canonical_number(text: &str) -> Option<u64> {
+    let digits = !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit());
+    (digits && (text == "0" || !text.starts_with('0')))
+        .then(|| text.parse().ok())
+        .flatten()
 }
 
 impl PartialOrd for Version {

@@ -2,6 +2,10 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## Unreleased
+
+- Changed (tightening; the text of a version): `Version::parse` refuses a sign and a leading zero in every number (`1.+2.3`, `01.2.3`, `1.2.3-rc.02`); a text that parses reads back the same through `Display` (tests in `tests/version.rs`) (AI-written, Claude Sonnet 5.5)
+
 ## 0.10.0
 
 - Added (AI-written, Claude Sonnet 5.5): `own_home() -> Result<OwnHome, PlaceRefusal>`, THE one passwd lookup of the kernel (the reader moved out of `prove.rs`; `person_programs_root` now derives from it). The home of the euid, euid 0 refused (`PlaceRefusal::RunningAsRoot`, new variant, never `/root`), every level from the root to the home walked (a folder, no link, not writable by group or others, owned by root or this user). `OwnHome::state()` (`<home>/.local/state`) and `OwnHome::programs()` (`<home>/.local/share/freesynergy/programs`) give the two trust anchors; levels below the home that exist are walked too. `$HOME`, `$XDG_STATE_HOME` and `Places::person` are never read; not unix: every call refuses (`Unreadable`). Rows: the passwd reader, root and unknown user, plain home with both anchors, link or shared level on the way (home and anchor), missing home / missing anchor level, a child process proving `HOME` and `XDG_STATE_HOME` change nothing. One change of behaviour: the program floor of a person is no longer set for euid 0 or a home with an unplain level.
