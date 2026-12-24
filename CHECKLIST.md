@@ -2,6 +2,7 @@
 
 These are the open items for this repo, moved here from the program checklist.
 
+- [ ] 24.12. Door guard step and registry (pair 1 cut, .scratch/advisor1/view-one-guard-many-filters-2026-12-24.md; builds in order C6 -> C1 -> C4, NOTHING built before them): fs-kernel-guard carries the guard mechanism (Filter trait, Target, `Refused { by: FilterRef, code }`, registry trait `revision()`/`guards(rev,&Target)`, `guard_step`); every entry (rpc door, in-process arm, workflow run seat, scheduled job, native caller) takes the one guard step; the actors filter lives in fs-operators-guard-actors (settings `humans` = in_person, `humans-and-released-ais` = the floor). Any registry error, unknown kind, guard panic or timeout refuses.
 - [ ] Gantt contract kit (`crates/fs-interfaces/src/object/renderer_contract/kit.rs:57-62`): if the renderer refuses every input the report has only skips and no failure, so it looks green to a caller that reads `failures()`: add a check that at least one sample tree was rendered (review 0.7.2 part D).
 - [ ] Gantt contract reader (`.../renderer_contract/read.rs:85-88`): entries of `words` that are not strings are dropped silently: refuse them as `Malformed` (review 0.7.2 part D).
 - [ ] Gantt contract, §7a.7 primitives (fix on next touch): `KindRule::role() -> &str` is a closed set and should be a value object; `RendererContract::version() -> &str` should be `semver::Version` (the crate already depends on semver); `renderer() -> &str` could use a key object if one exists (review 0.7.2 part D).
