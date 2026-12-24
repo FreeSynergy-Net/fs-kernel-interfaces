@@ -8,13 +8,14 @@
 //! `Human AND Active member of X` are accepted; 5 an empty allow-list is refused; 6 an empty registry plus an unreleased AI is
 //! refused (the floor); 7 a pass is bound to its revision; 8 one snapshot per step, a revoked member does not pass on the next
 //! revision; 9 every failure refuses (unreadable, unknown kind, panic, timeout); 10 an object-level pass does not lift a kind-level
-//! refuse; 11 vanished guards refuse; 12 the tree is bounded; 13 two guards: refuse wins; 14 a mark read error refuses; 15 the mark is read fresh at every call; 16 a person and a seat never match each other; 17 two spellings of one person are one actor; 18 the stored form round-trips; 19 a pass is refused for the other variant; 20 an unknown or bad stored actor refuses.
+//! refuse; 11 vanished guards refuse; 12 the tree is bounded; 13 two guards: refuse wins; 14 a mark read error refuses; 15 the mark is read fresh at every call; 16 a person and a seat never match each other; 17 two spellings of one person are one actor; 18 the stored form round-trips; 19 a pass is refused for the other variant; 20 an unknown or bad stored actor refuses; 21 facts written outside the door give a pass that only holds for what it names.
 //! Every row runs through both shells of the evaluator (sync and async) with the same expectations.
 
 mod drive;
 mod fakes;
 mod helpers;
 mod rows_actor;
+mod rows_facts;
 mod rows_mark;
 mod rows_step;
 mod rows_tree;
@@ -38,6 +39,7 @@ pub fn run_door_conformance() -> Report {
         rows_step::run(&mut checks, drive);
         rows_mark::run(&mut checks, drive);
         rows_actor::run(&mut checks, drive);
+        rows_facts::run(&mut checks, drive);
     }
     report
 }

@@ -33,7 +33,10 @@ pub enum ActorId {
 }
 
 impl ActorId {
-    /// A person actor. ONLY the door makes one, from its seat fact; a caller's claim about who it is never reaches this. The value
+    /// A person actor. By RULE only the door calls this with its seat fact; a caller's claim about who it is never reaches it.
+    /// Building Person entries is legitimate in a `Listed` allow-list, in [`Guard::from_stored`](super::Guard::from_stored) and in the
+    /// guard edit command. The rule is NOT sealed by type: it is audited by an entry of the tool's list (an audit, not a red gate).
+    /// The value
     /// is already parsed (its id is a [`Reference`], normalised once), the frozen copy `abzug` is dropped (it is no part of who
     /// somebody is), and two spellings of one person are ONE actor.
     ///
