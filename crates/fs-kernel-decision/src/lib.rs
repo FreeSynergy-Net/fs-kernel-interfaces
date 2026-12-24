@@ -13,6 +13,10 @@
 //! * [`Operator`] - the parent of a family of pure objects with a stable [`OperatorKind`] and [`OperatorVersion`]; its children
 //!   [`Filter`] (three values, [`Answer`]), [`Transformer`], [`Router`] (exactly one output), [`Distributor`] (a list of
 //!   recipients, nothing sent) and [`Aggregator`] (trait only). A refusal is an [`OperatorNo`]: who said no, and a code.
+//!   ALL five kinds are operators, and an operator is a GATE: a fixed position on ONE level (neither upper nor lower). Information
+//!   goes in and is then changed (transform), held for a short time (aggregate), destroyed, or passed on; in every way something
+//!   goes in and something, or nothing, comes out. A gate never moves information to another level: the workflow is the bus that
+//!   carries information between levels, upward.
 //!
 //! Deliberately not here: no state inside a rule, no runtime, no stream, no effect, no enforcement of rights (the door
 //! enforces; this only describes answers) and no rule that says yes to everything.

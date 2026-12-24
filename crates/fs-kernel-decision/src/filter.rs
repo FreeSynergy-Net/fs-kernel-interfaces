@@ -4,7 +4,7 @@
 
 use crate::{Answer, Operator, OperatorNo, ReasonCode, Ruling};
 
-/// Pattern: Specification - a filter judges its input with the three values of [`Answer`] (Kleene: `Open` is "not decided",
+/// Pattern: Specification - a filter is a gate that answers yes, no or open (the guard is a filter in security mode). It judges its input with the three values of [`Answer`] (Kleene: `Open` is "not decided",
 /// NOT of `Open` is `Open`). Both an allow-list and a deny-list may be a filter; the security child (the guard, in
 /// `fs-kernel-guard-contract`) allows only allow-lists and has no NOT.
 pub trait Filter<G: ?Sized>: Operator {

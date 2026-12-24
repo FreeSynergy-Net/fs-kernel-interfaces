@@ -4,7 +4,7 @@
 
 use crate::Operator;
 
-/// Pattern: Strategy - a distributor turns ONE input into a LIST of recipients (all, or those its condition selects). It decides
+/// Pattern: Strategy - a distributor is a gate that decides the recipient list and sends nothing. It turns ONE input into a LIST of recipients (all, or those its condition selects). It decides
 /// only WHO: it sends nothing and writes nothing. The sending is a workflow step over the list, and every single delivery
 /// passes the guards on its own. Unlike a [`Router`](crate::Router), more than one output is the point.
 pub trait Distributor<G: ?Sized>: Operator {

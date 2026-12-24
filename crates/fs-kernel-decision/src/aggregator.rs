@@ -4,7 +4,7 @@
 
 use crate::{Operator, OperatorNo};
 
-/// Pattern: Strategy - an aggregator takes many inputs and gives one output. TRAIT ONLY: this crate has no implementation.
+/// Pattern: Strategy - an aggregator is a gate that takes many inputs to one output (it may hold them for a short time). It takes many inputs and gives one output. TRAIT ONLY: this crate has no implementation.
 pub trait Aggregator<I>: Operator {
     /// What comes out.
     type Output;

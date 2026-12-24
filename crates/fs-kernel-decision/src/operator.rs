@@ -6,7 +6,12 @@ use fs_kernel_registry::Keyed;
 
 use crate::{OperatorKind, OperatorVersion, ProblemKind, ReasonCode, Status, Why};
 
-/// Pattern: Layer Supertype - an operator takes inputs, applies a condition and gives an output. It is PURE: the same input
+/// Pattern: Layer Supertype - an operator is a GATE: a fixed position on ONE level, neither upper nor lower. Information goes in and
+/// is then changed (transform), held for a short time (aggregate), destroyed, or passed on; in every way something goes in and
+/// something, or nothing, comes out. A gate never moves information to another level: the WORKFLOW is the bus that carries
+/// information between levels, upward. All five kinds below are operators.
+///
+/// An operator takes inputs, applies a condition and gives an output. It is PURE: the same input
 /// (and the same time and state, which are inputs too) gives the same answer, and asking writes nothing. It has a stable
 /// [`kind`](Self::kind) and a [`version`](Self::version), and when it refuses, it names itself (`OperatorNo::by`) and a code.
 ///
