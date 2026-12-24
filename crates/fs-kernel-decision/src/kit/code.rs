@@ -41,6 +41,16 @@ pub enum KitCode {
     CodeNotDotted,
     /// R3: an ask-first answer does not wait for `confirm`.
     AskWithoutConfirm,
+    /// O1: an operator answered differently twice for one input, or wrote something.
+    OperatorImpure,
+    /// O2: the three-value table is broken, or a filter let an open answer through.
+    OperatorTableBroken,
+    /// O3: a refusal does not name its operator or has no code.
+    RefusalUnnamed,
+    /// O4: a router with two matching outputs did not refuse as ambiguous.
+    RouterTookFirst,
+    /// O5: a distributor answered differently twice or wrote something (it only lists recipients).
+    DistributorActed,
 }
 
 impl ErrorCode for KitCode {
@@ -62,6 +72,11 @@ impl ErrorCode for KitCode {
         Self::EmptySaid,
         Self::CodeNotDotted,
         Self::AskWithoutConfirm,
+        Self::OperatorImpure,
+        Self::OperatorTableBroken,
+        Self::RefusalUnnamed,
+        Self::RouterTookFirst,
+        Self::DistributorActed,
     ];
 
     fn as_str(self) -> &'static str {
@@ -82,6 +97,11 @@ impl ErrorCode for KitCode {
             Self::EmptySaid => "empty-said",
             Self::CodeNotDotted => "code-not-dotted",
             Self::AskWithoutConfirm => "ask-without-confirm",
+            Self::OperatorImpure => "operator-impure",
+            Self::OperatorTableBroken => "operator-table-broken",
+            Self::RefusalUnnamed => "refusal-unnamed",
+            Self::RouterTookFirst => "router-took-first",
+            Self::DistributorActed => "distributor-acted",
         }
     }
 }

@@ -10,6 +10,10 @@
 //! * [`All`], [`Any`], [`Both`], [`Not`], [`Then`], [`FirstSays`] - rules made of rules, each a rule of both kinds;
 //!   [`Abstain`] is the rule with no say. Their reasons: [`Reasons`], [`Either`] ([`Stage`]), [`Contrary`].
 //!
+//! * [`Operator`] - the parent of a family of pure objects with a stable [`OperatorKind`] and [`OperatorVersion`]; its children
+//!   [`Filter`] (three values, [`Answer`]), [`Transformer`], [`Router`] (exactly one output), [`Distributor`] (a list of
+//!   recipients, nothing sent) and [`Aggregator`] (trait only). A refusal is an [`OperatorNo`]: who said no, and a code.
+//!
 //! Deliberately not here: no state inside a rule, no runtime, no stream, no effect, no enforcement of rights (the door
 //! enforces; this only describes answers) and no rule that says yes to everything.
 //!
@@ -20,6 +24,7 @@
 #![warn(clippy::pedantic)]
 
 mod abstain;
+mod aggregator;
 mod all;
 mod answer;
 mod any;
@@ -27,7 +32,9 @@ mod both;
 mod contrary;
 mod decide;
 mod decide_async;
+mod distributor;
 mod either;
+mod filter;
 mod first_says;
 #[cfg(feature = "conformance")]
 pub mod kit;
@@ -35,19 +42,24 @@ mod name_form;
 mod need_key;
 mod needed;
 mod not;
+mod operator;
+mod operator_kind;
 mod pending;
 mod problem_kind;
 mod ready;
 mod reason_code;
 mod reasons;
 mod request;
+mod router;
 mod ruling;
 mod ruling_logic;
 mod status;
 mod then;
+mod transformer;
 mod why;
 
 pub use abstain::Abstain;
+pub use aggregator::Aggregator;
 pub use all::All;
 pub use answer::Answer;
 pub use any::Any;
@@ -55,19 +67,25 @@ pub use both::Both;
 pub use contrary::{ConditionHeld, Contrary};
 pub use decide::Decide;
 pub use decide_async::{DecideAsync, Deciding};
+pub use distributor::Distributor;
 pub use either::{Either, Stage};
+pub use filter::Filter;
 pub use first_says::FirstSays;
 pub use name_form::DOTTED_NAME_MAX;
 pub use need_key::NeedKey;
 pub use needed::Needed;
 pub use not::Not;
+pub use operator::{Operator, OperatorNo};
+pub use operator_kind::{OperatorKind, OperatorVersion};
 pub use pending::Pending;
 pub use problem_kind::ProblemKind;
 pub use ready::Ready;
 pub use reason_code::ReasonCode;
 pub use reasons::Reasons;
 pub use request::{Accepted, CONFIRM, Declined, NO_SAY, Refusal, RequestAnswer, ask, asks_confirm};
+pub use router::{ROUTER_AMBIGUOUS, ROUTER_NONE, Router};
 pub use ruling::Ruling;
 pub use status::Status;
 pub use then::Then;
+pub use transformer::Transformer;
 pub use why::Why;

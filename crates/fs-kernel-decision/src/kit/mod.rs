@@ -21,6 +21,9 @@
 //! The rows of the answer to a request ([`RequestSuite`], fixture [`RequestFixture`]): R1 [`SAID_NEVER_EMPTY`], R2
 //! [`CODE_IS_DOTTED`], R3 [`ASK_CARRIES_CONFIRM`].
 //!
+//! The rows of the operator family ([`OperatorSuite`], fixture [`OperatorFixture`]): O1 [`OPERATOR_PURE`], O2
+//! [`OPERATOR_THREE_VALUES`], O3 [`OPERATOR_REFUSAL_NAMES`], O4 [`OPERATOR_ROUTER_AMBIGUOUS`], O5 [`OPERATOR_DISTRIBUTOR_LIST`].
+//!
 //! In the laws a nothing is "no say" and never a yes: without a no, an AND with a silent part is nothing; an OR with a
 //! silent part and no yes is not-yet if a part still waits, else nothing - never no.
 //!
@@ -37,6 +40,8 @@
 mod code;
 mod fixture;
 mod laws;
+mod operator_fixture;
+mod operator_rows;
 mod ready_row;
 mod replay;
 mod request;
@@ -47,6 +52,11 @@ pub use code::KitCode;
 pub use fixture::{Case, Fixture};
 pub use fs_kernel_types_conformance::{Need, Options, Report, RuleId, run};
 pub use laws::{LAW_KEEPING, LAW_KLEENE, LAW_SILENCE, LAW_TABLE};
+pub use operator_fixture::OperatorFixture;
+pub use operator_rows::{
+    OPERATOR_DISTRIBUTOR_LIST, OPERATOR_PURE, OPERATOR_REFUSAL_NAMES, OPERATOR_ROUTER_AMBIGUOUS,
+    OPERATOR_THREE_VALUES, OperatorSuite,
+};
 pub use ready_row::READY;
 pub use request::{
     ASK_CARRIES_CONFIRM, CODE_IS_DOTTED, RequestFixture, RequestSuite, SAID_NEVER_EMPTY,

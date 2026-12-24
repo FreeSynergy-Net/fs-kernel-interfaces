@@ -214,5 +214,5 @@ fn the_codes_are_listed_once_each() {
     let mut names: Vec<&str> = KitCode::ALL.iter().map(|code| code.as_str()).collect();
     names.sort_unstable();
     names.dedup();
-    assert_eq!(names.len(), 16);
+    assert_eq!(names.len(), 21);
 }
