@@ -43,6 +43,8 @@ pub struct CatalogField {
     pub max_total_bytes: Option<LimitCount>,
     /// The field is secret (`"secret": true`): a floor, never indexed or listed by the host.
     pub secret: Option<SecretMark>,
+    /// The value kind the field is an instance of (`of`); private, read with [`CatalogField::of`], set with [`CatalogField::with_of`].
+    of: Option<KindName>,
 }
 
 impl CatalogField {
@@ -64,7 +66,24 @@ impl CatalogField {
             max_value_bytes: None,
             max_total_bytes: None,
             secret: None,
+            of: None,
         }
+    }
+
+    /// The value kind of the kind graph the field is an instance of (`of = "email-address"`), `None` = the basic type alone.
+    ///
+    /// `of` only NARROWS: the basic type of the field and the basic type of the kind must fit, and the checker of the kind runs IN ADDITION
+    /// to the check of the basic type, never instead of it. A catalog with an `of` is checked by [`ModuleCatalog::check_value_kinds`](super::ModuleCatalog::check_value_kinds).
+    #[must_use]
+    pub fn of(&self) -> Option<&KindName> {
+        self.of.as_ref()
+    }
+
+    /// The field, as an instance of the value kind `kind` (see [`CatalogField::of`]).
+    #[must_use]
+    pub fn with_of(mut self, kind: KindName) -> Self {
+        self.of = Some(kind);
+        self
     }
 
     pub(crate) fn read(value: &Value, path: &str) -> Result<Self, CatalogProblem> {
@@ -88,6 +107,7 @@ impl CatalogField {
             max_value_bytes: o.count("max_value_bytes")?,
             max_total_bytes: o.count("max_total_bytes")?,
             secret: o.flag("secret")?.then_some(SecretMark),
+            of: o.word("of", |t| KindName::parse(t).ok())?,
         };
         if field.dimension.is_some() && basic != BasicType::Measure {
             return Err(o.bad("dimension"));
@@ -135,6 +155,7 @@ impl CatalogField {
             }
         }
         put_if(&mut m, "secret", self.secret.is_some());
+        put_text(&mut m, "of", self.of.as_ref().map(CheckedName::as_str));
         Value::Object(m)
     }
 }

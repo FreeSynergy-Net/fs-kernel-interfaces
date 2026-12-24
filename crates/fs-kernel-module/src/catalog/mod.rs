@@ -27,6 +27,7 @@ mod rows;
 mod sees;
 mod stamp;
 mod top_rows;
+mod value_kinds;
 mod version;
 mod words;
 
@@ -43,6 +44,7 @@ pub use projections::{Projection, ProjectionKind, Projections};
 pub use sees::{SeesDecl, SeesKind, SeesSource};
 pub use stamp::{StampScope, StampSource};
 pub use top_rows::OwnerNeed;
+pub use value_kinds::{CheckerMissing, ValueKindGraph};
 pub use version::CatalogVersion;
 pub use words::{
     ActivityWord, CallText, ChoiceWord, LimitCount, MarkerLine, NotAWord, ParamPath, ScopeWord,

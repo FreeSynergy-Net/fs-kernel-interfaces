@@ -72,14 +72,16 @@ mod sets;
 mod sheet;
 #[cfg(feature = "conformance")]
 mod tree_case;
+#[cfg(feature = "conformance")]
+mod value_kind_fake;
 
 pub use catalog::{
     ActivityWord, AiAccess, CallText, CallerLimit, CatalogAbsent, CatalogBlob, CatalogChoice,
     CatalogCommand, CatalogField, CatalogGrant, CatalogKind, CatalogParam, CatalogProblem,
-    CatalogRule, CatalogSet, CatalogVersion, CatalogWordFact, ChoiceWord, DefaultValue, FormRef,
-    HelpRef, LimitCount, MarkerLine, ModuleCatalog, NotAWord, OwnerNeed, ParamPath, Projection,
-    ProjectionKind, Projections, ScopeWord, SecretMark, SeesDecl, SeesKind, SeesLimits, SeesSource,
-    SetName, StampScope, StampSource, TextName,
+    CatalogRule, CatalogSet, CatalogVersion, CatalogWordFact, CheckerMissing, ChoiceWord,
+    DefaultValue, FormRef, HelpRef, LimitCount, MarkerLine, ModuleCatalog, NotAWord, OwnerNeed,
+    ParamPath, Projection, ProjectionKind, Projections, ScopeWord, SecretMark, SeesDecl, SeesKind,
+    SeesLimits, SeesSource, SetName, StampScope, StampSource, TextName, ValueKindGraph,
 };
 #[cfg(feature = "conformance")]
 pub use condition_kit::check_leaf_maker;
@@ -117,3 +119,5 @@ pub use sheet::{
 };
 #[cfg(feature = "conformance")]
 pub use tree_case::TreeCase;
+#[cfg(feature = "conformance")]
+pub use value_kind_fake::FakeValueKindGraph;

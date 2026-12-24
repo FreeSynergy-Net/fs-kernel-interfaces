@@ -45,7 +45,8 @@ fn the_fakes_and_the_suite_stand_behind_their_feature() {
         let wanted = match name.map(|n| n.trim_end_matches(';')) {
             Some(n) if n.starts_with("fake") => "fake",
             Some(
-                "conformance" | "condition_kit" | "fixture" | "people_only_case" | "tree_case",
+                "conformance" | "condition_kit" | "fixture" | "people_only_case" | "tree_case"
+                | "value_kind_fake",
             ) => "conformance",
             _ => continue,
         };
