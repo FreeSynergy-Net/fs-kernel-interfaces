@@ -270,3 +270,38 @@ donation | Donations | planned | Gifts of money, time or resources and who gave 
 message | Messages module | planned | The messages themselves: who said what to whom, kept as objects; the Messages program shows them (fs-module-message)
 # clock (0.8.6, appended): the module topic of fs-module-clock (world clocks, alarms, timers, stopwatch).
 clock | Clock | planned | World clocks, alarms, timers and a stopwatch (fs-module-clock)
+# drawing, picture, broadcast, decision, board (0.10.0, appended): the capabilities these made modules already declare in their commands.json (without a row here the starter refuses their command files).
+drawing.list | List drawings | stable | Listing the own drawings one page at a time (cursor and limit)
+drawing.get | Look up a drawing | stable | Looking up one drawing by its id; the answer is its record with the shapes
+drawing.create | Create a drawing | stable | Creating a drawing with a name, a width, a height and optionally its first shapes; the answer is the id of the new drawing
+drawing.edit | Change a drawing | stable | Changing the given fields of a drawing (name, width, height, shapes); the others stay
+drawing.shape.add | Add shapes to a drawing | stable | Adding one or more shapes to a drawing
+drawing.shape.place.set | Place a shape | stable | Setting the place and the size of one shape of a drawing (x, y, width, height)
+drawing.shape.frame | Frame a shape | stable | Adding a frame shape (a kind, a rule and two corner points) to a drawing
+drawing.shape.remove | Remove a shape | stable | Removing one shape from a drawing; the host asks every time
+drawing.import | Import a drawing | stable | Creating a drawing from an SVG text
+drawing.export | Export a drawing | stable | Writing a drawing out as an SVG text
+picture.list | List pictures | stable | Listing the own pictures one page at a time (cursor and limit)
+picture.get | Look up a picture | stable | Looking up one picture by its id; the answer is its record
+picture.create | Create a picture | stable | Creating a picture record with a name, a kind and a licence; the answer is the id of the new picture
+picture.update | Change a picture | stable | Changing the given fields of a picture (name, kind, licence); the others stay
+image.attach | Attach an image | stable | Attaching an image file (its address, checksum and media type) to a picture
+image.remove | Remove an image | stable | Removing the attached image from a picture; the picture record stays
+stream.list | List streams | stable | Listing the own broadcast streams one page at a time
+stream.get | Look up a stream | stable | Looking up one stream by its id; the answer is its record without the key
+stream.create | Create a stream | stable | Creating a broadcast stream with a name; the answer is the id of the new stream
+stream.rename | Rename a stream | stable | Changing the name of a stream
+stream.stop | Stop a stream | stable | Stopping a running stream
+stream.rotate-key | Rotate a stream key | stable | Replacing the secret key of a stream with a new one
+stream.delete | Delete a stream | stable | Deleting a stream; the host asks every time
+target.add | Add a stream target | stable | Adding a target (a name, an address and a key) a stream is sent to
+decision.record | Record a decision | stable | Recording a decision with its kind, text, procedure, arguments, result and optionally what it is about and its dates
+decision.link | Link a decision to a task | stable | Linking a decision to a task
+decision.unlink | Unlink a decision from a task | stable | Removing the link of a decision to a task; the host asks every time
+decision.delete | Delete a decision | stable | Moving a decision into the trash; the host asks every time
+decision.restore | Restore a decision | stable | Taking a decision out of the trash
+decision.purge | Purge a decision | stable | Removing a decision from the trash for good; the host asks every time
+lane.add | Add a lane | stable | Adding a lane to a board with a name, before or after another lane
+lane.rename | Rename a lane | stable | Changing the name of a lane
+lane.move | Move a lane | stable | Moving a lane before or after another lane
+lane.remove | Remove a lane | stable | Removing a lane from a board; its cards move to the target lane; the host asks every time
