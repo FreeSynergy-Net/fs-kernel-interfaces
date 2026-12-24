@@ -1,12 +1,14 @@
 //! Pattern: Test double - the family tree of the tests: os <- unix <- linux <- linux-fedora / linux-debian, os <- windows.
 #![allow(dead_code)]
 
+pub mod lying;
+
 use std::sync::Arc;
 
 use fs_kernel_os::Host;
 use fs_kernel_os::HostFact;
 use fs_kernel_os::kit::{
-    FakeActivity, FakeFamily, FakePlaces, FakePrivilege, FakeProcesses, Stand,
+    FakeActivity, FakeFamily, FakePlaces, FakePrivilege, FakeProcesses, ProcessesCase, Stand,
 };
 use fs_kernel_os::{
     Activity, DistroProfiles, ElevatedRun, FamilyName, FamilyRegistry, Fit, OsFamily, SessionPerson,
@@ -132,4 +134,20 @@ pub fn registry(tree: &Tree, profiles: DistroProfiles) -> FamilyRegistry {
 /// Whether a kit run found broken rows.
 pub fn red(rows: impl AsRef<[&'static str]>) -> bool {
     !rows.as_ref().is_empty()
+}
+
+/// A case for the process rows: a readable and a blind fake, one program of ours and one system tool.
+pub fn processes(good: FakeProcesses, blind: FakeProcesses) -> ProcessesCase {
+    let program = FakePlaces::standard()
+        .mint_ours(&FakePlaces::program_path("good"))
+        .unwrap();
+    ProcessesCase {
+        good,
+        blind,
+        program,
+        person: person("alice"),
+        system_tool: FakePlaces::standard()
+            .mint_tool(&FakePlaces::tool_path("good"))
+            .unwrap(),
+    }
 }

@@ -1,4 +1,6 @@
 //! The facts a FAKE file system has about a path (kit only: the real facts are read by the kernel from the real files).
+//!
+//! Pattern: Value Object - the facts of a fake path (links, owner, writers) that the fake places hold and the kit rows read.
 
 use std::path::PathBuf;
 

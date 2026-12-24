@@ -43,6 +43,7 @@ mod hosts;
 mod rows_confinement;
 mod rows_family;
 mod rows_places;
+mod rows_process;
 mod rows_run;
 
 pub use fake_activity::FakeActivity;
@@ -56,9 +57,9 @@ pub use hosts::{HostSample, samples};
 pub use rows_confinement::{ConfinementFixture, check_confinement};
 pub use rows_family::{SecurityRow, check_one_family_per_host, check_root, check_security_table};
 pub use rows_places::{PlacesFixture, check_places, check_system_tool, check_trusted};
-pub use rows_run::{
-    PrivilegeFixture, ProcessesFixture, check_activity, check_elevation_stages,
-    check_package_origin, check_package_system, check_package_work, check_prepared_drop,
-    check_privilege, check_process_handle, check_processes, check_switching_defaults,
-    check_system_tool_never_started,
+pub use rows_process::{
+    ProcessesFixture, check_activity, check_package_origin, check_package_system,
+    check_package_work, check_prepared_drop, check_process_handle, check_processes,
+    check_switching_defaults, check_system_tool_never_started,
 };
+pub use rows_run::{PrivilegeFixture, check_elevation_stages, check_privilege};
