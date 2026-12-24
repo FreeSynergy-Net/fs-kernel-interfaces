@@ -5,10 +5,12 @@
 //!
 //! Files: `fixture.rs` (what an implementor offers), `rules.rs` (the rules), `fake.rs` (the fake gate and its fixture).
 
+mod door;
 mod fake;
 mod fixture;
 mod rules;
 
+pub use door::{Failing, FakeFacts, FakeFloor, FakeRegistry, run_door_conformance};
 pub use fake::{FakeGate, FakeGateFixture};
 pub use fixture::GateFixture;
 pub use fixture::Report;

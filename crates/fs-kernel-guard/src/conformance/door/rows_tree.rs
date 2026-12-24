@@ -1,0 +1,159 @@
+//! The rows about the guard type: what can be written, what is refused at make time and at load.
+//!
+//! Pattern: Template Method (a fixed list of checks, each one ensured on the report).
+
+use crate::door::{
+    Connective, Guard, GuardBounds, GuardProblem, GuardTree, PositiveRef, StoredTree,
+};
+
+use super::Report;
+use super::fakes::{FakeFacts, FakeRegistry};
+use super::helpers::{active, human, member, name, step, target};
+use crate::door::{HighWaterMark, RefusalCode};
+
+fn stored_human() -> StoredTree {
+    StoredTree::Leaf(PositiveRef::Human)
+}
+
+fn loads(stored: &StoredTree) -> Result<Guard, GuardProblem> {
+    Guard::from_stored(stored, &GuardBounds::default())
+}
+
+/// Rows 1 to 5 and 12.
+pub fn run(report: &mut Report) {
+    not_cannot_be_written(report);
+    stored_edited(report);
+    other_connectives(report);
+    thresholds(report);
+    empty_lists(report);
+    bounded(report);
+}
+
+fn not_cannot_be_written(report: &mut Report) {
+    // `Human AND NOT blocked` and `Human OR NOT blocked`: the closed GuardTree has no node for NOT, so only the stored form
+    // can even hold them, and it is refused at load.
+    let blocked = || StoredTree::Leaf(PositiveRef::Listed(vec![name("blocked")]));
+    let and_not = StoredTree::And(vec![stored_human(), StoredTree::Not(Box::new(blocked()))]);
+    let or_not = StoredTree::Or(vec![stored_human(), StoredTree::Not(Box::new(blocked()))]);
+    let rule = "door 1: a stored guard with a NOT node is refused at load";
+    report.ensure(
+        loads(&and_not) == Err(GuardProblem::ForbiddenConnective(Connective::Not)),
+        rule,
+    );
+    report.ensure(
+        loads(&or_not) == Err(GuardProblem::ForbiddenConnective(Connective::Not)),
+        rule,
+    );
+    let top = StoredTree::Not(Box::new(stored_human()));
+    report.ensure(
+        loads(&top).is_err(),
+        "door 1: a bare NOT is refused at load",
+    );
+    let positive = GuardTree::And(vec![human(), active("x")]);
+    report.ensure(
+        Guard::new(positive).is_ok(),
+        "door 4: `Human AND Active member of X` is accepted",
+    );
+}
+
+fn stored_edited(report: &mut Report) {
+    // A stored guard edited outside the editor to contain a NOT refuses its target.
+    let edited = StoredTree::And(vec![
+        stored_human(),
+        StoredTree::Not(Box::new(stored_human())),
+    ]);
+    let registry = FakeRegistry::at(1, vec![super::helpers::stored("edited", edited)]);
+    let facts = FakeFacts::human(name("ada"));
+    let got = step(&["ada"]).evaluate(&registry, &facts, &HighWaterMark::never(), &target());
+    let rule = "door 2: a stored guard edited to contain NOT refuses its target";
+    report.ensure(
+        matches!(&got, Err(r) if r.refusal_code() == RefusalCode::GuardMalformed),
+        rule,
+    );
+    report.ensure(
+        matches!(&got, Err(r) if r.by().instance().to_string() == "edited"),
+        "door 2: the refusal names the broken guard",
+    );
+}
+
+fn other_connectives(report: &mut Report) {
+    let h = || Box::new(stored_human());
+    let cases = [
+        (
+            StoredTree::Xor(vec![stored_human(), stored_human()]),
+            Connective::Xor,
+        ),
+        (StoredTree::Nand(vec![stored_human()]), Connective::Nand),
+        (StoredTree::Nor(vec![stored_human()]), Connective::Nor),
+        (StoredTree::Implies(h(), h()), Connective::Implies),
+        (
+            StoredTree::DenyList(vec![name("blocked")]),
+            Connective::DenyList,
+        ),
+    ];
+    for (stored, which) in cases {
+        let rule = format!("door 3: {which:?} is refused at load (it cannot be built either)");
+        report.ensure(
+            loads(&stored) == Err(GuardProblem::ForbiddenConnective(which)),
+            &rule,
+        );
+    }
+}
+
+fn thresholds(report: &mut Report) {
+    let three = || vec![human(), member("x"), member("y")];
+    let at_least = |k, of| Guard::new(GuardTree::AtLeast { k, of });
+    report.ensure(
+        at_least(0, three()) == Err(GuardProblem::ThresholdZero),
+        "door 4: k = 0 is refused (it would pass everybody)",
+    );
+    report.ensure(
+        at_least(4, three()) == Err(GuardProblem::ThresholdTooLarge),
+        "door 4: k > n is refused (it could never pass)",
+    );
+    report.ensure(
+        at_least(2, three()).is_ok(),
+        "door 4: 2 of {Human, Member X, Member Y} is accepted",
+    );
+}
+
+fn empty_lists(report: &mut Report) {
+    let rule = "door 5: an empty allow-list refuses (nobody passes, never `no list = all`)";
+    report.ensure(
+        Guard::new(GuardTree::Leaf(PositiveRef::Listed(vec![])))
+            == Err(GuardProblem::EmptyAllowList),
+        rule,
+    );
+    report.ensure(
+        Guard::new(GuardTree::And(vec![])) == Err(GuardProblem::EmptyList),
+        "door 5: an empty AND is refused",
+    );
+    report.ensure(
+        Guard::new(GuardTree::Or(vec![])) == Err(GuardProblem::EmptyList),
+        "door 5: an empty OR is refused",
+    );
+}
+
+fn bounded(report: &mut Report) {
+    let mut deep = human();
+    for _ in 0..40 {
+        deep = GuardTree::And(vec![deep]);
+    }
+    report.ensure(
+        Guard::new(deep) == Err(GuardProblem::TooDeep),
+        "door 12: an over-deep tree is refused",
+    );
+    let wide = GuardTree::Or(vec![human(); 200]);
+    report.ensure(
+        Guard::new(wide) == Err(GuardProblem::TooLarge),
+        "door 12: an over-large tree is refused",
+    );
+    let mut stored = stored_human();
+    for _ in 0..40 {
+        stored = StoredTree::And(vec![stored]);
+    }
+    report.ensure(
+        loads(&stored) == Err(GuardProblem::TooDeep),
+        "door 12: an over-deep stored tree is refused at load",
+    );
+}

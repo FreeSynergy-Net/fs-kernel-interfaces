@@ -1,0 +1,79 @@
+//! Small builders the rows share.
+//!
+//! Pattern: Object Mother - one place that makes the sample names, targets and bound guards.
+
+use fs_kernel_decision::OperatorKind;
+use fs_kernel_types::CheckedName;
+use fs_kernel_types::contract_name::{CommandKey, KindName};
+
+use crate::ParticipantName;
+use crate::door::{
+    BindingLevel, Evaluator, GroupName, Guard, GuardBody, GuardFamily, GuardRef, GuardTree,
+    InstanceName, OperatorRef, PositiveRef, StoredTree,
+};
+
+use super::fakes::FakeFloor;
+
+pub fn name(word: &str) -> ParticipantName {
+    ParticipantName::parse(word).expect("a participant name")
+}
+
+pub fn group(word: &str) -> GroupName {
+    GroupName::parse(word).expect("a group name")
+}
+
+pub fn target() -> crate::door::Target {
+    crate::door::Target::capability(
+        CommandKey::parse("note.update").expect("a key"),
+        KindName::parse("Note").expect("a kind"),
+    )
+}
+
+pub fn operator(kind: &'static str, instance: &str) -> OperatorRef {
+    OperatorRef::new(
+        OperatorKind::fixed(kind),
+        InstanceName::parse(instance).expect("an instance"),
+    )
+}
+
+pub fn human() -> GuardTree {
+    GuardTree::Leaf(PositiveRef::Human)
+}
+
+pub fn member(word: &str) -> GuardTree {
+    GuardTree::Leaf(PositiveRef::MemberOf(group(word)))
+}
+
+pub fn active(word: &str) -> GuardTree {
+    GuardTree::Leaf(PositiveRef::ActiveMemberOf(group(word)))
+}
+
+/// A bound guard of the actors family from a tree that must be valid.
+pub fn bound(instance: &str, level: BindingLevel, tree: GuardTree) -> GuardRef {
+    let guard = Guard::new(tree).expect("a valid guard");
+    GuardRef::new(
+        operator("guard.actors", instance),
+        GuardFamily::Actors,
+        level,
+        GuardBody::Tree(guard),
+    )
+}
+
+/// A bound guard from a stored tree (not checked until the step loads it).
+pub fn stored(instance: &str, tree: StoredTree) -> GuardRef {
+    GuardRef::new(
+        operator("guard.actors", instance),
+        GuardFamily::Actors,
+        BindingLevel::Kind,
+        GuardBody::Stored(tree),
+    )
+}
+
+/// A step whose floor releases exactly `released`.
+pub fn step(released: &[&str]) -> Evaluator {
+    let released = released.iter().map(|w| name(w)).collect();
+    Evaluator::new(Box::new(FakeFloor::releasing(
+        operator("guard.floor", "actors"),
+        released,
+    )))
+}

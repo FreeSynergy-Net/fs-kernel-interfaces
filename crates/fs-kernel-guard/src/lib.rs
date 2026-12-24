@@ -11,6 +11,9 @@
 //! * Feature `conformance`: [`conformance::run_gate_conformance`] (the rules every gate must pass) and
 //!   [`conformance::FakeGate`] (the in-memory gate that passes them).
 //!
+//! * [`door`] - the guard of the door (a filter in security mode, allow-list only, no NOT), its registry trait, the guard step and
+//!   the pass. New types live in this module because the name `Refused` of the root is taken; flattened when the old types move out.
+//!
 //! Deliberately not here (later parts of the same contract, named in the name table of the guard split): `Guard` (admin
 //! face), `GuardState`, `GuardProof`, `Arguments`, `SensitivityLookup`, `DestinationLookup`, `StopReport`, `EngineGuard`;
 //! no state machine, no storage, no engine (the module `fs-module-guard`), and no wire schema (an interface in
@@ -25,6 +28,7 @@
 
 mod allowance;
 mod ask;
+pub mod door;
 mod gate;
 mod ids;
 mod method;

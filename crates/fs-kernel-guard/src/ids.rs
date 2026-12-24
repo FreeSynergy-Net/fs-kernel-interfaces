@@ -12,7 +12,7 @@ const PARTICIPANT_MAX: usize = 64;
 const CALL_ID_MAX: usize = 128;
 
 /// Lower-case ASCII letters, digits and the given separators; first and last a letter or digit; no doubled separator.
-fn plain(text: &str, max: usize, separators: &[u8]) -> Result<(), TypeProblem> {
+pub(crate) fn plain(text: &str, max: usize, separators: &[u8]) -> Result<(), TypeProblem> {
     let (Some(first), Some(last)) = (text.bytes().next(), text.bytes().next_back()) else {
         return Err(TypeProblem::Empty);
     };

@@ -31,5 +31,9 @@ conformance = ["dep:fs-kernel-fixture-kit", "dep:futures"]
 fs-kernel-guard = { path = ".", features = ["conformance"] }
 
 [[test]]
+name = "door"
+required-features = ["conformance"]
+
+[[test]]
 name = "gate"
 required-features = ["conformance"]

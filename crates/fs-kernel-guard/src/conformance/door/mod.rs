@@ -1,0 +1,29 @@
+//! The rows of the door: the guard type, the registry and the step, run against in-memory fakes.
+//!
+//! Pattern: Template Method (a fixed list of rows) over the fakes of this module. The rows check the types and the step of this
+//! crate; a registry of a module (`fs-module-workflow`) runs the same step rows against its own registry later (card).
+//!
+//! The rows, by number: 1 a NOT cannot be written and a stored NOT is refused at load; 2 a stored guard edited to contain a NOT
+//! refuses its target; 3 XOR, NAND, NOR, implication and deny-lists are refused; 4 k = 0 and k > n are refused, `2 of {...}` and
+//! `Human AND Active member of X` are accepted; 5 an empty allow-list is refused; 6 an empty registry plus an unreleased AI is
+//! refused (the floor); 7 a pass is bound to its revision; 8 one snapshot per step, a revoked member does not pass on the next
+//! revision; 9 every failure refuses (unreadable, unknown kind, panic, timeout); 10 an object-level pass does not lift a kind-level
+//! refuse; 11 vanished guards refuse; 12 the tree is bounded; 13 two guards: refuse wins.
+
+mod fakes;
+mod helpers;
+mod rows_step;
+mod rows_tree;
+
+pub use fakes::{Failing, FakeFacts, FakeFloor, FakeRegistry};
+
+use super::Report;
+
+/// Run ALL rows of the door and report them.
+#[must_use]
+pub fn run_door_conformance() -> Report {
+    let mut report = Report::default();
+    rows_tree::run(&mut report);
+    rows_step::run(&mut report);
+    report
+}
