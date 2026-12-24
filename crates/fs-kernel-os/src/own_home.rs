@@ -69,20 +69,21 @@ pub fn own_home() -> Result<OwnHome, PlaceRefusal> {
 #[cfg(any(unix, test))]
 fn passwd_home(passwd: &str, uid: u32) -> Option<PathBuf> {
     let want = uid.to_string();
-    passwd.lines().find_map(|line| {
+    // The FIRST entry of the uid decides, good or bad: a refused first entry never falls through to a later line of the same uid.
+    let text = passwd.lines().find_map(|line| {
         let mut f = line.split(':');
         let name = f.next()?;
         if name.is_empty() || name.starts_with('#') || f.nth(1)? != want {
             return None;
         }
-        let text = f.nth(2)?;
-        // `.` and `..` parts (also those that `Path` would fold away) make a home that is not what it says: refused, never normalised.
-        if text.split('/').any(|part| part == "." || part == "..") {
-            return None;
-        }
-        let home = PathBuf::from(text);
-        home.is_absolute().then_some(home)
-    })
+        Some(f.nth(2))
+    })??;
+    // `.` and `..` parts (also those that `Path` would fold away) make a home that is not what it says: refused, never normalised.
+    if text.split('/').any(|part| part == "." || part == "..") {
+        return None;
+    }
+    let home = PathBuf::from(text);
+    home.is_absolute().then_some(home)
 }
 
 /// The pure part: the home of `euid` in `passwd`, root refused. The walk is the caller's.
@@ -230,6 +231,22 @@ mod tests {
                 "{bad} has a dot part"
             );
         }
+        assert_eq!(
+            passwd_home(
+                "anna:x:1000:1000::/home/../root:/bin/sh\nanna2:x:1000:1000::/home/anna:/bin/sh\n",
+                1000
+            ),
+            None,
+            "a refused first entry never falls through to a later line of the same uid"
+        );
+        assert_eq!(
+            passwd_home(
+                "anna:x:1000:1000::relative:/bin/sh\nanna2:x:1000:1000::/home/anna:/bin/sh\n",
+                1000
+            ),
+            None,
+            "nor a relative first entry"
+        );
         assert!(
             passwd_home("anna:x:1000:1000::/home/.anna:/bin/sh\n", 1000).is_some(),
             "a name that starts with a dot is fine"
