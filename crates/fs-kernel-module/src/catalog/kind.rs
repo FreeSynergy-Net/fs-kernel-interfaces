@@ -194,7 +194,7 @@ impl CatalogKind {
 }
 
 /// `forms`: `name@x.y.z` words, each name once.
-fn read_forms(o: &mut Obj<'_>) -> Result<Vec<FormRef>, CatalogProblem> {
+pub(super) fn read_forms(o: &mut Obj<'_>) -> Result<Vec<FormRef>, CatalogProblem> {
     let list = o.list("forms")?;
     let mut forms: Vec<FormRef> = Vec::new();
     for (i, entry) in list.iter().enumerate() {

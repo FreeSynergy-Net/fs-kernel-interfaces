@@ -1,7 +1,11 @@
 //! `projections` of a catalog: the named shapes a native word may read.
 //!
-//! Pattern: Value Object (parse once at the edge; the shape of the blueprint's `projections` table: per name `words` and `kinds`, each kind with the fields it shows). Every key is checked, an unknown one is refused with its path.
+//! Pattern: Value Object (parse once at the edge; the shape of the blueprint's `projections` table: per name `words`, `kinds`, each kind with the fields it shows, and `forms`, the page forms that may read it). Every key is checked, an unknown one is refused with its path.
+//!
+//! Trust: the reader only parses. That a projection form is not the name of a hosted kind's own form is checked where the catalog is written (the signed output of the tool), so this reader is for signed catalogs only and must not be used on unsigned input as if it had checked that.
 
+use super::kind::read_forms;
+use super::kind_rows::FormRef;
 use super::parse::{Obj, put, put_list};
 use super::problem::CatalogProblem;
 use super::words::ScopeWord;
@@ -11,6 +15,7 @@ use serde_json::{Map, Value};
 
 /// One kind of a projection and the fields it shows.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct ProjectionKind {
     /// The kind.
     pub kind: KindKey,
@@ -20,11 +25,14 @@ pub struct ProjectionKind {
 
 /// One named projection.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Projection {
     /// The native words that read it.
     pub words: Vec<CommandWord>,
     /// The kinds it shows, at least one.
     pub kinds: Vec<ProjectionKind>,
+    /// The page forms (`name@x.y.z`) that may read it. Absent or empty means NO form may read it: never "every form".
+    pub forms: Vec<FormRef>,
 }
 
 /// The named projections of a module, in name order.
@@ -47,8 +55,13 @@ fn read_projection(value: &Value, path: &str) -> Result<Projection, CatalogProbl
     if kinds.is_empty() {
         return Err(o.bad("kinds"));
     }
+    let forms = read_forms(&mut o)?;
     o.finish()?;
-    Ok(Projection { words, kinds })
+    Ok(Projection {
+        words,
+        kinds,
+        forms,
+    })
 }
 
 impl Projections {
@@ -96,6 +109,13 @@ impl Projections {
                 })
                 .collect();
             put(&mut m, "kinds", Value::Array(kinds));
+            if !p.forms.is_empty() {
+                put_list(
+                    &mut m,
+                    "forms",
+                    p.forms.iter().map(|f| Value::from(f.to_string())).collect(),
+                );
+            }
             all.insert(name.as_str().to_owned(), Value::Object(m));
         }
         Value::Object(all)
