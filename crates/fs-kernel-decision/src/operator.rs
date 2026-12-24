@@ -11,7 +11,7 @@ use crate::{OperatorKind, OperatorVersion, ProblemKind, ReasonCode, Status, Why}
 /// [`kind`](Self::kind) and a [`version`](Self::version), and when it refuses, it names itself (`OperatorNo::by`) and a code.
 ///
 /// Children: [`Filter`](crate::Filter), [`Transformer`](crate::Transformer), [`Router`](crate::Router),
-/// [`Distributor`](crate::Distributor), [`Aggregator`](crate::Aggregator). The security child, the guard, lives in `fs-kernel-guard`.
+/// [`Distributor`](crate::Distributor), [`Aggregator`](crate::Aggregator). The security child, the guard, lives in `fs-kernel-guard-contract`.
 pub trait Operator: Send + Sync {
     /// The stable kind of this operator.
     fn kind(&self) -> &OperatorKind;

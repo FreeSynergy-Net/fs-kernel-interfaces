@@ -3,7 +3,7 @@
 //!
 //! Pattern: Specification (a golden row of the bytes, a round trip). The enum is closed (not `non_exhaustive`), so the exhaustive match without a wildcard is also a row here.
 
-use fs_kernel_guard::{GuardMethod, ServedWord, UnknownMethod};
+use fs_kernel_guard_contract::{GuardMethod, ServedWord, UnknownMethod};
 
 #[test]
 fn the_nine_words_of_the_signed_bytes_are_pinned() {

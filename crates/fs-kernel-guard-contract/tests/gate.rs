@@ -4,8 +4,10 @@
 //! rules stop noticing a broken one.
 
 use fs_kernel_decision::{DecideAsync, Deciding, Ruling};
-use fs_kernel_guard::conformance::{FakeGate, FakeGateFixture, GateFixture, run_gate_conformance};
-use fs_kernel_guard::{
+use fs_kernel_guard_contract::conformance::{
+    FakeGate, FakeGateFixture, GateFixture, run_gate_conformance,
+};
+use fs_kernel_guard_contract::{
     Allowance, CallAsk, Gate, GuardMode, GuardReason, NotReleasable, ParticipantName, Refused,
     Release, RiskClass, Sensitivity, person_answer,
 };

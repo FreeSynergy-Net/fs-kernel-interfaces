@@ -2,7 +2,7 @@
 //!
 //! Pattern: Conformance run (the kit over its own fakes).
 
-use fs_kernel_guard::conformance::run_door_conformance;
+use fs_kernel_guard_contract::conformance::run_door_conformance;
 
 #[test]
 fn the_door_passes_every_row() {
@@ -21,8 +21,8 @@ fn the_ready_adapter_reads_like_the_sync_registry() {
     use std::future::Future;
     use std::task::{Context, Poll, Waker};
 
-    use fs_kernel_guard::conformance::FakeRegistry;
-    use fs_kernel_guard::door::{GuardRegistry, GuardRegistryAsync, ReadyRegistry};
+    use fs_kernel_guard_contract::conformance::FakeRegistry;
+    use fs_kernel_guard_contract::door::{GuardRegistry, GuardRegistryAsync, ReadyRegistry};
 
     let ready = ReadyRegistry(FakeRegistry::at(7, vec![]));
     let mut reading = std::pin::pin!(ready.revision_async());

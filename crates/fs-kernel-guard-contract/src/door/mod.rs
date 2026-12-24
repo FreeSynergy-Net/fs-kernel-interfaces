@@ -10,7 +10,7 @@
 //!   AND-ed (refuse wins). It gives a [`Passed`], bound to target, revision and actor, used once by the acting step.
 //!
 //! This module is NEW beside the old AI-release types of the crate root, whose `Refused` has the same name; they move out to
-//! `fs-operators-guard-actors` later, then `door` is flattened into the root (card). Use `fs_kernel_guard::door::Refused`.
+//! `fs-operators-guard-actors` later, then `door` is flattened into the root (card). Use `fs_kernel_guard_contract::door::Refused`.
 //!
 //! Pattern: Specification (the guard) + Repository (the registry) + Template Method (the step). Deviation: the guard is a closed
 //! type, not a flag on a filter, so data cannot switch security mode off.

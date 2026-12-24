@@ -1,4 +1,4 @@
-//! The conformance rules of `fs-kernel-guard`, runnable against any [`Gate`](crate::Gate), and the fake that passes them.
+//! The conformance rules of `fs-kernel-guard-contract`, runnable against any [`Gate`](crate::Gate), and the fake that passes them.
 //!
 //! Pattern: Template method (a fixed list of rules, each one checked against the gate under test). Fail closed: whatever
 //! is not clearly the expected answer is a failure, and a panic of the gate is a failure of the rule.
