@@ -19,6 +19,8 @@ mod feed;
 pub use feed::{FeedFixture, run_feed};
 mod themes;
 pub use themes::run_themes;
+mod trust;
+pub use trust::{TrustFixture, run_trust};
 
 use fs_kernel_signing::Digest;
 
