@@ -192,7 +192,8 @@ fn resolve(
         .collect();
     let mut stamped: Vec<(PartName, StampSource)> = Vec::new();
     let mut append_only = false;
-    let mut disagree: Vec<PartName> = Vec::new();
+    // per field the source words the disagreeing parents use (the child may pick one of them, never a new one)
+    let mut disagree: Vec<(PartName, Vec<&'static str>)> = Vec::new();
     for p in parents {
         resolve(kinds, raw, done, stack, p)?;
         append_only |= kinds[p].append_only;
@@ -200,7 +201,17 @@ fn resolve(
             match stamped.iter().find(|(n, _)| n == name) {
                 None => stamped.push((name.clone(), source.clone())),
                 // two parents say different things about one field: the child must say it itself (checked below)
-                Some((_, first)) if first != source => disagree.push(name.clone()),
+                Some((_, first)) if first != source => {
+                    let first_word = first.word();
+                    match disagree.iter_mut().find(|(n, _)| n == name) {
+                        Some((_, words)) => {
+                            if !words.contains(&source.word()) {
+                                words.push(source.word());
+                            }
+                        }
+                        None => disagree.push((name.clone(), vec![first_word, source.word()])),
+                    }
+                }
                 Some(_) => {}
             }
         }
@@ -219,23 +230,27 @@ fn resolve(
     }
     let own = std::mem::take(&mut kinds[i].stamped);
     for (name, source) in own {
-        // where two parents disagree the child's own word settles it; otherwise it may not change the inherited word
-        let settled = disagree.contains(&name);
-        if !settled
-            && stamped
+        // where two parents disagree the child picks the word of one of them; otherwise it may not change the inherited word
+        let allowed = disagree.iter().position(|(n, _)| *n == name);
+        let refused = match allowed {
+            Some(at) => !disagree[at].1.contains(&source.word()),
+            None => stamped
                 .iter()
-                .any(|(n, inherited)| *n == name && inherited.word() != source.word())
-        {
+                .any(|(n, inherited)| *n == name && inherited.word() != source.word()),
+        };
+        if refused {
             return Err(CatalogProblem::new(
                 "catalog-stamp-source-changed",
                 format!("{path}.stamped.{}", name.as_str()),
             ));
         }
-        disagree.retain(|n| *n != name);
+        if let Some(at) = allowed {
+            disagree.remove(at);
+        }
         stamped.retain(|(n, _)| *n != name);
         stamped.push((name, source));
     }
-    if let Some(name) = disagree.first() {
+    if let Some((name, _)) = disagree.first() {
         return Err(CatalogProblem::new(
             "catalog-stamp-parents-disagree",
             format!("{path}.stamped.{}", name.as_str()),

@@ -331,7 +331,18 @@ fn two_parents_that_stamp_one_field_differently_are_refused_unless_the_child_say
             format!("kinds[{index}].stamped.percent")
         )
     );
-    // the child names its own stamp: that settles it, whatever word it picks
+    // a third word (a new source) is refused: the same downgrade as a changed word
+    let third = build(json!({ "stamped": { "percent": { "sequence": { "within": "progress" } } } }));
+    let index = third["kinds"].as_array().unwrap().len() - 1;
+    let got = ModuleCatalog::parse(&third.to_string()).expect_err("refused");
+    assert_eq!(
+        (got.code, got.path),
+        (
+            "catalog-stamp-source-changed",
+            format!("kinds[{index}].stamped.percent")
+        )
+    );
+    // the child names its own stamp with the word of one parent: that settles it
     for word in ["now", "initiator"] {
         let ok = build(json!({ "stamped": { "percent": word } }));
         let catalog = ModuleCatalog::parse(&ok.to_string()).unwrap();
