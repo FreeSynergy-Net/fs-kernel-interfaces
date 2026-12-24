@@ -2,6 +2,10 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## 0.9.1
+
+- Changed (AI-written, Claude Sonnet 5.5): the minimum of `fs-kernel-types` is 0.2.6 (raised for the whole workspace). No API change.
+
 ## 0.9.0
 
 - Added (AI-written, Claude Sonnet 5.5, c6; paper files.content.get/set): `StorageProvider::replace(id, expect, src, ctl)`: replace the content of a file by its id if its revision (`Entry::etag`, an opaque provider string typed `Revision` that changes with every content change) is still `expect`. A new trait method with a default (`Unsupported`, `storage.replace`): fails closed. New capability bit `StorageCaps::replace`. ADR 0070 addendum 2026-12-23: this is an edit by id, not a name conflict.

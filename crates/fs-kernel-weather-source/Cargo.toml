@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-weather-source"
 description = "The weather-source standard of FreeSynergy: one trait for a source that tells the weather at a coarse cell, the value objects it speaks in (cell, window, quantity, sample, forecast), a typed refusal, a conformance kit every source must run, and a fake with sample data"
-version = "0.8.7"
+version = "0.8.8"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
@@ -14,7 +14,7 @@ async-trait = "0.1"
 # Checked values: `Utc`, `GeoPoint`, `Measure`, `UnitRef`, `ProviderName`, `Prose`, `TypeProblem`, the coded errors.
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 # The licence an attribution names (one licence key, never a copied text).
-fs-kernel-license = { path = "../fs-kernel-license", version = "0.8.6", registry = "freesynergy" }
+fs-kernel-license = { path = "../fs-kernel-license", version = "0.8.8", registry = "freesynergy" }
 # The frame of every conformance run; only for the kit.
 fs-kernel-types-conformance = { version = "0.2.6", registry = "freesynergy", optional = true }
 # Only for the fake: its sample data is a TOML import file, read once into objects.

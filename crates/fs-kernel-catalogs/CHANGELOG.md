@@ -2,9 +2,9 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
-## Unreleased
+## 0.10.0
 
-- Changed (BREAKING, rides the next breaking release; K2; AI-written, Claude Sonnet 5.5, c6): `software::{PackageName, Version, Stage, Pre}` are deleted here; the one types live in `fs_kernel_os` (byte-identical code). Public fields and functions (`Declaration.package`, `Offer.name`, `Requirement.name`, `Offered::package`, `OpenAnswer.package`, `run_offer_link`, `Release::strict`, `From<Version> for Release`) now name the `fs_kernel_os` types. Move: `use fs_kernel_catalogs::software::PackageName` becomes `use fs_kernel_os::PackageName` (likewise `Version`, `Stage`, `Pre`); add the dependency `fs-kernel-os`. No re-export, no adapter.
+- Changed (BREAKING; AI-written, Claude Sonnet 5.5): `software::{PackageName, Version, Stage, Pre}` are deleted here; the one types live in `fs_kernel_os` (byte-identical code). Public fields and functions (`Declaration.package`, `Offer.name`, `Requirement.name`, `Offered::package`, `OpenAnswer.package`, `run_offer_link`, `Release::strict`, `From<Version> for Release`) now name the `fs_kernel_os` types. Move: `use fs_kernel_catalogs::software::PackageName` becomes `use fs_kernel_os::PackageName` (likewise `Version`, `Stage`, `Pre`); add the dependency `fs-kernel-os`. No re-export, no adapter.
 
 ## 0.9.0
 

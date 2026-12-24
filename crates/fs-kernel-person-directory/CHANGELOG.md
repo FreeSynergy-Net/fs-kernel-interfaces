@@ -2,6 +2,10 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## 0.10.0
+
+- Changed (breaking, public dependency; AI-written, Claude Sonnet 5.5): its public API names the person-facts wire types of fs-kernel-interfaces 0.10.0, so the type identity changes with it. No API change of its own.
+
 ## 0.9.0
 
 - Changed (breaking, public dependency W2; AI-written, Claude Sonnet 5.5, c6): re-exports ActorKindKey and HasActorKind of fs-kernel-actor-kinds 0.9.0, so the type identity of that item moves with it (no change of its own code).

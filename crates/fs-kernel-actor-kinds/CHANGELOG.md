@@ -2,7 +2,7 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
-## Unreleased
+## 0.9.1
 
 Added (additive; AI-written, Claude Sonnet 5.5, c6): consent proof types in the module `consent`: `ConsentRecord`, `ConsentAsk` with the pure `ConsentRecord::matches`, `ProofId`, `ArgsDigest` with the one digest function `ArgsDigest::of` and `ArgPart`, `ConsentRefusal` (codes `consent-missing`, `consent-mismatch`, `consent-spent`, `consent-expired`, `consent-standing`), `ConsentLifetime` (default 10 minutes, hard cap 24 hours), `RunName`, `StepName` (`ConsentRecord` has private fields and the one constructor `ConsentRecord::issue`, which computes the expiry from `ConsentLifetime`; `ConsentRecord` and `ConsentAsk` are `non_exhaustive`; `ArgPart::secret` takes a `SecretId`); conformance rows of `conformance::check_consent`. Authenticity and single use stay door state; new dependency `sha2`.
 
