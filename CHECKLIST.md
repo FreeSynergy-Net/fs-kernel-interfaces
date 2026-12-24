@@ -533,7 +533,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Request answer type for decisions (part E, RequestAnswer) · New type RequestAnswer as Ruling of Accepted and Refusal, with a refusal carrying a code and a text object, and ask-first as a not-yet state with a confirm need; check first whether an existing refusal type fits
 - [ ] 21.12. Request code dotted row needs written codes (if-072-e) · the request code row can only be broken through codes the implementor ships as data; a refuser that ships codes as a catalog must hand the written codes to the kit
 - [ ] 21.12. Requirement not met when order cannot compare · Fail closed: when versions cannot be ordered, the requirement is not met for all six comparisons; the smallest form of the way to say cannot-order is decided in requirement step a (decision needed)
-- [ ] 21.12. Retire streaming.capnp (draft 0.1, no consumer) · The module serves its own commands; the kinds become type descriptions.
 - [ ] 21.12. Reverse pair of arc edges now allowed · two arc edges pointing at each other are allowed because only the member graph counts; the order says refused; decide (decision needed)
 - [ ] 21.12. Review cards S1 to S7 and digest move · review cards stay with the author; the digest type moves to the types crate after stage two
 - [ ] 21.12. Review of V0-a and TV-1 · V0-a YES with 8 MUSTs (split VaultRules and VaultAccess, door takes &Stamped, only introduce and lock on the root Vault); TV-1 YES with 6 MUSTs (drop TaskView in favour of Renderer, additive StorageReplace, ADR 0070 addendum); gix 0.90.0 decided
@@ -601,7 +600,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Store command keys in the capability list · The eight store keys must be listed as planned in the capability schema, otherwise the registry rejects the commands catalog
 - [ ] 21.12. Store contract extension for installer jobs · Extend the store contract for the installer job view: list of jobs, progress field, queued phase, retry, cancel, search parameter, history (or a link to the history program), and the module package kind; the job becomes a data record.
 - [ ] 21.12. Store write commands excluded from the MCP marks · The write commands of the store must be marked excluded in the MCP marks file; the refresh and job-cancel marks also need decisions
-- [ ] 21.12. store.capnp comment on refresh wrong · store.capnp:199 says refresh is "Person only, never a tool", which contradicts marks/store.toml (refresh = change); correct the comment with contract hash check; test that FormSource @interface is excluded; question whether source and job keys should be named package.source.* before the first tag
 - [ ] 21.12. Storing on another service counts as distribution · a check in the storage kinds, after the storage tree exists
 - [ ] 21.12. Survey and decision traits · the survey and decision trait files copied from the interface text, section 3.6 governs
 - [ ] 21.12. Surveys contract retired · The contract `surveys.capnp` (no consumer) is marked ended; its methods become commands and forms, as decided for the texts contract

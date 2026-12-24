@@ -20,24 +20,16 @@ use capnp_compiler::CompileCommand;
 /// File id of `types.capnp` in `fs-kernel-types`.
 pub(crate) const TYPES_FILE_ID: u64 = 0x916f_ad50_f1c1_4440;
 
-const SCHEMAS: [&str; 26] = [
+const SCHEMAS: [&str; 18] = [
     "common",
     "tasks",
     "messenger",
-    "hub",
     "people",
     "groups",
     "files",
-    "events",
     "places",
     "texts",
     "surveys",
-    "history",
-    "resources",
-    "whiteboard",
-    "streaming",
-    "store",
-    "comments",
     "settings",
     "layouts",
     "bind",

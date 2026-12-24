@@ -121,16 +121,10 @@ const R1_LOST: &[(&str, &str)] = &[
 ];
 
 /// What rule R2 would drop on top (REJECTED, not in `secrets.rs`).
-const R2_WOULD_LOSE: &[(&str, &str)] = &[
-    (
-        "common/SupportReport.entries",
-        "the only hit word is `secret` in \"The id is no secret\"; the comment belongs to `instance` (it hangs on `entries` by mistake), and it says the opposite of a secret",
-    ),
-    (
-        "streaming/Target.note",
-        "\"with no key in it\" says the field holds no key",
-    ),
-];
+const R2_WOULD_LOSE: &[(&str, &str)] = &[(
+    "common/SupportReport.entries",
+    "the only hit word is `secret` in \"The id is no secret\"; the comment belongs to `instance` (it hangs on `entries` by mistake), and it says the opposite of a secret",
+)];
 
 /// Was the comment a hit by the plain word list, before R1 (no exemption for a label key)?
 fn hit_before_r1(doc: &str) -> bool {

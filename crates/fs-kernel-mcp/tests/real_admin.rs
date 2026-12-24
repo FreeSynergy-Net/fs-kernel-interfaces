@@ -95,9 +95,9 @@ fn events_and_blobs_are_resources_and_listeners_are_no_tools() {
 }
 
 #[test]
-fn every_method_of_accounts_and_event_invitations_is_excluded_one_by_one() {
+fn every_method_of_accounts_is_excluded_one_by_one() {
     let c = real_catalog();
-    for (file, iface) in [("messenger", "Accounts"), ("events", "Invitations")] {
+    for (file, iface) in [("messenger", "Accounts")] {
         let contracts = support::real::contracts();
         let i = contracts
             .iter()

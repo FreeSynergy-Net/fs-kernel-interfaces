@@ -72,19 +72,12 @@ interface), ADR 0040 (pure-Rust Cap'n Proto compiler, generated code committed).
 | `common.capnp` | Shared types: ids, envelope, change feed, provider rule | fs-objects (proposed) | draft |
 | `tasks.capnp` | Tasks (JSCalendar `Task`) | fs-tasks | draft |
 | `messenger.capnp` | Messages | fs-messages | draft |
-| `hub.capnp` | Hub: register, activity log, sessions | fs-registry | draft |
 | `people.capnp` | People, relations, roles, AI marking (JSContact) | fs-people | draft |
 | `groups.capnp` | Groups, nesting, membership, invitations, delegation | fs-groups | draft |
 | `files.capnp` | Files, folders, resumable upload; backends that keep the bytes | fs-files | draft |
-| `events.capnp` | Events (JSCalendar `Event`), instances, invitations | fs-calendars | draft |
 | `places.capnp` | Places (GeoJSON); sources of map tiles | fs-maps | draft |
 | `texts.capnp` | Texts: text + layers, links, history, trash, spaces, templates, redirects, search | fs-texts | draft |
 | `surveys.capnp` | Surveys, answers, results; AI participation per survey | fs-forms | draft |
-| `history.capnp` | History as an observer of the activity log | fs-activities | draft |
-| `resources.capnp` | Resources: what we have, need and who has time | fs-resources | draft |
-| `whiteboard.capnp` | Boards, objects, strokes | fs-draw | draft |
-| `streaming.capnp` | Streams: receive, forward, record | fs-broadcast | draft |
-| `store.capnp` | The store: sources, available, install, update | fs-packages | draft |
 | `settings.capnp` | Settings: store per program, profile index, instance defaults, locks with reason, log (draft 0.2, since 0.0.28) | fs-settings | draft |
 | `layouts.capnp` | Frontend descriptions, overlays, conflicts, locks, exchange files (draft 0.1, since 0.0.28) | fs-forms | draft |
 | `bind.capnp` | Host side of binding a frontend description to a program: plan, place, choose, check (draft, since 0.0.28; reached from `Layouts.bind`) | fs-forms | draft |
@@ -100,7 +93,7 @@ fs-kernel-interfaces = { version = "0.7", registry = "freesynergy" }
 ```
 
 ```rust
-use fs_kernel_interfaces::{common_capnp, tasks_capnp, messenger_capnp, hub_capnp, people_capnp, groups_capnp, files_capnp};
+use fs_kernel_interfaces::{common_capnp, tasks_capnp, messenger_capnp, people_capnp, groups_capnp, files_capnp};
 use fs_kernel_interfaces::{Capabilities, Unsupported};
 ```
 

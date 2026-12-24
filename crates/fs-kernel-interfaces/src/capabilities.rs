@@ -1,5 +1,5 @@
 //! The names of capabilities (ADR 0068): one list, here. A package in the catalog says what it provides, requires and
-//! recommends by these names (`store.capnp`, `CapabilityRef`); the store checks a name against this list, and the catalog
+//! recommends by these names (the catalog, `CapabilityRef`); the store checks a name against this list, and the catalog
 //! generator reads the same file (`data/capabilities.txt`), so there is no second copy. Pattern: Registry (a fixed table).
 //!
 //! A name that is not in the list is not an error for a reader (a newer catalog may know more): [`is_known`] tells, and the store shows the name as it is. Names are only appended, never renamed or removed.

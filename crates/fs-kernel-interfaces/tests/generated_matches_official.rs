@@ -12,24 +12,16 @@ use std::collections::HashMap;
 mod stage;
 use std::path::{Path, PathBuf};
 
-const SCHEMAS: [&str; 26] = [
+const SCHEMAS: [&str; 18] = [
     "common",
     "tasks",
     "messenger",
-    "hub",
     "people",
     "groups",
     "files",
-    "events",
     "places",
     "texts",
     "surveys",
-    "history",
-    "resources",
-    "whiteboard",
-    "streaming",
-    "store",
-    "comments",
     "settings",
     "layouts",
     "bind",

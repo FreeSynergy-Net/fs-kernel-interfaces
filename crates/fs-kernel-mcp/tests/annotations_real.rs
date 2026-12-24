@@ -72,10 +72,6 @@ fn exactly_these_fields_of_the_real_contracts_are_secrets() {
             "Credential.token",
             "Lease.material$Results.value",
             "SecretInput.submit$Params.value",
-            "Streams.addTarget$Params.key",
-            "Streams.create$Results.publisherKey",
-            "Streams.rotateKey$Results.publisherKey",
-            "Streams.setTargetKey$Params.key",
             "Vault.showOnce$Results.value",
             "VaultAccess.showOnce$Results.value",
         ],
@@ -106,15 +102,6 @@ fn a_command_with_a_secret_is_no_tool_in_the_real_contracts() {
     for (file, keys) in [
         ("messenger", vec!["messenger/Accounts.add"]),
         ("surveys", vec!["surveys/Respond.submit"]),
-        (
-            "streaming",
-            vec![
-                "streaming/Streams.addTarget",
-                "streaming/Streams.create",
-                "streaming/Streams.rotateKey",
-                "streaming/Streams.setTargetKey",
-            ],
-        ),
     ] {
         let (text, left) = left_as_secret(file);
         assert_eq!(left, keys, "{file}");

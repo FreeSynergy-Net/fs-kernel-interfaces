@@ -27,7 +27,7 @@ Version 0.7.0 (a 0.N break of `fs-kernel-interfaces`, `fs-kernel-module`, `fs-ke
 |---|---|
 | `common.capnp` (draft 0.2): `Uuid`, `Timestamp`, `Cursor`, `Problem`, `Blob`, `Envelope` (incl. `describes`, `startTime`, `endTime`), `CapabilityList`, `Change`, `ChangeListener`, `Subscription` | done |
 | Provider rule types: `Support`, `Unsupported`, `SupportReport`, const `unsupportedProblemType` | done, draft |
-| `tasks.capnp` (from fs-tasks), `hub.capnp` (from fs-hub), `messenger.capnp` (from fs-documentation `temp/contracts`) | moved, all draft; the three copies of `common.capnp` were identical |
+| `tasks.capnp` (from fs-tasks), `messenger.capnp` (from fs-documentation `temp/contracts`) | moved, all draft; the copies of `common.capnp` were identical |
 | `people.capnp` (new, owner fs-people): people, relations, same-person links, role definitions and assignments, AI marking | done, draft, provider: fs-people-core; no consumer yet |
 | `groups.capnp`, `files.capnp` (new) | done, draft; `files` is provisional, no file frontends analysed yet |
 | `events`, `places`, `texts` (new); `messenger` gains `senderKind`, `toolCalls`, `taskRefs`; `tasks` gains `supportReport` | done, draft |
@@ -45,9 +45,6 @@ Version 0.7.0 (a 0.N break of `fs-kernel-interfaces`, `fs-kernel-module`, `fs-ke
 | `groups` gains `inForce @4` on `Membership` and `Delegation` (ADR 0056: false = on record but not counted; an unaware reader sees false) | done, version 0.31.0 |
 | `surveys.capnp` (new, owner fs-surveys): surveys, anonymous ballots released in batches, methods, widening, decisions linked to tasks | done, draft, provisional (no frontends analysed) |
 | `messenger` (draft 0.2, ACP and MCP analysis, ADR 0054; ordinal 0 of `Encryption`, `MessageAction`, `ToolCallKind` renumbered to a harmless value): `ToolCall` gains `risk`, `outcome`, `detail`, `result`, `options`, `argumentsDigest`, `askedOf`, `revision`; `ToolCallDecision` with `signer`; `MessageAction.decide`; events `toolCall` and `text`; `Message.reasoning`, `bodyMediaType`; `MessageSummary.jobRef`; `Conversation.stop`, `usage`; `Messenger.supportReport` | done, draft |
-| `history.capnp` (new, owner fs-activity): entries, filter, digest, forget | done, draft, provisional |
-| `resources.capnp` (new, owner fs-resources): things, reservations, capacity owned by the person, needs and offers | done, draft, provisional |
-| `whiteboard.capnp` (new, owner fs-whiteboard): boards, elements, merge per property, undo per editor | done, draft, provisional |
 | `messenger` draft 0.3: `Draft.setSubject`; `MessageSummary.arrival`, `undecrypted`, `signature`, `tooLarge`; `skipped` on both pages; `unknown` as ordinal 0 of `Kind`, `ToolCallState`, `DeliveryState`; revision rule stated in full | done, draft |
 | `messenger` (0.47.0): `ToolCallRisk.readsSensitive` (ordinal 5, last): a read of an object marked sensitive; asks every time like `destroys`, never released | done, draft |
 | `store` (0.48.0): FreeSynergy.Store contract (sources, available, installed, install, update, job, subscribe) from the sketch in `fs-store/DESIGN.md`; owner `fs-store`; 1 of 2 consumers (CLI; GUI to come) | new, draft |
@@ -56,7 +53,6 @@ Version 0.7.0 (a 0.N break of `fs-kernel-interfaces`, `fs-kernel-module`, `fs-ke
 | `people` `RoleDefinition` gains `type @8`, `broader @9`, `closeMatch @10`, `standardRefs @11` (SKOS roles, `roles.md`; append only, empty `type` = `skos:Concept`) | done, version 0.36.0 |
 | `rpc` `Problem` gains `extensions` (RFC 9457 extension members, typed: `with_ext`, `with_ext_u64`, `ext`, `ext_u64`, `ext_all`; at most 64 entries, keys of 64 bytes, all texts 64 KiB, an entry that does not fit is left out whole, never cut; in the error text as `ext<RS>key<RS>value` fields after `next`, a 0.36 reader loses only the cursor of a text that has both, so the `too-large` of a page with a cursor carries none); standard keys `id`, `limit`, `size`, `issue`, `kind` in `rpc::problem_keys`; `too_large_by` and the page checks fill `size`/`limit`; `common.capnp` gains `Extension` and `Problem.extensions @4` (`Problem::write`/`read` fill and read it; the error text carries it as well); `rpc/problem` split into `value`, `wire`, `ext`, `keys`, `answers` | done, version 0.39.0 |
 | `files` gains `BlobInfo.modified`, `BlobBackend.has @14`, `sweepPending @15`; `commit` never replaces on a real-names backend | done |
-| `streaming.capnp` (new, owner fs-streaming): stage 1: streams, targets, keys as secrets, check, recording handed over | done, draft, provisional |
 | `rpc`: an item too large for any message no longer blocks what is behind it (`Problem::next`), error texts are cut at 64 KiB, `run_until_signal` waits for `run_to_end` work, `prepare_data_dir` answers the canonical path, `--instance` must be a domain | done, version 0.32.0 |
 | `files` gains `BlobBackend.inspect @16` | done |
 | `texts` draft 0.2 (0.50.0): history, trash, spaces and ordered folders, templates, redirects, search with snippets, typed conflict problem; `TextEntry.template/redirectTo/updatedBy`; methods `@16` to `@35`; append only (section "texts 0.2") | done, draft |
