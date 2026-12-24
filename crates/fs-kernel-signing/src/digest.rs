@@ -8,17 +8,36 @@ pub struct Digest(String);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DigestError(pub String);
 
+/// How many bytes of a refused text an error message repeats.
+const ECHO_LIMIT: usize = 80;
+
+/// At most [`ECHO_LIMIT`] bytes of `text` (cut at a character), escaped so that no control character reaches a log
+/// line; `…` marks a cut.
+fn echo(text: &str) -> String {
+    let mut end = text.len().min(ECHO_LIMIT);
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    let mut shown: String = text[..end].escape_debug().collect();
+    if end < text.len() {
+        shown.push('…');
+    }
+    shown
+}
+
 impl Digest {
-    /// Takes 64 hex digits (upper case is folded to lower case).
+    /// Takes 64 hex digits (upper case is folded to lower case). Whitespace around the digits is cut off first (the
+    /// line a tool such as `sha256sum` prints ends in a newline); whitespace inside is refused.
     ///
     /// # Errors
-    /// [`DigestError`] when the text has another length or another character.
+    /// [`DigestError`] when the text has another length or another character. The message shows at most
+    /// 80 bytes of the text, escaped, never the whole of an untrusted text.
     pub fn parse(hex: &str) -> Result<Self, DigestError> {
         let hex = hex.trim();
         if hex.len() == 64 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
             Ok(Self(hex.to_ascii_lowercase()))
         } else {
-            Err(DigestError(format!("not a sha256 in hex: {hex}")))
+            Err(DigestError(format!("not a sha256 in hex: {}", echo(hex))))
         }
     }
 
