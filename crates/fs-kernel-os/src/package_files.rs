@@ -4,7 +4,7 @@
 //! own record (rpm, dpkg, the package database), never a guess. The INSTALL SCOPE says whose package it is; a family may skip the
 //! processes of other users only for [`InstallScope::ThisUser`] (rule of the advisors, 24.12.2026).
 
-use std::path::PathBuf;
+use std::path::{Component, PathBuf};
 
 use crate::OsRefusal;
 
@@ -45,8 +45,11 @@ impl PackageFiles {
             let clean = path.is_absolute()
                 && !bytes.contains(&0)
                 && bytes
-                    .split(|byte| *byte == b'/')
-                    .all(|part| part != b"." && part != b"..");
+                    .split(|byte| matches!(byte, b'/' | b'\\'))
+                    .all(|part| part != b"." && part != b"..")
+                && path
+                    .components()
+                    .all(|part| !matches!(part, Component::ParentDir | Component::CurDir));
             if !clean {
                 return Err(OsRefusal::cannot_prove(
                     "a path of the package record is not a plain absolute path",

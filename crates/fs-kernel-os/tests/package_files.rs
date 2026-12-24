@@ -38,3 +38,11 @@ fn a_list_over_the_bound_is_refused_not_cut() {
     let edge = vec![PathBuf::from("/usr/bin/tool"); MAX_FILES];
     assert!(PackageFiles::new(edge, InstallScope::System).is_ok());
 }
+
+#[test]
+fn a_backslash_climb_is_refused_too() {
+    for bad in [r"/C:\a\..\b", r"/a\.\b"] {
+        let refused = PackageFiles::new(one(bad), InstallScope::System).expect_err(bad);
+        assert_eq!(refused.kind(), OsRefusalKind::CannotProve, "{bad}");
+    }
+}

@@ -18,6 +18,7 @@ pub const BUFFER_BYTES: usize = 4 * MAX_BYTES;
 #[derive(Clone, Debug, Default)]
 pub struct TailBuffer {
     kept: Vec<u8>,
+    cut: bool,
 }
 
 impl TailBuffer {
@@ -30,6 +31,7 @@ impl TailBuffer {
     /// Adds `chunk`; what falls out of the last [`BUFFER_BYTES`] is dropped at once.
     pub fn push(&mut self, chunk: &[u8]) {
         if chunk.len() >= BUFFER_BYTES {
+            self.cut = self.cut || !self.kept.is_empty() || chunk.len() > BUFFER_BYTES;
             self.kept.clear();
             self.kept
                 .extend_from_slice(&chunk[chunk.len() - BUFFER_BYTES..]);
@@ -39,13 +41,14 @@ impl TailBuffer {
         if self.kept.len() > BUFFER_BYTES {
             let over = self.kept.len() - BUFFER_BYTES;
             self.kept.drain(..over);
+            self.cut = true;
         }
     }
 
     /// The cleaned tail of what was pushed.
     #[must_use]
     pub fn finish(&self) -> RunOutput {
-        RunOutput::from_tail(&self.kept)
+        RunOutput::build(&self.kept, self.cut)
     }
 }
 
@@ -64,8 +67,25 @@ impl RunOutput {
 
     /// The cleaned tail of `raw`: lossy UTF-8, controls and escape sequences gone, bidi marks gone, the secret part of web addresses
     /// gone (`user:pass@`), then the last [`MAX_LINES`] lines and [`MAX_BYTES`] bytes.
+    ///
+    /// `raw` must be the WHOLE output; a stream is read through a [`TailBuffer`], which knows when it dropped the head. Redaction
+    /// covers the userinfo of web addresses only: a token in a query string (`?token=`) is NOT removed.
     #[must_use]
     pub fn from_tail(raw: &[u8]) -> Self {
+        Self::build(raw, false)
+    }
+
+    /// `head_dropped`: bytes before `raw` were thrown away, so its first line may be partial (a cut inside `https://u:secret@h` would
+    /// leave `secret@h` that no rule can tell from text): that first line is never shown. The same holds for a cut by the byte bound.
+    fn build(raw: &[u8], head_dropped: bool) -> Self {
+        let raw = if head_dropped {
+            match raw.iter().position(|byte| *byte == b'\n') {
+                Some(end) => &raw[end + 1..],
+                None => &[],
+            }
+        } else {
+            raw
+        };
         let cleaned = redact_userinfo(&strip(&String::from_utf8_lossy(raw)));
         let lines: Vec<&str> = cleaned.lines().collect();
         let from = lines.len().saturating_sub(MAX_LINES);
@@ -75,7 +95,10 @@ impl RunOutput {
             while !text.is_char_boundary(cut) {
                 cut += 1;
             }
-            text = text[cut..].to_string();
+            text = match text[cut..].split_once('\n') {
+                Some((_, rest)) => rest.to_string(),
+                None => String::new(),
+            };
         }
         Self { text }
     }
@@ -103,6 +126,8 @@ fn is_hidden_mark(c: char) -> bool {
             | '\u{200E}'
             | '\u{200F}'
             | '\u{061C}'
+            | '\u{200B}'..='\u{200D}'
+            | '\u{FEFF}'
     )
 }
 
@@ -120,7 +145,7 @@ fn strip(text: &str) -> String {
                         }
                     }
                 }
-                Some(']') => {
+                Some(']' | 'P' | '_' | '^' | 'X') => {
                     while let Some(end) = chars.next() {
                         if end == '\u{7}' || (end == '\u{1b}' && chars.next_if_eq(&'\\').is_some())
                         {

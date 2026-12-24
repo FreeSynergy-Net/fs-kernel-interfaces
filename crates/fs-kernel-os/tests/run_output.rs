@@ -63,3 +63,22 @@ fn a_silent_run_is_silent() {
     assert!(RunOutput::from_tail(b"").is_silent());
     assert!(!RunOutput::from_tail(b"x").is_silent());
 }
+
+#[test]
+fn a_cut_inside_a_web_address_never_shows_the_secret() {
+    let mut buffer = TailBuffer::new();
+    buffer.push(&vec![b'x'; BUFFER_BYTES - 12]);
+    buffer.push(b"https://u:secret@h.example/path\nlast line");
+    let text = buffer.finish().to_string();
+    assert!(!text.contains("secret"), "{text}");
+    assert!(text.ends_with("last line"));
+    let mut one_line = TailBuffer::new();
+    one_line.push(&vec![b'y'; BUFFER_BYTES + 5]);
+    assert!(one_line.finish().is_silent());
+}
+
+#[test]
+fn zero_width_characters_and_other_escape_strings_are_gone() {
+    let raw = "a\u{200B}b\u{FEFF}c\u{200D}d \u{1b}Pdcs payload\u{1b}\\ \u{1b}_apc\u{7}e";
+    assert_eq!(shown(raw.as_bytes()), "abcd  e");
+}
