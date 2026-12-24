@@ -57,6 +57,7 @@ mod place_refusal;
 mod places;
 mod plain_name;
 mod presence;
+mod private_file;
 mod privilege;
 mod processes;
 mod profiles;
@@ -92,6 +93,7 @@ pub use place_refusal::PlaceRefusal;
 pub use places::Places;
 pub use plain_name::NAME_MAX;
 pub use presence::{PACKAGE_STATE, Presence, SystemVersion};
+pub use private_file::{MAX_PRIVATE_FILE, PrivateFile, PrivateFileRefusal, Written, private_file};
 pub use privilege::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Privilege, RootRun};
 pub use processes::{
     PackageFiles, ProcessHandle, ProcessId, Processes, Running, START_ENV, Started,
