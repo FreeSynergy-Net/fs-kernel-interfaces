@@ -8,7 +8,7 @@ use std::ffi::OsString;
 
 use crate::OsRefusal;
 
-use crate::{Argument, ProgramOrigin, TrustedProgram};
+use crate::{Argument, Finished, ProgramOrigin, TrustedProgram};
 
 /// Pattern: Value Object - what one run of a program ended with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -129,9 +129,13 @@ pub trait Privilege: Send + Sync {
     /// Asks the person and, if they agree, runs `run` once. The person is asked EVERY time: nothing is cached and nothing
     /// runs without the answer.
     ///
+    /// The answer holds how the run ended and its cleaned, bounded output ([`Finished`], [`RunOutput`](crate::RunOutput)): captured
+    /// through a pipe into a [`TailBuffer`](crate::TailBuffer) in memory, bounded WHILE reading, never into a file, and drained so
+    /// the program never blocks on a full pipe. The output is for people and never parsed by a machine.
+    ///
     /// # Errors
     /// The person refused, or could not be asked: nothing ran.
-    fn ask(&self, run: &ElevatedRun) -> Result<Ended, OsRefusal>;
+    fn ask(&self, run: &ElevatedRun) -> Result<Finished, OsRefusal>;
 
     /// Like [`ask`](Self::ask), and tells `observe` each [`ElevationStage`] as it is reached, so a host can show what the person
     /// is waiting for while the dialog is open.
@@ -150,12 +154,12 @@ pub trait Privilege: Send + Sync {
         &self,
         run: &ElevatedRun,
         observe: &mut dyn FnMut(ElevationStage),
-    ) -> Result<Ended, OsRefusal> {
+    ) -> Result<Finished, OsRefusal> {
         let answer = self.ask(run);
         match &answer {
-            Ok(ended) => {
+            Ok(done) => {
                 observe(ElevationStage::Running);
-                observe(ElevationStage::Ended(ElevationEnd::Ran(*ended)));
+                observe(ElevationStage::Ended(ElevationEnd::Ran(done.ended())));
             }
             Err(_) => observe(ElevationStage::Ended(ElevationEnd::Blocked)),
         }
@@ -206,7 +210,7 @@ impl<'a> RootRun<'a> {
     ///
     /// # Errors
     /// The person refused, or could not be asked: nothing ran.
-    pub fn run(self, run: &ElevatedRun) -> Result<Ended, OsRefusal> {
+    pub fn run(self, run: &ElevatedRun) -> Result<Finished, OsRefusal> {
         self.privilege.ask(run)
     }
 
@@ -218,7 +222,7 @@ impl<'a> RootRun<'a> {
         self,
         run: &ElevatedRun,
         observe: &mut dyn FnMut(ElevationStage),
-    ) -> Result<Ended, OsRefusal> {
+    ) -> Result<Finished, OsRefusal> {
         self.privilege.ask_observed(run, observe)
     }
 }

@@ -57,9 +57,12 @@ fn k12_the_default_reports_running_then_ended_and_blocked_on_error() {
     use fs_kernel_os::{ElevationEnd, ElevationStage, Ended, Privilege};
     struct Plain(bool);
     impl Privilege for Plain {
-        fn ask(&self, _: &fs_kernel_os::ElevatedRun) -> Result<Ended, fs_kernel_os::OsRefusal> {
+        fn ask(
+            &self,
+            _: &fs_kernel_os::ElevatedRun,
+        ) -> Result<fs_kernel_os::Finished, fs_kernel_os::OsRefusal> {
             if self.0 {
-                Ok(Ended::Failed)
+                Ok(fs_kernel_os::Finished::silent(Ended::Failed))
             } else {
                 Err(fs_kernel_os::OsRefusal::forbidden("no"))
             }

@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use crate::OsRefusal;
 
 use super::PrivilegeFixture;
-use crate::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Privilege};
+use crate::{ElevatedRun, ElevationEnd, ElevationStage, Ended, Finished, Privilege, RunOutput};
 
 /// Pattern: Value Object - the ONE deliberate bug a fake carries (or none); a mutant row must turn red.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -31,6 +31,7 @@ pub struct FakePrivilege {
     fail_next: AtomicBool,
     unaskable_next: AtomicBool,
     block_next: AtomicBool,
+    said: Vec<u8>,
 }
 
 impl FakePrivilege {
@@ -47,7 +48,15 @@ impl FakePrivilege {
             fail_next: AtomicBool::new(false),
             unaskable_next: AtomicBool::new(false),
             block_next: AtomicBool::new(false),
+            said: Vec::new(),
         }
+    }
+
+    /// The raw bytes the fake run says (cleaned and bounded by [`RunOutput`] on the way out).
+    #[must_use]
+    pub fn saying(mut self, raw: &[u8]) -> Self {
+        self.said = raw.to_vec();
+        self
     }
 
     /// The MUTANT the row K4 must catch: it asks once and remembers the yes.
@@ -80,7 +89,7 @@ impl FakePrivilege {
 }
 
 impl Privilege for FakePrivilege {
-    fn ask(&self, run: &ElevatedRun) -> Result<Ended, OsRefusal> {
+    fn ask(&self, run: &ElevatedRun) -> Result<Finished, OsRefusal> {
         self.ask_observed(run, &mut |_| {})
     }
 
@@ -88,7 +97,7 @@ impl Privilege for FakePrivilege {
         &self,
         _run: &ElevatedRun,
         observe: &mut dyn FnMut(ElevationStage),
-    ) -> Result<Ended, OsRefusal> {
+    ) -> Result<Finished, OsRefusal> {
         if self.unaskable_next.swap(false, Ordering::SeqCst) {
             let end = if self.mutant == Mutant::NotAskedAsCancelled {
                 ElevationEnd::Cancelled
@@ -131,7 +140,7 @@ impl Privilege for FakePrivilege {
             Ended::Succeeded
         };
         observe(ElevationStage::Ended(ElevationEnd::Ran(ended)));
-        Ok(ended)
+        Ok(Finished::new(ended, None, RunOutput::from_tail(&self.said)))
     }
 }
 

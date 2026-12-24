@@ -65,6 +65,7 @@ mod processes;
 mod profiles;
 mod prove;
 mod registry;
+mod run_output;
 mod session_person;
 mod trusted;
 pub mod windows_name;
@@ -103,5 +104,6 @@ pub use processes::{ProcessHandle, ProcessId, Processes, Running, START_ENV, Sta
 pub use profiles::{DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, ProfileTableError};
 pub use prove::{declare_binary, trust_declared, trust_program, trust_system_tool};
 pub use registry::{FamilyRegistry, NoFamily};
+pub use run_output::{BUFFER_BYTES, Finished, MAX_BYTES, MAX_LINES, RunOutput, TailBuffer};
 pub use session_person::{SESSION_PERSON_MAX, SessionPerson};
 pub use trusted::{DeclaredBinary, FileIdentity, ProgramOrigin, TrustedProgram};

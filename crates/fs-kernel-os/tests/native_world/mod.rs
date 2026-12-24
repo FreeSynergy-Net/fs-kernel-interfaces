@@ -19,8 +19,8 @@ use fs_kernel_types::contract_name::CheckedName;
 /// The host's privilege: the person always agrees; nothing runs (the pretended kinds never use their handle).
 pub struct Agrees;
 impl Privilege for Agrees {
-    fn ask(&self, _run: &ElevatedRun) -> Result<Ended, OsRefusal> {
-        Ok(Ended::Succeeded)
+    fn ask(&self, _run: &ElevatedRun) -> Result<fs_kernel_os::Finished, OsRefusal> {
+        Ok(fs_kernel_os::Finished::silent(Ended::Succeeded))
     }
 }
 
