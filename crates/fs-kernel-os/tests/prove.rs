@@ -275,6 +275,7 @@ fn versioned_interpreters_and_debuggers_are_launchers_by_prefix_or_name() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn a_declared_binary_keeps_the_identity_of_the_proved_file() {
     use std::os::unix::fs::MetadataExt as _;

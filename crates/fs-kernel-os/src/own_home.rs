@@ -66,7 +66,7 @@ pub fn own_home() -> Result<OwnHome, PlaceRefusal> {
 }
 
 /// The home of user `uid` in the text of a passwd file (`name:x:uid:gid:gecos:home:shell`); the first entry wins, as in the system.
-#[cfg(any(unix, test))]
+#[cfg(unix)]
 fn passwd_home(passwd: &str, uid: u32) -> Option<PathBuf> {
     let want = uid.to_string();
     // The FIRST entry of the uid decides, good or bad: a refused first entry never falls through to a later line of the same uid.
@@ -87,7 +87,7 @@ fn passwd_home(passwd: &str, uid: u32) -> Option<PathBuf> {
 }
 
 /// The pure part: the home of `euid` in `passwd`, root refused. The walk is the caller's.
-#[cfg(any(unix, test))]
+#[cfg(unix)]
 fn resolve(passwd: &str, euid: u32) -> Result<PathBuf, PlaceRefusal> {
     if euid == 0 {
         return Err(PlaceRefusal::RunningAsRoot);
