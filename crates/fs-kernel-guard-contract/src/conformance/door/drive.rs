@@ -6,8 +6,8 @@ use crate::door::{
     ActorFacts, Evaluator, HighWaterMark, Passed, ReadyMarkSource, ReadyRegistry, Refused, Target,
 };
 
-use super::Report;
 use super::fakes::{FakeMarkSource, FakeRegistry};
+use crate::conformance::Report;
 
 /// Pattern: Strategy - one way to run the evaluator on the fake registry.
 pub trait Drive {

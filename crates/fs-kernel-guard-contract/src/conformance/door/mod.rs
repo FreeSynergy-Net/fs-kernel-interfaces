@@ -13,33 +13,16 @@
 
 mod drive;
 mod fakes;
+mod fakes_actor;
 mod helpers;
 mod rows_actor;
 mod rows_facts;
 mod rows_mark;
+mod rows_refuse;
 mod rows_step;
 mod rows_tree;
+mod run;
 
 pub use fakes::{Failing, FakeFacts, FakeFloor, FakeMarkSource, FakeRegistry};
 
-use drive::{AsyncDrive, Checks, Drive, SyncDrive};
-
-use super::Report;
-
-/// Run ALL rows of the door and report them. Every row runs TWICE with the same expectations, once through the synchronous
-/// evaluator (`sync: `) and once through the asynchronous one (`async: `, over the ready adapters), so the two shells must give
-/// the same answer in every scenario.
-#[must_use]
-pub fn run_door_conformance() -> Report {
-    let mut report = Report::default();
-    let drives: [&dyn Drive; 2] = [&SyncDrive, &AsyncDrive];
-    for drive in drives {
-        let mut checks = Checks::new(&mut report, drive.prefix());
-        rows_tree::run(&mut checks, drive);
-        rows_step::run(&mut checks, drive);
-        rows_mark::run(&mut checks, drive);
-        rows_actor::run(&mut checks, drive);
-        rows_facts::run(&mut checks, drive);
-    }
-    report
-}
+pub use run::run_door_conformance;
