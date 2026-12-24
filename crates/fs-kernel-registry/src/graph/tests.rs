@@ -1,3 +1,7 @@
+//! The generic kind graph: several parents, no cycle, bounds as data, pure queries; every refusal changes nothing.
+//!
+//! Pattern: Test fixture (a marker type `Test` as the source of the graph; each test builds a small graph and asks one question).
+
 use super::{Bounds, Graph, GraphRefused};
 
 struct Test;
