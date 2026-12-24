@@ -27,5 +27,22 @@ fake = ["dep:sha2", "dep:fs-kernel-fixture-kit"]
 name = "conformance"
 required-features = ["fake"]
 
+# These use the fake and the conformance rules, so they build only with the feature `fake`.
+[[test]]
+name = "copy_depth"
+required-features = ["fake"]
+
+[[test]]
+name = "matrix_meta"
+required-features = ["fake"]
+
+[[test]]
+name = "generator_name"
+required-features = ["fake"]
+
+[[test]]
+name = "blob_lifecycle"
+required-features = ["fake"]
+
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }

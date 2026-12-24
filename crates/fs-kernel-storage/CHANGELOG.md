@@ -2,6 +2,10 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## Unreleased
+
+- Changed (tests only): `copy_depth`, `matrix_meta`, `generator_name` and `blob_lifecycle` need the feature `fake` (`required-features`), so `cargo test --all-targets` compiles without `--all-features` (AI-written, Claude Sonnet 5.5)
+
 ## 0.9.1
 
 - Changed (AI-written, Claude Sonnet 5.5): the minimum of `fs-kernel-types` is 0.2.6 (raised for the whole workspace). No API change.
