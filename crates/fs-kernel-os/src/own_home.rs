@@ -75,7 +75,12 @@ fn passwd_home(passwd: &str, uid: u32) -> Option<PathBuf> {
         if name.is_empty() || name.starts_with('#') || f.nth(1)? != want {
             return None;
         }
-        let home = PathBuf::from(f.nth(2)?);
+        let text = f.nth(2)?;
+        // `.` and `..` parts (also those that `Path` would fold away) make a home that is not what it says: refused, never normalised.
+        if text.split('/').any(|part| part == "." || part == "..") {
+            return None;
+        }
+        let home = PathBuf::from(text);
         home.is_absolute().then_some(home)
     })
 }
@@ -212,6 +217,22 @@ mod tests {
             passwd_home("anna:x:1000:1000::relative:/bin/sh\n", 1000),
             None,
             "a relative home is no home"
+        );
+        for bad in [
+            "/home/anna/../root",
+            "/home/./anna",
+            "/home/anna/.",
+            "/../etc",
+        ] {
+            assert_eq!(
+                passwd_home(&format!("anna:x:1000:1000::{bad}:/bin/sh\n"), 1000),
+                None,
+                "{bad} has a dot part"
+            );
+        }
+        assert!(
+            passwd_home("anna:x:1000:1000::/home/.anna:/bin/sh\n", 1000).is_some(),
+            "a name that starts with a dot is fine"
         );
     }
 

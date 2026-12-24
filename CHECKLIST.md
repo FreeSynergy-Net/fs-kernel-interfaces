@@ -747,3 +747,9 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] K12 follow-up: no caller builds an anchor by hand (C5's reader, C10's writer: check at their rows).
 - [ ] K5 (Advisor3): the wrong-owner row (a file or folder owned by somebody else) can only run as root: add a root-only row or a container row.
 - [ ] Same-user limit stays: the same user can change his own file; the call proves plain and private, not true.
+
+## fs-kernel-os own_home (c8, 24.12.2026; local branch c8/k1-own-anchor; rows of pair 1 and 2 on 307a5b65)
+- [x] K18 (Advisor4) / N1 (Advisor1): a passwd home with a `.` or `..` part is refused (row `the_home_comes_from_the_user_database_by_uid`).
+- [ ] K1 (Advisor3): only `/etc/passwd` is read, so a user known only through NSS gets no person places: use `getpwuid_r` later.
+- [ ] K2 (Advisor3): the walk is by path at one moment, while `private_file` later follows the ancestors of the anchor: walk by handles from the home (one handle chain from `own_home` to `private_file`).
+- [ ] K5 (Advisor3): the wrong-owner row of `private_file` (and of the home walk) must run as root in CI.
