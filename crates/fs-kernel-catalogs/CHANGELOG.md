@@ -8,6 +8,8 @@ Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6
 
 - Added (tests only): the edges of `Release::new` and `Release::strict` (`tests/release.rs`) (AI-written, Claude Sonnet 5.5)
 
+- Changed (behaviour through fs-kernel-os; AI-written, Claude Sonnet 5.5): `Release::strict` answers `None` for a foreign version with a sign or a leading zero (`1.02.3`, `1.+2.3`, AppStream versions of foreign software), because `fs_kernel_os::Version::parse` is now canonical. `Release::new` still keeps the text as written; callers that need an order for such a version use the named `VersionOrder`, not `strict()`.
+
 ## 0.10.0
 
 - Changed (BREAKING; AI-written, Claude Sonnet 5.5): `software::{PackageName, Version, Stage, Pre}` are deleted here; the one types live in `fs_kernel_os` (byte-identical code). Public fields and functions (`Declaration.package`, `Offer.name`, `Requirement.name`, `Offered::package`, `OpenAnswer.package`, `run_offer_link`, `Release::strict`, `From<Version> for Release`) now name the `fs_kernel_os` types. Move: `use fs_kernel_catalogs::software::PackageName` becomes `use fs_kernel_os::PackageName` (likewise `Version`, `Stage`, `Pre`); add the dependency `fs-kernel-os`. No re-export, no adapter.
