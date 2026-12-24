@@ -1,5 +1,7 @@
 //! Rows of the proof of a system tool and of the launcher floor (advisor row M3): the closed list, the names, the identity and the declared binary.
 
+#![cfg(any(target_os = "linux", target_os = "android"))] // the tool floor of the kernel (/usr, /bin, /sbin) and the real tools these rows read exist on these systems only; other targets trust nothing, which `tests/prove.rs` covers with the places of the fixture
+
 mod common;
 
 use std::path::Path;

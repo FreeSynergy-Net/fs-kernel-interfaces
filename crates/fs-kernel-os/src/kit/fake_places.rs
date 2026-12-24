@@ -158,6 +158,31 @@ impl FakePlaces {
         self
     }
 
+    /// The roots of the fixture, one per kind of place, valid and absolute on every platform: the system root, the home root, the tools root
+    /// and the temporary (other) root. Tests build their anchors and paths from these and never write a path literal of their own.
+    #[must_use]
+    pub fn system_root() -> PathBuf {
+        PathBuf::from(SYSTEM_ROOT)
+    }
+
+    /// The folder the persons' homes live in (see [`system_root`](Self::system_root)).
+    #[must_use]
+    pub fn home_root() -> PathBuf {
+        PathBuf::from(HOME_ROOT)
+    }
+
+    /// The tools folder of the fixture (see [`system_root`](Self::system_root)).
+    #[must_use]
+    pub fn tools_root() -> PathBuf {
+        PathBuf::from(TOOLS_ROOT)
+    }
+
+    /// The temporary folder of the fixture, the place a lying family names (see [`system_root`](Self::system_root)).
+    #[must_use]
+    pub fn other_root() -> PathBuf {
+        PathBuf::from(OTHER_ROOT)
+    }
+
     /// A program outside every system place.
     #[must_use]
     pub fn outside_path() -> PathBuf {
