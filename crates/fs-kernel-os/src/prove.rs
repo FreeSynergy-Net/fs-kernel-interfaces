@@ -32,9 +32,11 @@ const TOOL_FLOOR: &[&str] = &[];
 
 /// The ONE folder of a person's own programs, below the home the user database names (never `$HOME`, never the overridable
 /// `Places::person`): `<home>/.local/share/freesynergy/programs`.
+#[cfg(any(unix, test))]
 const PERSON_PROGRAMS: &str = ".local/share/freesynergy/programs";
 
 /// The home of user `uid` in the text of a passwd file (`name:x:uid:gid:gecos:home:shell`); the first entry wins, as in the system.
+#[cfg(any(unix, test))]
 fn passwd_home(passwd: &str, uid: u32) -> Option<std::path::PathBuf> {
     let want = uid.to_string();
     passwd.lines().find_map(|line| {
