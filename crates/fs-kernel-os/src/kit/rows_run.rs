@@ -18,6 +18,8 @@ pub trait PrivilegeFixture {
     fn block_next(&self);
     /// The next granted run ends as failed.
     fn fail_next_run(&self);
+    /// The next granted run passes the time bound and ends as timed out.
+    fn time_out_next_run(&self);
     /// How many prompts the person saw.
     fn prompts(&self) -> usize;
     /// How many runs happened.
@@ -115,6 +117,14 @@ pub fn check_elevation_stages(fixture: &dyn PrivilegeFixture) -> Vec<&'static st
         .ask_observed(&run, &mut |stage| seen.push(stage));
     if seen.last() != Some(&ElevationStage::Ended(ElevationEnd::Ran(Ended::Failed))) {
         broken.push("K13 a failed run ends as Ended(Failed)");
+    }
+    let mut seen = Vec::new();
+    fixture.time_out_next_run();
+    let _ = fixture
+        .privilege()
+        .ask_observed(&run, &mut |stage| seen.push(stage));
+    if seen.last() != Some(&ElevationStage::Ended(ElevationEnd::Ran(Ended::TimedOut))) {
+        broken.push("K13 a run past the time bound ends as Ended(TimedOut), never as Failed");
     }
     broken
 }

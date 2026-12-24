@@ -29,6 +29,7 @@ pub struct FakePrivilege {
     mutant: Mutant,
     agreed_before: AtomicBool,
     fail_next: AtomicBool,
+    time_out_next: AtomicBool,
     unaskable_next: AtomicBool,
     block_next: AtomicBool,
     said: Vec<u8>,
@@ -46,6 +47,7 @@ impl FakePrivilege {
             mutant: Mutant::None,
             agreed_before: AtomicBool::new(false),
             fail_next: AtomicBool::new(false),
+            time_out_next: AtomicBool::new(false),
             unaskable_next: AtomicBool::new(false),
             block_next: AtomicBool::new(false),
             said: Vec::new(),
@@ -134,7 +136,9 @@ impl Privilege for FakePrivilege {
             observe(ElevationStage::Asking);
         }
         observe(ElevationStage::Running);
-        let ended = if self.fail_next.swap(false, Ordering::SeqCst) {
+        let ended = if self.time_out_next.swap(false, Ordering::SeqCst) {
+            Ended::TimedOut
+        } else if self.fail_next.swap(false, Ordering::SeqCst) {
             Ended::Failed
         } else {
             Ended::Succeeded
@@ -167,6 +171,10 @@ impl PrivilegeFixture for FakePrivilege {
 
     fn block_next(&self) {
         self.block_next.store(true, Ordering::SeqCst);
+    }
+
+    fn time_out_next_run(&self) {
+        self.time_out_next.store(true, Ordering::SeqCst);
     }
 
     fn fail_next_run(&self) {

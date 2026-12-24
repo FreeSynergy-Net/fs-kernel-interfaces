@@ -12,11 +12,14 @@ use crate::{Argument, Finished, ProgramOrigin, TrustedProgram};
 
 /// Pattern: Value Object - what one run of a program ended with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Ended {
     /// It ran and succeeded.
     Succeeded,
     /// It ran and failed.
     Failed,
+    /// It passed the time bound and was ended by the part: a typed timeout (ruling Q2), never a plain failure.
+    TimedOut,
 }
 
 /// Pattern: Value Object - how an elevation ended: the run ended, or it never started. Nothing that never started is a failed
