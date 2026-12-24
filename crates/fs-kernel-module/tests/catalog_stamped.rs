@@ -239,7 +239,10 @@ fn a_child_cannot_change_the_source_word_of_an_inherited_stamp() {
     for (parent, child) in [
         (json!("initiator"), json!("now")),
         (json!("now"), json!("initiator")),
-        (json!("now"), json!({ "sequence": { "within": "progress" } })),
+        (
+            json!("now"),
+            json!({ "sequence": { "within": "progress" } }),
+        ),
     ] {
         let mut v = sample();
         v["kinds"][0]["stamped"] = json!({ "percent": parent });
@@ -298,4 +301,41 @@ fn a_child_without_own_fields_inherits_from_the_document() {
             "kinds[1].stamped.nope".to_owned()
         )
     );
+}
+
+#[test]
+fn two_parents_that_stamp_one_field_differently_are_refused_unless_the_child_says_it() {
+    // kills: the first parent wins silently (a provenance choice nobody wrote down)
+    let build = |own: Value| {
+        let mut v = sample();
+        v["kinds"][0]["stamped"] = json!({ "percent": "now" });
+        let mut other = json!({ "kind": "other", "object": "Other" });
+        other["fields"] = v["kinds"][0]["fields"].clone();
+        other["stamped"] = json!({ "percent": "initiator" });
+        v["kinds"].as_array_mut().unwrap().push(other);
+        let mut child = json!({ "kind": "both", "object": "Both", "extends": ["Task", "Other"] });
+        child["fields"] = v["kinds"][0]["fields"].clone();
+        for (key, value) in own.as_object().unwrap() {
+            child[key] = value.clone();
+        }
+        v["kinds"].as_array_mut().unwrap().push(child);
+        v
+    };
+    let v = build(json!({}));
+    let index = v["kinds"].as_array().unwrap().len() - 1;
+    let got = ModuleCatalog::parse(&v.to_string()).expect_err("refused");
+    assert_eq!(
+        (got.code, got.path),
+        (
+            "catalog-stamp-parents-disagree",
+            format!("kinds[{index}].stamped.percent")
+        )
+    );
+    // the child names its own stamp: that settles it, whatever word it picks
+    for word in ["now", "initiator"] {
+        let ok = build(json!({ "stamped": { "percent": word } }));
+        let catalog = ModuleCatalog::parse(&ok.to_string()).unwrap();
+        let child = catalog.kinds.last().unwrap();
+        assert_eq!(child.stamped().next().map(|(_, s)| s.word()), Some(word));
+    }
 }

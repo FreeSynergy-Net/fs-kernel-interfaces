@@ -165,7 +165,7 @@ fn has_field(
 /// `raw` is the `kinds` list as written, to tell an explicit `append_only: false` from a missing key.
 ///
 /// # Errors
-/// `catalog-stamp-source-changed` (path `kinds[i].stamped.<field>`): a child gives an inherited stamp another source word. `catalog-append-only-cleared` (path `kinds[i].append_only`): a child says `false` where a parent is append-only. The stamp checks (field exists, the host writes it) run on the merged list.
+/// `catalog-stamp-parents-disagree` (path `kinds[i].stamped.<field>`): two parents stamp one field differently and the child does not name its own stamp. `catalog-stamp-source-changed` (path `kinds[i].stamped.<field>`): a child gives an inherited stamp another source word. `catalog-append-only-cleared` (path `kinds[i].append_only`): a child says `false` where a parent is append-only. The stamp checks (field exists, the host writes it) run on the merged list.
 pub(crate) fn inherit(kinds: &mut [CatalogKind], raw: &[Value]) -> Result<(), CatalogProblem> {
     let mut done = vec![false; kinds.len()];
     for i in 0..kinds.len() {
@@ -192,12 +192,16 @@ fn resolve(
         .collect();
     let mut stamped: Vec<(PartName, StampSource)> = Vec::new();
     let mut append_only = false;
+    let mut disagree: Vec<PartName> = Vec::new();
     for p in parents {
         resolve(kinds, raw, done, stack, p)?;
         append_only |= kinds[p].append_only;
         for (name, source) in &kinds[p].stamped {
-            if !stamped.iter().any(|(n, _)| n == name) {
-                stamped.push((name.clone(), source.clone()));
+            match stamped.iter().find(|(n, _)| n == name) {
+                None => stamped.push((name.clone(), source.clone())),
+                // two parents say different things about one field: the child must say it itself (checked below)
+                Some((_, first)) if first != source => disagree.push(name.clone()),
+                Some(_) => {}
             }
         }
     }
@@ -215,17 +219,27 @@ fn resolve(
     }
     let own = std::mem::take(&mut kinds[i].stamped);
     for (name, source) in own {
-        if stamped
-            .iter()
-            .any(|(n, inherited)| *n == name && inherited.word() != source.word())
+        // where two parents disagree the child's own word settles it; otherwise it may not change the inherited word
+        let settled = disagree.contains(&name);
+        if !settled
+            && stamped
+                .iter()
+                .any(|(n, inherited)| *n == name && inherited.word() != source.word())
         {
             return Err(CatalogProblem::new(
                 "catalog-stamp-source-changed",
                 format!("{path}.stamped.{}", name.as_str()),
             ));
         }
+        disagree.retain(|n| *n != name);
         stamped.retain(|(n, _)| *n != name);
         stamped.push((name, source));
+    }
+    if let Some(name) = disagree.first() {
+        return Err(CatalogProblem::new(
+            "catalog-stamp-parents-disagree",
+            format!("{path}.stamped.{}", name.as_str()),
+        ));
     }
     stamped.sort_by(|a, b| a.0.as_str().cmp(b.0.as_str()));
     kinds[i].stamped = stamped;
