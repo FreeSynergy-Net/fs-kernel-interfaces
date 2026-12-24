@@ -13,7 +13,7 @@ publish = false
 default = ["generated"]
 generated = ["dep:fs-kernel-interfaces", "dep:capnp-rpc", "dep:futures", "dep:fs-kernel-types"]
 # The canary test (markers and the search for them) and the conformance kits of `Grants`, `Calls` and `RiskSource` with their fakes; in no default, it is test equipment, not part of a program. The kits of `Grants` and `Calls` also need the feature `generated` (they use `serve`).
-conformance = ["dep:fs-kernel-fixture-kit", "dep:fs-kernel-os"]
+conformance = ["dep:fs-kernel-fixture-kit", "dep:fs-kernel-os", "fs-kernel-os/fake"]
 
 [dependencies]
 # `RiskClass` and `Mark` (a std-only leaf); re-exported here at the old paths.
@@ -32,7 +32,7 @@ capnp-rpc = { version = "0.27", optional = true }
 # The server (stage 2) runs the calls of a line to the end on a local pool.
 futures = { version = "0.3", optional = true }
 # Only with the feature `conformance`: a made-up caller for the kits (`Caller::made_up`, feature `fake` of the way port: test equipment, never in a release tree).
-fs-kernel-os = { path = "../fs-kernel-os", version = "0.10.0", registry = "freesynergy", features = ["fake"], optional = true }
+fs-kernel-os = { path = "../fs-kernel-os", version = "0.10.0", registry = "freesynergy", optional = true }
 # Only with the feature `conformance`: the one `Report` of every conformance kit.
 fs-kernel-fixture-kit = { path = "../fs-kernel-fixture-kit", version = "0.8.6", registry = "freesynergy", optional = true }
 
