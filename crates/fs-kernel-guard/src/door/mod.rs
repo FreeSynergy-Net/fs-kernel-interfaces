@@ -17,6 +17,7 @@
 
 mod base;
 mod bounds;
+mod digest;
 mod evaluate;
 mod facts;
 mod floor;
@@ -32,7 +33,8 @@ mod target;
 mod tree;
 
 pub use base::PositiveRef;
-pub use bounds::{DEFAULT_MAX_DEPTH, DEFAULT_MAX_NODES, GuardBounds};
+pub use bounds::{DEFAULT_MAX_DEPTH, DEFAULT_MAX_LISTED, DEFAULT_MAX_NODES, GuardBounds};
+pub use digest::guard_set_digest;
 pub use evaluate::Evaluator;
 pub use facts::{ActorFacts, FactsFailure};
 pub use floor::ActorsFloor;

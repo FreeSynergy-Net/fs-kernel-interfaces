@@ -29,6 +29,20 @@ pub fn target() -> crate::door::Target {
     )
 }
 
+/// An object target: the same capability, kind and marks for every `id`, so only the object differs.
+pub fn object_target(id: u8) -> crate::door::Target {
+    let mut bytes = [0_u8; 16];
+    bytes[6] = 0x70;
+    bytes[8] = 0x80;
+    bytes[15] = id;
+    crate::door::Target::object(
+        CommandKey::parse("note.update").expect("a key"),
+        KindName::parse("Note").expect("a kind"),
+        fs_kernel_types::ObjectId(bytes),
+        vec![fs_kernel_types::contract_name::MarkName::parse("shared").expect("a mark")],
+    )
+}
+
 pub fn operator(kind: &'static str, instance: &str) -> OperatorRef {
     OperatorRef::new(
         OperatorKind::fixed(kind),

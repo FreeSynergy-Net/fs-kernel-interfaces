@@ -9,7 +9,7 @@ use crate::door::{
 
 use super::Report;
 use super::fakes::{Failing, FakeFacts, FakeRegistry};
-use super::helpers::{bound, human, member, name, operator, step, target};
+use super::helpers::{bound, human, member, name, object_target, operator, step, target};
 use fs_kernel_types::Revision;
 
 fn code(got: &Result<Passed, Refused>) -> Option<RefusalCode> {
@@ -28,6 +28,7 @@ fn plain(guards: Vec<GuardRef>) -> FakeRegistry {
 pub fn run(report: &mut Report) {
     floor_still_applies(report);
     pass_is_bound(report);
+    object_pass_is_bound(report);
     one_snapshot(report);
     fail_closed(report);
     levels_and_two_guards(report);
@@ -36,7 +37,8 @@ pub fn run(report: &mut Report) {
 
 fn floor_still_applies(report: &mut Report) {
     let go = |facts: &FakeFacts, released: &[&str]| {
-        step(released).evaluate(&plain(vec![]), facts, &HighWaterMark::never(), &target())
+        let reg = plain(vec![]);
+        step(released).evaluate(&reg, facts, &reg.mark(), &target())
     };
     let ai = FakeFacts::ai(name("claude"));
     let rule = "door 6: registry Ok(empty) + an unreleased AI actor is refused (the compiled floor still applies)";
@@ -54,7 +56,7 @@ fn floor_still_applies(report: &mut Report) {
 
 fn pass_is_bound(report: &mut Report) {
     let registry = plain(vec![bound("g", BindingLevel::Kind, human())]);
-    let got = step(&["ada"]).evaluate(&registry, &ada(), &HighWaterMark::never(), &target());
+    let got = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &target());
     let Ok(passed) = got else {
         report.fail("door 7: the sample step passes", None);
         return;
@@ -70,7 +72,7 @@ fn pass_is_bound(report: &mut Report) {
             == Some(RefusalCode::Stale),
         rule,
     );
-    let fresh = step(&["ada"]).evaluate(&registry, &ada(), &HighWaterMark::never(), &target());
+    let fresh = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &target());
     let rev = fresh.as_ref().map(Passed::revision).ok();
     report.ensure(
         rev == Some(Revision::read(6)),
@@ -82,24 +84,44 @@ fn pass_is_bound(report: &mut Report) {
     );
 }
 
+fn object_pass_is_bound(report: &mut Report) {
+    let registry = plain(vec![bound("g", BindingLevel::Object, human())]);
+    let got = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &object_target(1));
+    let Ok(passed) = got else {
+        report.fail("door 7: the object step passes", None);
+        return;
+    };
+    let rev = registry.revision_now();
+    let code = |r: Result<(), Refused>| r.err().map(|r| r.refusal_code());
+    report.ensure(
+        code(passed.check(&object_target(2), rev, &name("ada"))) == Some(RefusalCode::WrongTarget),
+        "door 7: a pass for object A is refused for object B with the same marks",
+    );
+    let again = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &object_target(1));
+    report.ensure(
+        again.is_ok_and(|p| p.check(&object_target(1), rev, &name("ada")).is_ok()),
+        "door 7: a pass for object A holds for object A",
+    );
+}
+
 fn one_snapshot(report: &mut Report) {
     let registry = plain(vec![bound("g", BindingLevel::Kind, human())]);
     registry.write_after_guards_are_read();
-    let got = step(&["ada"]).evaluate(&registry, &ada(), &HighWaterMark::never(), &target());
+    let got = step(&["ada"]).evaluate(&registry, &ada(), &registry.mark(), &target());
     report.ensure(
         code(&got) == Some(RefusalCode::Moved),
         "door 8: a revoke between two filters of one step refuses (one snapshot)",
     );
     let guarded = || plain(vec![bound("g", BindingLevel::Kind, member("x"))]);
     let revoked = || FakeFacts::human(name("ada")).revoked_at(6);
-    let before =
-        step(&["ada"]).evaluate(&guarded(), &revoked(), &HighWaterMark::never(), &target());
+    let reg = guarded();
+    let before = step(&["ada"]).evaluate(&reg, &revoked(), &reg.mark(), &target());
     report.ensure(
         before.is_ok(),
         "door 8: a member passes at the revision before the revoke",
     );
     let after = FakeRegistry::at(6, vec![bound("g", BindingLevel::Kind, member("x"))]);
-    let got = step(&["ada"]).evaluate(&after, &revoked(), &HighWaterMark::never(), &target());
+    let got = step(&["ada"]).evaluate(&after, &revoked(), &after.mark(), &target());
     report.ensure(
         code(&got) == Some(RefusalCode::Refused),
         "door 8: a revoked member no longer passes on the next revision",
@@ -109,7 +131,7 @@ fn one_snapshot(report: &mut Report) {
 fn fail_closed(report: &mut Report) {
     let one = || vec![bound("g", BindingLevel::Kind, human())];
     let run = |registry: &FakeRegistry, facts: &FakeFacts| {
-        step(&["ada"]).evaluate(registry, facts, &HighWaterMark::never(), &target())
+        step(&["ada"]).evaluate(registry, facts, &registry.mark(), &target())
     };
     let cases = [
         (
@@ -172,7 +194,8 @@ fn levels_and_two_guards(report: &mut Report) {
     );
     let object_passes = bound("object", BindingLevel::Object, human());
     let run = |guards: Vec<GuardRef>| {
-        step(&["ada"]).evaluate(&plain(guards), &ada(), &HighWaterMark::never(), &target())
+        let reg = plain(guards);
+        step(&["ada"]).evaluate(&reg, &ada(), &reg.mark(), &target())
     };
     let got = run(vec![kind_refuses.clone(), object_passes.clone()]);
     report.ensure(
@@ -205,29 +228,67 @@ fn vanished(report: &mut Report) {
     let run = |registry: &FakeRegistry, mark: &HighWaterMark| {
         step(&["ada"]).evaluate(registry, &ada(), mark, &target())
     };
-    let mark = HighWaterMark::new(Revision::read(5), 2);
+    let refused = |got: &Result<Passed, Refused>| code(got) == Some(RefusalCode::Vanished);
+    let registry = plain(guards());
+    let mark = registry.mark();
     report.ensure(
-        run(&plain(guards()), &mark).is_ok(),
-        "door 11: the registry at the mark passes",
+        run(&registry, &mark).is_ok(),
+        "door 11: the store equal to the mark passes",
     );
-    let lost = plain(guards());
-    lost.lose_count(1);
+    // A human removal: the command lowers the count, raises the revision and writes the mark with it.
+    let removal = plain(guards());
+    let written = removal.remove_by_command(1);
     report.ensure(
-        code(&run(&lost, &mark)) == Some(RefusalCode::Vanished),
-        "door 11: vanished guards (count below the mark) refuse",
+        run(&removal, &written).is_ok(),
+        "door 11: a human removal passes (the command wrote the new mark with its change)",
+    );
+    report.ensure(
+        refused(&run(&removal, &mark)),
+        "door 11: the same removal against the OLD mark refuses (the mark is not adopted from the store)",
+    );
+    let silent = plain(guards());
+    silent.delete_silently(1);
+    report.ensure(
+        refused(&run(&silent, &mark)),
+        "door 11: a silent delete refuses (count below the mark)",
+    );
+    let swapped = plain(guards());
+    swapped.swap_silently(
+        1,
+        bound(
+            "b",
+            BindingLevel::Kind,
+            GuardTree::Or(vec![human(), member("x")]),
+        ),
+    );
+    report.ensure(
+        refused(&run(&swapped, &mark)),
+        "door 11: a swap at the same count refuses (the digest differs)",
     );
     let rolled_back = FakeRegistry::at(4, guards());
     report.ensure(
-        code(&run(&rolled_back, &mark)) == Some(RefusalCode::Vanished),
-        "door 11: a revision below the mark refuses",
+        refused(&run(&rolled_back, &mark)),
+        "door 11: a rollback (revision below the mark) refuses",
     );
+    let raised = plain(guards());
+    raised.write();
     report.ensure(
-        run(&plain(vec![]), &HighWaterMark::never()).is_ok(),
-        "door 11: no guards pass only for a store that never had any",
+        refused(&run(&raised, &mark)),
+        "door 11: a revision raised without the command refuses",
     );
-    let wiped = plain(vec![]);
+    let empty = FakeRegistry::at(0, vec![]);
     report.ensure(
-        code(&run(&wiped, &mark)) == Some(RefusalCode::Vanished),
+        run(&empty, &HighWaterMark::never()).is_ok(),
+        "door 11: no guards pass for a store that never had any",
+    );
+    let wiped = FakeRegistry::at(5, vec![]);
+    report.ensure(
+        refused(&run(&wiped, &mark)),
         "door 11: an emptied store behind a non-zero mark refuses",
+    );
+    // Ok(empty) for ONE target stays legitimate with a non-zero mark: the store (and its mark) are consistent.
+    report.ensure(
+        run(&plain(guards()), &mark).is_ok(),
+        "door 11: a target with no extra guard is not a vanish",
     );
 }

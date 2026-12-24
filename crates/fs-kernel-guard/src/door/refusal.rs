@@ -63,7 +63,7 @@ pub enum RefusalCode {
     GuardMalformed,
     /// The compiled actors floor said no.
     FloorRefused,
-    /// Guards vanished: the revision or the count of bound guards is below the high-water mark.
+    /// The store's revision, count or digest of bound guards is not the mark's: rollback, silent delete, swap or an unwritten change.
     Vanished,
     /// The registry revision moved while the step ran: one snapshot per step, so it refuses.
     Moved,

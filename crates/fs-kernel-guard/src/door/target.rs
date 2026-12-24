@@ -2,16 +2,24 @@
 //!
 //! Pattern: Value Object - private fields, built only from already-checked parts.
 
+use fs_kernel_types::ObjectId;
 use fs_kernel_types::contract_name::{CommandKey, KindName, MarkName};
 
 /// Pattern: Value Object - the target of a binding and of a pass: a capability on a kind (`Capability`), or on one object of
-/// that kind described by its marks (`Object`). There is no public struct literal; the two constructors take parts that were
+/// that kind (`Object`: its id and its marks). There is no public struct literal; the two constructors take parts that were
 /// checked already, so a target never holds a bare string.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Target {
     capability: CommandKey,
     kind: KindName,
-    marks: Option<Vec<MarkName>>,
+    object: Option<ObjectTarget>,
+}
+
+/// The object part of an object target.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+struct ObjectTarget {
+    id: ObjectId,
+    marks: Vec<MarkName>,
 }
 
 impl Target {
@@ -21,20 +29,32 @@ impl Target {
         Self {
             capability,
             kind,
-            marks: None,
+            object: None,
         }
     }
 
-    /// The capability on one object of `kind` carrying `marks` (sorted, each once: two spellings of one set are equal).
+    /// The capability on the object `id` of `kind` carrying `marks` (sorted, each once: two spellings of one set are equal). Two
+    /// objects with the same marks are two targets, so a pass for one never opens the other.
     #[must_use]
-    pub fn object(capability: CommandKey, kind: KindName, mut marks: Vec<MarkName>) -> Self {
+    pub fn object(
+        capability: CommandKey,
+        kind: KindName,
+        id: ObjectId,
+        mut marks: Vec<MarkName>,
+    ) -> Self {
         marks.sort();
         marks.dedup();
         Self {
             capability,
             kind,
-            marks: Some(marks),
+            object: Some(ObjectTarget { id, marks }),
         }
+    }
+
+    /// The id of the object of an object target; `None` for a capability target.
+    #[must_use]
+    pub fn object_id(&self) -> Option<&ObjectId> {
+        self.object.as_ref().map(|o| &o.id)
     }
 
     /// The capability.
@@ -52,7 +72,7 @@ impl Target {
     /// The marks of an object target; `None` for a capability target.
     #[must_use]
     pub fn marks(&self) -> Option<&[MarkName]> {
-        self.marks.as_deref()
+        self.object.as_ref().map(|o| o.marks.as_slice())
     }
 }
 
@@ -62,7 +82,19 @@ mod tests {
 
     use super::*;
 
+    fn id(last: u8) -> ObjectId {
+        let mut bytes = [0_u8; 16];
+        bytes[6] = 0x70;
+        bytes[8] = 0x80;
+        bytes[15] = last;
+        ObjectId(bytes)
+    }
+
     fn target(marks: &[&str]) -> Target {
+        target_of(1, marks)
+    }
+
+    fn target_of(object: u8, marks: &[&str]) -> Target {
         let marks = marks
             .iter()
             .map(|m| MarkName::parse(m).expect("a mark"))
@@ -70,8 +102,15 @@ mod tests {
         Target::object(
             CommandKey::parse("note.update").expect("a key"),
             KindName::parse("Note").expect("a kind"),
+            id(object),
             marks,
         )
+    }
+
+    #[test]
+    fn two_objects_with_the_same_marks_are_two_targets() {
+        assert_ne!(target_of(1, &["a"]), target_of(2, &["a"]));
+        assert_eq!(target_of(1, &["a"]).object_id(), Some(&id(1)));
     }
 
     #[test]

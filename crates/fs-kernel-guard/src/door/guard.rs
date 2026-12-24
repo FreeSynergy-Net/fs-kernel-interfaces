@@ -50,7 +50,13 @@ impl Guard {
     /// [`GuardProblem::ForbiddenConnective`], or any problem of [`bounded`](Self::bounded) (the depth is checked while the
     /// stored tree is walked, so a very deep one is refused before it is copied).
     pub fn from_stored(stored: &StoredTree, bounds: &GuardBounds) -> Result<Self, GuardProblem> {
-        Self::bounded(typed(stored, bounds, 1)?, bounds)
+        Self::bounded(typed(stored, bounds, 1, &mut 0)?, bounds)
+    }
+
+    /// Whether this guard fits `bounds` (a guard made under wider bounds may not): the evaluator re-checks what a registry hands over.
+    #[must_use]
+    pub fn fits(&self, bounds: &GuardBounds) -> bool {
+        check(&self.tree, bounds, 1, &mut 0).is_ok()
     }
 
     /// The tree, read only.
@@ -68,19 +74,27 @@ impl Guard {
     }
 }
 
-/// The typed copy of a stored tree, or the first connective a guard must never have. Depth bounded while walking.
+/// The typed copy of a stored tree, or the first connective a guard must never have. Depth, node count and the length of an
+/// allow-list are bounded WHILE converting, so a huge stored tree or list is refused before it is built.
 fn typed(
     stored: &StoredTree,
     bounds: &GuardBounds,
     depth: usize,
+    nodes: &mut usize,
 ) -> Result<GuardTree, GuardProblem> {
     if depth > bounds.max_depth() {
         return Err(GuardProblem::TooDeep);
     }
-    let parts = |list: &[StoredTree]| -> Result<Vec<GuardTree>, GuardProblem> {
-        list.iter()
-            .map(|part| typed(part, bounds, depth + 1))
-            .collect()
+    *nodes += 1;
+    if *nodes > bounds.max_nodes() {
+        return Err(GuardProblem::TooLarge);
+    }
+    let mut parts = |list: &[StoredTree]| -> Result<Vec<GuardTree>, GuardProblem> {
+        let mut typed_parts = Vec::new();
+        for part in list {
+            typed_parts.push(typed(part, bounds, depth + 1, nodes)?);
+        }
+        Ok(typed_parts)
     };
     match stored {
         StoredTree::And(list) => Ok(GuardTree::And(parts(list)?)),
@@ -89,6 +103,9 @@ fn typed(
             k: *k,
             of: parts(of)?,
         }),
+        StoredTree::Leaf(PositiveRef::Listed(who)) if who.len() > bounds.max_listed() => {
+            Err(GuardProblem::ListTooLong)
+        }
         StoredTree::Leaf(base) => Ok(GuardTree::Leaf(base.clone())),
         StoredTree::Not(_) => Err(GuardProblem::ForbiddenConnective(Connective::Not)),
         StoredTree::Xor(_) => Err(GuardProblem::ForbiddenConnective(Connective::Xor)),
@@ -127,6 +144,9 @@ fn check(
         GuardTree::AtLeast { k: 0, .. } => Err(GuardProblem::ThresholdZero),
         GuardTree::AtLeast { k, of } if k > &of.len() => Err(GuardProblem::ThresholdTooLarge),
         GuardTree::AtLeast { of, .. } => all(of, nodes),
+        GuardTree::Leaf(PositiveRef::Listed(who)) if who.len() > bounds.max_listed() => {
+            Err(GuardProblem::ListTooLong)
+        }
         GuardTree::Leaf(base) if base.names_who_passes() => Ok(()),
         GuardTree::Leaf(_) => Err(GuardProblem::EmptyAllowList),
     }

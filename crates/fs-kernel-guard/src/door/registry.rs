@@ -5,6 +5,7 @@
 use std::future::Future;
 use std::pin::Pin;
 
+use fs_kernel_signing::Digest;
 use fs_kernel_types::Revision;
 
 use super::{Guard, OperatorRef, StoredTree, Target};
@@ -108,8 +109,8 @@ impl GuardRef {
     }
 }
 
-/// Pattern: Repository - the bound guards, read at ONE revision. `revision` is monotone and the count of bound guards is
-/// monotone too (changed only by the human-only command). `Ok(empty)` from [`guards`](Self::guards) means "no extra guard for
+/// Pattern: Repository - the bound guards, read at ONE revision. `revision`, the count of bound guards and the digest of the
+/// set change only with the human-only command, which writes the caller's mark in the same act. `Ok(empty)` from [`guards`](Self::guards) means "no extra guard for
 /// this target" and nothing else: every `Err` is a refusal. The returned list is sorted by family order, kind name, instance id
 /// (the door sorts again, so a registry that forgets cannot change the outcome).
 pub trait GuardRegistry: Send + Sync {
@@ -124,6 +125,12 @@ pub trait GuardRegistry: Send + Sync {
     /// # Errors
     /// [`RegistryError`]: the door refuses.
     fn bound_count(&self, rev: Revision) -> Result<u64, RegistryError>;
+
+    /// The digest of the whole bound guard set at `rev` ([`guard_set_digest`](super::guard_set_digest)).
+    ///
+    /// # Errors
+    /// [`RegistryError`]: the door refuses.
+    fn digest(&self, rev: Revision) -> Result<Digest, RegistryError>;
 
     /// Every guard bound to `target` at any level, at `rev`.
     ///
@@ -143,6 +150,9 @@ pub trait GuardRegistryAsync: Send + Sync {
     /// As [`GuardRegistry::bound_count`].
     fn bound_count_async(&self, rev: Revision) -> Reading<'_, u64>;
 
+    /// As [`GuardRegistry::digest`].
+    fn digest_async(&self, rev: Revision) -> Reading<'_, Digest>;
+
     /// As [`GuardRegistry::guards`].
     fn guards_async<'a>(&'a self, rev: Revision, target: &'a Target) -> Reading<'a, Vec<GuardRef>>;
 }
@@ -158,6 +168,10 @@ impl<R: GuardRegistry> GuardRegistryAsync for ReadyRegistry<R> {
 
     fn bound_count_async(&self, rev: Revision) -> Reading<'_, u64> {
         Box::pin(std::future::ready(self.0.bound_count(rev)))
+    }
+
+    fn digest_async(&self, rev: Revision) -> Reading<'_, Digest> {
+        Box::pin(std::future::ready(self.0.digest(rev)))
     }
 
     fn guards_async<'a>(&'a self, rev: Revision, target: &'a Target) -> Reading<'a, Vec<GuardRef>> {

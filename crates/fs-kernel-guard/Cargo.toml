@@ -17,6 +17,8 @@ fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.0", r
 # `RiskClass` (the ONE runtime risk vocabulary), a std-only leaf.
 fs-kernel-risk = { path = "../fs-kernel-risk", version = "0.8.6", registry = "freesynergy" }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.7", registry = "freesynergy" }
+# `Digest::of`: the ONE SHA-256 of the workspace (feature `measure`), for the digest of the bound guard set.
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.9.0", registry = "freesynergy", features = ["measure"] }
 # `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 # Only with the feature `conformance`: the one `Report` of every conformance kit, and a runner for the async decision.

@@ -43,7 +43,7 @@ impl Evaluator {
     /// again at the end: if it moved, the step refuses (`Moved`) instead of passing on a mix of two states.
     ///
     /// # Errors
-    /// [`Refused`] naming the operator and a [`RefusalCode`]: a registry error, a count or revision below `mark`, the floor, any
+    /// [`Refused`] naming the operator and a [`RefusalCode`]: a registry error, a state (revision, count, digest) that does not EQUAL `mark`, the floor, any
     /// guard that says no, is open, is unknown, is malformed, panics or cannot read its facts, or a moved revision.
     pub fn evaluate(
         &self,
@@ -55,7 +55,8 @@ impl Evaluator {
         let door = OperatorRef::door;
         let rev = read(&door(), || registry.revision())?;
         let count = read(&door(), || registry.bound_count(rev))?;
-        if rev < mark.revision() || count < mark.count() {
+        let digest = read(&door(), || registry.digest(rev))?;
+        if !mark.holds(rev, count, &digest) {
             return Err(Refused::new(door(), RefusalCode::Vanished));
         }
         let mut bound = read(&door(), || registry.guards(rev, target))?;
@@ -98,7 +99,8 @@ impl Evaluator {
         let refuse = |code| Err(Refused::new(by.clone(), code));
         let loaded;
         let guard = match bound.body() {
-            GuardBody::Tree(guard) => guard,
+            GuardBody::Tree(guard) if guard.fits(&self.bounds) => guard,
+            GuardBody::Tree(_) => return refuse(RefusalCode::GuardMalformed),
             GuardBody::Stored(stored) => match Guard::from_stored(stored, &self.bounds) {
                 Ok(guard) => {
                     loaded = guard;

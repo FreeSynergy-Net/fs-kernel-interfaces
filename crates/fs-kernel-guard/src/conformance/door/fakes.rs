@@ -5,12 +5,13 @@
 use std::sync::Mutex;
 
 use fs_kernel_decision::Answer;
+use fs_kernel_signing::Digest;
 use fs_kernel_types::Revision;
 
 use crate::ParticipantName;
 use crate::door::{
-    ActorFacts, ActorsFloor, FactsFailure, GuardRef, GuardRegistry, OperatorRef, PositiveRef,
-    RegistryError, Target,
+    ActorFacts, ActorsFloor, FactsFailure, GuardRef, GuardRegistry, HighWaterMark, OperatorRef,
+    PositiveRef, RegistryError, Target, guard_set_digest,
 };
 
 /// How the fake registry fails, if it does.
@@ -91,9 +92,40 @@ impl FakeRegistry {
         self.with(|s| s.bump_on_read = true);
     }
 
-    /// Rows vanished behind the module's back: the count falls without a revision change.
-    pub fn lose_count(&self, count: u64) {
-        self.with(|s| s.count = count);
+    /// A guard deleted behind the module's back: no revision change.
+    pub fn delete_silently(&self, at: usize) {
+        self.with(|s| {
+            s.guards.remove(at);
+            s.count -= 1;
+        });
+    }
+
+    /// A guard swapped behind the module's back (same count, no revision change).
+    pub fn swap_silently(&self, at: usize, guard: GuardRef) {
+        self.with(|s| s.guards[at] = guard);
+    }
+
+    /// The human-only command removes a guard: the revision rises, the count falls, and the caller's mark is written with it
+    /// (returned here).
+    pub fn remove_by_command(&self, at: usize) -> HighWaterMark {
+        self.with(|s| {
+            s.guards.remove(at);
+            s.count -= 1;
+            s.revision += 1;
+        });
+        self.mark()
+    }
+
+    /// The mark as the human-only command would have written it for the state now.
+    #[must_use]
+    pub fn mark(&self) -> HighWaterMark {
+        self.with(|s| {
+            HighWaterMark::new(
+                Revision::read(s.revision),
+                s.count,
+                guard_set_digest(&s.guards),
+            )
+        })
     }
 }
 
@@ -110,6 +142,10 @@ impl GuardRegistry for FakeRegistry {
             Failing::Count(error) => Err(error),
             _ => Ok(s.count),
         })
+    }
+
+    fn digest(&self, _: Revision) -> Result<Digest, RegistryError> {
+        self.with(|s| Ok(guard_set_digest(&s.guards)))
     }
 
     fn guards(&self, _: Revision, _: &Target) -> Result<Vec<GuardRef>, RegistryError> {

@@ -9,7 +9,9 @@ use crate::door::{
 use super::Report;
 use super::fakes::{FakeFacts, FakeRegistry};
 use super::helpers::{active, human, member, name, step, target};
-use crate::door::{HighWaterMark, RefusalCode};
+use crate::door::{
+    BindingLevel, DEFAULT_MAX_LISTED, GuardBody, GuardFamily, GuardRef, RefusalCode,
+};
 
 fn stored_human() -> StoredTree {
     StoredTree::Leaf(PositiveRef::Human)
@@ -64,7 +66,7 @@ fn stored_edited(report: &mut Report) {
     ]);
     let registry = FakeRegistry::at(1, vec![super::helpers::stored("edited", edited)]);
     let facts = FakeFacts::human(name("ada"));
-    let got = step(&["ada"]).evaluate(&registry, &facts, &HighWaterMark::never(), &target());
+    let got = step(&["ada"]).evaluate(&registry, &facts, &registry.mark(), &target());
     let rule = "door 2: a stored guard edited to contain NOT refuses its target";
     report.ensure(
         matches!(&got, Err(r) if r.refusal_code() == RefusalCode::GuardMalformed),
@@ -155,5 +157,49 @@ fn bounded(report: &mut Report) {
     report.ensure(
         loads(&stored) == Err(GuardProblem::TooDeep),
         "door 12: an over-deep stored tree is refused at load",
+    );
+    // K2: the stored tree is bounded WHILE it is converted: a huge list is refused before it is built.
+    let huge = StoredTree::And(vec![stored_human(); 100_000]);
+    report.ensure(
+        loads(&huge) == Err(GuardProblem::TooLarge),
+        "door 12: a huge stored list is refused while it is converted",
+    );
+    // The length of an allow-list is bounded data.
+    let who = |n: usize| (0..n).map(|i| name(&format!("p{i}"))).collect::<Vec<_>>();
+    let long = who(DEFAULT_MAX_LISTED + 1);
+    report.ensure(
+        Guard::new(GuardTree::Leaf(PositiveRef::Listed(long.clone())))
+            == Err(GuardProblem::ListTooLong),
+        "door 12: an over-long allow-list is refused at make time",
+    );
+    report.ensure(
+        loads(&StoredTree::Leaf(PositiveRef::Listed(long))) == Err(GuardProblem::ListTooLong),
+        "door 12: an over-long allow-list is refused at load",
+    );
+    report.ensure(
+        Guard::new(GuardTree::Leaf(PositiveRef::Listed(who(
+            DEFAULT_MAX_LISTED,
+        ))))
+        .is_ok(),
+        "door 12: an allow-list at the bound is accepted",
+    );
+    // K3: a guard a registry hands over is re-checked with the evaluator's bounds.
+    let wide = GuardBounds::new(8, 500).expect("bounds");
+    let big =
+        Guard::bounded(GuardTree::Or(vec![human(); 100]), &wide).expect("fits the wide bounds");
+    let registry = FakeRegistry::at(
+        1,
+        vec![GuardRef::new(
+            super::helpers::operator("guard.actors", "big"),
+            GuardFamily::Actors,
+            BindingLevel::Kind,
+            GuardBody::Tree(big),
+        )],
+    );
+    let facts = FakeFacts::human(name("ada"));
+    let got = step(&["ada"]).evaluate(&registry, &facts, &registry.mark(), &target());
+    report.ensure(
+        matches!(&got, Err(r) if r.refusal_code() == RefusalCode::GuardMalformed),
+        "door 12: a tree over the evaluator's bound from the registry refuses",
     );
 }

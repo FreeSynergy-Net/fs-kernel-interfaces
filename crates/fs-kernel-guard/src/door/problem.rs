@@ -40,6 +40,8 @@ pub enum GuardProblem {
     TooLarge,
     /// An OR branch with no positive base (G1).
     BranchWithoutPositive,
+    /// An allow-list is longer than the bound.
+    ListTooLong,
     /// The stored form holds a connective a guard must never have.
     ForbiddenConnective(Connective),
 }
@@ -52,6 +54,7 @@ impl fmt::Display for GuardProblem {
             Self::ThresholdTooLarge => f.write_str("`at least k` with k above n could never pass"),
             Self::EmptyAllowList => f.write_str("an empty allow-list lets nobody pass"),
             Self::TooDeep => f.write_str("the tree is deeper than the bound"),
+            Self::ListTooLong => f.write_str("an allow-list is longer than the bound"),
             Self::TooLarge => f.write_str("the tree has more nodes than the bound"),
             Self::BranchWithoutPositive => f.write_str("an OR branch has no positive base"),
             Self::ForbiddenConnective(which) => write!(f, "a guard has no {which:?}"),
