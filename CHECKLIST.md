@@ -738,3 +738,12 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] `GraphRefused::TooDeep` uses recursion for depth/height; fine at the default bound of 8, but a large owner bound needs an iterative walk.
 
 - [ ] (c16, 24.12.) The object part of the format graph lives in `fs-lib-formats` since the split (local head); the cards above on `Merge`, `DirectorySource` and the graph tests move with it (see that repo's CHECKLIST). Left here: the declaration, the small types in `family.rs`, probe/Fetcher (to leave for the connection family once the callers are counted, decision f4).
+
+## fs-kernel-os private_file (c8, 24.12.2026; local branch c8/k1-owner; rows of pair 2 on d93bfffa)
+- [x] K13 (Advisor4) / K1 (Advisor3): the temporary name carries pid, clock and a counter and a name that exists is skipped (16 tries): a crash plus a reused pid never blocks a write. Row `a_stale_temporary_file_never_blocks_a_write...`.
+- [x] K14 (Advisor4) / K2 (Advisor3): the folder is synced after the rename.
+- [x] K3 (Advisor3): a plain existing file larger than the bound is replaced by a write, not a stuck write.
+- [x] K12 (Advisor4) / K4 (Advisor3): the module docs say the anchor must come from the proved Places walk (its own components are followed).
+- [ ] K12 follow-up: no caller builds an anchor by hand (C5's reader, C10's writer: check at their rows).
+- [ ] K5 (Advisor3): the wrong-owner row (a file or folder owned by somebody else) can only run as root: add a root-only row or a container row.
+- [ ] Same-user limit stays: the same user can change his own file; the call proves plain and private, not true.

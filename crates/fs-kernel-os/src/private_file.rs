@@ -6,6 +6,9 @@
 //! or others, a regular file with ONE link, owned by this user, with no group or other bits. The content is bounded by
 //! [`MAX_PRIVATE_FILE`]. It needs no family object: it is a kernel call over an anchor.
 //!
+//! THE ANCHOR MUST COME FROM THE PROVED PLACES WALK (card K12): the components of the anchor's own path are followed (a link above it is not seen); only the
+//! anchor itself and everything below it are checked. No caller builds an anchor by hand.
+//!
 //! HONEST LIMIT: the same user can always change his own files (the same-user limit of this layer); the call proves the file is plain and
 //! private, not that its content is true. Where this system has no reader of the facts (not unix) every call refuses.
 
@@ -254,19 +257,29 @@ mod imp {
         let name = name_of(place);
         match open_file(&dir, name) {
             Ok(mut existing) => {
-                if read_bounded(&mut existing)? == bytes {
-                    return Ok(Written::Unchanged);
+                // A plain file that is too large to be ours is replaced like one with other content (never a stuck write).
+                match read_bounded(&mut existing) {
+                    Ok(old) if old == bytes => return Ok(Written::Unchanged),
+                    Ok(_) | Err(R::TooLarge) => {}
+                    Err(other) => return Err(other),
                 }
             }
             Err(R::Missing) => {}
             Err(other) => return Err(other),
         }
-        // A temporary file of the SAME folder (exclusive, no link followed), then the rename: a reader sees the old or the new content.
-        let temporary = format!(".{name}.tmp-{}", std::process::id());
+        // A temporary file of the SAME folder (exclusive, no link followed, a fresh name each try), then the rename: a reader sees the old
+        // or the new content. The folder is synced after the rename so the new name survives a crash.
         let flags =
             OFlags::WRONLY | OFlags::CREATE | OFlags::EXCL | OFlags::NOFOLLOW | OFlags::CLOEXEC;
-        let fd = openat(&dir, temporary.as_str(), flags, Mode::RUSR | Mode::WUSR)
-            .map_err(|_| R::Unreadable)?;
+        let mut attempt = 0_u32;
+        let (temporary, fd) = loop {
+            let temporary = temporary_name(name, attempt);
+            match openat(&dir, temporary.as_str(), flags, Mode::RUSR | Mode::WUSR) {
+                Ok(fd) => break (temporary, fd),
+                Err(Errno::EXIST) if attempt < 16 => attempt += 1,
+                Err(_) => return Err(R::Unreadable),
+            }
+        };
         let mut file = File::from(fd);
         let done = file
             .write_all(bytes)
@@ -275,11 +288,26 @@ mod imp {
             .and_then(|()| {
                 rustix::fs::renameat(&dir, temporary.as_str(), &dir, name)
                     .map_err(|_| R::Unreadable)
-            });
+            })
+            .and_then(|()| dir.sync_all().map_err(|_| R::Unreadable));
         if done.is_err() {
             let _ = rustix::fs::unlinkat(&dir, temporary.as_str(), rustix::fs::AtFlags::empty());
         }
         done.map(|()| Written::Changed)
+    }
+
+    /// A temporary name that a crash plus a reused pid cannot block: pid, the clock and a counter (a name that exists is skipped by the caller).
+    fn temporary_name(name: &str, attempt: u32) -> String {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        static COUNTER: AtomicU32 = AtomicU32::new(0);
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.subsec_nanos());
+        let count = COUNTER.fetch_add(1, Ordering::Relaxed);
+        format!(
+            ".{name}.tmp-{}-{nanos:x}-{count:x}-{attempt}",
+            std::process::id()
+        )
     }
 
     pub(super) fn remove(place: &PrivateFile) -> Result<bool, R> {
@@ -459,6 +487,26 @@ mod tests {
         fs::write(&file, vec![b'a'; MAX_PRIVATE_FILE + 1]).expect("big");
         fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).expect("mode");
         assert_eq!(place.read(), Err(PrivateFileRefusal::TooLarge));
+    }
+
+    #[test]
+    fn a_stale_temporary_file_never_blocks_a_write_and_an_oversized_old_file_is_replaced() {
+        let (dir, anchor) = setup();
+        let place = owner(&anchor);
+        place.write(b"x").expect("write");
+        let folder = dir.path().join("freesynergy");
+        for stale in [
+            format!(".installation-owner.tmp-{}", std::process::id()),
+            ".installation-owner.tmp-1".to_owned(),
+        ] {
+            fs::write(folder.join(stale), b"old").expect("stale");
+        }
+        assert_eq!(place.write(b"y"), Ok(Written::Changed));
+        let file = folder.join("installation-owner");
+        fs::write(&file, vec![b'a'; MAX_PRIVATE_FILE + 10]).expect("big");
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).expect("mode");
+        assert_eq!(place.write(b"z"), Ok(Written::Changed));
+        assert_eq!(place.read().expect("reads"), b"z");
     }
 
     #[test]
