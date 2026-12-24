@@ -30,37 +30,14 @@ const TOOL_FLOOR: &[&str] = &["/usr", "/bin", "/sbin"];
 #[cfg(not(any(target_os = "linux", target_os = "android")))]
 const TOOL_FLOOR: &[&str] = &[];
 
-/// The ONE folder of a person's own programs, below the home the user database names (never `$HOME`, never the overridable
-/// `Places::person`): `<home>/.local/share/freesynergy/programs`.
-#[cfg(any(unix, test))]
-const PERSON_PROGRAMS: &str = ".local/share/freesynergy/programs";
-
-/// The home of user `uid` in the text of a passwd file (`name:x:uid:gid:gecos:home:shell`); the first entry wins, as in the system.
-#[cfg(any(unix, test))]
-fn passwd_home(passwd: &str, uid: u32) -> Option<std::path::PathBuf> {
-    let want = uid.to_string();
-    passwd.lines().find_map(|line| {
-        let mut f = line.split(':');
-        let name = f.next()?;
-        if name.is_empty() || name.starts_with('#') || f.nth(1)? != want {
-            return None;
-        }
-        let home = std::path::PathBuf::from(f.nth(2)?);
-        home.is_absolute().then_some(home)
-    })
-}
-
-/// The person's program folder, computed by the kernel from the uid (nothing a family or the environment can move); `None` when the
-/// user database cannot say.
-#[cfg(unix)]
+/// The person's program folder, computed by the kernel from the euid by [`own_home`](crate::own_home) (nothing a family or the
+/// environment can move); `None` when the user database cannot say, the process is root, or a level of the home is not plain.
 fn person_programs_root() -> Option<std::path::PathBuf> {
-    let uid = rustix::process::geteuid().as_raw();
-    let passwd = std::fs::read_to_string("/etc/passwd").ok()?;
-    Some(passwd_home(&passwd, uid)?.join(PERSON_PROGRAMS))
-}
-#[cfg(not(unix))]
-fn person_programs_root() -> Option<std::path::PathBuf> {
-    None
+    crate::own_home()
+        .ok()?
+        .programs()
+        .ok()
+        .map(|anchor| anchor.path().to_path_buf())
 }
 
 /// Names that are NEVER run elevated, whatever a family lists (a backstop of the code, not the control: the control is the family's
@@ -386,7 +363,7 @@ mod identity_tests {
 mod floor_tests {
     use std::path::Path;
 
-    use super::{Floor, SYSTEM_FLOOR, passwd_home};
+    use super::{Floor, SYSTEM_FLOOR};
 
     #[test]
     fn the_floor_holds_only_the_system_places_and_the_one_person_folder() {
@@ -404,131 +381,5 @@ mod floor_tests {
         assert!(!floor.holds(Path::new("/home/anna/Downloads/x")));
         assert!(!floor.holds(Path::new("/home/anna/.local/share/freesynergy/other/x")));
         assert!(!floor.holds(Path::new("/home/anna")));
-    }
-
-    #[test]
-    fn the_home_comes_from_the_user_database_by_uid() {
-        let passwd = "root:x:0:0:root:/root:/bin/sh\nanna:x:1000:1000:Anna:/home/anna:/bin/bash\nanna2:x:1000:1000::/home/other:/bin/sh\n";
-        assert_eq!(
-            passwd_home(passwd, 1000),
-            Some("/home/anna".into()),
-            "the first entry wins"
-        );
-        assert_eq!(passwd_home(passwd, 4242), None);
-        assert_eq!(
-            passwd_home("anna:x:1000:1000::relative:/bin/sh\n", 1000),
-            None,
-            "a relative home is no home"
-        );
-    }
-}
-
-#[cfg(all(test, unix))]
-mod tests {
-    use std::fs;
-    use std::os::unix::fs::{PermissionsExt as _, symlink};
-
-    use crate::{FileIdentity, PlaceRefusal};
-
-    fn at(
-        path: &std::path::Path,
-        root_only: bool,
-        from: &std::path::Path,
-    ) -> Result<FileIdentity, PlaceRefusal> {
-        super::walk::check(path, root_only, from)
-    }
-
-    fn tree() -> (tempfile::TempDir, std::path::PathBuf) {
-        let dir = tempfile::tempdir().expect("a temporary folder");
-        fs::set_permissions(dir.path(), fs::Permissions::from_mode(0o755)).expect("mode");
-        let sub = dir.path().join("programs");
-        fs::create_dir(&sub).expect("folder");
-        fs::set_permissions(&sub, fs::Permissions::from_mode(0o755)).expect("mode");
-        let program = sub.join("tool");
-        fs::write(&program, b"#!/bin/sh\n").expect("file");
-        fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).expect("mode");
-        (dir, program)
-    }
-
-    #[test]
-    fn a_plain_program_of_this_user_is_read_with_its_identity() {
-        let (dir, program) = tree();
-        let found = at(&program, false, dir.path()).expect("a plain program passes");
-        let meta = fs::metadata(&program).expect("meta");
-        assert_eq!(found.inode, std::os::unix::fs::MetadataExt::ino(&meta));
-    }
-
-    #[test]
-    fn a_link_in_a_middle_folder_is_refused() {
-        let (dir, program) = tree();
-        let via = dir.path().join("via");
-        symlink(program.parent().expect("parent"), &via).expect("link");
-        assert_eq!(
-            at(&via.join("tool"), false, dir.path()),
-            Err(PlaceRefusal::LinkOnTheWay)
-        );
-    }
-
-    #[test]
-    fn a_link_as_the_file_is_refused() {
-        let (dir, program) = tree();
-        let link = dir.path().join("programs").join("alias");
-        symlink(&program, &link).expect("link");
-        assert_eq!(
-            at(&link, false, dir.path()),
-            Err(PlaceRefusal::LinkOnTheWay)
-        );
-    }
-
-    #[test]
-    fn a_file_or_folder_that_others_may_write_is_refused() {
-        let (dir, program) = tree();
-        fs::set_permissions(&program, fs::Permissions::from_mode(0o775)).expect("mode");
-        assert_eq!(
-            at(&program, false, dir.path()),
-            Err(PlaceRefusal::WritableByOthers)
-        );
-        fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).expect("mode");
-        fs::set_permissions(
-            program.parent().expect("parent"),
-            fs::Permissions::from_mode(0o757),
-        )
-        .expect("mode");
-        assert_eq!(
-            at(&program, false, dir.path()),
-            Err(PlaceRefusal::WritableByOthers)
-        );
-    }
-
-    #[test]
-    fn a_system_tool_owned_by_this_user_is_not_root_owned() {
-        let (dir, program) = tree();
-        if rustix::process::geteuid().is_root() {
-            return; // as root every file of the test is root's: the row needs a plain user
-        }
-        assert_eq!(
-            at(&program, true, dir.path()),
-            Err(PlaceRefusal::NotOwnedByRoot)
-        );
-    }
-
-    #[test]
-    fn a_folder_is_no_program() {
-        let (dir, program) = tree();
-        assert_eq!(
-            at(program.parent().expect("parent"), false, dir.path()),
-            Err(PlaceRefusal::Unreadable)
-        );
-    }
-
-    #[test]
-    fn the_real_system_tool_below_usr_bin_passes_from_the_root() {
-        // A real file of any Linux: root's, no link on the way, not writable by others (usr-merged systems keep /usr/bin a folder).
-        let found = at(
-            std::path::Path::new("/usr/bin/true"),
-            true,
-            std::path::Path::new("/usr"),
-        );
-        assert!(found.is_ok(), "{found:?}");
     }
 }

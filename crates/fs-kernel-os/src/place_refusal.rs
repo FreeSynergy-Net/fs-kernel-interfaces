@@ -24,6 +24,8 @@ pub enum PlaceRefusal {
     NotListed,
     /// A shell, an interpreter or a launcher (`sh`, `env`, `python*`, `perl`, `sudo` ...): never run elevated, even when a family lists it.
     Launcher,
+    /// The process runs as root (euid 0): root has no person places, never `/root`.
+    RunningAsRoot,
     /// The facts of the path could not be read: never trusted.
     Unreadable,
 }
@@ -39,6 +41,7 @@ impl fmt::Display for PlaceRefusal {
             Self::NotOwnedByUs => "place-not-owned-by-us",
             Self::NotListed => "place-not-on-the-elevatable-list",
             Self::Launcher => "place-launcher-never-elevated",
+            Self::RunningAsRoot => "place-running-as-root",
             Self::Unreadable => "place-unreadable",
         })
     }
