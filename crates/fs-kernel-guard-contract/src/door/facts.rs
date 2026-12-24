@@ -5,8 +5,7 @@
 use fs_kernel_decision::Answer;
 use fs_kernel_types::Revision;
 
-use super::PositiveRef;
-use crate::ParticipantName;
+use super::{ActorId, PositiveRef};
 
 /// Why a fact could not be read.
 #[non_exhaustive]
@@ -22,7 +21,7 @@ pub enum FactsFailure {
 /// revoke after that revision is seen by the next step). A fact that is not known answers `Open`, never `Yes`.
 pub trait ActorFacts: Send + Sync {
     /// The participant these facts are about; the pass is bound to it.
-    fn actor(&self) -> &ParticipantName;
+    fn actor(&self) -> &ActorId;
 
     /// Whether `base` holds for the actor at `rev`. [`PositiveRef::Listed`] is decided by the door itself and never asked here.
     ///

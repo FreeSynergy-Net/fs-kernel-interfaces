@@ -2,8 +2,7 @@
 //!
 //! Pattern: Composite over a CLOSED enum - what cannot be written is not in the enum.
 
-use super::PositiveRef;
-use crate::ParticipantName;
+use super::{GroupName, PositiveRef, StoredActor};
 
 /// Pattern: Composite - the condition tree of a [`Guard`](super::Guard): `And`, `Or`, the positive threshold `AtLeast` ("k of n")
 /// and a positive leaf. There is NO `Not` node and no XOR, NAND, NOR or implication (each hides a NOT: a guard may only use
@@ -43,7 +42,7 @@ pub enum StoredTree {
         of: Vec<StoredTree>,
     },
     /// As [`GuardTree::Leaf`].
-    Leaf(PositiveRef),
+    Leaf(StoredBase),
     /// NOT: refused at load.
     Not(Box<StoredTree>),
     /// Exclusive or: refused at load.
@@ -55,5 +54,20 @@ pub enum StoredTree {
     /// Implication: refused at load.
     Implies(Box<StoredTree>, Box<StoredTree>),
     /// A deny-list: refused at load.
-    DenyList(Vec<ParticipantName>),
+    DenyList(Vec<StoredActor>),
+}
+
+/// Pattern: Value Object - a base as a STORED guard writes it: the same four bases as [`PositiveRef`], but an allow-list holds
+/// [`StoredActor`]s (a variant tag and text), parsed once when the guard is loaded.
+#[non_exhaustive]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum StoredBase {
+    /// As [`PositiveRef::Human`].
+    Human,
+    /// As [`PositiveRef::MemberOf`].
+    MemberOf(GroupName),
+    /// As [`PositiveRef::ActiveMemberOf`].
+    ActiveMemberOf(GroupName),
+    /// As [`PositiveRef::Listed`], with stored actors.
+    Listed(Vec<StoredActor>),
 }

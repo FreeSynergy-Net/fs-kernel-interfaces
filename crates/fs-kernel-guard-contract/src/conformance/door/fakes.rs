@@ -8,12 +8,11 @@ use fs_kernel_decision::Answer;
 use fs_kernel_signing::Digest;
 use fs_kernel_types::Revision;
 
-use crate::ParticipantName;
 use crate::door::{
     ActorFacts, ActorsFloor, FactsFailure, GuardRef, GuardRegistry, HighWaterMark, OperatorRef,
     PositiveRef, RegistryError, Target, guard_set_digest,
 };
-use crate::door::{MarkReadError, MarkSource};
+use crate::door::{ActorId, MarkReadError, MarkSource};
 
 /// How the fake registry fails, if it does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -166,7 +165,7 @@ impl GuardRegistry for FakeRegistry {
 
 /// Pattern: Fake - the facts about one participant: human or not, and in every group until a revision (a revoke).
 pub struct FakeFacts {
-    actor: ParticipantName,
+    actor: ActorId,
     human: Answer,
     member_until: Option<u64>,
     failing: Option<FactsFailure>,
@@ -176,7 +175,7 @@ pub struct FakeFacts {
 impl FakeFacts {
     /// A human who is a member of every group, with no failure.
     #[must_use]
-    pub fn human(actor: ParticipantName) -> Self {
+    pub fn human(actor: ActorId) -> Self {
         Self {
             actor,
             human: Answer::Yes,
@@ -188,7 +187,7 @@ impl FakeFacts {
 
     /// An AI: not human, not a member of anything.
     #[must_use]
-    pub fn ai(actor: ParticipantName) -> Self {
+    pub fn ai(actor: ActorId) -> Self {
         Self {
             human: Answer::No,
             member_until: Some(0),
@@ -225,7 +224,7 @@ impl FakeFacts {
 }
 
 impl ActorFacts for FakeFacts {
-    fn actor(&self) -> &ParticipantName {
+    fn actor(&self) -> &ActorId {
         &self.actor
     }
 
@@ -255,13 +254,13 @@ impl ActorFacts for FakeFacts {
 /// Pattern: Fake - the compiled actors floor: an actor passes only if it is released (an AI not released is refused).
 pub struct FakeFloor {
     operator: OperatorRef,
-    released: Vec<ParticipantName>,
+    released: Vec<ActorId>,
 }
 
 impl FakeFloor {
     /// A floor that releases exactly `released`.
     #[must_use]
-    pub fn releasing(operator: OperatorRef, released: Vec<ParticipantName>) -> Self {
+    pub fn releasing(operator: OperatorRef, released: Vec<ActorId>) -> Self {
         Self { operator, released }
     }
 }
@@ -271,12 +270,7 @@ impl ActorsFloor for FakeFloor {
         &self.operator
     }
 
-    fn judge(
-        &self,
-        _: Revision,
-        _: &Target,
-        actor: &ParticipantName,
-    ) -> Result<Answer, FactsFailure> {
+    fn judge(&self, _: Revision, _: &Target, actor: &ActorId) -> Result<Answer, FactsFailure> {
         Ok(if self.released.contains(actor) {
             Answer::Yes
         } else {

@@ -4,7 +4,9 @@
 
 use fs_kernel_signing::Digest;
 
-use super::{GuardBody, GuardRef, GuardTree, PositiveRef, StoredTree};
+use super::{
+    ActorId, GuardBody, GuardRef, GuardTree, PositiveRef, StoredActor, StoredBase, StoredTree,
+};
 
 /// The SHA-256 of the bound guard set in its canonical form: every guard as one line (family, kind, instance, level, body), the
 /// lines sorted, so the order a store lists them in does not matter, but ANY change does (a removed guard, a looser guard in the
@@ -36,15 +38,48 @@ fn list(parts: &[GuardTree]) -> String {
     parts.iter().map(tree).collect::<Vec<_>>().join(",")
 }
 
+fn actor(who: &ActorId) -> String {
+    match StoredActor::of(who) {
+        StoredActor::Person { id } => format!("person:{id}"),
+        StoredActor::Seat(name) => format!("seat:{name}"),
+        StoredActor::Unknown { tag } => format!("unknown:{tag}"),
+    }
+}
+
+fn actors(who: &[String]) -> String {
+    let mut who = who.to_vec();
+    who.sort();
+    who.join(",")
+}
+
 fn base(base: &PositiveRef) -> String {
     match base {
         PositiveRef::Human => "human".to_owned(),
         PositiveRef::MemberOf(group) => format!("member({group})"),
         PositiveRef::ActiveMemberOf(group) => format!("active({group})"),
         PositiveRef::Listed(who) => {
-            let mut who: Vec<String> = who.iter().map(ToString::to_string).collect();
-            who.sort();
-            format!("listed({})", who.join(","))
+            let who: Vec<String> = who.iter().map(actor).collect();
+            format!("listed({})", actors(&who))
+        }
+    }
+}
+
+fn stored_actor(who: &StoredActor) -> String {
+    match who {
+        StoredActor::Person { id } => format!("person:{id}"),
+        StoredActor::Seat(name) => format!("seat:{name}"),
+        StoredActor::Unknown { tag } => format!("unknown:{tag}"),
+    }
+}
+
+fn stored_base(base: &StoredBase) -> String {
+    match base {
+        StoredBase::Human => "human".to_owned(),
+        StoredBase::MemberOf(group) => format!("member({group})"),
+        StoredBase::ActiveMemberOf(group) => format!("active({group})"),
+        StoredBase::Listed(who) => {
+            let who: Vec<String> = who.iter().map(stored_actor).collect();
+            format!("listed({})", actors(&who))
         }
     }
 }
@@ -67,14 +102,14 @@ fn stored_tree(stored: &StoredTree) -> String {
         StoredTree::And(parts) => format!("and({})", stored_list(parts)),
         StoredTree::Or(parts) => format!("or({})", stored_list(parts)),
         StoredTree::AtLeast { k, of } => format!("atleast({k};{})", stored_list(of)),
-        StoredTree::Leaf(leaf) => base(leaf),
+        StoredTree::Leaf(leaf) => stored_base(leaf),
         StoredTree::Not(inner) => format!("not({})", stored_tree(inner)),
         StoredTree::Xor(parts) => format!("xor({})", stored_list(parts)),
         StoredTree::Nand(parts) => format!("nand({})", stored_list(parts)),
         StoredTree::Nor(parts) => format!("nor({})", stored_list(parts)),
         StoredTree::Implies(a, b) => format!("implies({};{})", stored_tree(a), stored_tree(b)),
         StoredTree::DenyList(who) => {
-            let who: Vec<String> = who.iter().map(ToString::to_string).collect();
+            let who: Vec<String> = who.iter().map(stored_actor).collect();
             format!("deny({})", who.join(","))
         }
     }

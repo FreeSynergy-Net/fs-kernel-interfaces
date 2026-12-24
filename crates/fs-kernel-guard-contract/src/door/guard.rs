@@ -7,7 +7,7 @@ use fs_kernel_types::Revision;
 
 use super::{
     ActorFacts, Connective, FactsFailure, GuardBounds, GuardProblem, GuardTree, PositiveRef,
-    StoredTree,
+    StoredActor, StoredBase, StoredTree,
 };
 
 /// Pattern: Specification (sealed) - a guard: positive bases joined by AND, OR and "at least k of n", answering the three values.
@@ -59,6 +59,13 @@ impl Guard {
         check(&self.tree, bounds, 1, &mut 0).is_ok()
     }
 
+    /// The stored form of this guard (canonical text, with a variant tag per actor): what the workflow module writes. Loading it
+    /// again gives an equal guard ([`from_stored`](Self::from_stored)).
+    #[must_use]
+    pub fn to_stored(&self) -> StoredTree {
+        stored_of(&self.tree)
+    }
+
     /// The tree, read only.
     #[must_use]
     pub fn tree(&self) -> &GuardTree {
@@ -103,16 +110,48 @@ fn typed(
             k: *k,
             of: parts(of)?,
         }),
-        StoredTree::Leaf(PositiveRef::Listed(who)) if who.len() > bounds.max_listed() => {
+        StoredTree::Leaf(StoredBase::Listed(who)) if who.len() > bounds.max_listed() => {
             Err(GuardProblem::ListTooLong)
         }
-        StoredTree::Leaf(base) => Ok(GuardTree::Leaf(base.clone())),
+        StoredTree::Leaf(base) => Ok(GuardTree::Leaf(base_of(base)?)),
         StoredTree::Not(_) => Err(GuardProblem::ForbiddenConnective(Connective::Not)),
         StoredTree::Xor(_) => Err(GuardProblem::ForbiddenConnective(Connective::Xor)),
         StoredTree::Nand(_) => Err(GuardProblem::ForbiddenConnective(Connective::Nand)),
         StoredTree::Nor(_) => Err(GuardProblem::ForbiddenConnective(Connective::Nor)),
         StoredTree::Implies(..) => Err(GuardProblem::ForbiddenConnective(Connective::Implies)),
         StoredTree::DenyList(_) => Err(GuardProblem::ForbiddenConnective(Connective::DenyList)),
+    }
+}
+
+/// A stored base as a typed one: every stored actor is parsed ONCE here; an unknown kind or a bad part refuses the guard.
+fn base_of(base: &StoredBase) -> Result<PositiveRef, GuardProblem> {
+    Ok(match base {
+        StoredBase::Human => PositiveRef::Human,
+        StoredBase::MemberOf(group) => PositiveRef::MemberOf(group.clone()),
+        StoredBase::ActiveMemberOf(group) => PositiveRef::ActiveMemberOf(group.clone()),
+        StoredBase::Listed(who) => PositiveRef::Listed(
+            who.iter()
+                .map(StoredActor::parse)
+                .collect::<Result<_, _>>()?,
+        ),
+    })
+}
+
+/// The stored form of a typed tree.
+fn stored_of(tree: &GuardTree) -> StoredTree {
+    let all = |parts: &[GuardTree]| parts.iter().map(stored_of).collect();
+    match tree {
+        GuardTree::And(parts) => StoredTree::And(all(parts)),
+        GuardTree::Or(parts) => StoredTree::Or(all(parts)),
+        GuardTree::AtLeast { k, of } => StoredTree::AtLeast { k: *k, of: all(of) },
+        GuardTree::Leaf(base) => StoredTree::Leaf(match base {
+            PositiveRef::Human => StoredBase::Human,
+            PositiveRef::MemberOf(group) => StoredBase::MemberOf(group.clone()),
+            PositiveRef::ActiveMemberOf(group) => StoredBase::ActiveMemberOf(group.clone()),
+            PositiveRef::Listed(who) => {
+                StoredBase::Listed(who.iter().map(StoredActor::of).collect())
+            }
+        }),
     }
 }
 
@@ -202,7 +241,7 @@ mod tests {
 
     use super::*;
     use crate::ParticipantName;
-    use crate::door::GroupName;
+    use crate::door::{ActorId, GroupName};
 
     fn leaf(base: PositiveRef) -> GuardTree {
         GuardTree::Leaf(base)
@@ -213,12 +252,12 @@ mod tests {
     }
 
     struct Facts {
-        actor: ParticipantName,
+        actor: ActorId,
         human: Answer,
     }
 
     impl ActorFacts for Facts {
-        fn actor(&self) -> &ParticipantName {
+        fn actor(&self) -> &ActorId {
             &self.actor
         }
 
@@ -232,7 +271,7 @@ mod tests {
 
     fn facts(human: Answer) -> Facts {
         Facts {
-            actor: ParticipantName::parse("ada").expect("a name"),
+            actor: ActorId::seat(ParticipantName::parse("ada").expect("a name")),
             human,
         }
     }
@@ -273,7 +312,7 @@ mod tests {
 
     #[test]
     fn the_stored_form_refuses_every_connective_a_guard_lacks() {
-        let human = || StoredTree::Leaf(PositiveRef::Human);
+        let human = || StoredTree::Leaf(StoredBase::Human);
         let bounds = GuardBounds::default();
         let cases = [
             (StoredTree::Not(Box::new(human())), Connective::Not),
@@ -336,9 +375,9 @@ mod tests {
         .expect("a guard");
         assert_eq!(k.judge(rev, &facts(Answer::Yes)), Ok(Answer::No));
         assert_eq!(k.judge(rev, &facts(Answer::Open)), Ok(Answer::No));
-        let listed = Guard::new(leaf(PositiveRef::Listed(vec![
+        let listed = Guard::new(leaf(PositiveRef::Listed(vec![ActorId::seat(
             ParticipantName::parse("ada").expect("a name"),
-        ])))
+        )])))
         .expect("a guard");
         assert_eq!(listed.judge(rev, &facts(Answer::No)), Ok(Answer::Yes));
     }

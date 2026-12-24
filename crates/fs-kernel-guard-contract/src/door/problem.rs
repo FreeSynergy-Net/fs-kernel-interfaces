@@ -40,6 +40,10 @@ pub enum GuardProblem {
     TooLarge,
     /// An OR branch with no positive base (G1).
     BranchWithoutPositive,
+    /// A stored actor has a tag this build does not know: the whole guard is refused.
+    UnknownActor,
+    /// A stored actor does not parse (a bad person id, a bad seat name).
+    BadActor,
     /// An allow-list is longer than the bound.
     ListTooLong,
     /// The stored form holds a connective a guard must never have.
@@ -54,6 +58,8 @@ impl fmt::Display for GuardProblem {
             Self::ThresholdTooLarge => f.write_str("`at least k` with k above n could never pass"),
             Self::EmptyAllowList => f.write_str("an empty allow-list lets nobody pass"),
             Self::TooDeep => f.write_str("the tree is deeper than the bound"),
+            Self::UnknownActor => f.write_str("a stored actor has an unknown kind"),
+            Self::BadActor => f.write_str("a stored actor does not parse"),
             Self::ListTooLong => f.write_str("an allow-list is longer than the bound"),
             Self::TooLarge => f.write_str("the tree has more nodes than the bound"),
             Self::BranchWithoutPositive => f.write_str("an OR branch has no positive base"),

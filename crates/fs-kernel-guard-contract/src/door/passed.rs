@@ -4,8 +4,7 @@
 
 use fs_kernel_types::Revision;
 
-use super::{OperatorRef, RefusalCode, Refused, Target};
-use crate::ParticipantName;
+use super::{ActorId, OperatorRef, RefusalCode, Refused, Target};
 
 /// Pattern: Capability object - the result of a step that passed: it names the target, the registry revision read and the
 /// actor, and the step that acts takes it BY VALUE and checks it ([`check`](Self::check)). It is not `Clone`, not `Copy` and not
@@ -18,12 +17,12 @@ use crate::ParticipantName;
 pub struct Passed {
     target: Target,
     revision: Revision,
-    actor: ParticipantName,
+    actor: ActorId,
 }
 
 impl Passed {
     /// Only the step makes a pass.
-    pub(crate) fn new(target: Target, revision: Revision, actor: ParticipantName) -> Self {
+    pub(crate) fn new(target: Target, revision: Revision, actor: ActorId) -> Self {
         Self {
             target,
             revision,
@@ -45,7 +44,7 @@ impl Passed {
 
     /// The actor this pass is for.
     #[must_use]
-    pub fn actor(&self) -> &ParticipantName {
+    pub fn actor(&self) -> &ActorId {
         &self.actor
     }
 
@@ -58,7 +57,7 @@ impl Passed {
         self,
         acts_on: &Target,
         now_revision: Revision,
-        actor: &ParticipantName,
+        actor: &ActorId,
     ) -> Result<(), Refused> {
         let refuse = |code| Err(Refused::new(OperatorRef::door(), code));
         if &self.target != acts_on {
@@ -80,6 +79,7 @@ mod tests {
     use fs_kernel_types::contract_name::{CommandKey, KindName};
 
     use super::*;
+    use crate::ParticipantName;
 
     fn target(word: &str) -> Target {
         Target::capability(
@@ -88,8 +88,8 @@ mod tests {
         )
     }
 
-    fn name(word: &str) -> ParticipantName {
-        ParticipantName::parse(word).expect("a name")
+    fn name(word: &str) -> ActorId {
+        ActorId::seat(ParticipantName::parse(word).expect("a name"))
     }
 
     fn pass() -> Passed {

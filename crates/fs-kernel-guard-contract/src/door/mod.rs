@@ -15,6 +15,7 @@
 //! Pattern: Specification (the guard) + Repository (the registry) + Template Method (the step). Deviation: the guard is a closed
 //! type, not a flag on a filter, so data cannot switch security mode off.
 
+mod actor;
 mod base;
 mod bounds;
 mod digest;
@@ -33,6 +34,7 @@ mod registry;
 mod target;
 mod tree;
 
+pub use actor::{ActorId, PersonActor, StoredActor};
 pub use base::PositiveRef;
 pub use bounds::{DEFAULT_MAX_DEPTH, DEFAULT_MAX_LISTED, DEFAULT_MAX_NODES, GuardBounds};
 pub use digest::guard_set_digest;
@@ -52,4 +54,4 @@ pub use registry::{
     ReadyRegistry, RegistryError,
 };
 pub use target::Target;
-pub use tree::{GuardTree, StoredTree};
+pub use tree::{GuardTree, StoredBase, StoredTree};

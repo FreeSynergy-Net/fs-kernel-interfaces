@@ -5,8 +5,7 @@
 use fs_kernel_decision::Answer;
 use fs_kernel_types::Revision;
 
-use super::{FactsFailure, OperatorRef, Target};
-use crate::ParticipantName;
+use super::{ActorId, FactsFailure, OperatorRef, Target};
 
 /// Pattern: Strategy - the compiled actors guard (G6): always applies, can only say yes, no or open, and is AND-ed with every
 /// guard that data built. A guard of data can only ADD to it; data can never replace or skip it. It is handed to
@@ -23,6 +22,6 @@ pub trait ActorsFloor: Send + Sync {
         &self,
         rev: Revision,
         target: &Target,
-        actor: &ParticipantName,
+        actor: &ActorId,
     ) -> Result<Answer, FactsFailure>;
 }

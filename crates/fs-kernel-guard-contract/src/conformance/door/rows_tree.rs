@@ -3,7 +3,8 @@
 //! Pattern: Template Method (a fixed list of checks, each one ensured on the report).
 
 use crate::door::{
-    Connective, Guard, GuardBounds, GuardProblem, GuardTree, PositiveRef, StoredTree,
+    Connective, Guard, GuardBounds, GuardProblem, GuardTree, PositiveRef, StoredActor, StoredBase,
+    StoredTree,
 };
 
 use super::drive::{Checks, Drive};
@@ -14,7 +15,7 @@ use crate::door::{
 };
 
 fn stored_human() -> StoredTree {
-    StoredTree::Leaf(PositiveRef::Human)
+    StoredTree::Leaf(StoredBase::Human)
 }
 
 fn loads(stored: &StoredTree) -> Result<Guard, GuardProblem> {
@@ -34,7 +35,7 @@ pub fn run(report: &mut Checks, drive: &dyn Drive) {
 fn not_cannot_be_written(report: &mut Checks) {
     // `Human AND NOT blocked` and `Human OR NOT blocked`: the closed GuardTree has no node for NOT, so only the stored form
     // can even hold them, and it is refused at load.
-    let blocked = || StoredTree::Leaf(PositiveRef::Listed(vec![name("blocked")]));
+    let blocked = || StoredTree::Leaf(StoredBase::Listed(vec![StoredActor::seat("blocked")]));
     let and_not = StoredTree::And(vec![stored_human(), StoredTree::Not(Box::new(blocked()))]);
     let or_not = StoredTree::Or(vec![stored_human(), StoredTree::Not(Box::new(blocked()))]);
     let rule = "door 1: a stored guard with a NOT node is refused at load";
@@ -95,7 +96,7 @@ fn other_connectives(report: &mut Checks) {
         (StoredTree::Nor(vec![stored_human()]), Connective::Nor),
         (StoredTree::Implies(h(), h()), Connective::Implies),
         (
-            StoredTree::DenyList(vec![name("blocked")]),
+            StoredTree::DenyList(vec![StoredActor::seat("blocked")]),
             Connective::DenyList,
         ),
     ];
@@ -179,7 +180,11 @@ fn bounded(report: &mut Checks, drive: &dyn Drive) {
         "door 12: an over-long allow-list is refused at make time",
     );
     report.ensure(
-        loads(&StoredTree::Leaf(PositiveRef::Listed(long))) == Err(GuardProblem::ListTooLong),
+        loads(&StoredTree::Leaf(StoredBase::Listed(
+            (0..=DEFAULT_MAX_LISTED)
+                .map(|i| StoredActor::seat(&format!("p{i}")))
+                .collect(),
+        ))) == Err(GuardProblem::ListTooLong),
         "door 12: an over-long allow-list is refused at load",
     );
     report.ensure(

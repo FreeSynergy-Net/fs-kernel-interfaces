@@ -8,14 +8,19 @@ use fs_kernel_types::contract_name::{CommandKey, KindName};
 
 use crate::ParticipantName;
 use crate::door::{
-    BindingLevel, Evaluator, GroupName, Guard, GuardBody, GuardFamily, GuardRef, GuardTree,
-    InstanceName, OperatorRef, PositiveRef, StoredTree,
+    ActorId, BindingLevel, Evaluator, GroupName, Guard, GuardBody, GuardFamily, GuardRef,
+    GuardTree, InstanceName, OperatorRef, PositiveRef, StoredActor, StoredTree,
 };
 
 use super::fakes::FakeFloor;
 
-pub fn name(word: &str) -> ParticipantName {
-    ParticipantName::parse(word).expect("a participant name")
+pub fn name(word: &str) -> ActorId {
+    ActorId::seat(ParticipantName::parse(word).expect("a participant name"))
+}
+
+/// A person with the id text `id` (any spelling of the reference).
+pub fn person(id: &str) -> ActorId {
+    StoredActor::person(id).parse().expect("a person")
 }
 
 pub fn group(word: &str) -> GroupName {
@@ -83,7 +88,15 @@ pub fn stored(instance: &str, tree: StoredTree) -> GuardRef {
     )
 }
 
-/// A step whose floor releases exactly `released`.
+/// A step whose floor releases exactly these actors.
+pub fn step_for(released: Vec<ActorId>) -> Evaluator {
+    Evaluator::new(Box::new(FakeFloor::releasing(
+        operator("guard.floor", "actors"),
+        released,
+    )))
+}
+
+/// A step whose floor releases exactly the seats `released`.
 pub fn step(released: &[&str]) -> Evaluator {
     let released = released.iter().map(|w| name(w)).collect();
     Evaluator::new(Box::new(FakeFloor::releasing(
