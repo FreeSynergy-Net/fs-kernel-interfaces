@@ -3,8 +3,8 @@
 //! Pattern: Template Method (a fixed list of checks, each one ensured on the report).
 
 use crate::door::{
-    BindingLevel, FactsFailure, GuardBody, GuardFamily, GuardRef, GuardTree, HighWaterMark, Passed,
-    PositiveRef, RefusalCode, Refused, RegistryError,
+    BindingLevel, Differed, FactsFailure, GuardBody, GuardFamily, GuardRef, GuardTree,
+    HighWaterMark, Passed, PositiveRef, RefusalCode, Refused, RegistryError,
 };
 
 use super::Report;
@@ -280,6 +280,24 @@ fn vanished(report: &mut Report) {
     report.ensure(
         run(&empty, &HighWaterMark::never()).is_ok(),
         "door 11: no guards pass for a store that never had any",
+    );
+    // Each mismatch names the part that differed, the code stays Vanished.
+    let part = |got: &Result<Passed, Refused>| got.as_ref().err().and_then(Refused::differed);
+    report.ensure(
+        part(&run(&rolled_back, &mark)) == Some(Differed::Revision),
+        "door 11: a rollback names the revision",
+    );
+    report.ensure(
+        part(&run(&raised, &mark)) == Some(Differed::Revision),
+        "door 11: an unwritten revision names the revision",
+    );
+    report.ensure(
+        part(&run(&silent, &mark)) == Some(Differed::Count),
+        "door 11: a silent delete names the count",
+    );
+    report.ensure(
+        part(&run(&swapped, &mark)) == Some(Differed::Digest),
+        "door 11: a swap names the digest",
     );
     let wiped = FakeRegistry::at(5, vec![]);
     report.ensure(

@@ -125,18 +125,51 @@ impl RefusalCode {
     }
 }
 
-/// Pattern: Result Object - the no of the door: WHICH operator said it (`by`) and a [`RefusalCode`].
+/// Which part of the mark differed from the store (the detail of a `Vanished` refusal, for the person).
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Differed {
+    /// The revision differs (a rollback, or a revision the command did not write).
+    Revision,
+    /// The count of bound guards differs (a silent delete).
+    Count,
+    /// The digest of the guard set differs (a swap).
+    Digest,
+}
+
+/// Pattern: Result Object - the no of the door: WHICH operator said it (`by`), a [`RefusalCode`] and, for a mark mismatch, which part differed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Refused {
     by: OperatorRef,
     code: RefusalCode,
+    differed: Option<Differed>,
 }
 
 impl Refused {
     /// A refusal by `by` with `code`.
     #[must_use]
     pub fn new(by: OperatorRef, code: RefusalCode) -> Self {
-        Self { by, code }
+        Self {
+            by,
+            code,
+            differed: None,
+        }
+    }
+
+    /// A `Vanished` refusal by `by` that says which part of the mark differed.
+    #[must_use]
+    pub fn vanished(by: OperatorRef, part: Differed) -> Self {
+        Self {
+            by,
+            code: RefusalCode::Vanished,
+            differed: Some(part),
+        }
+    }
+
+    /// For a mark mismatch: which part differed; `None` for every other refusal.
+    #[must_use]
+    pub fn differed(&self) -> Option<Differed> {
+        self.differed
     }
 
     /// The operator that refused.

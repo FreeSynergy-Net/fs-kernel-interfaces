@@ -5,7 +5,7 @@
 use fs_kernel_signing::Digest;
 use fs_kernel_types::Revision;
 
-use super::guard_set_digest;
+use super::{Differed, guard_set_digest};
 
 /// Pattern: Value Object - the mark: the revision, the count of bound guards and the digest of the bound guard set, together. It is
 /// kept OUTSIDE the store, and ONLY the human-only command that changes the guards writes it, in the same act as the change. The
@@ -57,10 +57,19 @@ impl HighWaterMark {
         &self.digest
     }
 
-    /// Whether the store's state EQUALS this mark; anything else is unreadable and refuses.
+    /// The first part (revision, then count, then digest) in which the store's state differs from this mark; `None` when it EQUALS
+    /// the mark. Anything else is unreadable and refuses.
     #[must_use]
-    pub fn holds(&self, revision: Revision, count: u64, digest: &Digest) -> bool {
-        self.revision == revision && self.count == count && &self.digest == digest
+    pub fn differs(&self, revision: Revision, count: u64, digest: &Digest) -> Option<Differed> {
+        if self.revision != revision {
+            Some(Differed::Revision)
+        } else if self.count != count {
+            Some(Differed::Count)
+        } else if &self.digest != digest {
+            Some(Differed::Digest)
+        } else {
+            None
+        }
     }
 }
 
@@ -72,12 +81,24 @@ mod tests {
     fn only_an_equal_state_holds() {
         let digest = guard_set_digest(&[]);
         let mark = HighWaterMark::new(Revision::read(5), 3, digest.clone());
-        assert!(mark.holds(Revision::read(5), 3, &digest));
-        assert!(!mark.holds(Revision::read(4), 3, &digest));
-        assert!(!mark.holds(Revision::read(6), 3, &digest));
-        assert!(!mark.holds(Revision::read(5), 2, &digest));
+        assert_eq!(mark.differs(Revision::read(5), 3, &digest), None);
+        assert_eq!(
+            mark.differs(Revision::read(4), 3, &digest),
+            Some(Differed::Revision)
+        );
+        assert_eq!(
+            mark.differs(Revision::read(6), 3, &digest),
+            Some(Differed::Revision)
+        );
+        assert_eq!(
+            mark.differs(Revision::read(5), 2, &digest),
+            Some(Differed::Count)
+        );
         let other = Digest::of(b"other");
-        assert!(!mark.holds(Revision::read(5), 3, &other));
+        assert_eq!(
+            mark.differs(Revision::read(5), 3, &other),
+            Some(Differed::Digest)
+        );
         assert_eq!(HighWaterMark::never().count(), 0);
     }
 }

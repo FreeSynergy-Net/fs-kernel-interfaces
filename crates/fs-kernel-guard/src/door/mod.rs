@@ -44,7 +44,7 @@ pub use names::{GroupName, InstanceName};
 pub use operator_ref::OperatorRef;
 pub use passed::Passed;
 pub use problem::{Connective, GuardProblem};
-pub use refusal::{RefusalCode, Refused};
+pub use refusal::{Differed, RefusalCode, Refused};
 pub use registry::{
     BindingLevel, GuardBody, GuardFamily, GuardRef, GuardRegistry, GuardRegistryAsync, Reading,
     ReadyRegistry, RegistryError,

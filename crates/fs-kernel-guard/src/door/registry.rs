@@ -126,7 +126,8 @@ pub trait GuardRegistry: Send + Sync {
     /// [`RegistryError`]: the door refuses.
     fn bound_count(&self, rev: Revision) -> Result<u64, RegistryError>;
 
-    /// The digest of the whole bound guard set at `rev` ([`guard_set_digest`](super::guard_set_digest)).
+    /// The digest of the whole bound guard set at `rev` ([`guard_set_digest`](super::guard_set_digest)). CONTRACT: it is computed
+    /// from the bound rows at EVERY read, never stored or cached (a stored digest column would survive a row swap).
     ///
     /// # Errors
     /// [`RegistryError`]: the door refuses.
@@ -150,7 +151,7 @@ pub trait GuardRegistryAsync: Send + Sync {
     /// As [`GuardRegistry::bound_count`].
     fn bound_count_async(&self, rev: Revision) -> Reading<'_, u64>;
 
-    /// As [`GuardRegistry::digest`].
+    /// As [`GuardRegistry::digest`], with the same contract: computed from the bound rows at every read, never stored or cached.
     fn digest_async(&self, rev: Revision) -> Reading<'_, Digest>;
 
     /// As [`GuardRegistry::guards`].

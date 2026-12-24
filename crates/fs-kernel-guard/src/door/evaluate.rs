@@ -56,8 +56,8 @@ impl Evaluator {
         let rev = read(&door(), || registry.revision())?;
         let count = read(&door(), || registry.bound_count(rev))?;
         let digest = read(&door(), || registry.digest(rev))?;
-        if !mark.holds(rev, count, &digest) {
-            return Err(Refused::new(door(), RefusalCode::Vanished));
+        if let Some(part) = mark.differs(rev, count, &digest) {
+            return Err(Refused::vanished(door(), part));
         }
         let mut bound = read(&door(), || registry.guards(rev, target))?;
         bound.sort_by(|a, b| order(a).cmp(&order(b)));
