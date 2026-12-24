@@ -2,11 +2,18 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## Unreleased
+
+- Changed (internal, no API change): the `capabilities::name` module moved into its own file `capabilities/name.rs`; `capabilities.rs` is under the line limit again. (AI-written, Claude Sonnet 5.5)
+
+- Changed (text only): the description of `actor.kind.change` in `data/capabilities.txt` names the agreed rule: human to ai allowed, ai to human refused, not on the own record, first assignment from absent allowed (AI-written, Claude Sonnet 5.5)
+
 ## 0.11.0
 
 - Changed (release, BREAKING because of the removal below; AI-written, Claude Sonnet 5.5): the release that carries the security fix of `Context::in_person()` to the index. 0.10.1 and 0.10.2 were tagged but never indexed (their tag checks ran red on raw-host outages); both tags stay dead, and 0.11.0 is the next release after them. Its content is 0.10.2 plus the removal of the dead topic schemas.
 
 - Removed (BREAKING; AI-written, Claude Sonnet 5.5): the dead topic schemas `comments`, `history`, `resources`, `streaming`, `whiteboard`, `events`, `hub` and `store` and everything generated from them: `schema/<topic>.capnp`, `src/<topic>_capnp.rs` (the modules `fs_kernel_interfaces::<topic>_capnp`) and the risk marks `marks/<topic>.toml` of `fs-kernel-mcp`. Measured: no live program uses them, only legacy repos (inventory section 8.2). The schema lists of `regenerate` and of the generated-code test shrink from 26 to 18. The compat tests that read the old `store` schema (`compat_0_0_19`, `compat_0_0_20`, `compat_0_3_1` and their generated copies) go with it; the readiness-report roundtrip test moved to `tests/tasks_readiness_report.rs`. No shim, no re-export.
+
 
 ## 0.10.2
 
