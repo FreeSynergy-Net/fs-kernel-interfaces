@@ -6,6 +6,8 @@ Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6
 
 - Added (additive; conformance kit, feature `conformance`): `conformance::run_trust(&dyn SourceTrust, &TrustFixture)`, run by every trust object: it vouches for the good file at first contact, and a memory that cannot be read (`Memory::Unreadable`) is refused with `TrustRefusal::Failed` (AI-written, Claude Sonnet 5.5)
 
+- Added (tests only): the edges of `Release::new` and `Release::strict` (`tests/release.rs`) (AI-written, Claude Sonnet 5.5)
+
 ## 0.10.0
 
 - Changed (BREAKING; AI-written, Claude Sonnet 5.5): `software::{PackageName, Version, Stage, Pre}` are deleted here; the one types live in `fs_kernel_os` (byte-identical code). Public fields and functions (`Declaration.package`, `Offer.name`, `Requirement.name`, `Offered::package`, `OpenAnswer.package`, `run_offer_link`, `Release::strict`, `From<Version> for Release`) now name the `fs_kernel_os` types. Move: `use fs_kernel_catalogs::software::PackageName` becomes `use fs_kernel_os::PackageName` (likewise `Version`, `Stage`, `Pre`); add the dependency `fs-kernel-os`. No re-export, no adapter.
