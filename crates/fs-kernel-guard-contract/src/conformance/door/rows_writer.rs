@@ -2,8 +2,9 @@
 //!
 //! Pattern: Template Method (a fixed list of checks, each one ensured on the report).
 
+use fs_kernel_interfaces::module::{Actor, Caller, Context, Initiator};
 use fs_kernel_signing::Digest;
-use fs_kernel_types::Revision;
+use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference, Revision};
 
 use crate::door::{
     HighWaterMark, HumanDecision, MarkSource, MarkWriteError, MarkWriter, Passed, RefusalCode,
@@ -20,12 +21,25 @@ fn mark(revision: u64, count: u64, word: &str) -> HighWaterMark {
     HighWaterMark::new(Revision::read(revision), count, Digest::of(word.as_bytes()))
 }
 
-/// The decision of a human person, minted the one way the door mints it.
+/// The connection of the person `ada` that the door holds: a person acting themselves.
+fn in_person() -> Context {
+    Context::from_connection(
+        Caller::Connection(fs_kernel_os::link::Caller::in_process()),
+        Actor::Person,
+        PersonRef {
+            id: Reference::parse(ADA).expect("an id"),
+            art: PersonArt::Person,
+            abzug: None,
+        },
+    )
+}
+
+/// The decision of a human person in person, minted the one way the door mints it.
 fn decision() -> HumanDecision {
     let ada = person(ADA);
     Passed::new(target(), Revision::read(1), ada.clone())
-        .into_human_decision(&FakeFacts::human(ada))
-        .expect("a person who is a human decides")
+        .into_human_decision(&FakeFacts::human(ada), &in_person())
+        .expect("a person who is a human and in person decides")
 }
 
 /// Rows 26 and 27. They do not depend on the evaluator; they run once per shell like every row, with the same expectations.
@@ -82,16 +96,21 @@ pub fn run(report: &mut Checks) {
         "door 26: the highest revision is refused, so the mark is never stranded at the top",
     );
 
+    who_gets_the_decision(report);
+}
+
+/// Row 27.
+fn who_gets_the_decision(report: &mut Checks) {
     let seat = Passed::new(target(), Revision::read(1), name("claude"));
     let ada = person(ADA);
     let by_person = |facts: &FakeFacts, actor: &crate::door::ActorId| {
         Passed::new(target(), Revision::read(1), actor.clone())
-            .into_human_decision(facts)
+            .into_human_decision(facts, &in_person())
             .map_err(|refused| refused.refusal_code())
             .err()
     };
     report.ensure(
-        seat.into_human_decision(&FakeFacts::human(name("claude")))
+        seat.into_human_decision(&FakeFacts::human(name("claude")), &in_person())
             .is_err_and(|refused| refused.refusal_code() == RefusalCode::WrongActor),
         "door 27: a seat never gets the decision, even when its facts say human",
     );
@@ -112,6 +131,44 @@ pub fn run(report: &mut Checks) {
             &ada,
         ) == Some(RefusalCode::GuardFailed),
         "door 27: facts that cannot be read give no decision (fail closed)",
+    );
+    let mut not_in_person = |context: Context, why: &str| {
+        report.ensure(
+            Passed::new(target(), Revision::read(1), ada.clone())
+                .into_human_decision(&FakeFacts::human(ada.clone()), &context)
+                .is_err_and(|refused| refused.refusal_code() == RefusalCode::WrongActor),
+            &format!("door 27: a person who is not in person gets no decision ({why})"),
+        );
+    };
+    not_in_person(in_person().as_ai(), "an AI on the person's seat");
+    not_in_person(
+        in_person().started_by(Initiator::Module),
+        "started by a module",
+    );
+    not_in_person(
+        in_person().started_by(Initiator::Unknown),
+        "an unknown initiator",
+    );
+    not_in_person(
+        Context::from_connection(
+            Caller::Connection(fs_kernel_os::link::Caller::in_process()),
+            Actor::Bot,
+            in_person().person().clone(),
+        ),
+        "a bot's connection",
+    );
+    not_in_person(
+        Context::from_connection(
+            Caller::Connection(fs_kernel_os::link::Caller::in_process()),
+            Actor::Person,
+            PersonRef {
+                id: Reference::parse("urn:uuid:018f0000-0000-7000-8000-00000000000b")
+                    .expect("an id"),
+                art: PersonArt::Person,
+                abzug: None,
+            },
+        ),
+        "the connection of another person",
     );
     report.ensure(
         by_person(&FakeFacts::human(ada.clone()), &ada).is_none(),

@@ -746,6 +746,7 @@ dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-guard-contract",
  "fs-kernel-interfaces",
+ "fs-kernel-os",
  "fs-kernel-registry",
  "fs-kernel-risk",
  "fs-kernel-signing",

@@ -24,12 +24,14 @@ fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.9.0", registry
 # `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 # Only with the feature `conformance`: the one `Report` of every conformance kit, and a runner for the async decision.
+# Only with the feature `conformance`: a made-up connection for the rows about the decision of a person.
+fs-kernel-os = { path = "../fs-kernel-os", version = "0.10.0", registry = "freesynergy", optional = true }
 fs-kernel-fixture-kit = { path = "../fs-kernel-fixture-kit", version = "0.8.6", registry = "freesynergy", optional = true }
 futures = { version = "0.3", default-features = false, features = ["std", "executor"], optional = true }
 
 [features]
 # The kit (`conformance::run_gate_conformance`) and the fake gate that passes it. Test equipment: off by default.
-conformance = ["dep:fs-kernel-fixture-kit", "dep:futures"]
+conformance = ["dep:fs-kernel-fixture-kit", "dep:futures", "dep:fs-kernel-os"]
 
 [dev-dependencies]
 fs-kernel-guard-contract = { path = ".", features = ["conformance"] }
