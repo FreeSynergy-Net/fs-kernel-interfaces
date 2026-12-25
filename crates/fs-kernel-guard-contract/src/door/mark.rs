@@ -57,6 +57,14 @@ impl HighWaterMark {
         &self.digest
     }
 
+    /// Whether this mark is strictly forward of `expected`: its revision is higher, and it is not the highest revision (where no
+    /// higher one could follow, so the mark would be stranded). The count and the digest are free: a removal lowers the count and
+    /// still raises the revision, and the digest binds the exact set.
+    #[must_use]
+    pub fn is_forward_of(&self, expected: &HighWaterMark) -> bool {
+        self.revision > expected.revision && self.revision.number() != u64::MAX
+    }
+
     /// The first part (revision, then count, then digest) in which the store's state differs from this mark; `None` when it EQUALS
     /// the mark. Anything else is unreadable and refuses.
     #[must_use]

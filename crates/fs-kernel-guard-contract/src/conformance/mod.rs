@@ -11,7 +11,7 @@ mod fixture;
 mod rules;
 
 pub use door::{
-    Failing, FakeFacts, FakeFloor, FakeKindDirectory, FakeMarkSource, FakeRegistry,
+    Failing, FakeFacts, FakeFloor, FakeKindDirectory, FakeMarkSource, FakeMarkWriter, FakeRegistry,
     run_door_conformance,
 };
 pub use fake::{FakeGate, FakeGateFixture};

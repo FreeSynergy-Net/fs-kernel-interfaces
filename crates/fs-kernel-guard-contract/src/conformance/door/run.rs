@@ -3,7 +3,9 @@
 //! Pattern: Template Method (a fixed list of rows run once per shell).
 
 use super::drive::{AsyncDrive, Checks, Drive, SyncDrive};
-use super::{rows_actor, rows_facts, rows_mark, rows_refuse, rows_seat, rows_step, rows_tree};
+use super::{
+    rows_actor, rows_facts, rows_mark, rows_refuse, rows_seat, rows_step, rows_tree, rows_writer,
+};
 use crate::conformance::Report;
 
 /// Run ALL rows of the door and report them. Every row runs TWICE with the same expectations, once through the synchronous
@@ -22,6 +24,7 @@ pub fn run_door_conformance() -> Report {
         rows_actor::run(&mut checks, drive);
         rows_facts::run(&mut checks, drive);
         rows_seat::run(&mut checks, drive);
+        rows_writer::run(&mut checks);
     }
     report
 }

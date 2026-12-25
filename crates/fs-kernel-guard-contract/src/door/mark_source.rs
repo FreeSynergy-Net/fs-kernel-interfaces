@@ -19,8 +19,8 @@ pub enum MarkReadError {
 
 /// Pattern: Port - the READ-ONLY source of the [`HighWaterMark`]. CONTRACT: the evaluator reads it FRESH at every call (no copy
 /// is taken at start and none is kept), and a read error refuses. The WRITER is the host or starter (an owner-only file), never the
-/// module that stores the guards: this port has no write method on purpose. The human-only edit command asks the host through a
-/// narrow raise or lower port, not through this one.
+/// module that stores the guards: this port has no write method on purpose. The human-only edit command asks the host through the
+/// narrow [`MarkWriter`](super::MarkWriter) port (it only raises: no lower port exists, a removal raises the revision), not through this one.
 pub trait MarkSource: Send + Sync {
     /// The mark as it is NOW.
     ///
