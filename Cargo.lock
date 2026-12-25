@@ -834,7 +834,6 @@ version = "0.11.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-jscalendar",
  "fs-kernel-fixture-kit",
  "fs-kernel-interfaces",
  "fs-kernel-module",
@@ -845,7 +844,6 @@ dependencies = [
  "serde_json",
  "tokio",
  "toml 1.2.3+spec-1.1.0",
- "uuid",
 ]
 
 [[package]]

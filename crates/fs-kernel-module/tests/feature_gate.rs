@@ -26,7 +26,7 @@ fn no_feature_is_on_by_default_and_the_test_half_brings_its_own_dependencies() {
     assert_ne!(features, [] as [&str; 0]);
     assert!(!features.iter().any(|line| line.starts_with("default")));
     let normal = table(&manifest, "[dependencies]");
-    for name in ["tokio", "capnp", "capnp-rpc", "fs-jscalendar"] {
+    for name in ["tokio", "capnp", "capnp-rpc"] {
         let line = normal
             .iter()
             .find(|line| line.starts_with(&format!("{name} =")))

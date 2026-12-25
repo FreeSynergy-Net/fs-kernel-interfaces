@@ -28,21 +28,13 @@ fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.11.0", r
 capnp-rpc = { version = "0.27", optional = true }
 fs-kernel-storage = { path = "../fs-kernel-storage", version = "0.9.1", registry = "freesynergy" }
 # Art `time` is read as the shared type `DateTime` (strict RFC 3339); ONE fs-kernel-types in the lock (the floor of fs-kernel-interfaces, 0.1.7, wins).
-# Zone names (rule 22, `time-zone`): the same fs-jscalendar pin as fs-kernel-events; no zone parser of our own.
-fs-jscalendar = { version = "0.2.1", registry = "freesynergy", optional = true }
 # 0.1.5 is the first with `value_kind` (`ValueKindName`, `ValueKinds`).
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
-
-# Browser only (wasm32-unknown-unknown): ids get their random bytes from Web Crypto (`globalThis.crypto.getRandomValues`).
-# No weak fallback: without it the call panics. No effect on other targets.
-# `uuid` comes in through `fs-jscalendar` (feature `conformance`); this entry only switches its feature on, so it is optional too.
-[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
-uuid = { version = "1", default-features = false, features = ["js"], optional = true }
 
 [features]
 # No default feature: a module needs this crate at run time and gets only the reading half.
 # The fixture trait, the conformance suite and the condition kit row. Test equipment; it follows the rows, not semver.
-conformance = ["dep:fs-kernel-fixture-kit", "dep:capnp", "dep:capnp-rpc", "dep:tokio", "dep:fs-jscalendar", "dep:uuid"]
+conformance = ["dep:fs-kernel-fixture-kit", "dep:capnp", "dep:capnp-rpc", "dep:tokio"]
 # The fakes, among them `FakeRules` (allows nearly everything). Only ever in `[dev-dependencies]`.
 fake = ["conformance"]
 

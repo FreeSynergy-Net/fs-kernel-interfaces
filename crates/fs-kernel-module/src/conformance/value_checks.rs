@@ -3,11 +3,10 @@
 //! Pattern: Strategy (+ Registry) - a new standard is one new object plus one registration; a module brings the check of its own
 //! standard through `FormSourceFixture::value_checks`, with no change here.
 
-use fs_jscalendar::time::Zone;
 use fs_kernel_interfaces::forms::{MarkKey, PinnedLabel};
 use fs_kernel_interfaces::object::{Keyed, Registry};
 use fs_kernel_types::contract_name::CheckedName;
-use fs_kernel_types::{BasicValue, Duration};
+use fs_kernel_types::{BasicValue, Duration, TimeZoneName};
 
 use super::css_names::NAMES;
 
@@ -132,8 +131,9 @@ impl ValueCheck for State {
     }
 }
 
-/// `time-zone` = `timeZone` (RFC 8984 section 4.7.1): an IANA name known to the tz database (`fs-jscalendar` reads it, no
-/// parser of our own; a custom `/...` id is refused there).
+/// `time-zone` = `timeZone` (RFC 8984 section 4.7.1): an IANA name known to the tz database, written exactly as the database
+/// writes it (`TimeZoneName` of fs-kernel-types reads it, no parser of our own; `europe/berlin`, `utc`, `zulu`, the tzdata file
+/// `posixrules` and a custom `/...` id are refused).
 struct TimeZone;
 
 impl Keyed for TimeZone {
@@ -144,7 +144,7 @@ impl Keyed for TimeZone {
 
 impl ValueCheck for TimeZone {
     fn holds(&self, text: &str) -> bool {
-        text == text.trim() && Zone::parse(text).is_ok()
+        text == text.trim() && TimeZoneName::parse(text).is_ok()
     }
 }
 
@@ -252,6 +252,29 @@ mod tests {
         assert!(label.holds("mycard.you") && !label.repeats());
         for bad in ["", "You", "you", "My Card", "mycard..you"] {
             assert!(!label.holds(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_shipped_time_zone_check_takes_the_exact_spelling_of_a_database_name() {
+        let (checks, faults) = registry(Vec::new());
+        assert_eq!(faults, Vec::<String>::new());
+        let zone = checks.get("time-zone").expect("shipped");
+        for good in ["Europe/Berlin", "UTC", "Etc/UTC", "US/Pacific", "GMT"] {
+            assert!(zone.holds(good), "{good}");
+        }
+        for bad in [
+            "Mars/Olympus",
+            "europe/berlin",
+            "EUROPE/BERLIN",
+            "utc",
+            "zulu",
+            "posixrules",
+            "/x",
+            "",
+            " Europe/Berlin",
+        ] {
+            assert!(!zone.holds(bad), "{bad}");
         }
     }
 }
