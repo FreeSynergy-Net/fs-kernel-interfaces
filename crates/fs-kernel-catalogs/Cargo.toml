@@ -23,7 +23,7 @@ fs-kernel-os = { path = "../fs-kernel-os", version = "0.10.0", registry = "frees
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.9", registry = "freesynergy" }
 fs-kernel-formats = { path = "../fs-kernel-formats", version = "0.9.0", registry = "freesynergy" }
 # Only for the feature `link`: the ONE link standard (`Dispatch`, `Node`) that offers travel over.
-fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.1", registry = "freesynergy", optional = true }
+fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.2", registry = "freesynergy", optional = true }
 
 [features]
 # The shared conformance rules. Test equipment (it makes a `Vouched` for a named hash), so off by default.

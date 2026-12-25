@@ -15,7 +15,7 @@ fs-kernel-actor-kinds = { path = "../fs-kernel-actor-kinds", version = "0.9.1", 
 # `Answer`: the three-way answer of the decision standard (a leaf).
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.9", registry = "freesynergy" }
 # The generated schema (`people_capnp`): the wire adapter of `PersonFactsAnswer` stands beside the value (not circular: fs-kernel-interfaces does not depend on this crate).
-fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.1", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.2", registry = "freesynergy" }
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 async-trait = "0.1"
 # The text carrier of `facts_wire` writes and reads the capnp message itself.
