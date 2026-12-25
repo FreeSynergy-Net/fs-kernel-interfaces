@@ -166,6 +166,7 @@ impl ModuleRead for OwnerOnlyModule {
                 revision: revisions
                     .get(id)
                     .and_then(|n| RevisionToken::from_wire_text(&n.to_string())),
+                kind: Some(kind()),
                 ..RecordView::default()
             })
             .collect();

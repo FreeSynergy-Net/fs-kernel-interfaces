@@ -59,6 +59,7 @@ impl form_source::Server for FakeSource {
             for (i, row) in (0u32..).zip(&page.rows) {
                 let mut rec = list.reborrow().get(i);
                 rec.set_id(row.id.as_str());
+                rec.set_kind(crate::fake::CARD);
                 if FakeSource::changeable(&row.id) {
                     let mut may = rec.reborrow().init_may(2);
                     may.set(0, "card.move");

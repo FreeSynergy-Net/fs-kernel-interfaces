@@ -29,6 +29,7 @@ struct RecordView {
   hidden @2 :List(HiddenField);
   values @3 :List(Value);  # one `Value` per field; a channel marked `repeats` in forms.txt may repeat its `path`, once per item (rule in `FormSource`)
   revision @4 :Text;  # appended (0.6.12): the revision token of the record, opaque to the host; empty = none. A caller sends it back as `invokeIf.expect`; a module fills it where a command of the type declares `expect: required`
+  kind     @5 :Text;  # appended: the kind of the record (a `KindName`, e.g. `Task`); empty = not named (an old service); the host fills it from the kind of the STORE record
 }
 
 # What a write made or changed (appended with `invoke` in SW-1): the record it points at and a short text for people (a code, never a foreign sentence).

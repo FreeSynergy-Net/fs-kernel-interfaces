@@ -92,6 +92,9 @@ pub struct RecordView {
     /// The revision of the record (`revision` on the wire, empty = none): the token a caller sends back as `Invocation.expect`.
     /// A module fills it on every row where a command of the type declares `expect: required`; otherwise `None`.
     pub revision: Option<RevisionToken>,
+    /// The kind of the record (`kind` on the wire, empty = not named). A row with a record carries exactly the kind of that
+    /// record (the kind of the STORE record; the host fills it). An old row reads `None` and a reader refuses it (`no-kind`).
+    pub kind: Option<crate::object::KindName>,
 }
 
 /// What `page` asks.

@@ -4,9 +4,9 @@
 
 use super::cx::Cx;
 use super::{
-    rules_blob, rules_errors, rules_filter, rules_level2, rules_limits, rules_narrow, rules_order,
-    rules_people_only, rules_read, rules_revision, rules_rights, rules_shape, rules_tree,
-    rules_type, rules_values,
+    rules_blob, rules_errors, rules_filter, rules_kind, rules_level2, rules_limits, rules_narrow,
+    rules_order, rules_people_only, rules_read, rules_revision, rules_rights, rules_shape,
+    rules_tree, rules_type, rules_values,
 };
 use crate::FormSourceFixture;
 use fs_kernel_fixture_kit::Report;
@@ -34,6 +34,7 @@ async fn run_rules(fx: &dyn FormSourceFixture) -> Report {
     rules_rights::may_and_forbidden(&mut cx).await;
     rules_rights::forbidden_set(&mut cx).await;
     rules_revision::revision_served(&mut cx).await;
+    rules_kind::kind_served(&mut cx).await;
     rules_rights::blob(&mut cx).await;
     rules_blob::blob_bytes(&mut cx).await;
     rules_limits::limits(&mut cx).await;

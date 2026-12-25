@@ -18,6 +18,7 @@ mod pinned_rows;
 mod rules_blob;
 mod rules_errors;
 mod rules_filter;
+mod rules_kind;
 mod rules_level2;
 mod rules_limits;
 mod rules_narrow;

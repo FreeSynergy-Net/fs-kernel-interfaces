@@ -6,6 +6,8 @@ Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6
 
 - Changed (text only; AI-written, Claude Sonnet 5.5): the vault wording says what holds. `schema/vault.capnp` no longer says "Only a person writes"; it says the vault checks the peer identity before every method, keeps values away from programs that do not ask for them and from AI helpers that run as another user, and that an AI or bot program running as your own OS user can read what you unlock (no border between programs of one OS user yet). The `vault.*` capability comment says the same. No behaviour changed.
 
+- Added (additive; AI-written, Claude Sonnet 5.5): `RecordView.kind: Option<KindName>` and on the wire `RecordView.kind @5 :Text` in `formsource.capnp` (appended; empty = not named, an old row reads `None` and a reader refuses it as `no-kind`). A row with a record carries exactly the kind of that record; the host fills it from the kind of the store record. Generated code regenerated; the owner-only fake serves its kind. The struct has no serde derive in this crate, so there is no serde default to set.
+
 ## 0.12.0
 
 - Changed (internal, no API change): the `capabilities::name` module moved into its own file `capabilities/name.rs`; `capabilities.rs` is under the line limit again. (AI-written, Claude Sonnet 5.5)

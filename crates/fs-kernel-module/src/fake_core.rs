@@ -141,6 +141,7 @@ impl ModuleRead for FakeCore {
             .map(|row| {
                 let mut v = RecordView::default();
                 v.id = row.id;
+                v.kind = fs_kernel_interfaces::object::KindName::parse(crate::fake::CARD).ok();
                 v.may = offered(CommandKind::Record);
                 v.values = row.values.iter().map(|(p, t)| Value::new(p, t)).collect();
                 v

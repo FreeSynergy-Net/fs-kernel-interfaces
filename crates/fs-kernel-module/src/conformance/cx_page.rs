@@ -69,6 +69,7 @@ pub(crate) async fn page_as(
             values,
             hidden,
             revision: r.get_revision()?.to_string()?,
+            kind: r.get_kind()?.to_string()?,
         });
     }
     Ok(Page {
