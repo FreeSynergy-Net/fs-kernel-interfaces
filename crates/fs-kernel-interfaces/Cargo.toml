@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-interfaces"
 description = "FreeSynergy interface contracts: Cap'n Proto schemas (one owner per topic, draft until 1.0) with committed generated Rust, and the shared provider rule (Unsupported, Capabilities)"
-version = "0.10.0"
+version = "0.10.1"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true

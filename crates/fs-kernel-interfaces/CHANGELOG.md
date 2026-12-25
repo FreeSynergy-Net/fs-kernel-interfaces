@@ -2,7 +2,7 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
-## Unreleased
+## 0.10.1
 
 - Fixed (SECURITY, behaviour fix; AI-written, Claude Sonnet 5.5): `Context::in_person()` is now true only for an actor that is a person AND whose initiator is a person AND without a run, a run mark and a module seat. Before, it was true for an AI seat (actor person, initiator AI) and for a run-marked context, so `Declaration::admit` with `Context::as_ai()` admitted every `human_only` command (shared purge, capture shot and delete, the settings module's `human_only` keys, native words), and the vault `person()` and `leasing()` paths (no run profile) and the profile write (`refuse_profile_write`) accepted it; now all refuse it. `Context::reconnected` relies on `in_person()` alone (same result). Kit rows HO1-HO7 (`tests/audience_human_only.rs`), VA1-VA3 (`tests/vault_ai_seat.rs`) and a row in `tests/object_permit.rs`.
 

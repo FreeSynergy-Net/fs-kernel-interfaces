@@ -11,7 +11,7 @@ publish = ["freesynergy"]
 
 [dependencies]
 # The object model (tree, renderer, command) and the value types; the key trait comes from the registry leaf. No engine, no toolkit, no GPU crate may appear here.
-fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.0", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.1", registry = "freesynergy" }
 # The unit of a fixture hook's answer (`Supported`); the Stage contract has no clock and no seat, so only this is taken.
 fs-kernel-fixture-kit = { path = "../fs-kernel-fixture-kit", version = "0.8.6", registry = "freesynergy" }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.7", registry = "freesynergy" }

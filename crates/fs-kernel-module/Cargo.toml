@@ -24,7 +24,7 @@ fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.9.0", registry
 # The ONE version object (`Version` of fs-kernel-os); the sheet takes plain x.y.z only. Same workspace, no cycle (it does not depend on this crate).
 fs-kernel-os = { path = "../fs-kernel-os", version = "0.10.0", registry = "freesynergy" }
 # Same crate as the rest of this workspace; NO fs-rpc here (it depends on fs-kernel-interfaces itself: two sources in the lock).
-fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.0", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.1", registry = "freesynergy" }
 capnp-rpc = { version = "0.27", optional = true }
 fs-kernel-storage = { path = "../fs-kernel-storage", version = "0.9.1", registry = "freesynergy" }
 # Art `time` is read as the shared type `DateTime` (strict RFC 3339); ONE fs-kernel-types in the lock (the floor of fs-kernel-interfaces, 0.1.7, wins).
@@ -53,4 +53,4 @@ fs-kernel-os = { path = "../fs-kernel-os", version = "0.10.0", registry = "frees
 fs-kernel-module = { path = ".", features = ["fake"] }
 tokio = { version = "1", features = ["rt", "macros"] }
 # `owner::fake::person` builds the person of a test context.
-fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.0", registry = "freesynergy", features = ["fake"] }
+fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.1", registry = "freesynergy", features = ["fake"] }

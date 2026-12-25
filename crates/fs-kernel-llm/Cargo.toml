@@ -12,7 +12,7 @@ publish = ["freesynergy"]
 [dependencies]
 # The run mark the doors stamp (`module::RunMark`), the `Permit` of a run, the declared facts of a command (`CommandFacts`). ONE direction only:
 # nothing in this workspace depends on this crate (test `reverse_edge`).
-fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.0", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.10.1", registry = "freesynergy" }
 # `Measure` (exact decimal, ISO 4217 unit, checked arithmetic), `CommandKey`, `KindName`, the coded errors, the monotonic clock port, the record check of a typed command.
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 # The async method of the stream, as in fs-kernel-storage; no `futures`.
