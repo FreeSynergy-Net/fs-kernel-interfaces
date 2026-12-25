@@ -741,6 +741,7 @@ dependencies = [
 name = "fs-kernel-guard-contract"
 version = "0.10.0"
 dependencies = [
+ "fs-kernel-actor-kinds",
  "fs-kernel-decision",
  "fs-kernel-fixture-kit",
  "fs-kernel-guard-contract",

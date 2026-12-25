@@ -89,7 +89,10 @@ mod tests {
     }
 
     fn name(word: &str) -> ActorId {
-        ActorId::seat(ParticipantName::parse(word).expect("a name"))
+        ActorId::seat(
+            ParticipantName::parse(word).expect("a name"),
+            crate::door::SeatKind::assumed(true),
+        )
     }
 
     fn pass() -> Passed {

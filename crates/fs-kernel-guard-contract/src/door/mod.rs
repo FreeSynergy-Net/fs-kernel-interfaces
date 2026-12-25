@@ -23,6 +23,7 @@ mod evaluate;
 mod facts;
 mod floor;
 mod guard;
+mod listed;
 mod mark;
 mod mark_source;
 mod names;
@@ -31,6 +32,7 @@ mod passed;
 mod problem;
 mod refusal;
 mod registry;
+mod seat;
 mod target;
 mod tree;
 
@@ -42,6 +44,7 @@ pub use evaluate::Evaluator;
 pub use facts::{ActorFacts, FactsFailure};
 pub use floor::ActorsFloor;
 pub use guard::Guard;
+pub use listed::ListedActor;
 pub use mark::HighWaterMark;
 pub use mark_source::{MarkReadError, MarkReading, MarkSource, MarkSourceAsync, ReadyMarkSource};
 pub use names::{GroupName, InstanceName};
@@ -53,5 +56,6 @@ pub use registry::{
     BindingLevel, GuardBody, GuardFamily, GuardRef, GuardRegistry, GuardRegistryAsync, Reading,
     ReadyRegistry, RegistryError,
 };
+pub use seat::SeatKind;
 pub use target::Target;
 pub use tree::{GuardTree, StoredBase, StoredTree};

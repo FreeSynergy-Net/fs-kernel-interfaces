@@ -12,6 +12,8 @@ publish = ["freesynergy"]
 [dependencies]
 # The decision standard: `DecideAsync`, `Ruling`, `Why`, `Needed`.
 fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.9", registry = "freesynergy" }
+# `ActorKindKey` and `KindDirectory`: the kind of a seat comes from the kinds data, never from a list here.
+fs-kernel-actor-kinds = { path = "../fs-kernel-actor-kinds", version = "0.9.1", registry = "freesynergy" }
 # `ProgramName`.
 fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.11.0", registry = "freesynergy" }
 # `RiskClass` (the ONE runtime risk vocabulary), a std-only leaf.

@@ -203,11 +203,13 @@ fn every_branch_positive(tree: &GuardTree) -> bool {
 
 fn judge(tree: &GuardTree, rev: Revision, facts: &dyn ActorFacts) -> Result<Answer, FactsFailure> {
     match tree {
-        GuardTree::Leaf(PositiveRef::Listed(who)) => Ok(if who.contains(facts.actor()) {
-            Answer::Yes
-        } else {
-            Answer::No
-        }),
+        GuardTree::Leaf(PositiveRef::Listed(who)) => {
+            Ok(if who.iter().any(|entry| entry.matches(facts.actor())) {
+                Answer::Yes
+            } else {
+                Answer::No
+            })
+        }
         GuardTree::Leaf(base) => facts.holds(rev, base),
         GuardTree::And(parts) => parts.iter().try_fold(Answer::Yes, |so_far, part| {
             judge(part, rev, facts).map(|next| so_far.and(next))

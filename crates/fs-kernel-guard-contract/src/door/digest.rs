@@ -5,7 +5,7 @@
 use fs_kernel_signing::Digest;
 
 use super::{
-    ActorId, GuardBody, GuardRef, GuardTree, PositiveRef, StoredActor, StoredBase, StoredTree,
+    GuardBody, GuardRef, GuardTree, ListedActor, PositiveRef, StoredActor, StoredBase, StoredTree,
 };
 
 /// The SHA-256 of the bound guard set in its canonical form: every guard as one line (family, kind, instance, level, body), the
@@ -38,7 +38,7 @@ fn list(parts: &[GuardTree]) -> String {
     parts.iter().map(tree).collect::<Vec<_>>().join(",")
 }
 
-fn actor(who: &ActorId) -> String {
+fn actor(who: &ListedActor) -> String {
     match StoredActor::of(who) {
         StoredActor::Person { id } => format!("person:{id}"),
         StoredActor::Seat(name) => format!("seat:{name}"),

@@ -4,7 +4,7 @@
 
 use crate::door::{
     ActorId, BindingLevel, Guard, GuardBody, GuardBounds, GuardFamily, GuardProblem, GuardRef,
-    GuardTree, PositiveRef, RefusalCode, Refused, StoredActor, StoredBase, StoredTree,
+    GuardTree, ListedActor, PositiveRef, RefusalCode, Refused, StoredActor, StoredBase, StoredTree,
 };
 
 use super::drive::{Checks, Drive};
@@ -14,7 +14,8 @@ use super::helpers::{name, operator, person, step_for, target};
 const ADA: &str = "urn:uuid:018f0000-0000-7000-8000-00000000000a";
 const BOB: &str = "urn:uuid:018f0000-0000-7000-8000-00000000000b";
 
-fn listed(who: Vec<ActorId>) -> GuardRef {
+fn listed(who: &[ActorId]) -> GuardRef {
+    let who = who.iter().map(ListedActor::from).collect();
     let guard = Guard::new(GuardTree::Leaf(PositiveRef::Listed(who))).expect("a guard");
     GuardRef::new(
         operator("guard.actors", "listed"),
@@ -25,7 +26,7 @@ fn listed(who: Vec<ActorId>) -> GuardRef {
 }
 
 /// Whether `actor` passes a guard that lists `who`; the floor releases the actor.
-fn passes(drive: &dyn Drive, who: Vec<ActorId>, actor: &ActorId) -> bool {
+fn passes(drive: &dyn Drive, who: &[ActorId], actor: &ActorId) -> bool {
     let registry = FakeRegistry::at(1, vec![listed(who)]);
     let facts = FakeFacts::human(actor.clone());
     drive
@@ -43,23 +44,23 @@ fn passes(drive: &dyn Drive, who: Vec<ActorId>, actor: &ActorId) -> bool {
 pub fn run(report: &mut Checks, drive: &dyn Drive) {
     let (ada, bob, seat_ada) = (person(ADA), person(BOB), name("ada"));
     report.ensure(
-        !passes(drive, vec![seat_ada.clone()], &ada),
+        !passes(drive, std::slice::from_ref(&seat_ada), &ada),
         "door 16: a person is not the seat of the same name (a seat entry never matches a person)",
     );
     report.ensure(
-        !passes(drive, vec![ada.clone()], &seat_ada),
+        !passes(drive, std::slice::from_ref(&ada), &seat_ada),
         "door 16: a seat is not the person (a person entry never matches a seat)",
     );
     report.ensure(
-        passes(drive, vec![ada.clone()], &ada),
+        passes(drive, std::slice::from_ref(&ada), &ada),
         "door 16: a person entry passes that person",
     );
     report.ensure(
-        !passes(drive, vec![ada.clone()], &bob),
+        !passes(drive, std::slice::from_ref(&ada), &bob),
         "door 16: a person entry passes ONLY that person",
     );
     report.ensure(
-        passes(drive, vec![seat_ada.clone()], &seat_ada),
+        passes(drive, std::slice::from_ref(&seat_ada), &seat_ada),
         "door 16: a seat entry passes that seat",
     );
 
@@ -70,7 +71,7 @@ pub fn run(report: &mut Checks, drive: &dyn Drive) {
     report.ensure(
         passes(
             drive,
-            vec![ada.clone()],
+            std::slice::from_ref(&ada),
             &person("URN:UUID:018F0000-0000-7000-8000-00000000000A"),
         ),
         "door 17: a person in another spelling passes the entry of the first spelling",

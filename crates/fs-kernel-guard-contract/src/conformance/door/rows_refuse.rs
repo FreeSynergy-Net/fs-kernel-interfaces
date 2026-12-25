@@ -9,7 +9,7 @@ use crate::door::{
 
 use super::drive::{Checks, Drive};
 use super::fakes::{Failing, FakeFacts, FakeRegistry};
-use super::helpers::{bound, human, member, name, operator, step, target};
+use super::helpers::{bound, entry, human, member, name, operator, step, target};
 
 fn code(got: &Result<Passed, Refused>) -> Option<RefusalCode> {
     got.as_ref().err().map(Refused::refusal_code)
@@ -98,7 +98,7 @@ fn levels_and_two_guards(report: &mut Checks, drive: &dyn Drive) {
     let kind_refuses = bound(
         "kind",
         BindingLevel::Kind,
-        GuardTree::Leaf(PositiveRef::Listed(vec![name("bob")])),
+        GuardTree::Leaf(PositiveRef::Listed(vec![entry("bob")])),
     );
     let object_passes = bound("object", BindingLevel::Object, human());
     let run = |guards: Vec<GuardRef>| {

@@ -46,6 +46,8 @@ pub enum GuardProblem {
     BadActor,
     /// An allow-list is longer than the bound.
     ListTooLong,
+    /// A seat names a kind the actor kinds data does not know.
+    UnknownSeatKind,
     /// The stored form holds a connective a guard must never have.
     ForbiddenConnective(Connective),
 }
@@ -60,6 +62,9 @@ impl fmt::Display for GuardProblem {
             Self::TooDeep => f.write_str("the tree is deeper than the bound"),
             Self::UnknownActor => f.write_str("a stored actor has an unknown kind"),
             Self::BadActor => f.write_str("a stored actor does not parse"),
+            Self::UnknownSeatKind => {
+                f.write_str("a seat names a kind the kinds data does not know")
+            }
             Self::ListTooLong => f.write_str("an allow-list is longer than the bound"),
             Self::TooLarge => f.write_str("the tree has more nodes than the bound"),
             Self::BranchWithoutPositive => f.write_str("an OR branch has no positive base"),

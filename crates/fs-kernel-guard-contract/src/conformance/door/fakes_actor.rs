@@ -10,7 +10,7 @@ use fs_kernel_types::Revision;
 use crate::door::{
     ActorFacts, ActorsFloor, FactsFailure, HighWaterMark, OperatorRef, PositiveRef, Target,
 };
-use crate::door::{ActorId, MarkReadError, MarkSource};
+use crate::door::{ActorId, ListedActor, MarkReadError, MarkSource};
 
 /// Pattern: Fake - the facts about one participant: human or not, and in every group until a revision (a revoke).
 pub struct FakeFacts {
@@ -100,7 +100,8 @@ impl ActorFacts for FakeFacts {
     }
 }
 
-/// Pattern: Fake - the compiled actors floor: an actor passes only if it is released (an AI not released is refused).
+/// Pattern: Fake - the compiled actors floor: a person passes only if released; a seat is judged by its kind (an AI that is not released
+/// is refused, every other seat passes). A seat counts as released by NAME.
 pub struct FakeFloor {
     operator: OperatorRef,
     released: Vec<ActorId>,
@@ -120,10 +121,14 @@ impl ActorsFloor for FakeFloor {
     }
 
     fn judge(&self, _: Revision, _: &Target, actor: &ActorId) -> Result<Answer, FactsFailure> {
-        Ok(if self.released.contains(actor) {
-            Answer::Yes
-        } else {
-            Answer::No
+        let released = self
+            .released
+            .iter()
+            .any(|who| ListedActor::from(who).matches(actor));
+        Ok(match actor {
+            ActorId::Seat { kind, .. } => kind.floor_says(released),
+            _ if released => Answer::Yes,
+            _ => Answer::No,
         })
     }
 }

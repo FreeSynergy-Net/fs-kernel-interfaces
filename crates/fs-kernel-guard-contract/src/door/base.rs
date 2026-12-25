@@ -2,8 +2,8 @@
 //!
 //! Pattern: Value Object over a closed set - each base NAMES who passes.
 
-use super::ActorId;
 use super::GroupName;
+use super::ListedActor;
 
 /// Pattern: Value Object - a positive base: a statement that says WHO passes. There is no `Any`, `Everyone` or `True` base,
 /// and an empty allow-list lets NOBODY pass (never "no list = all").
@@ -16,9 +16,9 @@ pub enum PositiveRef {
     MemberOf(GroupName),
     /// The actor is an ACTIVE member of the group (a blocked or suspended member loses this base itself).
     ActiveMemberOf(GroupName),
-    /// The actor is one of these (an allow-list of persons and seats; the VARIANT matches first, so a seat named like a person is not
+    /// The actor is one of these (an allow-list of persons and seats BY NAME, never by kind; the VARIANT matches first, so a seat named like a person is not
     /// that person; empty = nobody, refused when the guard is made).
-    Listed(Vec<ActorId>),
+    Listed(Vec<ListedActor>),
 }
 
 impl PositiveRef {

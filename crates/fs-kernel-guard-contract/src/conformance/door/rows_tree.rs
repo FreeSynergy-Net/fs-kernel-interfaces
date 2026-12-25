@@ -9,7 +9,7 @@ use crate::door::{
 
 use super::drive::{Checks, Drive};
 use super::fakes::{FakeFacts, FakeRegistry};
-use super::helpers::{active, human, member, name, step, target};
+use super::helpers::{active, entry, human, member, name, step, target};
 use crate::door::{
     BindingLevel, DEFAULT_MAX_LISTED, GuardBody, GuardFamily, GuardRef, RefusalCode,
 };
@@ -172,7 +172,7 @@ fn bounded(report: &mut Checks, drive: &dyn Drive) {
         "door 12: a huge stored list is refused while it is converted",
     );
     // The length of an allow-list is bounded data.
-    let who = |n: usize| (0..n).map(|i| name(&format!("p{i}"))).collect::<Vec<_>>();
+    let who = |n: usize| (0..n).map(|i| entry(&format!("p{i}"))).collect::<Vec<_>>();
     let long = who(DEFAULT_MAX_LISTED + 1);
     report.ensure(
         Guard::new(GuardTree::Leaf(PositiveRef::Listed(long.clone())))

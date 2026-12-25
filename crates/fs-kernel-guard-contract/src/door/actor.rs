@@ -4,7 +4,7 @@
 
 use fs_kernel_types::{BasicValue, PersonArt, PersonRef, Reference, TypeProblem};
 
-use super::GuardProblem;
+use super::{GuardProblem, ListedActor, SeatKind};
 use crate::ParticipantName;
 
 /// Pattern: Value Object - a person as the door knows them: the canonical [`PersonRef`] (id [`Reference`] in its normal form, art
@@ -20,16 +20,23 @@ impl PersonActor {
     }
 }
 
-/// Pattern: Value Object over a closed set - the actor of a step: a person, or a seat (an AI or a bot, a [`ParticipantName`]).
-/// The variants never match each other: a seat named like a person is not that person, and the other way round. `non_exhaustive`:
-/// a third kind may come, and a stored guard that names an unknown kind is refused at load (`UnknownActor`).
+/// Pattern: Value Object over a closed set - the actor of a step: a person, or a seat (an AI or a bot: a [`ParticipantName`] and its
+/// [`SeatKind`]). The variants never match each other: a seat named like a person is not that person, and the other way round. A
+/// seat carries its kind as a fact of the door; an allow-list ([`ListedActor`]) names seats by name only. `non_exhaustive`: a
+/// third variant may come, and a stored guard that names an unknown tag is refused at load (`UnknownActor`).
 #[non_exhaustive]
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ActorId {
     /// A person, by the canonical person reference taken from the door's seat fact.
     Person(PersonActor),
-    /// A seat, by its participant name.
-    Seat(ParticipantName),
+    /// A seat: its participant name and its kind. Built only by the door ([`ActorId::seat_of`]).
+    #[non_exhaustive]
+    Seat {
+        /// The participant name.
+        name: ParticipantName,
+        /// The kind of the seat, as the kinds data declares it.
+        kind: SeatKind,
+    },
 }
 
 impl ActorId {
@@ -49,10 +56,23 @@ impl ActorId {
         Ok(Self::Person(PersonActor(PersonRef { abzug: None, ..who })))
     }
 
-    /// A seat actor.
+    /// A seat actor. Only the door builds one, from its seat fact; the kind is checked against the kinds data it holds, so a word
+    /// the data does not know never becomes a seat. A caller's claim about what kind of seat it is never reaches this.
+    ///
+    /// # Errors
+    /// [`GuardProblem::UnknownSeatKind`]: the directory does not know `kind`.
+    pub fn seat_of(
+        directory: &dyn fs_kernel_actor_kinds::KindDirectory,
+        name: ParticipantName,
+        kind: &fs_kernel_actor_kinds::ActorKindKey,
+    ) -> Result<Self, GuardProblem> {
+        Ok(Self::seat(name, SeatKind::resolve(directory, kind)?))
+    }
+
+    /// A seat actor from a kind that is already checked: crate-internal (the kit and the tests).
     #[must_use]
-    pub fn seat(name: ParticipantName) -> Self {
-        Self::Seat(name)
+    pub(crate) fn seat(name: ParticipantName, kind: SeatKind) -> Self {
+        Self::Seat { name, kind }
     }
 }
 
@@ -67,7 +87,7 @@ pub enum StoredActor {
         /// The id text.
         id: String,
     },
-    /// A seat: the participant name.
+    /// A seat: the participant name. The stored form has NO kind: an allow-list matches seats by name only.
     Seat(String),
     /// A tag this build does not know (a newer writer, or an edit outside the editor): refused at load.
     Unknown {
@@ -89,8 +109,8 @@ impl StoredActor {
         Self::Person { id: id.to_owned() }
     }
 
-    /// Parse once: the actor, or the problem that refuses the guard.
-    pub(crate) fn parse(&self) -> Result<ActorId, GuardProblem> {
+    /// Parse once: the entry, or the problem that refuses the guard.
+    pub(crate) fn parse(&self) -> Result<ListedActor, GuardProblem> {
         match self {
             Self::Person { id } => {
                 let id = Reference::parse(id).map_err(|_| GuardProblem::BadActor)?;
@@ -99,25 +119,25 @@ impl StoredActor {
                     art: PersonArt::Person,
                     abzug: None,
                 };
-                ActorId::person(who).map_err(|_| GuardProblem::BadActor)
+                ListedActor::person(who).map_err(|_| GuardProblem::BadActor)
             }
             Self::Seat(name) => {
                 use fs_kernel_types::CheckedName as _;
                 ParticipantName::parse(name)
-                    .map(ActorId::Seat)
+                    .map(ListedActor::Seat)
                     .map_err(|_| GuardProblem::BadActor)
             }
             Self::Unknown { .. } => Err(GuardProblem::UnknownActor),
         }
     }
 
-    /// The stored form of a parsed actor (the canonical text).
-    pub(crate) fn of(actor: &ActorId) -> Self {
-        match actor {
-            ActorId::Person(who) => Self::Person {
+    /// The stored form of a parsed entry (the canonical text): names only, never a kind.
+    pub(crate) fn of(entry: &ListedActor) -> Self {
+        match entry {
+            ListedActor::Person(who) => Self::Person {
                 id: who.person_ref().id.canonical(),
             },
-            ActorId::Seat(name) => Self::Seat(name.to_string()),
+            ListedActor::Seat(name) => Self::Seat(name.to_string()),
         }
     }
 }

@@ -36,7 +36,10 @@ impl ActorFacts for Facts {
 
 fn facts(human: Answer) -> Facts {
     Facts {
-        actor: ActorId::seat(ParticipantName::parse("ada").expect("a name")),
+        actor: ActorId::seat(
+            ParticipantName::parse("ada").expect("a name"),
+            crate::door::SeatKind::assumed(true),
+        ),
         human,
     }
 }
@@ -140,9 +143,9 @@ fn the_three_values_are_kleene_and_a_threshold_counts_open() {
     .expect("a guard");
     assert_eq!(k.judge(rev, &facts(Answer::Yes)), Ok(Answer::No));
     assert_eq!(k.judge(rev, &facts(Answer::Open)), Ok(Answer::No));
-    let listed = Guard::new(leaf(PositiveRef::Listed(vec![ActorId::seat(
-        ParticipantName::parse("ada").expect("a name"),
-    )])))
+    let listed = Guard::new(leaf(PositiveRef::Listed(vec![
+        crate::door::ListedActor::seat(ParticipantName::parse("ada").expect("a name")),
+    ])))
     .expect("a guard");
     assert_eq!(listed.judge(rev, &facts(Answer::No)), Ok(Answer::Yes));
 }

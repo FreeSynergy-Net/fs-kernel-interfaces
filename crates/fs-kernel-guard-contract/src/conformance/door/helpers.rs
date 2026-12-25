@@ -7,20 +7,52 @@ use fs_kernel_types::CheckedName;
 use fs_kernel_types::contract_name::{CommandKey, KindName};
 
 use crate::ParticipantName;
+use fs_kernel_actor_kinds::ActorKindKey;
+
 use crate::door::{
     ActorId, BindingLevel, Evaluator, GroupName, Guard, GuardBody, GuardFamily, GuardRef,
-    GuardTree, InstanceName, OperatorRef, PositiveRef, StoredActor, StoredTree,
+    GuardTree, InstanceName, ListedActor, OperatorRef, PositiveRef, StoredActor, StoredTree,
 };
 
+use super::fake_kinds::FakeKindDirectory;
 use super::fakes::FakeFloor;
 
+/// A seat of the kind `ai` (the floor refuses it until it is released).
 pub fn name(word: &str) -> ActorId {
-    ActorId::seat(ParticipantName::parse(word).expect("a participant name"))
+    seat_of_kind(word, &ActorKindKey::ai())
+}
+
+/// A seat of a kind that is no AI (the floor lets it through).
+pub fn plain(word: &str) -> ActorId {
+    seat_of_kind(word, &key("core.bot"))
+}
+
+/// A seat of the kind `kind`, built the way the door builds it: against the kinds data.
+pub fn seat_of_kind(word: &str, kind: &ActorKindKey) -> ActorId {
+    ActorId::seat_of(
+        &FakeKindDirectory::standard(),
+        ParticipantName::parse(word).expect("a participant name"),
+        kind,
+    )
+    .expect("a seat of a known kind")
+}
+
+/// The key of a kind (a valid text).
+pub fn key(text: &str) -> ActorKindKey {
+    ActorKindKey::parse(text).expect("an actor kind key")
+}
+
+/// The allow-list entry that names a seat by name.
+pub fn entry(word: &str) -> ListedActor {
+    ListedActor::seat(ParticipantName::parse(word).expect("a participant name"))
 }
 
 /// A person with the id text `id` (any spelling of the reference).
 pub fn person(id: &str) -> ActorId {
-    StoredActor::person(id).parse().expect("a person")
+    match StoredActor::person(id).parse().expect("a person") {
+        ListedActor::Person(who) => ActorId::Person(who),
+        _ => unreachable!("a stored person parses to a person"),
+    }
 }
 
 pub fn group(word: &str) -> GroupName {
