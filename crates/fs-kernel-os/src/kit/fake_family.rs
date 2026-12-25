@@ -9,7 +9,8 @@ use crate::OsRefusal;
 
 use crate::offered::first_here;
 use crate::{
-    ActivitySource, FamilyName, Fit, Offered, OsFamily, PackageSystem, Places, Privilege, Processes,
+    ActivitySource, FamilyName, Fit, Offered, OsFamily, PackageSystem, Places, Privilege,
+    Processes, ScreenSource,
 };
 
 /// Pattern: Value Object - what a family says about ONE part.
@@ -37,6 +38,8 @@ pub struct FakeFamily {
     pub processes: Stand<dyn Processes>,
     /// The stand on `activity`.
     pub activity: Stand<dyn ActivitySource>,
+    /// The stand on `screen`.
+    pub screen: Stand<dyn ScreenSource>,
     /// The package systems of this family.
     pub packages: Vec<Arc<dyn PackageSystem>>,
 }
@@ -57,6 +60,7 @@ impl FakeFamily {
             places: Stand::Ask,
             processes: Stand::Ask,
             activity: Stand::Ask,
+            screen: Stand::Ask,
             packages: Vec::new(),
         }
     }
@@ -114,6 +118,10 @@ impl OsFamily for FakeFamily {
         stand(&self.activity, "os.activity", &self.parents, |p| {
             p.activity()
         })
+    }
+
+    fn screen(&self) -> Offered<'_, dyn ScreenSource> {
+        stand(&self.screen, "os.screen", &self.parents, |p| p.screen())
     }
 
     fn own_package_systems(&self) -> Vec<&dyn PackageSystem> {

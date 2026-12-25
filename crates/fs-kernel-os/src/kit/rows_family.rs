@@ -18,6 +18,7 @@ pub fn check_root(root: &dyn OsFamily) -> Vec<&'static str> {
         said(root.places().away()),
         said(root.processes().away()),
         said(root.activity().away()),
+        said(root.screen().away()),
     ];
     if !all_away.iter().all(|one| *one) {
         broken.push("K1 the root answers every part away, with a reason");

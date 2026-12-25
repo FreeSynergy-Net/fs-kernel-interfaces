@@ -1,4 +1,4 @@
-//! The conformance kit of the OS contract: rows K1 to K18, and ONE fake per part.
+//! The conformance kit of the OS contract: rows K1 to K20, and ONE fake per part.
 //!
 //! Every family repo runs these rows (section 7a.5); a row returns the broken rows as words, empty means conformant (the shape
 //! of `check_package_state` in `fs-kernel-interfaces`).
@@ -23,8 +23,9 @@
 //! | K17 | [`check_system_tool`] | `Places::system_tool` proves only a root-owned tool below a tools place, no link, not writable by others, absolute; a tool is no program of ours and the other way round |
 //! | K18 | [`check_system_tool_never_started`] | `Processes::start` refuses a system tool: it is never a person's program |
 //! | K19 | [`check_process_handle`] | a started program is held by its handle: alive, one stop request reaches it, then it is gone; a second stop signals nothing (no signal to a reused number) and is no error |
+//! | K20 | [`check_screen`] | a source lists what it was given; a source that cannot be asked refuses and never answers with an empty list; a minimized window is listed as minimized |
 //!
-//! ROW NUMBERS IN USE: K1 to K19 (K13 is also the label of the last sub-checks of the elevation row K12). The NEXT FREE number is K20: keep this
+//! ROW NUMBERS IN USE: K1 to K20 (K13 is also the label of the last sub-checks of the elevation row K12). The NEXT FREE number is K21: keep this
 //! table sorted and take the next one, so no number is used twice.
 //!
 //! K8 runs at the level of a package system; the state kit of the door (`check_package_state`) runs in `fs-os` over the generic
@@ -39,12 +40,14 @@ mod fake_package;
 mod fake_places;
 mod fake_privilege;
 mod fake_processes;
+mod fake_screen;
 mod hosts;
 mod rows_confinement;
 mod rows_family;
 mod rows_places;
 mod rows_process;
 mod rows_run;
+mod rows_screen;
 
 pub use fake_activity::FakeActivity;
 pub use fake_confinement::FakeConfinement;
@@ -53,6 +56,7 @@ pub use fake_package::FakePackageSystem;
 pub use fake_places::FakePlaces;
 pub use fake_privilege::FakePrivilege;
 pub use fake_processes::{FakeProcesses, ProcessesCase};
+pub use fake_screen::FakeScreen;
 pub use hosts::{HostSample, samples};
 pub use rows_confinement::{ConfinementFixture, check_confinement};
 pub use rows_family::{SecurityRow, check_one_family_per_host, check_root, check_security_table};
@@ -63,3 +67,4 @@ pub use rows_process::{
     check_switching_defaults, check_system_tool_never_started,
 };
 pub use rows_run::{PrivilegeFixture, check_elevation_stages, check_privilege};
+pub use rows_screen::check_screen;

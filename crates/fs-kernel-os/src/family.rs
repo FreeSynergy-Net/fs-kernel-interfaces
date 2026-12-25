@@ -11,7 +11,7 @@ use crate::link::Way;
 use crate::offered::first_here;
 use crate::{
     ActivitySource, Confinement, FamilyName, Fit, Offered, PackageSystem, Places, Privilege,
-    Processes,
+    Processes, ScreenSource,
 };
 
 /// Pattern: Template - one operating-system family. Default methods ask the parents in declared order; the root answers
@@ -46,6 +46,11 @@ pub trait OsFamily: Send + Sync {
     /// Whether the person is active or idle.
     fn activity(&self) -> Offered<'_, dyn ActivitySource> {
         first_here("os.activity", self.parents(), |p| p.activity())
+    }
+
+    /// The screens and windows the machine shows (a list only, no pixels); away where the family cannot list them.
+    fn screen(&self) -> Offered<'_, dyn ScreenSource> {
+        first_here("os.screen", self.parents(), |p| p.screen())
     }
 
     /// Confining the running process (what it may reach once it parses untrusted files); away where the family has no way.

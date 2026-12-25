@@ -5,7 +5,8 @@
 //!   [`Offered::Away`] (fail closed).
 //! * The parts, each [`Offered`] as here or away: [`Privilege`] (asks the person every time), [`Places`] (the anchors and the
 //!   ONE check that makes a [`TrustedProgram`]), [`Processes`] (start as the person, `running` with `Unknown` counting as
-//!   yes), [`ActivitySource`] (active, idle or unavailable, never a guess), and 0..n [`PackageSystem`]s.
+//!   yes), [`ActivitySource`] (active, idle or unavailable, never a guess), [`ScreenSource`] (the screens and windows that exist: a list
+//!   only, no pixels), and 0..n [`PackageSystem`]s.
 //!   [`OsFamily::link`] is a part too, asked like the others: the way a program is reached; the module [`link`] holds its traits and
 //!   who is on the other end (the Caller is sealed there).
 //! * [`FamilyRegistry`] picks the MOST DERIVED family that fits a host; a tie is no family. [`DistroProfiles`] are data that
@@ -66,6 +67,7 @@ mod profiles;
 mod prove;
 mod registry;
 mod run_output;
+mod screen;
 mod session_person;
 mod trusted;
 pub mod windows_name;
@@ -105,5 +107,6 @@ pub use profiles::{DistroProfile, DistroProfiles, FACT_ID, FACT_ID_LIKE, Profile
 pub use prove::{declare_binary, trust_declared, trust_program, trust_system_tool};
 pub use registry::{FamilyRegistry, NoFamily};
 pub use run_output::{BUFFER_BYTES, Finished, MAX_BYTES, MAX_LINES, RunOutput, TailBuffer};
+pub use screen::{ScreenId, ScreenInfo, ScreenSource, WindowId, WindowInfo};
 pub use session_person::{SESSION_PERSON_MAX, SessionPerson};
 pub use trusted::{DeclaredBinary, FileIdentity, ProgramOrigin, TrustedProgram};
