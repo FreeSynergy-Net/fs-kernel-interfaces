@@ -1,0 +1,146 @@
+# The table of known licenses (card LC-2): one row per SPDX id, every column stated in every row (a missing or unknown
+# column is a parse error and the whole table is then NoTable: everything denied).
+#
+# Columns: reproduce (store a copy), distribute (redistribute), derive (adapt into our own records), commercialize
+# (commercial use: NOT an action of its own but a CONDITION on every action: where it is false, reproduce, distribute and derive
+# are denied in a commercial use and not-yet when no purpose is named), keep_private (keeping a private copy: true for every row
+# that may reproduce, and the ONLY permission of an unstated license), duties (a LIST of words from the closed vocabulary
+# attribution, share-alike, notice-file, mark-changes; an unknown word makes the whole table empty).
+# Duties are attached to every permitted action except keep_private. This is STRICTER than the licenses, which tie share-alike
+# to sharing adapted work and the notice duties to distribution: stricter is safe. `source` is the legal text read,
+# `read_on` the day it was read. A "no" or an action not stated is not allowed.
+# Versions are separate rows (CC-BY-SA-3.0 and CC-BY-SA-4.0). "Or later" only where the SPDX expression says so.
+# CC-BY-NC-4.0: only for non-commercial purposes, so commercialize is no; CC-BY-ND-4.0: adapted material may not be shared,
+# so derive is no. ODbL-1.0 covers database rights (a database licence), not software copyright.
+
+[[license]]
+id = "CC0-1.0"
+source = "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = true
+keep_private = true
+duties = []
+
+[[license]]
+id = "MIT"
+source = "https://spdx.org/licenses/MIT.html"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = true
+keep_private = true
+duties = ["attribution"]
+
+[[license]]
+id = "ISC"
+source = "https://spdx.org/licenses/ISC.html"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = true
+keep_private = true
+duties = ["attribution"]
+
+[[license]]
+id = "Apache-2.0"
+source = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = true
+keep_private = true
+duties = ["attribution", "notice-file", "mark-changes"]
+
+[[license]]
+id = "Unicode-3.0"
+source = "https://www.unicode.org/license.txt"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = true
+keep_private = true
+duties = ["attribution"]
+
+[[license]]
+id = "CC-BY-4.0"
+source = "https://creativecommons.org/licenses/by/4.0/legalcode"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = true
+keep_private = true
+duties = ["attribution"]
+
+[[license]]
+id = "CC-BY-SA-3.0"
+source = "https://creativecommons.org/licenses/by-sa/3.0/legalcode"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = true
+keep_private = true
+duties = ["attribution", "share-alike"]
+
+[[license]]
+id = "CC-BY-SA-4.0"
+source = "https://creativecommons.org/licenses/by-sa/4.0/legalcode"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = true
+keep_private = true
+duties = ["attribution", "share-alike"]
+
+[[license]]
+id = "ODbL-1.0"
+source = "https://opendatacommons.org/licenses/odbl/1-0/"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = true
+keep_private = true
+duties = ["attribution", "share-alike"]
+
+[[license]]
+id = "CC-BY-NC-4.0"
+source = "https://creativecommons.org/licenses/by-nc/4.0/legalcode"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = true
+commercialize = false
+keep_private = true
+duties = ["attribution"]
+
+[[license]]
+id = "CC-BY-ND-4.0"
+source = "https://creativecommons.org/licenses/by-nd/4.0/legalcode"
+read_on = "2026-12-25"
+reproduce = true
+distribute = true
+derive = false
+commercialize = true
+keep_private = true
+duties = ["attribution"]
+
+[[license]]
+id = "LicenseRef-fs-unstated"
+source = "own: no legal text; no license stated means all rights reserved, so only keeping a copy private"
+read_on = "2026-12-25"
+reproduce = false
+distribute = false
+derive = false
+commercialize = false
+keep_private = true
+duties = []

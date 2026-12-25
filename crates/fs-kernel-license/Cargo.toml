@@ -18,6 +18,8 @@ fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 # The one reader of SPDX expressions (Apache-2.0, EmbarkStudios); no own parser. Pinned exactly: the meaning of an
 # expression is a standard fact, a new version is read before it is taken.
 spdx = "=0.13.8"
+# Reads the table of known licenses (`data/known-licenses.toml`); parse only, no serde.
+toml = { version = "0.8", default-features = false, features = ["parse"] }
 # The frame of every conformance run; only for the kit.
 fs-kernel-types-conformance = { version = "0.2.6", registry = "freesynergy", optional = true }
 async-trait = { version = "0.1", optional = true }

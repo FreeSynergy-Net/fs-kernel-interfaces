@@ -795,6 +795,7 @@ dependencies = [
  "fs-kernel-types",
  "fs-kernel-types-conformance",
  "spdx",
+ "toml 0.8.23",
 ]
 
 [[package]]

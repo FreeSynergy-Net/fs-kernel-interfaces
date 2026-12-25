@@ -13,7 +13,10 @@
 //!   than any source. A personal [`Override`] stays with its person unless its claim says it may be passed on.
 //! * [`Claim`] says where a statement came from ([`Provenance`]), who stated it ([`StatedBy`]), when, in which words.
 //!
-//! Deliberately not here: the table of licenses (LC-2), reading license files, enforcement (the door enforces; this only
+//! * [`KnownLicenses`] - the table of known licenses (LC-2): data that ships with the crate (`data/known-licenses.toml`), every
+//!   row states every column, a file that does not read gives NO rows (nothing known, nothing allowed).
+//!
+//! Deliberately not here: reading license files of other projects, enforcement (the door enforces; this only
 //! answers), and any license policy in code.
 //!
 //! Pattern: Specification on the decision standard - the license answers for itself. Deviation: a duty names an action
@@ -36,6 +39,7 @@ mod kinds;
 #[cfg(feature = "conformance")]
 pub mod kit;
 mod known;
+mod known_licenses;
 mod license;
 mod license_accepts;
 mod license_join;
@@ -51,6 +55,7 @@ mod policy;
 mod purpose;
 mod rule;
 mod stated_by;
+mod table_problem;
 mod term;
 mod unmet;
 mod until;
@@ -66,6 +71,7 @@ pub use duty::Duty;
 pub use fs_kernel_types::{Origin, PersonProfileRef, Provenance};
 pub use granted::Granted;
 pub use known::{KnownPolicies, NoTable, PolicyTable};
+pub use known_licenses::KnownLicenses;
 pub use license::License;
 pub use license_key::LicenseKey;
 pub use license_name::LicenseName;
@@ -78,6 +84,7 @@ pub use policy::Policy;
 pub use purpose::Purpose;
 pub use rule::Rule;
 pub use stated_by::StatedBy;
+pub use table_problem::{RowSource, TableProblem};
 pub use term::{Action, DutyKind, TERM_MAX, Term};
 pub use unmet::Unmet;
 pub use until::Until;
