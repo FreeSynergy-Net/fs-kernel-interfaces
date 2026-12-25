@@ -63,7 +63,7 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-module
-          version: "0.10.0"
+          version: "0.11.0"
       - name: semver fs-kernel-events
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
