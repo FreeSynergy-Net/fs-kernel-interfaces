@@ -66,8 +66,12 @@ impl PrivatePath {
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Argument {
-    /// A word compiled into the program (`install`, `-y`, `--`): only a `&'static str`, so no run-time text can be one.
+    /// A word compiled into the program (`install`, `-y`): only a `&'static str`, so no run-time text can be one. The word `--`
+    /// is no flag: it is written [`EndOfOptions`](Self::EndOfOptions), so a run can be counted and checked for it.
     Flag(&'static str),
+    /// The marker `--`: every argument after it is read as a positional, never as an option. At most one per run, and it stands
+    /// before the first package or file (refused otherwise, when the run is built).
+    EndOfOptions,
     /// The name of a package: a plain name that cannot start with `-` or `.`.
     Package(PackageName),
     /// A file of the private place.
@@ -80,6 +84,7 @@ impl Argument {
     pub fn rendered(&self) -> OsString {
         match self {
             Self::Flag(word) => OsString::from(*word),
+            Self::EndOfOptions => OsString::from("--"),
             Self::Package(name) => OsString::from(name.as_str()),
             Self::File(file) => file.path().as_os_str().to_owned(),
         }

@@ -100,6 +100,7 @@ impl ElevatedRun {
                 "only a tool of the system is run elevated",
             ));
         }
+        check_end_of_options(&arguments)?;
         let rendered = arguments.iter().map(Argument::rendered).collect();
         Ok(Self {
             program,
@@ -125,6 +126,36 @@ impl ElevatedRun {
     pub fn typed_arguments(&self) -> &[Argument] {
         &self.typed
     }
+}
+
+/// The rules of the marker `--`: written only as `EndOfOptions`, at most once, and before the first package or file. Whatever
+/// follows the marker is passed on unchanged.
+fn check_end_of_options(arguments: &[Argument]) -> Result<(), OsRefusal> {
+    let mut marker_seen = false;
+    let mut positional_seen = false;
+    for argument in arguments {
+        match argument {
+            Argument::Flag("--") => {
+                return Err(OsRefusal::forbidden(
+                    "the word `--` is written as Argument::EndOfOptions, never as a flag",
+                ));
+            }
+            Argument::EndOfOptions if marker_seen => {
+                return Err(OsRefusal::forbidden(
+                    "a run has at most one end-of-options marker",
+                ));
+            }
+            Argument::EndOfOptions if positional_seen => {
+                return Err(OsRefusal::forbidden(
+                    "the end-of-options marker must stand before the first package or file",
+                ));
+            }
+            Argument::EndOfOptions => marker_seen = true,
+            Argument::Package(_) | Argument::File(_) => positional_seen = true,
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 /// Pattern: Strategy - asks the person, then runs ONE command with more rights.

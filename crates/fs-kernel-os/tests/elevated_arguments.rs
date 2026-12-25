@@ -85,7 +85,7 @@ fn arguments_are_rendered_as_the_program_receives_them() {
         tool,
         vec![
             Argument::Flag("install"),
-            Argument::Flag("--"),
+            Argument::EndOfOptions,
             Argument::Package(PackageName::new("fs-demo").unwrap()),
             Argument::File(PrivatePath::new(&place, &file).unwrap()),
         ],
@@ -118,4 +118,95 @@ fn a_program_without_the_identity_of_a_checked_file_is_never_elevated() {
     assert!(tool.identity().is_none());
     let refused = ElevatedRun::new(tool, Vec::new()).unwrap_err();
     assert_eq!(refused.kind(), OsRefusalKind::Forbidden);
+}
+
+fn tool() -> fs_kernel_os::TrustedProgram {
+    FakePlaces::standard()
+        .mint_tool(&FakePlaces::tool_path("good"))
+        .unwrap()
+}
+
+fn run_of(arguments: Vec<Argument>) -> Result<ElevatedRun, fs_kernel_os::OsRefusal> {
+    ElevatedRun::made_up_for_kit(tool(), arguments)
+}
+
+fn plain_file(place: &Anchor) -> PrivatePath {
+    let file = place.path().join("one.deb");
+    fs::write(&file, b"x").unwrap();
+    PrivatePath::new(place, &file).unwrap()
+}
+
+fn package() -> Argument {
+    Argument::Package(PackageName::new("fs-demo").unwrap())
+}
+
+#[test]
+fn the_marker_renders_two_dashes() {
+    assert_eq!(Argument::EndOfOptions.rendered(), "--");
+}
+
+#[test]
+fn one_marker_before_the_positionals_passes_and_renders_exactly() {
+    let (_dir, place) = place();
+    let file = plain_file(&place);
+    let path = file.path().as_os_str().to_owned();
+    let run = run_of(vec![
+        Argument::Flag("install"),
+        Argument::EndOfOptions,
+        package(),
+        Argument::File(file),
+    ])
+    .unwrap();
+    let expected: Vec<std::ffi::OsString> =
+        vec!["install".into(), "--".into(), "fs-demo".into(), path];
+    assert_eq!(run.arguments(), expected.as_slice());
+}
+
+#[test]
+fn a_second_marker_is_refused() {
+    let refusal = run_of(vec![Argument::EndOfOptions, Argument::EndOfOptions]).unwrap_err();
+    assert_eq!(refusal.kind(), OsRefusalKind::Forbidden);
+    let refusal = run_of(vec![
+        Argument::EndOfOptions,
+        Argument::Flag("-y"),
+        Argument::EndOfOptions,
+    ])
+    .unwrap_err();
+    assert_eq!(refusal.kind(), OsRefusalKind::Forbidden);
+}
+
+#[test]
+fn a_package_or_file_before_the_marker_is_refused() {
+    let (_dir, place) = place();
+    let refusal = run_of(vec![package(), Argument::EndOfOptions]).unwrap_err();
+    assert_eq!(refusal.kind(), OsRefusalKind::Forbidden);
+    let refusal = run_of(vec![
+        Argument::File(plain_file(&place)),
+        Argument::EndOfOptions,
+    ])
+    .unwrap_err();
+    assert_eq!(refusal.kind(), OsRefusalKind::Forbidden);
+}
+
+#[test]
+fn a_marker_as_the_last_argument_passes() {
+    let run = run_of(vec![Argument::Flag("install"), Argument::EndOfOptions]).unwrap();
+    assert_eq!(run.arguments(), ["install", "--"]);
+}
+
+#[test]
+fn the_word_dash_dash_as_a_flag_is_refused() {
+    let refusal = run_of(vec![Argument::Flag("--")]).unwrap_err();
+    assert_eq!(refusal.kind(), OsRefusalKind::Forbidden);
+}
+
+#[test]
+fn a_run_without_the_marker_renders_as_before() {
+    let run = run_of(vec![
+        Argument::Flag("install"),
+        Argument::Flag("-y"),
+        package(),
+    ])
+    .unwrap();
+    assert_eq!(run.arguments(), ["install", "-y", "fs-demo"]);
 }

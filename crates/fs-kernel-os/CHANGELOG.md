@@ -2,6 +2,12 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## Unreleased
+
+- Added (additive; AI-written, Claude Sonnet 5.5): `Argument::EndOfOptions`, the marker `--` (renders exactly `--`). Checked when a run is built (`ElevatedRun::new` and `made_up_for_kit`): at most one per run, and it stands before the first `Package` or `File`; everything after it is passed on unchanged. Refused with `Forbidden`: a second marker, a marker after a package or file. Rows in tests/elevated_arguments.rs.
+
+- Changed (behaviour narrowing on a word nobody used; AI-written, Claude Sonnet 5.5): `Argument::Flag("--")` is refused with `Forbidden` (the message says to use `Argument::EndOfOptions`), so there is one way to write the marker and the counting rule cannot be bypassed.
+
 ## 0.11.0
 
 - Changed (tightening; the text of a version): `Version::parse` refuses a sign and a leading zero in every number (`1.+2.3`, `01.2.3`, `1.2.3-rc.02`); a text that parses reads back the same through `Display` (tests in `tests/version.rs`) (AI-written, Claude Sonnet 5.5)
