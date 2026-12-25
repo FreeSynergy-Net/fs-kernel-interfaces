@@ -2,7 +2,7 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
-## Unreleased
+## 0.11.0
 
 - Added (additive; conformance kit, feature `conformance`): `conformance::run_trust(&dyn SourceTrust, &TrustFixture)`, run by every trust object: it vouches for the good file at first contact, and a memory that cannot be read (`Memory::Unreadable`) is refused with `TrustRefusal::Failed` (AI-written, Claude Sonnet 5.5)
 

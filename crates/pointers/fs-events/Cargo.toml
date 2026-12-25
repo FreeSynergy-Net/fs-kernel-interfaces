@@ -10,4 +10,4 @@ repository = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces"
 publish = false
 
 [dependencies]
-fs-kernel-events = { path = "../../../crates/fs-kernel-events", version = "0.10.0", registry = "freesynergy" }
+fs-kernel-events = { path = "../../../crates/fs-kernel-events", version = "0.11.0", registry = "freesynergy" }

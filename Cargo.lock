@@ -653,7 +653,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-catalogs"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fs-kernel-catalogs",
  "fs-kernel-decision",
@@ -693,7 +693,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-events"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -727,7 +727,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-group-directory"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "fs-kernel-actor-kinds",
@@ -739,7 +739,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-guard-contract"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fs-kernel-actor-kinds",
  "fs-kernel-decision",
@@ -755,7 +755,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "async-trait",
  "capnp",
@@ -831,7 +831,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-module"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -858,7 +858,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-os"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fs-kernel-os",
  "fs-kernel-registry",
@@ -874,7 +874,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-person-directory"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "capnp",
@@ -903,7 +903,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-scene-stage"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-interfaces",
@@ -912,7 +912,7 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-signing"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "fs-kernel-fixture-kit",
  "fs-kernel-registry",

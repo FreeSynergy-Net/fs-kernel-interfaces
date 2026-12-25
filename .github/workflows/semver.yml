@@ -53,37 +53,37 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-person-directory
-          version: "0.10.0"
+          version: "0.11.0"
       - name: semver fs-kernel-interfaces
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-interfaces
-          version: "0.11.0"
+          version: "0.12.0"
       - name: semver fs-kernel-module
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-module
-          version: "0.11.0"
+          version: "0.12.0"
       - name: semver fs-kernel-events
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-events
-          version: "0.10.0"
+          version: "0.11.0"
       - name: semver fs-kernel-group-directory
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-group-directory
-          version: "0.10.0"
+          version: "0.11.0"
       - name: semver fs-kernel-signing
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-signing
-          version: "0.9.0"
+          version: "0.9.1"
       - name: semver fs-kernel-catalogs
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-catalogs
-          version: "0.10.0"
+          version: "0.11.0"
       - name: semver fs-kernel-fixture-kit
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
@@ -103,7 +103,7 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-scene-stage
-          version: "0.10.0"
+          version: "0.11.0"
       # New crate, never published: the baseline step finds no registry version and passes by design ("no baseline: first
       # registry version"). `version` is the version of the manifest of this head; the release commit that bumps the
       # workspace to 0.7.2 raises every `version` of this file with it (the action refuses a value that differs from the manifest).
@@ -111,7 +111,7 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f6c3cf1a2a9550ab29f6002f334d62393670ba44
         with:
           package: fs-kernel-guard-contract
-          version: "0.10.0"
+          version: "0.11.0"
       # New crate, never published (leaf of `RiskClass` and `Mark`, moved from fs-kernel-mcp): green by design until the first
       # registry version. Raised with every other `version` by the release commit.
       - name: semver fs-kernel-risk

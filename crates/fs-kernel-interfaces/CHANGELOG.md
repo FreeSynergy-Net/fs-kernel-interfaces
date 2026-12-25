@@ -2,7 +2,7 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
-## Unreleased
+## 0.12.0
 
 - Changed (internal, no API change): the `capabilities::name` module moved into its own file `capabilities/name.rs`; `capabilities.rs` is under the line limit again. (AI-written, Claude Sonnet 5.5)
 

@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-os"
 description = "The contract `os` of FreeSynergy: the ONE operating-system object as a family template (privilege, places, processes, activity, package systems, and the `link`: how a program is reached and who is on the other end, with the sealed Caller; each part is here or declared away, fail closed), the picking of the most derived family for a host, distro profiles as data, and the conformance kit. A leaf: traits, value objects, fakes and the kit only; no family code"
-version = "0.10.0"
+version = "0.11.0"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
@@ -18,7 +18,7 @@ fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 fs-kernel-trusted-path = { version = "0.14.5", registry = "freesynergy" }
 # `Staged` IS the proof (it exists only when the SHA-256 of its bytes equals the proof) and `Stage`: the rules around a package system read it.
 # A leaf (registry, types, sha2 with `measure` only); `cargo tree` of this crate stays free of interfaces and catalogs.
-fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.9.0", registry = "freesynergy" }
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.9.1", registry = "freesynergy" }
 futures = "0.3"
 # Only the two byte-stream traits: no `net`, no `signal`, so the link builds for wasm32.
 tokio = { version = "1", default-features = false, features = ["io-util"] }
@@ -46,4 +46,4 @@ kit = []
 [dev-dependencies]
 fs-kernel-os = { path = ".", features = ["kit", "fake"] }
 # `Staged::new` (measured) builds the stage the rules around a package system read; tests only.
-fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.9.0", registry = "freesynergy", features = ["measure"] }
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.9.1", registry = "freesynergy", features = ["measure"] }

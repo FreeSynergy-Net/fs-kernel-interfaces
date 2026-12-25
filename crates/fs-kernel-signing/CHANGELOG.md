@@ -2,7 +2,7 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
-## Unreleased
+## 0.9.1
 
 - Changed (tightening of an error text, no signature change): `Digest::parse` repeats at most 80 bytes of a refused text in its message, escaped and cut at a character (it used to repeat the whole untrusted text); the cut of whitespace around the digits is now documented (tests in `tests/digest.rs`) (AI-written, Claude Sonnet 5.5)
 

@@ -10,7 +10,7 @@ repository = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces"
 publish = false
 
 [dependencies]
-fs-kernel-interfaces = { path = "../../../crates/fs-kernel-interfaces", version = "0.11.0", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../../../crates/fs-kernel-interfaces", version = "0.12.0", registry = "freesynergy" }
 
 [features]
 conformance = ["fs-kernel-interfaces/conformance"]

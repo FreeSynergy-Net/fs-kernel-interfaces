@@ -1,7 +1,7 @@
 [package]
 name = "fs-kernel-guard-contract"
 description = "The contract `guard` of FreeSynergy (skeleton): the AI brake as values and ONE decision. `Gate` is a `DecideAsync` over a `CallAsk` answering `Allowance`, `Refused` (a `Why`) or a not-yet that waits for the person's answer. Reuses `RiskClass` of fs-kernel-risk; no state machine, no storage, no engine"
-version = "0.10.0"
+version = "0.11.0"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
@@ -15,12 +15,12 @@ fs-kernel-decision = { path = "../fs-kernel-decision", version = "0.8.9", regist
 # `ActorKindKey` and `KindDirectory`: the kind of a seat comes from the kinds data, never from a list here.
 fs-kernel-actor-kinds = { path = "../fs-kernel-actor-kinds", version = "0.9.1", registry = "freesynergy" }
 # `ProgramName`.
-fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.11.0", registry = "freesynergy" }
+fs-kernel-interfaces = { path = "../fs-kernel-interfaces", version = "0.12.0", registry = "freesynergy" }
 # `RiskClass` (the ONE runtime risk vocabulary), a std-only leaf.
 fs-kernel-risk = { path = "../fs-kernel-risk", version = "0.8.6", registry = "freesynergy" }
 fs-kernel-registry = { path = "../fs-kernel-registry", version = "0.8.7", registry = "freesynergy" }
 # `Digest::of`: the ONE SHA-256 of the workspace (feature `measure`), for the digest of the bound guard set.
-fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.9.0", registry = "freesynergy", features = ["measure"] }
+fs-kernel-signing = { path = "../fs-kernel-signing", version = "0.9.1", registry = "freesynergy", features = ["measure"] }
 # `CheckedName` and `TypeProblem`: every name of this contract is parsed once.
 fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 # Only with the feature `conformance`: the one `Report` of every conformance kit, and a runner for the async decision.

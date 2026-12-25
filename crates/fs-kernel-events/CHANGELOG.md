@@ -2,6 +2,10 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
+## 0.11.0
+
+- Changed (release only, no code change; AI-written, Claude Sonnet 5.5): the public API names types of fs-kernel-interfaces 0.12.0 (or of a crate that does), so the version moves a minor.
+
 ## 0.10.0
 
 - Changed (breaking, public dependency; AI-written, Claude Sonnet 5.5): its public API names `fs_kernel_person_directory::FakeDirectory` (0.10.0), so the type identity changes with it. No API change of its own.

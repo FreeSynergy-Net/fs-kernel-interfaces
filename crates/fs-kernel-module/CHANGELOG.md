@@ -2,7 +2,7 @@
 
 Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6; from the next release this crate's own version and this file are the record).
 
-## Unreleased
+## 0.12.0
 
 - Changed (breaking for conformance fixtures; AI-written, Claude Sonnet 5.5): rule 22, kind `time-zone`, reads the zone name with `fs_kernel_types::TimeZoneName` (exact spelling of the tz database) instead of `fs_jscalendar::time::Zone`. Five inputs that were accepted are now refused: `europe/berlin`, `EUROPE/BERLIN`, `utc`, `zulu` (the door stores one canonical spelling, and the old lookup ignored case) and `posixrules` (a tzdata implementation file, not a zone). Every other input answers the same. Dependencies `fs-jscalendar` and `uuid` (it only switched a feature on that came in through fs-jscalendar) are removed; both were optional behind `conformance` with `dep:` syntax, so no implicit feature goes away.
 
