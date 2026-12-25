@@ -1,4 +1,6 @@
 //! The row about the screen part: K20.
+//!
+//! Pattern: Template Method (a fixed list of checks) with one Strategy function for the row, like the other rows of the kit.
 
 use crate::{ScreenSource, WindowId, WindowInfo};
 

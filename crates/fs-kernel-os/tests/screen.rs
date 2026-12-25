@@ -49,22 +49,28 @@ fn k20_a_source_lists_and_a_blind_one_refuses() {
 #[test]
 fn k20_is_red_for_the_broken_sources() {
     let two_primary = FakeScreen::listing(vec![screen(1, true), screen(2, true)], vec![]);
-    assert!(!check_screen(&two_primary, 2, 0, &blind()).is_empty());
+    assert_eq!(
+        check_screen(&two_primary, 2, 0, &blind()),
+        ["K20 exactly one screen is primary"]
+    );
     let same_id = FakeScreen::listing(
         vec![screen(1, true)],
         vec![window(5, false), window(5, false)],
     );
-    assert!(!check_screen(&same_id, 1, 2, &blind()).is_empty());
+    assert_eq!(
+        check_screen(&same_id, 1, 2, &blind()),
+        ["K20 a window id is listed once"]
+    );
     // a source that answers an empty list where it cannot ask is the lie the row exists for
     let lying = FakeScreen::listing(vec![], vec![]);
-    assert!(
-        !check_screen(
+    assert_eq!(
+        check_screen(
             &FakeScreen::listing(vec![screen(1, true)], vec![]),
             1,
             0,
             &lying
-        )
-        .is_empty()
+        ),
+        ["K20 a source that cannot be asked refuses and never answers with an empty list"]
     );
 }
 
