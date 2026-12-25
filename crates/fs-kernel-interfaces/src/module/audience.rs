@@ -32,7 +32,7 @@ impl Audience {
         Self { who: Who::Anyone }
     }
 
-    /// Only a person at their own connection ([`Context::in_person`]): no bot, no run on a person's seat.
+    /// Only a person at their own connection ([`Context::in_person`]): no bot, no run on a person's seat, and no AI seat on a person's connection.
     #[must_use]
     pub const fn people_in_person() -> Self {
         Self {

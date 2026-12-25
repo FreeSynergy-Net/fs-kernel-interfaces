@@ -192,13 +192,20 @@ impl Context {
         self
     }
 
-    /// Whether a person acts here THEMSELVES: the actor is a person AND the connection belongs to no run (a workflow step on a
-    /// person's seat carries the person, but nobody typed it) AND it is no module's seat (a module is never a person). The ONE place of this sentence: a module asks it for what only
-    /// a person in person may do, and never puts it together from
-    /// [`actor`](Self::actor) and [`run`](Self::run). `false` for everything that is not proven a person. It says nothing about WHICH person and nothing about whether the connection still lives ([`Context::link`]).
+    /// Whether a person acts here THEMSELVES: the actor is a person AND the initiator is a person ([`Context::initiator`]: an AI
+    /// acting on a person's seat, an unstamped or module-stamped context is not in person) AND the connection belongs to no run
+    /// and carries no run mark (a workflow step on a person's seat carries the person, but nobody typed it) AND it is no module's
+    /// seat (a module is never a person). The ONE place of this sentence: a module asks it for what only a person in person may
+    /// do, and never puts it together from [`actor`](Self::actor), [`run`](Self::run) or [`initiator`](Self::initiator).
+    /// `false` for everything that is not proven a person. It says nothing about WHICH person and nothing about whether the
+    /// connection still lives ([`Context::link`]).
     #[must_use]
     pub fn in_person(&self) -> bool {
-        self.actor == Actor::Person && self.run.is_none() && self.module.is_none()
+        self.actor == Actor::Person
+            && self.initiator() == Initiator::Person
+            && self.run.is_none()
+            && self.run_mark.is_none()
+            && self.module.is_none()
     }
 
     /// Whether this connection is the seat of a run, whoever the actor is. Not a right: what the run may do is the permit
