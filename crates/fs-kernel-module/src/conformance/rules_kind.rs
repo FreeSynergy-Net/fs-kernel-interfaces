@@ -1,26 +1,18 @@
 //! Rule 11d: a record row carries its kind.
 //!
 //! Pattern: Template Method (one rule of the fixed list). The kit does not know which kind a form's records have (a form
-//! declaration names no record kind), so the rule asks what it can: every row names a kind that parses as a [`KindName`], and
-//! every row of one form names the same one.
+//! declaration names no record kind), so the rule asks what it can: every row names a kind that parses as a [`KindName`]. A
+//! list of mixed kinds is legal (a search page, a collection, a contained-in view): the host reads the kind per row.
 
 use super::cx::{Cx, Row};
 use fs_kernel_interfaces::object::{CheckedName, KindName};
 
-/// The kind of every row, or `None` when one row names no kind, a kind that is no [`KindName`], or rows disagree.
-fn one_kind(rows: &[Row]) -> Option<KindName> {
-    let mut found: Option<KindName> = None;
-    for row in rows {
-        let kind = KindName::parse(&row.kind).ok()?;
-        if found.as_ref().is_some_and(|first| *first != kind) {
-            return None;
-        }
-        found = Some(kind);
-    }
-    found
+/// Does every row name a kind that is a [`KindName`]? A row with no kind, or with a word that is no kind name, fails.
+fn every_row_names_a_kind(rows: &[Row]) -> bool {
+    rows.iter().all(|row| KindName::parse(&row.kind).is_ok())
 }
 
-/// Every form that answers rows serves a kind on every row, the same on all of them.
+/// Every form that answers rows serves a kind on every row.
 pub(crate) async fn kind_served(cx: &mut Cx<'_>) {
     for reach in cx.reaches() {
         let Ok(page) = cx.page_at(&reach, &[], 100).await else {
@@ -30,7 +22,7 @@ pub(crate) async fn kind_served(cx: &mut Cx<'_>) {
             continue;
         }
         cx.ensure(
-            one_kind(&page.rows).is_some(),
+            every_row_names_a_kind(&page.rows),
             &reach.row("11d a record row carries its kind"),
         );
     }
@@ -38,7 +30,7 @@ pub(crate) async fn kind_served(cx: &mut Cx<'_>) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Row, one_kind};
+    use super::{Row, every_row_names_a_kind};
 
     fn row(kind: &str) -> Row {
         Row {
@@ -49,21 +41,21 @@ mod tests {
 
     #[test]
     fn a_row_with_no_kind_is_refused() {
-        assert!(one_kind(&[row("Card"), row("")]).is_none());
+        assert!(!every_row_names_a_kind(&[row("Card"), row("")]));
     }
 
     #[test]
     fn a_kind_that_is_no_kind_name_is_refused() {
-        assert!(one_kind(&[row("not a kind!")]).is_none());
+        assert!(!every_row_names_a_kind(&[row("not a kind!")]));
     }
 
     #[test]
-    fn rows_of_two_kinds_in_one_form_are_refused() {
-        assert!(one_kind(&[row("Card"), row("Note")]).is_none());
+    fn rows_of_two_kinds_in_one_form_pass() {
+        assert!(every_row_names_a_kind(&[row("Card"), row("Note")]));
     }
 
     #[test]
     fn rows_that_name_the_same_kind_pass() {
-        assert!(one_kind(&[row("Card"), row("Card")]).is_some());
+        assert!(every_row_names_a_kind(&[row("Card"), row("Card")]));
     }
 }

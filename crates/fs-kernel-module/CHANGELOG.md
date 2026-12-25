@@ -4,7 +4,7 @@ Baseline: the lockstep release 0.8.6 (see the root CHANGELOG.md, frozen at 0.8.6
 
 ## Unreleased
 
-- Added (additive for the kit, AI-written, Claude Sonnet 5.5): conformance rule 11d, "a record row carries its kind": every row of a form names a kind that parses as a `KindName`, the same on every row of that form (a form declaration names no record kind, so the kit cannot compare against a declared one). A row with no kind is refused. `FakeCore` and the wire fake serve the kind `Card` on their rows.
+- Added (additive for the kit, AI-written, Claude Sonnet 5.5): conformance rule 11d, "a record row carries its kind": every row of a form names a kind that parses as a `KindName` (rows of different kinds in one form are legal; the host reads the kind per row). A form declaration names no record kind, so the kit does not compare against one. A row with no kind is refused. `FakeCore` and the wire fake serve the kind `Card` on their rows. Until the object host fills the kind on its rows, a module run through the kit fails this rule, so the kit release goes after the host fills it.
 
 ## 0.12.0
 
