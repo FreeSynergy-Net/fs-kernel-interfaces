@@ -55,6 +55,7 @@ fn actors(who: &[String]) -> String {
 fn base(base: &PositiveRef) -> String {
     match base {
         PositiveRef::Human => "human".to_owned(),
+        PositiveRef::InPerson => "in-person".to_owned(),
         PositiveRef::MemberOf(group) => format!("member({group})"),
         PositiveRef::ActiveMemberOf(group) => format!("active({group})"),
         PositiveRef::Listed(who) => {
@@ -75,6 +76,7 @@ fn stored_actor(who: &StoredActor) -> String {
 fn stored_base(base: &StoredBase) -> String {
     match base {
         StoredBase::Human => "human".to_owned(),
+        StoredBase::InPerson => "in-person".to_owned(),
         StoredBase::MemberOf(group) => format!("member({group})"),
         StoredBase::ActiveMemberOf(group) => format!("active({group})"),
         StoredBase::Listed(who) => {

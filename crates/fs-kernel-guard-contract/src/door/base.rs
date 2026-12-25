@@ -12,6 +12,9 @@ use super::ListedActor;
 pub enum PositiveRef {
     /// The actor is a human.
     Human,
+    /// The actor is a person acting THEMSELVES, in person at the seat: no AI on the person's seat, no run, no module, no bot, no
+    /// initiator but the person. The door answers it from the connection (`Context::in_person`) and from nothing a caller says.
+    InPerson,
     /// The actor is a member of the group.
     MemberOf(GroupName),
     /// The actor is an ACTIVE member of the group (a blocked or suspended member loses this base itself).

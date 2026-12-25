@@ -16,6 +16,7 @@ use crate::door::{ActorId, ListedActor, MarkReadError, MarkSource};
 pub struct FakeFacts {
     actor: ActorId,
     human: Answer,
+    in_person: Answer,
     member_until: Option<u64>,
     failing: Option<FactsFailure>,
     panics: bool,
@@ -28,6 +29,7 @@ impl FakeFacts {
         Self {
             actor,
             human: Answer::Yes,
+            in_person: Answer::Yes,
             member_until: None,
             failing: None,
             panics: false,
@@ -39,8 +41,19 @@ impl FakeFacts {
     pub fn ai(actor: ActorId) -> Self {
         Self {
             human: Answer::No,
+            in_person: Answer::No,
             member_until: Some(0),
             ..Self::human(actor)
+        }
+    }
+
+    /// The door answers `answer` to "in person" (a run mark, an AI on the seat, a bot, a module or unknown initiator, another
+    /// person's connection all give `No`; a fact it cannot tell gives `Open`).
+    #[must_use]
+    pub fn in_person(self, answer: Answer) -> Self {
+        Self {
+            in_person: answer,
+            ..self
         }
     }
 
@@ -88,6 +101,7 @@ impl ActorFacts for FakeFacts {
         };
         Ok(match base {
             PositiveRef::Human => self.human,
+            PositiveRef::InPerson => self.in_person,
             PositiveRef::MemberOf(_) | PositiveRef::ActiveMemberOf(_) => {
                 if self.human == Answer::Yes {
                     member(self.member_until)

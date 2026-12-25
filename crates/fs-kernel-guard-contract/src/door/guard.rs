@@ -127,6 +127,7 @@ fn typed(
 fn base_of(base: &StoredBase) -> Result<PositiveRef, GuardProblem> {
     Ok(match base {
         StoredBase::Human => PositiveRef::Human,
+        StoredBase::InPerson => PositiveRef::InPerson,
         StoredBase::MemberOf(group) => PositiveRef::MemberOf(group.clone()),
         StoredBase::ActiveMemberOf(group) => PositiveRef::ActiveMemberOf(group.clone()),
         StoredBase::Listed(who) => PositiveRef::Listed(
@@ -146,6 +147,7 @@ fn stored_of(tree: &GuardTree) -> StoredTree {
         GuardTree::AtLeast { k, of } => StoredTree::AtLeast { k: *k, of: all(of) },
         GuardTree::Leaf(base) => StoredTree::Leaf(match base {
             PositiveRef::Human => StoredBase::Human,
+            PositiveRef::InPerson => StoredBase::InPerson,
             PositiveRef::MemberOf(group) => StoredBase::MemberOf(group.clone()),
             PositiveRef::ActiveMemberOf(group) => StoredBase::ActiveMemberOf(group.clone()),
             PositiveRef::Listed(who) => {

@@ -28,7 +28,7 @@ impl ActorFacts for Facts {
 
     fn holds(&self, _: Revision, base: &PositiveRef) -> Result<Answer, FactsFailure> {
         Ok(match base {
-            PositiveRef::Human => self.human,
+            PositiveRef::Human | PositiveRef::InPerson => self.human,
             _ => Answer::No,
         })
     }

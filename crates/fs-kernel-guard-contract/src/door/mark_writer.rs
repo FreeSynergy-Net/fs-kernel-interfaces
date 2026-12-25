@@ -30,7 +30,7 @@ impl std::fmt::Display for MarkWriteError {
 impl std::error::Error for MarkWriteError {}
 
 /// Pattern: Port - the WRITER of the [`HighWaterMark`], beside the read-only `MarkSource`. CONTRACT: every call needs the
-/// [`HumanDecision`] of a person (a value only the door makes), so a run, a job, an AI seat or a module cannot form the call; an
+/// [`HumanDecision`] of a person (a value only the door makes) BY VALUE: the call consumes it, so one decision is one write; a run, a job, an AI seat or a module cannot form the call; an
 /// implementation checks the decision's kind of caller again on its own side as a second line. The mark only moves FORWARD (a
 /// guard removal raises the revision too; no port lowers it), it is written with compare and set, and a refused call leaves it as it was.
 /// The reader that implements `MarkSource` must see what a successful call wrote at its very next read.
@@ -41,7 +41,7 @@ pub trait MarkWriter: Send + Sync {
     /// [`MarkWriteError`]: `Conflict` (the mark is not `expected`), `NotForward` (see [`HighWaterMark::is_forward_of`]), `Unwritable`.
     fn raise(
         &self,
-        decision: &HumanDecision,
+        decision: HumanDecision,
         expected: &HighWaterMark,
         next: &HighWaterMark,
     ) -> Result<(), MarkWriteError>;
@@ -51,5 +51,5 @@ pub trait MarkWriter: Send + Sync {
     ///
     /// # Errors
     /// [`MarkWriteError`]: `Conflict` when a mark already exists (it is never overwritten), `Unwritable`.
-    fn birth(&self, decision: &HumanDecision) -> Result<(), MarkWriteError>;
+    fn birth(&self, decision: HumanDecision) -> Result<(), MarkWriteError>;
 }

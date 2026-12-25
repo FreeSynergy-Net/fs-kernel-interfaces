@@ -4,7 +4,6 @@
 
 use super::{ActorFacts, OperatorRef, PersonActor, PositiveRef, RefusalCode, Refused};
 use super::{ActorId, Passed};
-use fs_kernel_interfaces::module::Context;
 
 /// Pattern: Capability object - the decision of a person, in person at the seat. It is the only thing that lets a [`MarkWriter`](super::MarkWriter)
 /// be called, so a run, a job, an AI seat or a module cannot even form the call. SEALED CONSTRUCTOR (for the tool's sealed-constructor
@@ -52,33 +51,29 @@ impl HumanDecision {
 
 impl Passed {
     /// The step that changes the guards asks the door for the decision of the person: the pass is consumed, its actor must be a
-    /// PERSON (never a seat), the facts must say that this actor is a human at the revision of the pass, and the connection
-    /// `context` (the one the door holds for this call, never one from an argument of the caller) must say [`Context::in_person`]
-    /// for that same person: no AI on the person's seat, no run, no module, no other initiator.
+    /// PERSON (never a seat), and the facts of that SAME actor must say [`PositiveRef::Human`] AND [`PositiveRef::InPerson`] at the
+    /// revision of the pass. In person is a fact the door fills from the connection, so no AI on the person's seat, no run, no
+    /// module and no other person's connection can be given the decision.
     ///
     /// # Errors
-    /// [`Refused`]: `WrongActor` (a seat, not a human, not in person, or another person than the pass names) or `GuardFailed` (the
-    /// fact could not be read).
-    pub fn into_human_decision(
-        self,
-        facts: &dyn ActorFacts,
-        context: &Context,
-    ) -> Result<HumanDecision, Refused> {
+    /// [`Refused`]: `WrongActor` (a seat, facts about another actor, not a human, or not in person) or `GuardFailed` (a fact could
+    /// not be read).
+    pub fn into_human_decision(self, facts: &dyn ActorFacts) -> Result<HumanDecision, Refused> {
         let refuse = |code| Refused::new(OperatorRef::door(), code);
         let ActorId::Person(person) = self.actor() else {
             return Err(refuse(RefusalCode::WrongActor));
         };
         let who = person.clone();
-        if !context.in_person() || context.person().id != who.person_ref().id {
-            return Err(refuse(RefusalCode::WrongActor));
-        }
         if facts.actor() != self.actor() {
             return Err(refuse(RefusalCode::WrongActor));
         }
-        match facts.holds(self.revision(), &PositiveRef::Human) {
-            Ok(fs_kernel_decision::Answer::Yes) => Ok(HumanDecision::new(who)),
-            Ok(_) => Err(refuse(RefusalCode::WrongActor)),
-            Err(_) => Err(refuse(RefusalCode::GuardFailed)),
+        for base in [PositiveRef::Human, PositiveRef::InPerson] {
+            match facts.holds(self.revision(), &base) {
+                Ok(fs_kernel_decision::Answer::Yes) => {}
+                Ok(_) => return Err(refuse(RefusalCode::WrongActor)),
+                Err(_) => return Err(refuse(RefusalCode::GuardFailed)),
+            }
         }
+        Ok(HumanDecision::new(who))
     }
 }

@@ -57,13 +57,15 @@ pub enum StoredTree {
     DenyList(Vec<StoredActor>),
 }
 
-/// Pattern: Value Object - a base as a STORED guard writes it: the same four bases as [`PositiveRef`], but an allow-list holds
+/// Pattern: Value Object - a base as a STORED guard writes it: the same bases as [`PositiveRef`], but an allow-list holds
 /// [`StoredActor`]s (a variant tag and text), parsed once when the guard is loaded.
 #[non_exhaustive]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum StoredBase {
     /// As [`PositiveRef::Human`].
     Human,
+    /// As [`PositiveRef::InPerson`].
+    InPerson,
     /// As [`PositiveRef::MemberOf`].
     MemberOf(GroupName),
     /// As [`PositiveRef::ActiveMemberOf`].

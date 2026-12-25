@@ -24,6 +24,9 @@ pub trait ActorFacts: Send + Sync {
     fn actor(&self) -> &ActorId;
 
     /// Whether `base` holds for the actor at `rev`. [`PositiveRef::Listed`] is decided by the door itself and never asked here.
+    /// [`PositiveRef::InPerson`] is filled by the door from the connection it holds (`Context::in_person`): `No` under any run
+    /// mark, for an AI on the person's seat, for a bot connection, for a module-started or unknown initiator, and for the connection
+    /// of another person; a fact that cannot be told answers `Open`, never `Yes`.
     ///
     /// # Errors
     /// [`FactsFailure`] when the fact cannot be read; the door refuses.

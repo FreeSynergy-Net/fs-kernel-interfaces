@@ -35,7 +35,7 @@ impl FakeMarkWriter {
 impl MarkWriter for FakeMarkWriter {
     fn raise(
         &self,
-        _: &HumanDecision,
+        _: HumanDecision,
         expected: &HighWaterMark,
         next: &HighWaterMark,
     ) -> Result<(), MarkWriteError> {
@@ -53,7 +53,7 @@ impl MarkWriter for FakeMarkWriter {
         Ok(())
     }
 
-    fn birth(&self, _: &HumanDecision) -> Result<(), MarkWriteError> {
+    fn birth(&self, _: HumanDecision) -> Result<(), MarkWriteError> {
         let mut held = self
             .held
             .lock()
