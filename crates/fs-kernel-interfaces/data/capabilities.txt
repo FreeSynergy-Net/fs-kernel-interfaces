@@ -112,9 +112,9 @@ calendar.delete | Delete a calendar | planned | Moving a calendar into the trash
 # board.rename, board.delete (0.4.1, appended): command keys of the planning module, planned: `tasks.capnp` `Boards` has no rename or delete method yet; they become stable with the version that delivers the capnp method and the module command. `board.create` was on the list already (stable).
 board.rename | Rename a board | planned | Changing the name of a task board; the cards and columns stay
 board.delete | Delete a board | planned | Deleting a task board; the host asks every time (no taking back yet)
-# vault.*: the vault (fs-vault, vault.capnp, DRAFT). A secret by reference: a module holds a `SecretId`, only the vault gives the value out. Never an MCP tool (ADR 0054 addendum 2 (c)); only a person writes. Status planned: the contract is there, the service is not.
+# vault.*: the vault (fs-vault, vault.capnp, DRAFT). A secret by reference: a module holds a `SecretId`, only the vault gives the value out. Never an MCP tool (ADR 0054 addendum 2 (c)); the vault checks the peer identity before every method, and a program of the same OS user is no border yet. Status planned: the contract is there, the service is not.
 vault | Vault | planned | Keeping credentials and keys; modules hold a reference, never the value (fs-vault)
-vault.input | Enter a secret | planned | Putting a secret into the vault through the secret field of a form. Only a person may do this
+vault.input | Enter a secret | planned | Putting a secret into the vault through the secret field of a form. The forms and the vault module require a person for this: a promise of them, not of this contract
 vault.generate | Generate a secret | planned | Making a secret in the vault itself; nobody sees it
 vault.lease | Use a secret | planned | A permitted program gets a short-lived lease on a secret for one use (a connection), never the value to keep
 vault.show-once | Show a secret once | planned | Showing a secret to a person one time, only in the secret display of the forms

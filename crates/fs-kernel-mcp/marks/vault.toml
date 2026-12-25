@@ -7,10 +7,10 @@
 # generator (a comment that says "secret") is a third lock; a forgotten or edited mark lifts nothing.
 
 [Vault]
-"@interface" = { risk = "excluded", reason = "the vault gives nothing out: it holds secrets, and the MCP tool face offers no tool to reach, ask for or rotate them (ADR 0054 addendum 2 (c)); only a person writes" }
+"@interface" = { risk = "excluded", reason = "the vault gives nothing out: it holds secrets, and the MCP tool face offers no tool to reach, ask for or rotate them (ADR 0054 addendum 2 (c)); the vault checks the peer identity before every method, and a program of the same OS user is no border yet" }
 
 [VaultAccess]
-"@interface" = { risk = "excluded", reason = "the access of one introduced connection to the vault (lease, show once, input, management, consent): the MCP tool face offers no tool for it, `introduce` included (ADR 0054 addendum 2 (c)); only a person writes" }
+"@interface" = { risk = "excluded", reason = "the access of one introduced connection to the vault (lease, show once, input, management, consent): the MCP tool face offers no tool for it, `introduce` included (ADR 0054 addendum 2 (c)); the vault checks the peer identity before every method, and a program of the same OS user is no border yet" }
 
 [Lease]
 "@interface" = { risk = "excluded", reason = "a lease carries the value of a secret for one use; it goes to the permitted runner, and the MCP tool face offers no tool that carries it (ADR 0054 addendum 2 (c))" }

@@ -16,7 +16,7 @@
 # * No method of this file is ever an MCP tool: the switch of the vault is the type `Never` (ADR 0054, addendum 2 (c)), the
 #   marks in `fs-mcp/marks/vault.toml` say `excluded`, and the test "the vault gives nothing out" pins both.
 # * "Only a person" for `showOnce` is a promise of this contract only: it is enforced by fs-module-vault (TS-2) and fs-forms (TS-3), not by this file.
-# * Only a person writes (ADR 0054): the vault checks the peer identity (trusted path) before every method.
+# * The vault checks the peer identity (trusted path) before every method. The vault keeps values away from programs that do not ask for them and from AI helpers that run as another user. An AI or bot program running as your own OS user can read what you unlock: there is no border between programs of one OS user yet, and separation comes later.
 # * `forget` is logical at once and physical after the next key run (ADR 0108 E3); the answer does not claim more.
 # * `lock` is the end of the vault process: the key is dropped (zeroize), the store is closed and the service stops; the next connection starts it anew and it fetches the key again. So there is no `unlock` in this contract.
 # * Order of reading an answer of `lease` (and of `showOnce`, `confirm`): the caller checks `problem` FIRST; only when it is not set is `lease` (or `value`) present. A refused `lease` has an empty `lease` field. Methods without a `problem` field refuse with an RPC error.

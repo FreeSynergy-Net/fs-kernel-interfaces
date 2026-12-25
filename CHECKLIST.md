@@ -629,7 +629,6 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 21.12. Vault access: stamp window default and ceiling as data · the default thirty seconds is data in the vault access data file and the three-hundred-second ceiling is a code floor; the permit profile store is not wired yet, so the file is the only source (started)
 - [ ] 21.12. Vault access: unreadable rule answers need a fact form (K2 second half) · the rule "a rule that cannot read its facts answers not-yet, never yes" has no object to ask; add an entry facts object with an unreadable form or a fixture hook, then a row and a mutant
 - [ ] 21.12. Vault contract purpose field rule · See the purpose text field rule in the vault contract: one to three words with a dot, lowercase, short, no value or long hex run
-- [ ] 21.12. Vault contract statement "only a person writes" · The contract statement that only a person writes must be narrowed or made true with the vault step 2
 - [ ] 21.12. Vault forget contract with retention class · Add the vault forget contract with the retention class after the signing step
 - [ ] 21.12. Vault spelling and vault.capnp head sentence · the CHECKLIST line with_vault_access must read with_vault_door; the vault.capnp head sentence needs fixing in the next patch
 - [ ] 21.12. Verify request without a clock uses the system clock (review item K1S-C14) · an empty time in the verify request silently uses the system clock; make the time required
