@@ -51,6 +51,14 @@ pub enum KitCode {
     RouterTookFirst,
     /// O5: a distributor answered differently twice or wrote something (it only lists recipients).
     DistributorActed,
+    /// C1: a check refused an object whose condition holds.
+    CheckRefusedYes,
+    /// C2: a check let an object through whose condition says no.
+    CheckLetNo,
+    /// C3: a check let an object through whose condition is null.
+    CheckLetNull,
+    /// C4: a check answered differently twice for one object (its condition is not fixed).
+    CheckUnstable,
 }
 
 impl ErrorCode for KitCode {
@@ -77,6 +85,10 @@ impl ErrorCode for KitCode {
         Self::RefusalUnnamed,
         Self::RouterTookFirst,
         Self::DistributorActed,
+        Self::CheckRefusedYes,
+        Self::CheckLetNo,
+        Self::CheckLetNull,
+        Self::CheckUnstable,
     ];
 
     fn as_str(self) -> &'static str {
@@ -102,6 +114,10 @@ impl ErrorCode for KitCode {
             Self::RefusalUnnamed => "refusal-unnamed",
             Self::RouterTookFirst => "router-took-first",
             Self::DistributorActed => "distributor-acted",
+            Self::CheckRefusedYes => "check-refused-yes",
+            Self::CheckLetNo => "check-let-no",
+            Self::CheckLetNull => "check-let-null",
+            Self::CheckUnstable => "check-unstable",
         }
     }
 }

@@ -7,6 +7,9 @@ use crate::{Answer, Operator, OperatorNo, ReasonCode, Ruling};
 /// Pattern: Specification - a filter is a gate that answers yes, no or open (the guard is a filter in security mode). It judges its input with the three values of [`Answer`] (Kleene: `Open` is "not decided",
 /// NOT of `Open` is `Open`). Both an allow-list and a deny-list may be a filter; the security child (the guard, in
 /// `fs-kernel-guard-contract`) allows only allow-lists and has no NOT.
+///
+/// A filter is the filter KIND of a [`Condition`](crate::Condition) (yes, no, null): it adds a kind and a version
+/// ([`Operator`]) and the answer [`Answer`]. There is no conversion between [`Answer`] and a condition.
 pub trait Filter<G: ?Sized>: Operator {
     /// The answer about `given`: pure, no write.
     fn judge(&self, given: &G) -> Answer;

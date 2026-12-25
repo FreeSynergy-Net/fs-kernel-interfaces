@@ -24,6 +24,10 @@
 //! The rows of the operator family ([`OperatorSuite`], fixture [`OperatorFixture`]): O1 [`OPERATOR_PURE`], O2
 //! [`OPERATOR_THREE_VALUES`], O3 [`OPERATOR_REFUSAL_NAMES`], O4 [`OPERATOR_ROUTER_AMBIGUOUS`], O5 [`OPERATOR_DISTRIBUTOR_LIST`].
 //!
+//! The rows of the check ([`CheckSuite`], fixture [`CheckFixture`]): C1 [`CHECK_PASSES`], C2 [`CHECK_REFUSES_NO`], C3
+//! [`CHECK_REFUSES_NULL`], C4 [`CHECK_SEALED`] (the condition is fixed: the same answer twice; that no constructor takes data is
+//! a compile-fail doc test of [`Check`](crate::Check)).
+//!
 //! In the laws a nothing is "no say" and never a yes: without a no, an AND with a silent part is nothing; an OR with a
 //! silent part and no yes is not-yet if a part still waits, else nothing - never no.
 //!
@@ -37,6 +41,8 @@
 //! Pattern: Template Method (the frame of `fs-kernel-types-conformance` runs a fixed list) with one Strategy object per row. It
 //! follows the ROWS, not semver: a new row is meant to break every fixture. Test equipment: feature `kit`.
 
+mod check_fixture;
+mod check_rows;
 mod code;
 mod fixture;
 mod laws;
@@ -48,6 +54,10 @@ mod request;
 mod rows;
 mod suite;
 
+pub use check_fixture::CheckFixture;
+pub use check_rows::{
+    CHECK_PASSES, CHECK_REFUSES_NO, CHECK_REFUSES_NULL, CHECK_SEALED, CheckSuite,
+};
 pub use code::KitCode;
 pub use fixture::{Case, Fixture};
 pub use fs_kernel_types_conformance::{Need, Options, Report, RuleId, run};

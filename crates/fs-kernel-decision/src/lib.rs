@@ -18,6 +18,10 @@
 //!   goes in and something, or nothing, comes out. A gate never moves information to another level: the workflow is the bus that
 //!   carries information between levels, upward.
 //!
+//! * [`Condition`] - ONE name for a pure question about an object: `Some(true)`, `Some(false)` or `None` (null). The filter kind of
+//!   the family is the filter kind of it; [`Check`] is a condition built into an object kind and sealed (null refuses). No
+//!   conversion between [`Answer`] and a condition.
+//!
 //! Deliberately not here: no state inside a rule, no runtime, no stream, no effect, no enforcement of rights (the door
 //! enforces; this only describes answers) and no rule that says yes to everything.
 //!
@@ -33,6 +37,8 @@ mod all;
 mod answer;
 mod any;
 mod both;
+mod check;
+mod condition;
 mod contrary;
 mod decide;
 mod decide_async;
@@ -68,6 +74,8 @@ pub use all::All;
 pub use answer::Answer;
 pub use any::Any;
 pub use both::Both;
+pub use check::{BuiltIn, Check, CheckRefused};
+pub use condition::Condition;
 pub use contrary::{ConditionHeld, Contrary};
 pub use decide::Decide;
 pub use decide_async::{DecideAsync, Deciding};
